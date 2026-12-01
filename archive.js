@@ -215,6 +215,7 @@
     var scrollY = window.scrollY;
 
     view = next;
+    document.documentElement.dataset.archiveView = next;
     var isOverview = next === 'overview';
     var isShelf = next === 'reading' || next === 'thought';
     var isCategory = next === 'ai' || next === 'tools';
@@ -269,7 +270,9 @@
 
   function renderShelfBooks() {
     var list = (shelfGroup === 'reading' ? DATA.books : DATA.thoughts).slice();
-    var shown = list.filter(function (b) { return filter === '全部' || b.status === filter; });
+    var shown = shelfGroup === 'reading' ? list : list.filter(function (b) {
+      return filter === '全部' || b.status === filter;
+    });
     var unit = VIEW_META[shelfGroup].unit;
 
     els.shelfCount.textContent = shown.length + ' ' + unit;
@@ -304,7 +307,7 @@
 
     books.forEach(function (b) {
       var a = document.createElement('a');
-      a.className = 'book-spine';
+      a.className = 'book-spine' + (b.group === 'reading' ? ' book-spine--reading' : '');
       a.href = '/archive/book/' + b.id;
       a.dataset.bookLink = b.id;
       a.style.setProperty('--cloth', b.cloth);

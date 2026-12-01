@@ -53,7 +53,7 @@
         as="font" type="font/woff2" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css?v=20261201" />
-  <link rel="stylesheet" href="/archive.css?v=20261201k" />
+  <link rel="stylesheet" href="/archive.css?v=20261201l" />
 </head>
 <body id="top" data-no-paper>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -273,7 +273,7 @@
   </main>
 
   <!-- ============ 页脚 ============ -->
-  <footer class="site-footer">
+  <footer class="site-footer" id="archive-footer">
     <div class="footer-inner">
       <a class="brand" href="/" aria-label="HogRush · 返回首页">
         <span class="brand-name">HogRush</span>
@@ -296,7 +296,13 @@
         </a>
       </div>
     </div>
-    <p class="footer-bottom">© <span id="year">2026</span> HogRush · 保持好奇，把想法做出来</p>
+    <div class="reading-footer-panel">
+      <div class="reading-footer-rule" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14M12 7C9 5 6 4 2 5v14c4-1 7 0 10 2 3-2 6-3 10-2V5c-4-1-7 0-10 2Z" /></svg>
+      </div>
+      <p class="reading-footer-copy">收藏知识，也收藏思考</p>
+    </div>
+    <p class="footer-bottom">© <span id="year">2026</span> HogRush<span class="archive-footer-motto"> · 保持好奇，把想法做出来</span></p>
   </footer>
 
   <!-- ============ 阅读器 ============ -->
@@ -335,7 +341,7 @@
   </dialog>
 
   <script src="/script.js?v=20261201" defer></script>
-  <script src="/archive-data.js?v=20261201h" defer></script>
-  <script src="/archive.js?v=20261201k" defer></script>
+  <script src="/archive-data.js?v=20261201l" defer></script>
+  <script src="/archive.js?v=20261201l" defer></script>
 </body>
 </html>
