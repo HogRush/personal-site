@@ -815,7 +815,7 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
   margin: 12px 0 0;
   padding: 0;
   border: 0;
-  text-align: left;
+  text-align: center;
 }
 
 /* ---------------- 分类列表 ---------------- */
