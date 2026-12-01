@@ -1,3 +1,3 @@
 # 知识藏馆：大小写与子路径都回落到同一张页面，路由交给 archive.js
-/Archive /archive 200
+/Archive /archive 301
 /archive/* /archive 200
