@@ -826,6 +826,77 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
   color: var(--arc-ink-3);
 }
 
+/* 读书笔记保留切换入口和计数，个人思考沿用原书架界面。 */
+[data-archive-view="reading"] #shelf-kicker,
+[data-archive-view="reading"] #shelf-desc,
+[data-archive-view="reading"] .shelf-filters,
+[data-archive-view="reading"] .room-label,
+[data-archive-view="reading"] .shelf-foot { display: none; }
+
+[data-archive-view="reading"] .shelf-tools { align-items: flex-end; justify-content: flex-end; }
+
+.book-spine--reading .spine-author {
+  max-height: none;
+  white-space: nowrap;
+}
+
+.reading-footer-panel { display: none; }
+
+[data-archive-view="reading"] .archive-page {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+[data-archive-view="reading"] #archive-footer {
+  width: min(1080px, calc(100% - 48px));
+  margin: clamp(24px, 3vw, 40px) auto 20px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--arc-line);
+  border-radius: var(--radius-lg);
+  background: var(--arc-card);
+}
+
+[data-archive-view="reading"] #archive-footer .footer-inner,
+[data-archive-view="reading"] .archive-footer-motto { display: none; }
+
+[data-archive-view="reading"] .reading-footer-panel {
+  display: block;
+  padding: clamp(16px, 2.4vw, 28px) 20px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--arc-room-1) 40%, var(--arc-card));
+  text-align: center;
+}
+
+.reading-footer-rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--arc-accent-ink);
+}
+
+.reading-footer-rule::before,
+.reading-footer-rule::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--arc-room-line);
+}
+
+.reading-footer-rule svg { flex: none; width: 22px; height: 22px; }
+
+.reading-footer-copy {
+  margin: 10px 0 0;
+  color: var(--arc-ink-2);
+  font: 400 1.125rem/1.5 "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  text-wrap: balance;
+}
+
+[data-archive-view="reading"] #archive-footer .footer-bottom {
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+
 /* ---------------- 分类列表 ---------------- */
 .cat-head { padding: 20px 0 30px; max-width: 700px; }
 
@@ -1321,6 +1392,12 @@ html.dark .page-pad {
   color: var(--arc-page-ink);
 }
 
+[data-archive-view="reading"] .reading-title {
+  /* 使用完整的中文字体，避免同一章标题部分字形落到另一种宋体。 */
+  font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  font-synthesis: none;
+}
+
 .continuation-space { flex: 0 0 20px; }
 
 .reading-flow {
@@ -1721,6 +1798,7 @@ html.dark .packet-bottom { background: repeating-linear-gradient(0deg, #332c24 0
 
 @media (max-width: 760px) {
   .archive-wrap { width: calc(100% - 40px); }
+  [data-archive-view="reading"] #archive-footer { width: calc(100% - 40px); }
   .archive-hero { padding: 46px 0 24px; }
   .archive-toolbar { flex-direction: column; margin-bottom: 40px; }
   .archive-random { min-height: 48px; }
