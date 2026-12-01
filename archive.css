@@ -807,7 +807,8 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
 .shelf-footer-copy {
   margin: 10px 0 0;
   color: var(--arc-ink-2);
-  font: 400 1.125rem/1.5 "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  font: 400 1rem/1.5 var(--font-sans);
+  font-synthesis: none;
   text-wrap: balance;
 }
 
