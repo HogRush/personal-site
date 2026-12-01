@@ -1181,6 +1181,7 @@
     var root = document.createElement('div');
     root.className = 'travel-book';
     root.setAttribute('aria-hidden', 'true');
+    root.style.display = 'none';
     // 书脊面的不透明底色需要同一块书布颜色（--cover-cloth 设在 #book-cover 上）。
     root.style.setProperty('--cover-cloth', els.cover.style.getPropertyValue('--cover-cloth') || '#4a5d52');
 
@@ -1361,7 +1362,7 @@
     if (!ready) {
       var q = travelPose(p);
       var v = motion.visual;
-      v.style.visibility = 'visible';
+      v.style.removeProperty('display');
       v.style.transform = 'translate3d(' + (q.x - g.W / 2) + 'px,' + (q.y - g.H / 2) + 'px,0) rotateZ(' + q.angle + 'deg) scale(' + q.scale + ')';
       motion.rotor.style.transform = 'rotateY(' + q.yaw + 'deg)';
       // 封面面自身永远不旋转：厚度由书脊面承担，封面只随 rotor 做刚体转动。
@@ -1373,7 +1374,9 @@
       if (motion.coverShade) motion.coverShade.style.opacity = String(Math.sin(q.yaw * Math.PI / 180) * 0.16);
       if (motion.spineShade) motion.spineShade.style.opacity = String(Math.cos(q.yaw * Math.PI / 180) * 0.14);
     } else if (motion.visual) {
-      motion.visual.style.visibility = 'hidden';
+      // 一帧可能跨过 .51；书脊显式 visibility:visible 能盖过父层的 hidden。
+      // 跟原型一样让整组停止绘制，回程低于 .51 再恢复。
+      motion.visual.style.display = 'none';
     }
   }
 
