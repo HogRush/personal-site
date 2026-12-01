@@ -55,7 +55,6 @@
     readerDialog: $('#reader-dialog'),
     readerTitle: $('#reader-title'),
     scrim: $('#reader-scrim'),
-    close: $('#reader-close'),
     stage: $('#reader'),
     rightPaper: $('#right-paper'),
     leftPaper: $('#left-paper'),
@@ -1340,7 +1339,6 @@
     var dim = ease(HOVER_AT + 0.015, COVER_AT - 0.025, p);
 
     els.scrim.style.opacity = String(dim);
-    els.close.style.opacity = String(ease(0.04, 0.35, p));
     els.reader.inert = p < 0.9999;
 
     els.reader.style.setProperty('--reader-shift', (g.shift * (1 - t)) + 'px');
@@ -1412,8 +1410,6 @@
   function finishOpen() {
     motion.phase = PHASE.OPEN;
     els.reader.inert = false;
-    els.close.style.opacity = '1';
-    els.close.focus({ preventScroll: true });
     timing.open = Math.round(performance.now() - motion.startedAt);
 
     // 交接完成后移除飞行层，DOM 里只保留稳定的双页阅读器。
@@ -1459,7 +1455,6 @@
     els.leaf.style.removeProperty('opacity');
     els.leaf.style.removeProperty('visibility');
     els.scrim.style.opacity = '0';
-    els.close.style.opacity = '0';
     els.reader.inert = false;
 
     if (sourceSpine) {
@@ -1545,15 +1540,12 @@
       measureMotion(rest, initial);
       var hovered = Math.abs(motion.entry.dx) > 0.4 || Math.abs(motion.entry.dy) > 0.4 || Math.abs(motion.entry.angle) > 0.1;
       paintMotion(hovered ? HOVER_AT : 0);
-      els.close.focus({ preventScroll: true });
       runMotion(1);
     } else {
       paintStaticOpen();
       motion.phase = PHASE.OPEN;
       els.reader.inert = false;
-      els.close.style.opacity = '1';
       els.reader.classList.add('is-ready');
-      els.close.focus({ preventScroll: true });
       timing.open = 0;
       if (trigger) trigger.classList.remove('is-departed');
     }
@@ -1561,7 +1553,6 @@
 
   function paintStaticOpen() {
     els.scrim.style.opacity = '1';
-    els.close.style.opacity = '1';
     els.reader.style.setProperty('--reader-shift', '0px');
     els.reader.classList.add('is-ready');
     els.leaf.style.visibility = 'visible';
@@ -1604,7 +1595,6 @@
     if (sourceSpine) sourceSpine.classList.remove('is-departed', 'is-held');
     els.reader.classList.remove('is-ready');
     els.scrim.style.opacity = '0';
-    els.close.style.opacity = '0';
     els.leaf.style.transform = 'rotateY(0deg)';
     els.leaf.style.removeProperty('visibility');
     els.reader.inert = false;
@@ -1800,26 +1790,42 @@
     setShelfFilter(b.dataset.filter);
   });
 
-  els.close.addEventListener('click', function () { requestClose({ historySync: true }); });
+  var scrimPress = null;
+  var scrimTap = false;
+  els.readerDialog.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary) return;
+    scrimTap = false;
+    scrimPress = e.target === els.scrim && e.button === 0
+      ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  });
+
+  els.readerDialog.addEventListener('pointerup', function (e) {
+    if (!scrimPress || scrimPress.id !== e.pointerId) return;
+    // 触屏会隐式捕获指针，松手时需要读取实际命中的元素。
+    scrimTap = Math.hypot(e.clientX - scrimPress.x, e.clientY - scrimPress.y) <= 10 &&
+      document.elementFromPoint(e.clientX, e.clientY) === els.scrim;
+    scrimPress = null;
+  });
+
+  els.readerDialog.addEventListener('pointercancel', function (e) {
+    if (scrimPress && scrimPress.id === e.pointerId) scrimPress = null;
+  });
+
+  els.scrim.addEventListener('click', function (e) {
+    // detail 为 0 的点击来自键盘或辅助技术，无需指针手势。
+    if (e.detail !== 0 && (!scrimTap || motion.phase !== PHASE.OPEN)) return;
+    scrimTap = false;
+    requestClose({ historySync: true });
+  });
 
   els.readerDialog.addEventListener('cancel', function (e) {
     e.preventDefault();
     requestClose({ historySync: true });
   });
 
-  els.readerDialog.addEventListener('click', function (e) {
-    if (e.target !== els.reader) return;
-    var r = els.reader.getBoundingClientRect();
-    var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    if (inside) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    requestClose({ historySync: true });
-  }, true);
-
   els.readerDialog.addEventListener('close', function () {
     if (suppressClose) { suppressClose = false; return; }
-    // 浏览器自行关闭（例如不支持 closedby 的环境）时的兜底清理。
+    // 浏览器自行关闭时的兜底清理。
     closeInstant();
     if (history.state && history.state.book) {
       history.replaceState({ archive: true }, '', '/archive/' + shelfGroup);

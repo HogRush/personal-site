@@ -53,7 +53,7 @@
         as="font" type="font/woff2" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css?v=20261201" />
-  <link rel="stylesheet" href="/archive.css?v=20261201j" />
+  <link rel="stylesheet" href="/archive.css?v=20261201k" />
 </head>
 <body id="top" data-no-paper>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -300,12 +300,9 @@
   </footer>
 
   <!-- ============ 阅读器 ============ -->
-  <dialog id="reader-dialog" class="reader-dialog" closedby="any" aria-labelledby="reader-title">
+  <dialog id="reader-dialog" class="reader-dialog" closedby="closerequest" aria-labelledby="reader-title">
     <h1 class="visually-hidden" id="reader-title">阅读器</h1>
-    <div class="reader-scrim" id="reader-scrim" aria-hidden="true"></div>
-    <button class="reader-close" id="reader-close" type="button" aria-label="合上书本">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-    </button>
+    <button class="reader-scrim" id="reader-scrim" type="button" aria-label="合上书本" autofocus></button>
     <div class="reader" id="reader">
       <div class="reader-page reader-page--right">
         <div class="page-pad" id="right-paper"></div>
@@ -339,6 +336,6 @@
 
   <script src="/script.js?v=20261201" defer></script>
   <script src="/archive-data.js?v=20261201h" defer></script>
-  <script src="/archive.js?v=20261201j" defer></script>
+  <script src="/archive.js?v=20261201k" defer></script>
 </body>
 </html>
