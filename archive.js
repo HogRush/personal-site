@@ -1,0 +1,1954 @@
+/* ============================================================
+   HogRush · 知识藏馆
+   - History API 真路由：/archive、/archive/reading、/archive/book/:id
+   - 原生 dialog + 820ms 可逆开合时间轴
+   - 测量式分页（段落级）+ 单张纸 rotateY 翻页
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var DATA = window.ARCHIVE_DATA;
+  if (!DATA) return;
+
+  var BOOKS = DATA.books.concat(DATA.thoughts);
+  var BY_ID = {};
+  BOOKS.forEach(function (b) { BY_ID[b.id] = b; });
+
+  var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var clamp = function (n, lo, hi) {
+    if (lo === undefined) lo = 0;
+    if (hi === undefined) hi = 1;
+    return Math.max(lo, Math.min(hi, n));
+  };
+  var mix = function (a, b, t) { return a + (b - a) * t; };
+  var smooth = function (t) { t = clamp(t); return t * t * (3 - 2 * t); };
+  var ease = function (a, b, p) { return smooth((p - a) / (b - a)); };
+  var num = function (n) { return String(n).padStart(2, '0'); };
+  var center = function (r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+
+  var els = {
+    overview: $('#view-overview'),
+    shelf: $('#view-shelf'),
+    category: $('#view-category'),
+    halls: $('#archive-halls'),
+    results: $('#archive-results'),
+    resultList: $('#result-list'),
+    resultEmpty: $('#result-empty'),
+    resultsCount: $('#results-count'),
+    search: $('#archive-search-input'),
+    random: $('#archive-random'),
+    shelfKicker: $('#shelf-kicker'),
+    shelfTitle: $('#shelf-title'),
+    shelfDesc: $('#shelf-desc'),
+    shelfFilters: $('#shelf-filters'),
+    shelfCount: $('#shelf-count'),
+    shelves: $('#shelves'),
+    roomNumber: $('#room-number'),
+    catKicker: $('#cat-kicker'),
+    catTitle: $('#cat-title'),
+    catDesc: $('#cat-desc'),
+    resourceList: $('#resource-list'),
+    reader: $('#reader'),
+    readerDialog: $('#reader-dialog'),
+    readerTitle: $('#reader-title'),
+    scrim: $('#reader-scrim'),
+    close: $('#reader-close'),
+    stage: $('#reader'),
+    rightPaper: $('#right-paper'),
+    leftPaper: $('#left-paper'),
+    leaf: $('#reader-leaf'),
+    cover: $('#book-cover'),
+    turnShadow: $('#reader-turn-shadow'),
+    status: $('#reader-status'),
+    resourceDialog: $('#resource-dialog'),
+    resourceClose: $('#resource-close'),
+    resourceKicker: $('#resource-kicker'),
+    resourceTitle: $('#resource-title'),
+    resourceIntro: $('#resource-intro'),
+    resourceNotes: $('#resource-notes')
+  };
+
+  var VIEW_META = {
+    reading: {
+      kicker: '01 / PRIVATE LIBRARY',
+      title: '私人书房',
+      desc: '那些值得反复阅读的书，以及阅读之后留下的想法。',
+      room: '01',
+      unit: '本示例笔记',
+      docTitle: '私人书房 · 知识藏馆 · HogRush'
+    },
+    thought: {
+      kicker: '02 / THINKING SHELF',
+      title: '思考书架',
+      desc: '把零散的思考，装订成一本本不断生长的札记。',
+      room: '02',
+      unit: '个示例专题',
+      docTitle: '思考书架 · 知识藏馆 · HogRush'
+    },
+    ai: {
+      kicker: '02 / WORKFLOW',
+      title: 'AI与工作流',
+      desc: '整理 AI、自动化与工作流方法。',
+      docTitle: 'AI与工作流 · 知识藏馆 · HogRush'
+    },
+    tools: {
+      kicker: '03 / RESOURCE',
+      title: '工作与资源',
+      desc: '沉淀工作方法、工具与可复用资源。',
+      docTitle: '工作与资源 · 知识藏馆 · HogRush'
+    }
+  };
+
+  /* ---------------------------------------------------------
+     状态
+     --------------------------------------------------------- */
+  var view = 'overview';
+  var shelfGroup = 'reading';
+  var filter = '全部';
+  var currentBook = null;
+  var currentFilterGroup = 'reading';
+  var openedViaPush = false;
+  var closeSync = true;
+  var pendingMeasure = false;
+  var pendingFocusId = null;
+  var preparing = false;
+
+  var PHASE = { IDLE: 'idle', OPENING: 'opening', OPEN: 'open', CLOSING: 'closing' };
+
+  var motion = {
+    phase: PHASE.IDLE,
+    generation: 0,
+    p: 0,
+    target: 0,
+    raf: 0,
+    last: 0,
+    geometry: null,
+    entry: null,
+    visual: null,
+    rotor: null,
+    spineFace: null,
+    frontFace: null,
+    spineClone: null,
+    coverShade: null,
+    spineShade: null,
+    startedAt: 0
+  };
+
+  var DURATION = 820;
+  var HOVER_AT = 0.08;
+  var LIFT_AT = 0.19;
+  var COVER_AT = 0.51;
+
+  var timing = { open: null, close: null };
+  window.__archiveTiming = timing;
+
+  /* ---------------------------------------------------------
+     小工具
+     --------------------------------------------------------- */
+  function isMobile() { return window.innerWidth <= 760; }
+
+  function pathFor(route) {
+    if (route.book) return '/archive/book/' + route.book;
+    if (route.view === 'overview') return '/archive';
+    return '/archive/' + route.view;
+  }
+
+  function normalizePath(pathname) {
+    var p = pathname.replace(/\.html$/i, '');
+    if (p.length > 1) p = p.replace(/\/+$/, '');
+    return p;
+  }
+
+  function parseRoute(pathname) {
+    var p = normalizePath(pathname);
+    if (/^\/archive$/i.test(p) || /^\/archive\/index$/i.test(p)) {
+      return { view: 'overview', book: null };
+    }
+    var m = p.match(/^\/archive\/book\/([a-z0-9]+)$/i);
+    if (m) {
+      var id = m[1].toUpperCase();
+      if (BY_ID[id]) return { view: BY_ID[id].group, book: id };
+    }
+    m = p.match(/^\/archive\/(reading|thought|ai|tools)$/i);
+    if (m) {
+      var v = m[1].toLowerCase();
+      return { view: v, book: null };
+    }
+    return { view: 'overview', book: null };
+  }
+
+  function isArchivePath(pathname) {
+    var p = normalizePath(pathname);
+    return /^\/archive(\/|$)/i.test(p);
+  }
+
+  function setDocTitle(text) { document.title = text; }
+
+  function focusPendingSpine() {
+    if (!pendingFocusId) return;
+    var id = pendingFocusId;
+    pendingFocusId = null;
+    var sp = document.querySelector('a[data-book-link="' + id + '"]');
+    if (sp) sp.focus({ preventScroll: true });
+  }
+
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.ready) return Promise.resolve();
+    // 字体通常已就绪；若外部字体迟迟未回，最多等 450ms 先用当前字形测量，
+    // 之后再靠 fonts 的 loadingdone 重新测量，避免点击被网络无限期挂起。
+    return Promise.race([
+      document.fonts.ready,
+      new Promise(function (resolve) { setTimeout(resolve, 450); })
+    ]);
+  }
+
+  /* ---------------------------------------------------------
+     视图
+     --------------------------------------------------------- */
+  function setView(next) {
+    view = next;
+    var isOverview = next === 'overview';
+    var isShelf = next === 'reading' || next === 'thought';
+    var isCategory = next === 'ai' || next === 'tools';
+
+    els.overview.hidden = !isOverview;
+    els.shelf.hidden = !isShelf;
+    els.category.hidden = !isCategory;
+
+    if (isShelf) {
+      shelfGroup = next;
+      renderShelf();
+      setDocTitle(VIEW_META[next].docTitle);
+      requestAnimationFrame(focusPendingSpine);
+    } else if (isCategory) {
+      renderCategory(next);
+      setDocTitle(VIEW_META[next].docTitle);
+    } else {
+      setDocTitle('知识藏馆 · HogRush');
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function setShelfFilter(next) {
+    filter = next;
+    $$('#shelf-filters button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.filter === filter ? 'true' : 'false');
+    });
+    renderShelfBooks();
+  }
+
+  function renderShelf() {
+    var meta = VIEW_META[shelfGroup];
+    els.shelfKicker.textContent = meta.kicker;
+    els.shelfTitle.textContent = meta.title;
+    els.shelfDesc.textContent = meta.desc;
+    els.roomNumber.textContent = meta.room;
+    $$('.shelf-switch a').forEach(function (a) {
+      if (a.dataset.shelf === shelfGroup) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    renderShelfBooks();
+  }
+
+  function renderShelfBooks() {
+    var list = (shelfGroup === 'reading' ? DATA.books : DATA.thoughts).slice();
+    var shown = list.filter(function (b) { return filter === '全部' || b.status === filter; });
+    var unit = VIEW_META[shelfGroup].unit;
+
+    els.shelfCount.textContent = shown.length + ' ' + unit;
+    els.shelves.replaceChildren();
+
+    if (!shown.length) {
+      var empty = document.createElement('p');
+      empty.className = 'shelf-empty';
+      empty.textContent = '该状态下暂时没有馆藏。';
+      els.shelves.append(empty);
+      return;
+    }
+
+    var avail = Math.max(240, els.shelves.clientWidth || 900);
+    var avg = isMobile() ? 46 : 64;
+    var maxPer = isMobile() ? 6 : 12;
+    var capacity = clamp(Math.floor(avail / avg), isMobile() ? 3 : 6, maxPer) || maxPer;
+    var rows = Math.ceil(shown.length / capacity);
+    var per = Math.ceil(shown.length / Math.max(1, rows));
+
+    for (var i = 0; i < shown.length; i += per) {
+      els.shelves.append(buildShelfRow(shown.slice(i, i + per)));
+    }
+  }
+
+  function buildShelfRow(books) {
+    var row = document.createElement('div');
+    row.className = 'shelf-row';
+
+    var booksEl = document.createElement('div');
+    booksEl.className = 'shelf-books';
+
+    books.forEach(function (b) {
+      var a = document.createElement('a');
+      a.className = 'book-spine';
+      a.href = '/archive/book/' + b.id;
+      a.dataset.bookLink = b.id;
+      a.style.setProperty('--cloth', b.cloth);
+      a.style.setProperty('--spine-w', b.w + 'px');
+      a.style.setProperty('--spine-h', b.h + 'px');
+      a.setAttribute('aria-label', '打开《' + b.title + '》，' + b.author + '，' + b.status + '，示例笔记');
+
+      var t = document.createElement('span');
+      t.className = 'spine-title';
+      t.textContent = b.title;
+
+      var au = document.createElement('span');
+      au.className = 'spine-author' + (b.author.length > 7 ? ' is-long' : '');
+      au.textContent = b.author;
+
+      a.append(t, au);
+      booksEl.append(a);
+    });
+
+    var board = document.createElement('div');
+    board.className = 'shelf-board';
+    board.setAttribute('aria-hidden', 'true');
+
+    row.append(booksEl, board);
+    return row;
+  }
+
+  function renderCategory(group) {
+    var meta = VIEW_META[group];
+    els.catKicker.textContent = meta.kicker;
+    els.catTitle.textContent = meta.title;
+    els.catDesc.textContent = meta.desc;
+    els.resourceList.replaceChildren();
+
+    DATA.resources.filter(function (r) { return r.group === group; }).forEach(function (r) {
+      var li = document.createElement('li');
+      li.className = 'resource-row';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'resource-button';
+      btn.dataset.resource = r.id;
+      btn.setAttribute('aria-label', '查看藏品：' + r.title + '，' + r.tag + '，示例馆藏');
+
+      var id = document.createElement('span');
+      id.className = 'resource-id';
+      id.textContent = 'No. ' + r.id;
+
+      var body = document.createElement('span');
+      var name = document.createElement('span');
+      name.className = 'resource-name';
+      name.textContent = r.title;
+      var intro = document.createElement('span');
+      intro.className = 'resource-intro';
+      intro.textContent = r.intro;
+      body.append(name, intro);
+
+      var tag = document.createElement('span');
+      tag.className = 'resource-tag';
+      tag.textContent = r.tag;
+
+      btn.append(id, body, tag);
+      li.append(btn);
+      els.resourceList.append(li);
+    });
+  }
+
+  /* ---------------------------------------------------------
+     搜索
+     --------------------------------------------------------- */
+  function allSearchable() {
+    var items = BOOKS.map(function (b) {
+      return {
+        kind: 'book', book: b, id: b.id, title: b.title, author: b.author,
+        tag: b.tag, status: b.status, intro: b.intro,
+        typeLabel: b.group === 'thought' ? '示例专题' : '示例笔记',
+        meta: b.author + ' · ' + b.status + ' · ' + (b.group === 'thought' ? '个人思考' : '读书笔记')
+      };
+    });
+    DATA.resources.forEach(function (r) {
+      items.push({
+        kind: 'resource', resource: r, id: r.id, title: r.title, author: '',
+        tag: r.tag, status: '', intro: r.intro, typeLabel: '示例馆藏', meta: r.tag + ' · 示例馆藏'
+      });
+    });
+    return items;
+  }
+
+  var SEARCH_INDEX = allSearchable();
+
+  function runSearch() {
+    var q = els.search.value.trim().toLowerCase();
+    if (!q) {
+      els.halls.hidden = false;
+      els.results.hidden = true;
+      return;
+    }
+    els.halls.hidden = true;
+    els.results.hidden = false;
+
+    var matches = SEARCH_INDEX.filter(function (it) {
+      return [it.title, it.author, it.tag, it.intro, it.status].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+
+    els.resultsCount.textContent = matches.length + ' 件结果';
+    els.resultList.replaceChildren();
+
+    matches.forEach(function (it) {
+      var li = document.createElement('li');
+      li.className = 'result-row';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'result-button';
+      if (it.kind === 'book') btn.dataset.resultBook = it.book.id;
+      else btn.dataset.resultResource = it.resource.id;
+      btn.setAttribute('aria-label', '打开' + (it.kind === 'book' ? '笔记' : '藏品') + '：' + it.title);
+
+      var id = document.createElement('span');
+      id.className = 'result-id';
+      id.textContent = 'No. ' + it.id;
+
+      var body = document.createElement('span');
+      var name = document.createElement('span');
+      name.className = 'result-name';
+      name.textContent = it.title;
+      var meta = document.createElement('span');
+      meta.className = 'result-meta';
+      meta.textContent = it.meta;
+      body.append(name, meta);
+
+      var type = document.createElement('span');
+      type.className = 'result-type';
+      type.textContent = it.typeLabel;
+
+      btn.append(id, body, type);
+      li.append(btn);
+      els.resultList.append(li);
+    });
+
+    els.resultEmpty.hidden = matches.length !== 0;
+  }
+
+  /* ---------------------------------------------------------
+     分页：测量式（段落级）
+     --------------------------------------------------------- */
+  var pages = [];
+  var chapterStarts = [];
+  var nav = { cursor: 0, anchor: 0 };
+  var mobileToc = false;
+  var turning = false;
+  var queuedNav = null;
+  var turnState = null;
+
+  function blockEl(block) {
+    if (block.type === 'h3') {
+      var h = document.createElement('h3');
+      h.textContent = block.text;
+      return h;
+    }
+    if (block.type === 'quote') {
+      var q = document.createElement('blockquote');
+      q.textContent = block.text;
+      return q;
+    }
+    if (block.type === 'list') {
+      var ul = document.createElement('ul');
+      (block.items || []).forEach(function (t) {
+        var li = document.createElement('li');
+        li.textContent = t;
+        ul.append(li);
+      });
+      return ul;
+    }
+    var p = document.createElement('p');
+    p.textContent = block.text || '';
+    return p;
+  }
+
+  function blockLength(b) {
+    if (b.type === 'list') return (b.items || []).join('').length;
+    return (b.text || '').length;
+  }
+
+  function pageHeight() {
+    var v = els.reader.style.getPropertyValue('--page-h');
+    return parseFloat(v) || 600;
+  }
+
+  function pageWidth() {
+    var v = els.reader.style.getPropertyValue('--page-w');
+    return parseFloat(v) || 440;
+  }
+
+  function sizeReader() {
+    var vw = document.documentElement.clientWidth;
+    var vh = window.innerHeight;
+    var mobile = vw <= 760;
+    var w, h;
+
+    if (mobile) {
+      w = Math.min(vw - 28, 520);
+      h = Math.min(620, Math.round(vh * 0.70));
+    } else {
+      var ratio = 440 / 560;
+      var margin = vw <= 1100 ? 80 : 140;
+      h = Math.min(760, vh * 0.82, vh - 110, (vw - margin) / (2 * ratio));
+      w = ratio * h;
+    }
+
+    els.reader.style.setProperty('--page-w', Math.round(w) + 'px');
+    els.reader.style.setProperty('--page-h', Math.round(h) + 'px');
+    els.reader.classList.toggle('is-mobile', mobile);
+  }
+
+  function probeChrome(book, chapter, part) {
+    var pad = document.createElement('div');
+    pad.className = 'page-pad';
+
+    var label = document.createElement('div');
+    label.className = 'page-label';
+    label.textContent = 'CHAPTER ' + num(chapter + 1) + ' / 示例笔记';
+    pad.append(label);
+
+    if (isMobile()) {
+      var bar = document.createElement('div');
+      bar.className = 'mobile-bar';
+      bar.style.display = 'flex';
+      bar.style.visibility = 'hidden';
+      var sel = document.createElement('select');
+      sel.style.visibility = 'hidden';
+      var toc = document.createElement('button');
+      toc.type = 'button';
+      toc.className = 'mobile-toc-btn';
+      toc.textContent = '目录';
+      bar.append(sel, toc);
+      pad.append(bar);
+    }
+
+    if (part === 0) {
+      var title = document.createElement('h2');
+      title.className = 'reading-title';
+      title.textContent = book.chapters[chapter].title;
+      pad.append(title);
+    } else {
+      var space = document.createElement('div');
+      space.className = 'continuation-space';
+      pad.append(space);
+    }
+
+    var flow = document.createElement('div');
+    flow.className = 'reading-flow';
+    pad.append(flow);
+
+    var foot = document.createElement('div');
+    foot.className = 'paper-footer';
+    var pn = document.createElement('span');
+    pn.className = 'page-no';
+    pn.textContent = '00';
+    foot.append(pn);
+    pad.append(foot);
+
+    return { pad: pad, flow: flow };
+  }
+
+  function paginate(book) {
+    var probe = document.createElement('div');
+    probe.className = 'pagination-probe';
+    probe.style.setProperty('--page-w', pageWidth() + 'px');
+    probe.style.setProperty('--page-h', pageHeight() + 'px');
+    document.body.append(probe);
+
+    var out = [];
+    var starts = [];
+
+    try {
+      book.chapters.forEach(function (chapter, ci) {
+        starts.push(out.length);
+        var queue = chapter.blocks.slice();
+        var part = 0;
+        var offset = 0;
+
+        while (true) {
+          var chrome = probeChrome(book, ci, part);
+          probe.replaceChildren(chrome.pad);
+          var flow = chrome.flow;
+          var used = [];
+          var scroll = false;
+
+          while (queue.length) {
+            var block = queue[0];
+            var el = blockEl(block);
+            flow.append(el);
+
+            if (flow.scrollHeight <= flow.clientHeight + 1) {
+              queue.shift();
+              used.push(block);
+              continue;
+            }
+
+            el.remove();
+
+            if (used.length === 0) {
+              // 单块就超过一页：保留完整内容，本页允许页内滚动。
+              queue.shift();
+              flow.append(el);
+              used.push(block);
+              scroll = true;
+              break;
+            }
+            break;
+          }
+
+          // 标题不落单：页尾的 h3 推到下一页。
+          while (queue.length && used.length > 1 && used[used.length - 1].type === 'h3') {
+            queue.unshift(used.pop());
+          }
+
+          var length = used.reduce(function (n, b) { return n + blockLength(b); }, 0);
+          out.push({
+            chapter: ci,
+            part: part,
+            total: 0,
+            blocks: used,
+            scroll: scroll,
+            offset: offset,
+            length: length,
+            index: out.length
+          });
+          offset += length;
+          part += 1;
+
+          if (!queue.length) break;
+          if (part > 400) break;
+        }
+
+        var first = starts[ci];
+        var total = out.length - first;
+        for (var i = first; i < out.length; i += 1) out[i].total = total;
+      });
+    } finally {
+      probe.remove();
+    }
+
+    pages = out;
+    chapterStarts = starts;
+  }
+
+  function relocatePage(oldPages, oldIndex) {
+    if (!oldPages.length || !pages.length) return 0;
+    var p = oldPages[clamp(oldIndex, 0, oldPages.length - 1)];
+    if (!p) return 0;
+    var candidates = pages.filter(function (x) { return x.chapter === p.chapter; });
+    var pick = candidates[0] || pages[0];
+    candidates.forEach(function (x) {
+      if (x.offset <= p.offset) pick = x;
+    });
+    return pick.index;
+  }
+
+  function reflow(keepPosition) {
+    if (!currentBook) return;
+    if (turnState) finishTurn();
+    var oldPages = pages;
+    var oldCursor = nav.cursor;
+    var oldAnchor = nav.anchor;
+
+    sizeReader();
+    paginate(currentBook);
+
+    if (keepPosition && oldPages.length) {
+      nav.cursor = relocatePage(oldPages, oldCursor);
+      var anchorChapter = oldPages[oldAnchor] ? oldPages[oldAnchor].chapter : 0;
+      nav.anchor = chapterStarts[anchorChapter] || 0;
+      if (nav.anchor > nav.cursor) nav.anchor = nav.cursor;
+    } else {
+      nav.cursor = clamp(nav.cursor, 0, Math.max(0, pages.length - 1));
+      nav.anchor = clamp(nav.anchor, 0, nav.cursor);
+    }
+
+    renderSpread(nav);
+    if (motion.visual && motion.geometry) {
+      measureMotion();
+      paintMotion(motion.phase === PHASE.OPEN ? 1 : motion.p);
+    }
+  }
+
+  /* ---------------------------------------------------------
+     渲染纸页
+     --------------------------------------------------------- */
+  function pageLabel(chapter) {
+    return 'CHAPTER ' + num(chapter + 1) + ' / 示例笔记';
+  }
+
+  function buildFooter(page, side) {
+    var foot = document.createElement('div');
+    foot.className = 'paper-footer';
+
+    var pn = document.createElement('span');
+    pn.className = 'page-no';
+    pn.textContent = side === 'toc' ? '01' : num((page ? page.index : 0) + 2);
+    foot.append(pn);
+
+    var links = document.createElement('div');
+    links.className = 'paper-links';
+
+    function control(text, aria, action, cls) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.setAttribute('aria-label', aria);
+      if (cls) b.className = cls;
+      b.addEventListener('click', function () { requestNavigation(action); });
+      links.append(b);
+      return b;
+    }
+
+    if (side === 'left' || side === 'toc') {
+      if (nav.cursor > 0) control('← 上一页', '上一页', 'prev');
+      if (side !== 'toc') control('目录', '返回目录', 'directory');
+    } else if (side === 'right') {
+      if (isMobile()) {
+        if (mobileToc) {
+          control('开始阅读 →', '开始阅读', 'start');
+        } else {
+          if (nav.cursor > 0) control('←', '上一页', 'prev');
+          if (nav.cursor < pages.length - 1) control('下一页 →', '下一页', 'next');
+        }
+      } else if (nav.cursor < pages.length - 1) {
+        var p = pages[nav.cursor];
+        var multi = p && p.total > 1 && p.part < p.total - 1;
+        var btn = control(multi ? '多页 →' : '翻页 →', multi ? '翻到本章下一页' : '翻到下一页', 'next');
+        if (multi) {
+          var count = document.createElement('span');
+          count.className = 'page-count';
+          count.textContent = (p.part + 1) + '/' + p.total;
+          btn.append(count);
+        }
+      }
+    }
+
+    foot.append(links);
+    return foot;
+  }
+
+  function mobileBar(chapter) {
+    var bar = document.createElement('div');
+    bar.className = 'mobile-bar';
+
+    var sel = document.createElement('select');
+    sel.setAttribute('aria-label', '选择章节');
+    currentBook.chapters.forEach(function (c, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = num(i + 1) + '　' + c.title;
+      sel.append(o);
+    });
+    sel.value = String(chapter);
+    sel.addEventListener('change', function () { requestChapter(Number(sel.value)); });
+
+    var toc = document.createElement('button');
+    toc.type = 'button';
+    toc.className = 'mobile-toc-btn';
+    toc.textContent = '目录';
+    toc.addEventListener('click', function () { showToc(); });
+
+    bar.append(sel, toc);
+    return bar;
+  }
+
+  function renderToc(pad) {
+    pad.replaceChildren();
+
+    var label = document.createElement('div');
+    label.className = 'page-label';
+    label.textContent = 'PRIVATE COLLECTION / ' + currentBook.id;
+    pad.append(label);
+
+    if (isMobile()) pad.append(mobileBar(pages[nav.cursor] ? pages[nav.cursor].chapter : 0));
+
+    var title = document.createElement('h2');
+    title.className = 'toc-title';
+    title.textContent = currentBook.title;
+    pad.append(title);
+
+    var author = document.createElement('p');
+    author.className = 'toc-author';
+    author.textContent = currentBook.author + ' · ' + currentBook.status + ' · 示例笔记';
+    pad.append(author);
+
+    var intro = document.createElement('p');
+    intro.className = 'toc-intro';
+    intro.textContent = currentBook.intro;
+    pad.append(intro);
+
+    var heading = document.createElement('p');
+    heading.className = 'toc-heading';
+    heading.textContent = '目录 / CONTENTS';
+    pad.append(heading);
+
+    var list = document.createElement('div');
+    list.className = 'toc-list';
+    var active = pages[nav.cursor] ? pages[nav.cursor].chapter : 0;
+
+    currentBook.chapters.forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'toc-item';
+      if (i === active) b.setAttribute('aria-current', 'true');
+      b.setAttribute('aria-label', '跳到第 ' + num(i + 1) + ' 章 ' + c.title);
+
+      var name = document.createElement('span');
+      name.className = 'toc-name';
+      name.textContent = num(i + 1) + '　' + c.title;
+
+      var meta = document.createElement('span');
+      meta.className = 'toc-meta';
+      var total = pages[chapterStarts[i]] ? pages[chapterStarts[i]].total : 1;
+      if (total > 1) {
+        var pc = document.createElement('span');
+        pc.className = 'toc-pages';
+        pc.textContent = total + ' 页';
+        meta.append(pc);
+      }
+      var arrow = document.createElement('span');
+      arrow.className = 'toc-arrow';
+      arrow.textContent = '↗';
+      meta.append(arrow);
+
+      b.append(name, meta);
+      b.addEventListener('click', function () { requestChapter(i); });
+      list.append(b);
+    });
+
+    pad.append(list);
+    pad.append(buildFooter(null, 'toc'));
+  }
+
+  function renderBody(pad, page, side) {
+    pad.replaceChildren();
+
+    var label = document.createElement('div');
+    label.className = 'page-label';
+    label.textContent = pageLabel(page.chapter);
+    pad.append(label);
+
+    if (isMobile()) pad.append(mobileBar(page.chapter));
+
+    if (page.part === 0) {
+      var h = document.createElement('h2');
+      h.className = 'reading-title';
+      h.textContent = currentBook.chapters[page.chapter].title;
+      pad.append(h);
+    } else {
+      var space = document.createElement('div');
+      space.className = 'continuation-space';
+      space.setAttribute('aria-hidden', 'true');
+      pad.append(space);
+    }
+
+    var flow = document.createElement('div');
+    flow.className = 'reading-flow' + (page.scroll ? ' is-oversize' : '');
+    page.blocks.forEach(function (b) { flow.append(blockEl(b)); });
+
+    if (page.scroll) {
+      flow.tabIndex = 0;
+      flow.setAttribute('aria-label', '本页内容较长，可在页内滚动阅读');
+    }
+
+    pad.append(flow);
+    pad.append(buildFooter(page, side));
+  }
+
+  function renderSpread(state) {
+    nav = { cursor: state.cursor, anchor: state.anchor };
+    var page = pages[nav.cursor];
+
+    if (isMobile()) {
+      mobileToc = !!state.mobileToc;
+      if (mobileToc) renderToc(els.rightPaper);
+      else if (page) renderBody(els.rightPaper, page, 'right');
+      els.leftPaper.replaceChildren();
+    } else {
+      mobileToc = false;
+      if (nav.cursor === nav.anchor) renderToc(els.leftPaper);
+      else if (pages[nav.cursor - 1]) renderBody(els.leftPaper, pages[nav.cursor - 1], 'left');
+      if (page) renderBody(els.rightPaper, page, 'right');
+    }
+
+    var chapter = page ? page.chapter : 0;
+    els.status.textContent = currentBook.title + '，第 ' + (mobileToc ? 1 : nav.cursor + 1) + ' 页，共 ' +
+      (mobileToc ? pages.length + 1 : pages.length) + ' 页。';
+    els.readerTitle.textContent = '《' + currentBook.title + '》示例笔记';
+
+    var sel = els.rightPaper.querySelector('.mobile-bar select');
+    if (sel) sel.value = String(chapter);
+  }
+
+  function showToc() {
+    if (!currentBook || motion.phase !== PHASE.OPEN) return;
+    if (isMobile()) {
+      mobileToc = true;
+      renderSpread({ cursor: nav.cursor, anchor: nav.anchor, mobileToc: true });
+      els.status.textContent = currentBook.title + '，目录。';
+      return;
+    }
+    nav.cursor = 0;
+    nav.anchor = 0;
+    renderSpread({ cursor: 0, anchor: 0 });
+  }
+
+  /* ---------------------------------------------------------
+     翻页
+     --------------------------------------------------------- */
+  function snapshotPage(pad) {
+    var copy = pad.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
+    copy.querySelectorAll('button,select,a,input').forEach(function (el) { el.tabIndex = -1; });
+    copy.inert = true;
+    var flow = pad.querySelector('.reading-flow');
+    return { copy: copy, scroll: flow ? flow.scrollTop : 0 };
+  }
+
+  function mountSnapshot(face, snap) {
+    face.replaceChildren(snap.copy);
+    var flow = snap.copy.querySelector('.reading-flow');
+    if (flow) flow.scrollTop = snap.scroll;
+  }
+
+  function requestNavigation(action) {
+    if (!currentBook || motion.phase !== PHASE.OPEN) return;
+
+    if (action === 'directory') {
+      if (turnState) { queuedNav = action; return; }
+      if (nav.cursor === 0 && nav.anchor === 0) return;
+      nav.cursor = 0;
+      nav.anchor = 0;
+      renderSpread(nav);
+      return;
+    }
+
+    if (action === 'start') {
+      mobileToc = false;
+      renderSpread({ cursor: 0, anchor: 0 });
+      return;
+    }
+
+    if (turnState) { queuedNav = action; return; }
+    if (isMobile() && mobileToc) {
+      mobileToc = false;
+      renderSpread({ cursor: nav.cursor, anchor: nav.anchor });
+      return;
+    }
+
+    var target = { cursor: nav.cursor, anchor: nav.anchor };
+    if (action === 'next') {
+      if (target.cursor >= pages.length - 1) return;
+      target.cursor += 1;
+    } else if (action === 'prev') {
+      if (target.cursor <= 0) return;
+      target.cursor -= 1;
+      if (target.anchor > target.cursor) target.anchor = target.cursor;
+    } else {
+      return;
+    }
+
+    if (target.cursor === nav.cursor && target.anchor === nav.anchor) return;
+
+    if (REDUCE.matches) {
+      renderSpread(target);
+      return;
+    }
+    animateTurn(target);
+  }
+
+  function requestChapter(i) {
+    if (!currentBook || motion.phase !== PHASE.OPEN) return;
+    i = clamp(i, 0, currentBook.chapters.length - 1);
+    if (turnState) { queuedNav = { chapter: i }; return; }
+
+    if (isMobile()) {
+      mobileToc = false;
+      renderSpread({ cursor: chapterStarts[i], anchor: chapterStarts[i] });
+      return;
+    }
+
+    var target = { cursor: chapterStarts[i], anchor: chapterStarts[i] };
+    if (target.cursor === nav.cursor && target.anchor === nav.anchor) return;
+    if (REDUCE.matches) { renderSpread(target); return; }
+    animateTurn(target);
+  }
+
+  function animateTurn(target) {
+    var forward = target.cursor > nav.cursor || (target.cursor === nav.cursor && target.anchor < nav.anchor);
+    var distance = Math.abs(target.cursor - nav.cursor);
+    var mobile = isMobile();
+    var duration = distance > 1 ? (mobile ? 420 : 600) : (mobile ? 360 : 520);
+
+    var oldRight = snapshotPage(els.rightPaper);
+    var oldLeft = snapshotPage(els.leftPaper);
+    var oldCursor = nav.cursor;
+    var oldNav = { cursor: nav.cursor, anchor: nav.anchor };
+
+    nav = { cursor: target.cursor, anchor: target.anchor };
+    renderSpread(nav);
+
+    var newRight = snapshotPage(els.rightPaper);
+    var newLeft = snapshotPage(els.leftPaper);
+
+    // 被翻动的那一侧保持旧内容，纸张盖在上面。
+    if (forward && !mobile && oldCursor - 1 >= 0) {
+      renderBody(els.leftPaper, pages[oldCursor - 1], 'left');
+    } else if (!forward && !mobile) {
+      renderBody(els.rightPaper, pages[oldCursor], 'right');
+    }
+
+    var sheet = document.createElement('div');
+    sheet.className = 'turn-sheet';
+    sheet.setAttribute('aria-hidden', 'true');
+
+    var front = document.createElement('div');
+    front.className = 'turn-face turn-front';
+    var back = document.createElement('div');
+    back.className = 'turn-face turn-back';
+
+    if (mobile) {
+      mountSnapshot(front, forward ? oldRight : newRight);
+      mountSnapshot(back, forward ? newRight : oldRight);
+    } else if (forward) {
+      mountSnapshot(front, oldRight);
+      mountSnapshot(back, newLeft);
+    } else {
+      mountSnapshot(front, newRight);
+      mountSnapshot(back, oldLeft);
+    }
+
+    sheet.append(front, back);
+
+    var depth = 0;
+    if (distance > 1) {
+      sheet.classList.add('paper-packet');
+      var s = clamp(pageHeight() / 530, 0.85, 1.45);
+      depth = Math.min(17, (2 + 2.15 * Math.sqrt(distance)) * s);
+      if (mobile) depth *= 0.78;
+      sheet.style.setProperty('--packet-depth', depth + 'px');
+      sheet.style.setProperty('--packet-edge-opacity', '0');
+      var fore = document.createElement('div');
+      fore.className = 'packet-edge packet-fore-edge';
+      var top = document.createElement('div');
+      top.className = 'packet-edge packet-top';
+      var bottom = document.createElement('div');
+      bottom.className = 'packet-edge packet-bottom';
+      sheet.append(fore, top, bottom);
+    }
+
+    var cast = document.createElement('div');
+    cast.className = 'turn-cast-shadow';
+    cast.setAttribute('aria-hidden', 'true');
+
+    els.reader.append(cast, sheet);
+    turning = true;
+    turnState = { sheet: sheet, cast: cast, forward: forward, mobile: mobile, duration: duration, depth: depth, final: target, raf: 0 };
+
+    var start = performance.now();
+
+    function paint(t) {
+      var angle = forward ? -180 * t : -180 * (1 - t);
+      sheet.style.transform = 'rotateY(' + angle + 'deg)';
+      var shadow = Math.sin(Math.PI * t);
+      cast.style.opacity = String(shadow * 0.85);
+      if (depth) {
+        var settle = Math.min(1, Math.sin(Math.PI * t) * 2.8);
+        sheet.style.setProperty('--packet-depth', (depth * settle) + 'px');
+        sheet.style.setProperty('--packet-edge-opacity', String(Math.min(1, settle * 1.4)));
+      }
+      if (mobile) sheet.style.visibility = (forward ? t > 0.92 : t < 0.08) ? 'hidden' : 'visible';
+    }
+
+    paint(0);
+
+    function frame(now) {
+      var p = Math.min(1, (now - start) / duration);
+      paint(smooth(p));
+      if (p === 1) finishTurn(true);
+      else turnState.raf = requestAnimationFrame(frame);
+    }
+    turnState.raf = requestAnimationFrame(frame);
+  }
+
+  function finishTurn(allowQueue) {
+    if (!turnState) return;
+    cancelAnimationFrame(turnState.raf);
+    turnState.sheet.remove();
+    turnState.cast.remove();
+    turnState = null;
+    turning = false;
+    if (currentBook) renderSpread(nav);
+    if (allowQueue && queuedNav !== null) {
+      var q = queuedNav;
+      queuedNav = null;
+      if (typeof q === 'object') requestChapter(q.chapter);
+      else requestNavigation(q);
+    } else {
+      queuedNav = null;
+    }
+  }
+
+  /* ---------------------------------------------------------
+     820ms 开合时间轴
+     --------------------------------------------------------- */
+  function actualPose(el) {
+    var rect = el.getBoundingClientRect();
+    var m = getComputedStyle(el).transform;
+    var angle = 0;
+    if (m && m !== 'none') {
+      var mat = new DOMMatrixReadOnly(m);
+      angle = Math.atan2(mat.b, mat.a) * 180 / Math.PI;
+    }
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, w: el.offsetWidth, h: el.offsetHeight, angle: angle };
+  }
+
+  function buildCover(book) {
+    els.cover.style.setProperty('--cover-cloth', book.cloth);
+    els.cover.replaceChildren();
+
+    var kicker = document.createElement('div');
+    kicker.className = 'cover-kicker';
+    kicker.textContent = 'HOGRUSH ARCHIVE / ' + book.id;
+
+    var middle = document.createElement('div');
+    middle.className = 'cover-middle';
+
+    var title = document.createElement('h2');
+    title.className = 'cover-title';
+    title.textContent = book.title;
+
+    var author = document.createElement('p');
+    author.className = 'cover-author';
+    author.textContent = book.author;
+
+    var rule = document.createElement('div');
+    rule.className = 'cover-rule';
+
+    middle.append(title, author, rule);
+
+    var foot = document.createElement('div');
+    foot.className = 'cover-foot';
+    var a = document.createElement('span');
+    a.textContent = book.status;
+    var b = document.createElement('span');
+    b.textContent = '示例笔记';
+    foot.append(a, b);
+
+    els.cover.append(kicker, middle, foot);
+  }
+
+  function createTravel() {
+    var root = document.createElement('div');
+    root.className = 'travel-book';
+    root.setAttribute('aria-hidden', 'true');
+
+    var rotor = document.createElement('div');
+    rotor.className = 'travel-rotor';
+
+    var front = document.createElement('div');
+    front.className = 'travel-face travel-front';
+
+    var cover = els.cover.cloneNode(true);
+    cover.removeAttribute('id');
+    cover.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    front.append(cover);
+
+    var spineFace = document.createElement('div');
+    spineFace.className = 'travel-face travel-spine-face';
+
+    var spine = sourceSpine.cloneNode(true);
+    spine.classList.remove('is-departed', 'is-held');
+    spine.removeAttribute('data-book-link');
+    spine.removeAttribute('href');
+    spine.removeAttribute('aria-label');
+    spine.setAttribute('aria-hidden', 'true');
+    spine.tabIndex = -1;
+    spineFace.append(spine);
+
+    rotor.append(front, spineFace);
+    root.append(rotor);
+
+    var coverShade = document.createElement('div');
+    coverShade.className = 'travel-shade';
+    front.append(coverShade);
+
+    var spineShade = document.createElement('div');
+    spineShade.className = 'travel-shade';
+    spineFace.append(spineShade);
+
+    els.reader.parentNode.append(root);
+
+    motion.visual = root;
+    motion.rotor = rotor;
+    motion.frontFace = front;
+    motion.spineFace = spineFace;
+    motion.spineClone = spine;
+    motion.coverShade = coverShade;
+    motion.spineShade = spineShade;
+  }
+
+  var sourceSpine = null;
+
+  function measureMotion(rest, initial) {
+    if (!sourceSpine || !motion.visual) return;
+
+    var home = rest || center(sourceSpine.getBoundingClientRect());
+    var savedShift = els.reader.style.getPropertyValue('--reader-shift');
+    els.reader.style.setProperty('--reader-shift', '0px');
+    var spread = els.reader.getBoundingClientRect();
+    var right = els.rightPaper.getBoundingClientRect();
+    els.reader.style.setProperty('--reader-shift', savedShift || '0px');
+
+    var mobile = isMobile();
+    var W = right.width;
+    var H = right.height;
+    var scale = clamp(home.h / H, 0.05, 1);
+    var D = home.w / scale;
+    var shift = mobile ? 0 : (spread.left + spread.width / 2) - (right.left + right.width / 2);
+    var target = { x: right.left + right.width / 2 + shift, y: right.top + right.height / 2, w: W, h: H };
+
+    motion.geometry = { home: home, target: target, W: W, H: H, D: D, scale: scale, shift: shift, mobile: mobile };
+
+    if (initial) {
+      motion.entry = {
+        dx: initial.x - home.x,
+        dy: initial.y - home.y,
+        angle: initial.angle || 0
+      };
+    } else {
+      motion.entry = { dx: 0, dy: 0, angle: 0 };
+    }
+
+    motion.visual.style.width = W + 'px';
+    motion.visual.style.height = H + 'px';
+
+    motion.frontFace.style.transform = 'translateZ(' + (D / 2) + 'px)';
+    motion.spineFace.style.width = D + 'px';
+    motion.spineFace.style.height = H + 'px';
+    motion.spineFace.style.marginLeft = (-D / 2) + 'px';
+    motion.spineFace.style.transform = 'rotateY(-90deg) translateZ(' + (W / 2) + 'px)';
+
+    motion.spineClone.style.width = home.w + 'px';
+    motion.spineClone.style.height = home.h + 'px';
+    motion.spineClone.style.marginLeft = (-home.w / 2) + 'px';
+    motion.spineClone.style.marginTop = (-home.h / 2) + 'px';
+    motion.spineClone.style.transform = 'scale(' + (1 / scale) + ')';
+  }
+
+  function travelPose(p) {
+    var g = motion.geometry;
+    var h = g.home;
+    var c = g.target;
+    var ent = motion.entry || { dx: 0, dy: 0, angle: 0 };
+
+    var hover = { x: h.x + ent.dx, y: h.y + ent.dy, angle: ent.angle, scale: g.scale, yaw: 90 };
+    var seated = { x: h.x, y: h.y, angle: 0, scale: g.scale, yaw: 90 };
+    var lift = Math.min(36, Math.max(23, h.h * 0.16));
+    var pulled = {
+      x: h.x + Math.min(10, h.w * 0.12),
+      y: h.y - lift,
+      angle: -3.8,
+      scale: g.scale * 1.075,
+      yaw: 82
+    };
+
+    if (p <= HOVER_AT) {
+      var t0 = ease(0, HOVER_AT, p);
+      return {
+        x: mix(seated.x, hover.x, t0),
+        y: mix(seated.y, hover.y, t0),
+        angle: mix(0, hover.angle, t0),
+        scale: mix(seated.scale, hover.scale, t0),
+        yaw: 90
+      };
+    }
+
+    if (p <= LIFT_AT) {
+      var t1 = ease(HOVER_AT, LIFT_AT, p);
+      return {
+        x: mix(hover.x, pulled.x, t1),
+        y: mix(hover.y, pulled.y, t1),
+        angle: mix(hover.angle, pulled.angle, t1),
+        scale: mix(hover.scale, pulled.scale, t1),
+        yaw: mix(90, pulled.yaw, t1)
+      };
+    }
+
+    var t = ease(LIFT_AT, COVER_AT, p);
+    var arc = Math.sin(Math.PI * t) * Math.min(28, Math.abs(c.y - pulled.y) * 0.13 + 13);
+    return {
+      x: mix(pulled.x, c.x, t),
+      y: mix(pulled.y, c.y, t) - arc,
+      angle: mix(pulled.angle, 0, t) + Math.sin(Math.PI * t) * 2.2,
+      scale: mix(pulled.scale, 1, t),
+      yaw: mix(pulled.yaw, 0, t)
+    };
+  }
+
+  function paintMotion(p) {
+    var g = motion.geometry;
+    if (!g) return;
+
+    motion.p = clamp(p);
+    p = motion.p;
+
+    var t = ease(COVER_AT, 1, p);
+    var dim = ease(HOVER_AT + 0.015, COVER_AT - 0.025, p);
+
+    els.scrim.style.opacity = String(dim);
+    els.close.style.opacity = String(ease(0.04, 0.35, p));
+    els.reader.inert = p < 0.9999;
+
+    els.reader.style.setProperty('--reader-shift', (g.shift * (1 - t)) + 'px');
+    var ready = p >= COVER_AT;
+    els.reader.classList.toggle('is-ready', ready);
+
+    els.leaf.style.transform = 'rotateY(' + (-180 * t) + 'deg)';
+    if (g.mobile) {
+      els.leaf.style.opacity = String(1 - ease(0.35, 0.86, t));
+    } else {
+      els.leaf.style.removeProperty('opacity');
+    }
+
+    els.turnShadow.style.opacity = String(Math.sin(Math.PI * t) * 0.7);
+
+    if (!ready) {
+      var q = travelPose(p);
+      var v = motion.visual;
+      v.style.visibility = 'visible';
+      v.style.transform = 'translate3d(' + (q.x - g.W / 2) + 'px,' + (q.y - g.H / 2) + 'px,0) rotateZ(' + q.angle + 'deg) scale(' + q.scale + ')';
+      motion.rotor.style.transform = 'rotateY(' + q.yaw + 'deg)';
+      if (motion.coverShade) motion.coverShade.style.opacity = String(Math.sin(q.yaw * Math.PI / 180) * 0.16);
+      if (motion.spineShade) motion.spineShade.style.opacity = String(Math.cos(q.yaw * Math.PI / 180) * 0.14);
+    } else if (motion.visual) {
+      motion.visual.style.visibility = 'hidden';
+    }
+  }
+
+  function runMotion(target) {
+    var gen = motion.generation;
+    motion.target = target;
+    motion.phase = target === 1 ? PHASE.OPENING : PHASE.CLOSING;
+    motion.last = performance.now();
+
+    if (REDUCE.matches) {
+      paintMotion(target);
+      if (target === 1) finishOpen();
+      else finishReturn();
+      return;
+    }
+
+    function frame(now) {
+      if (gen !== motion.generation) return;
+      var dt = Math.min(64, Math.max(0, now - motion.last));
+      motion.last = now;
+      var step = dt / DURATION;
+      var p = target > motion.p ? Math.min(target, motion.p + step) : Math.max(target, motion.p - step);
+      paintMotion(p);
+
+      if (Math.abs(p - target) < 0.000001) {
+        motion.raf = 0;
+        if (target === 1) finishOpen();
+        else finishReturn();
+      } else {
+        motion.raf = requestAnimationFrame(frame);
+      }
+    }
+    motion.raf = requestAnimationFrame(frame);
+  }
+
+  function finishOpen() {
+    motion.phase = PHASE.OPEN;
+    els.reader.inert = false;
+    els.close.style.opacity = '1';
+    els.close.focus({ preventScroll: true });
+    timing.open = Math.round(performance.now() - motion.startedAt);
+
+    // 交接完成后移除飞行层，DOM 里只保留稳定的双页阅读器。
+    if (motion.visual) {
+      motion.visual.remove();
+      motion.visual = null;
+      motion.rotor = null;
+      motion.frontFace = null;
+      motion.spineFace = null;
+      motion.spineClone = null;
+      motion.coverShade = null;
+      motion.spineShade = null;
+    }
+
+    if (pendingMeasure) {
+      pendingMeasure = false;
+      reflow(true);
+    }
+  }
+
+  function finishReturn() {
+    if (motion.visual) {
+      motion.visual.remove();
+      motion.visual = null;
+    }
+    motion.rotor = null;
+    motion.frontFace = null;
+    motion.spineFace = null;
+    motion.spineClone = null;
+    motion.coverShade = null;
+    motion.spineShade = null;
+    motion.geometry = null;
+    motion.entry = null;
+    motion.p = 0;
+    motion.phase = PHASE.IDLE;
+    motion.raf = 0;
+
+    els.reader.classList.remove('is-ready');
+    els.reader.style.setProperty('--reader-shift', '0px');
+    els.leaf.style.transform = 'rotateY(0deg)';
+    els.leaf.style.removeProperty('opacity');
+    els.scrim.style.opacity = '0';
+    els.close.style.opacity = '0';
+    els.turnShadow.style.opacity = '0';
+    els.reader.inert = false;
+
+    if (sourceSpine) {
+      sourceSpine.classList.remove('is-departed', 'is-held');
+    }
+
+    document.documentElement.classList.remove('is-reader-active');
+    els.status.textContent = '';
+    els.readerTitle.textContent = '阅读器';
+
+    if (els.readerDialog.open) {
+      suppressClose = true;
+      els.readerDialog.close();
+    }
+
+    timing.close = Math.round(performance.now() - motion.startedAt);
+
+    var spine = sourceSpine;
+    var wasPushed = openedViaPush;
+    var sync = closeSync;
+    var group = shelfGroup;
+    pendingFocusId = currentBook ? currentBook.id : (spine && spine.dataset ? spine.dataset.bookLink : null);
+
+    currentBook = null;
+    sourceSpine = null;
+    openedViaPush = false;
+    closeSync = true;
+
+    if (spine) spine.classList.remove('is-held');
+
+    if (sync) {
+      if (wasPushed) history.back();
+      else {
+        history.replaceState({ archive: true }, '', '/archive/' + group);
+        requestAnimationFrame(focusPendingSpine);
+      }
+    } else {
+      requestAnimationFrame(focusPendingSpine);
+    }
+  }
+
+  var suppressClose = false;
+
+  /* ---------------------------------------------------------
+     开合入口
+     --------------------------------------------------------- */
+  async function openReader(book, trigger, animate) {
+    if (motion.phase !== PHASE.IDLE || preparing) return;
+    preparing = true;
+
+    await fontsReady();
+
+    var initial = null;
+    if (trigger) initial = actualPose(trigger);
+
+    sourceSpine = trigger || null;
+    currentBook = book;
+
+    if (trigger) {
+      trigger.classList.add('is-held');
+      trigger.classList.add('is-departed');
+    }
+
+    var rest = trigger ? center(trigger.getBoundingClientRect()) : null;
+
+    buildCover(book);
+    sizeReader();
+    paginate(book);
+    nav = { cursor: 0, anchor: 0 };
+    mobileToc = isMobile();
+
+    if (!els.readerDialog.open) els.readerDialog.showModal();
+    document.documentElement.classList.add('is-reader-active');
+
+    renderSpread({ cursor: 0, anchor: 0, mobileToc: mobileToc });
+
+    motion.generation += 1;
+    motion.startedAt = performance.now();
+    preparing = false;
+
+    if (animate && trigger && !REDUCE.matches) {
+      createTravel();
+      measureMotion(rest, initial);
+      var hovered = Math.abs(motion.entry.dx) > 0.4 || Math.abs(motion.entry.dy) > 0.4 || Math.abs(motion.entry.angle) > 0.1;
+      paintMotion(hovered ? HOVER_AT : 0);
+      els.close.focus({ preventScroll: true });
+      runMotion(1);
+    } else {
+      paintStaticOpen();
+      motion.phase = PHASE.OPEN;
+      els.reader.inert = false;
+      els.close.style.opacity = '1';
+      els.reader.classList.add('is-ready');
+      els.close.focus({ preventScroll: true });
+      timing.open = 0;
+      if (trigger) trigger.classList.remove('is-departed');
+    }
+  }
+
+  function paintStaticOpen() {
+    els.scrim.style.opacity = '1';
+    els.close.style.opacity = '1';
+    els.reader.style.setProperty('--reader-shift', '0px');
+    els.reader.classList.add('is-ready');
+    els.leaf.style.transform = 'rotateY(-180deg)';
+    if (isMobile()) els.leaf.style.opacity = '0';
+    else els.leaf.style.removeProperty('opacity');
+    els.turnShadow.style.opacity = '0';
+  }
+
+  function requestClose(opts) {
+    if (!currentBook || preparing) return;
+    if (motion.phase === PHASE.CLOSING) return;
+    if (motion.phase === PHASE.IDLE) return;
+
+    opts = opts || {};
+    closeSync = opts.historySync !== false;
+    if (turnState) finishTurn(false);
+
+    motion.generation += 1;
+    motion.startedAt = performance.now();
+
+    if (motion.phase === PHASE.OPEN) {
+      if (!motion.visual && sourceSpine) createTravel();
+      measureMotion();
+    }
+
+    runMotion(0);
+  }
+
+  function closeInstant() {
+    if (!currentBook && !els.readerDialog.open) return;
+    cancelAnimationFrame(motion.raf);
+    motion.generation += 1;
+    if (motion.visual) { motion.visual.remove(); motion.visual = null; }
+    document.querySelectorAll('.travel-book').forEach(function (n) { n.remove(); });
+    document.querySelectorAll('.turn-sheet, .turn-cast-shadow').forEach(function (n) { n.remove(); });
+    motion.geometry = null;
+    preparing = false;
+    motion.phase = PHASE.IDLE;
+    if (turnState) finishTurn(false);
+    if (sourceSpine) sourceSpine.classList.remove('is-departed', 'is-held');
+    els.reader.classList.remove('is-ready');
+    els.scrim.style.opacity = '0';
+    els.close.style.opacity = '0';
+    els.leaf.style.transform = 'rotateY(0deg)';
+    els.reader.inert = false;
+    document.documentElement.classList.remove('is-reader-active');
+    if (els.readerDialog.open) {
+      suppressClose = true;
+      els.readerDialog.close();
+    }
+    pendingFocusId = currentBook ? currentBook.id : null;
+    currentBook = null;
+    sourceSpine = null;
+    openedViaPush = false;
+    closeSync = true;
+    requestAnimationFrame(focusPendingSpine);
+  }
+
+  /* ---------------------------------------------------------
+     路由
+     --------------------------------------------------------- */
+  function applyRoute(route, opts) {
+    opts = opts || {};
+    if (route.book) {
+      if (motion.phase !== PHASE.IDLE || preparing) return;
+      var book = BY_ID[route.book];
+      if (!book) return;
+      filter = '全部';
+      setView(book.group);
+      var spine = $('a[data-book-link="' + book.id + '"]');
+      openedViaPush = false;
+      openReader(book, spine, false);
+      return;
+    }
+
+    if (currentBook) {
+      var sameShelf = (route.view === 'reading' || route.view === 'thought') && route.view === shelfGroup;
+      if (sameShelf && motion.phase === PHASE.OPEN) requestClose({ historySync: false });
+      else closeInstant();
+      if (motion.phase !== PHASE.IDLE) {
+        // 反向合书时先让书架停在原位，动画结束再切视图
+        return;
+      }
+    }
+
+    setView(route.view);
+  }
+
+  function navigateTo(path, opts) {
+    opts = opts || {};
+    var route = parseRoute(path);
+    if (route.book) {
+      if (motion.phase !== PHASE.IDLE || preparing) return;
+      filter = '全部';
+      setView(route.view);
+      if (opts.replace) history.replaceState({ archive: true }, '', pathFor(route));
+      else history.pushState({ archive: true }, '', pathFor(route));
+      openedViaPush = !opts.replace;
+      var spine = $('a[data-book-link="' + route.book + '"]');
+      openReader(BY_ID[route.book], spine, false);
+      return;
+    }
+
+    if (currentBook) {
+      if (opts.replace) history.replaceState({ archive: true }, '', pathFor(route));
+      else history.pushState({ archive: true }, '', pathFor(route));
+      if (route.view === shelfGroup && motion.phase === PHASE.OPEN) requestClose({ historySync: false });
+      else closeInstant();
+      return;
+    }
+
+    if (opts.replace) history.replaceState({ archive: true }, '', pathFor(route));
+    else history.pushState({ archive: true }, '', pathFor(route));
+    setView(route.view);
+  }
+
+  function openBookFromSpine(link) {
+    if (motion.phase !== PHASE.IDLE || preparing) return;
+    var id = link.dataset.bookLink;
+    var book = BY_ID[id];
+    if (!book) return;
+    history.pushState({ archive: true, book: id }, '', '/archive/book/' + id);
+    openedViaPush = true;
+    openReader(book, link, true);
+  }
+
+  function openBookById(id, opts) {
+    if (motion.phase !== PHASE.IDLE || preparing) return;
+    var book = BY_ID[id];
+    if (!book) return;
+    opts = opts || {};
+    filter = '全部';
+    setView(book.group);
+    if (opts.push !== false) {
+      history.pushState({ archive: true, book: id }, '', '/archive/book/' + id);
+      openedViaPush = true;
+    } else {
+      openedViaPush = false;
+    }
+    var spine = $('a[data-book-link="' + id + '"]');
+    openReader(book, spine, opts.animate !== false);
+  }
+
+  function randomBook() {
+    if (motion.phase !== PHASE.IDLE || preparing) return;
+    var pool = BOOKS.slice();
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    if (view === pick.group && $('a[data-book-link="' + pick.id + '"]')) {
+      openBookFromSpine($('a[data-book-link="' + pick.id + '"]'));
+      return;
+    }
+    openBookById(pick.id, { animate: true, push: true });
+  }
+
+  /* ---------------------------------------------------------
+     资源详情
+     --------------------------------------------------------- */
+  function openResource(id) {
+    var r = DATA.resources.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    els.resourceKicker.textContent = 'COLLECTION / ' + r.id + ' · ' + r.tag;
+    els.resourceTitle.textContent = r.title;
+    els.resourceIntro.textContent = r.intro;
+    els.resourceNotes.replaceChildren();
+    (r.notes || []).forEach(function (t) {
+      var li = document.createElement('li');
+      li.textContent = t;
+      els.resourceNotes.append(li);
+    });
+    if (!els.resourceDialog.open) els.resourceDialog.showModal();
+    els.resourceClose.focus({ preventScroll: true });
+  }
+
+  /* ---------------------------------------------------------
+     事件
+     --------------------------------------------------------- */
+  document.addEventListener('click', function (e) {
+    var spine = e.target.closest('a[data-book-link]');
+    if (spine) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      openBookFromSpine(spine);
+      return;
+    }
+
+    var rb = e.target.closest('[data-result-book]');
+    if (rb) {
+      e.preventDefault();
+      openBookById(rb.dataset.resultBook, { animate: true, push: true });
+      return;
+    }
+
+    var rr = e.target.closest('[data-result-resource]');
+    if (rr) {
+      e.preventDefault();
+      openResource(rr.dataset.resultResource);
+      return;
+    }
+
+    var res = e.target.closest('[data-resource]');
+    if (res) {
+      e.preventDefault();
+      openResource(res.dataset.resource);
+      return;
+    }
+
+    var a = e.target.closest('a[href]');
+    if (!a) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (a.target && a.target !== '_self') return;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (err) { return; }
+    if (url.origin !== location.origin) return;
+    if (!isArchivePath(url.pathname)) return;
+    if (url.hash) return;
+    e.preventDefault();
+    navigateTo(url.pathname + url.search);
+  });
+
+  els.search.addEventListener('input', runSearch);
+
+  els.search.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && els.search.value) {
+      els.search.value = '';
+      runSearch();
+      e.stopPropagation();
+    }
+  });
+
+  els.random.addEventListener('click', randomBook);
+
+  els.shelfFilters.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-filter]');
+    if (!b) return;
+    setShelfFilter(b.dataset.filter);
+  });
+
+  els.close.addEventListener('click', function () { requestClose({ historySync: true }); });
+
+  els.readerDialog.addEventListener('cancel', function (e) {
+    e.preventDefault();
+    requestClose({ historySync: true });
+  });
+
+  els.readerDialog.addEventListener('click', function (e) {
+    if (e.target !== els.reader) return;
+    var r = els.reader.getBoundingClientRect();
+    var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (inside) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    requestClose({ historySync: true });
+  }, true);
+
+  els.readerDialog.addEventListener('close', function () {
+    if (suppressClose) { suppressClose = false; return; }
+    // 浏览器自行关闭（例如不支持 closedby 的环境）时的兜底清理。
+    closeInstant();
+    if (history.state && history.state.book) {
+      history.replaceState({ archive: true }, '', '/archive/' + shelfGroup);
+    }
+  });
+
+  els.readerDialog.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (motion.phase !== PHASE.OPEN) return;
+      e.preventDefault();
+      requestNavigation(e.key === 'ArrowRight' ? 'next' : 'prev');
+    }
+  });
+
+  els.resourceClose.addEventListener('click', function () { els.resourceDialog.close(); });
+  els.resourceDialog.addEventListener('click', function (e) {
+    if (e.target !== els.resourceDialog) return;
+    var r = els.resourceDialog.getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+    els.resourceDialog.close();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && els.readerDialog.open) {
+      e.preventDefault();
+      e.stopPropagation();
+      requestClose({ historySync: true });
+      return;
+    }
+    if (els.readerDialog.open || els.resourceDialog.open) return;
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      if (view !== 'overview') {
+        history.pushState({ archive: true }, '', '/archive');
+        setView('overview');
+      }
+      els.search.focus();
+    }
+  });
+
+  window.addEventListener('popstate', function () {
+    var route = parseRoute(location.pathname);
+    if (route.book) {
+      if (currentBook && currentBook.id === route.book) return;
+      if (motion.phase !== PHASE.IDLE) return;
+      var book = BY_ID[route.book];
+      if (!book) return;
+      filter = '全部';
+      setView(book.group);
+      var spine = $('a[data-book-link="' + book.id + '"]');
+      openedViaPush = false;
+      openReader(book, spine, false);
+      return;
+    }
+    applyRoute(route, { pop: true });
+  });
+
+  /* ---------------------------------------------------------
+     尺寸变化
+     --------------------------------------------------------- */
+  var shelfTimer = 0;
+  var readerTimer = 0;
+  var lastShelfWidth = 0;
+
+  function scheduleShelfRender() {
+    clearTimeout(shelfTimer);
+    shelfTimer = setTimeout(function () {
+      if (!currentBook && (view === 'reading' || view === 'thought')) renderShelfBooks();
+    }, 160);
+  }
+
+  var ro = new ResizeObserver(function (entries) {
+    if (currentBook) {
+      if (motion.phase === PHASE.OPENING || motion.phase === PHASE.CLOSING) {
+        pendingMeasure = true;
+        return;
+      }
+      if (motion.phase === PHASE.OPEN) {
+        clearTimeout(readerTimer);
+        readerTimer = setTimeout(function () {
+          if (currentBook && motion.phase === PHASE.OPEN) reflow(true);
+        }, 140);
+      }
+      return;
+    }
+    if (view === 'reading' || view === 'thought') {
+      var w = els.shelves.clientWidth;
+      if (Math.abs(w - lastShelfWidth) > 4) {
+        lastShelfWidth = w;
+        scheduleShelfRender();
+      }
+    }
+  });
+
+  ro.observe(els.shelves);
+  ro.observe(els.reader);
+
+  window.addEventListener('resize', function () {
+    if (currentBook) {
+      if (motion.phase === PHASE.OPENING || motion.phase === PHASE.CLOSING) {
+        pendingMeasure = true;
+        return;
+      }
+      if (motion.phase === PHASE.OPEN) {
+        clearTimeout(readerTimer);
+        readerTimer = setTimeout(function () {
+          if (currentBook && motion.phase === PHASE.OPEN) reflow(true);
+        }, 140);
+      }
+      return;
+    }
+    scheduleShelfRender();
+  });
+
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener('loadingdone', function () {
+      if (!currentBook) return;
+      if (motion.phase === PHASE.OPENING || motion.phase === PHASE.CLOSING) {
+        pendingMeasure = true;
+        return;
+      }
+      if (motion.phase === PHASE.OPEN) reflow(true);
+    });
+  }
+
+  REDUCE.addEventListener('change', function () {
+    if (!currentBook) return;
+    if (motion.phase === PHASE.OPENING || motion.phase === PHASE.CLOSING) {
+      cancelAnimationFrame(motion.raf);
+      paintMotion(motion.target);
+      if (motion.target === 1) finishOpen();
+      else finishReturn();
+    }
+  });
+
+  /* ---------------------------------------------------------
+     初始化
+     --------------------------------------------------------- */
+  function initCounts() {
+    var counts = {
+      reading: DATA.books.length + ' 本示例笔记',
+      ai: DATA.resources.filter(function (r) { return r.group === 'ai'; }).length + ' 件示例馆藏',
+      tools: DATA.resources.filter(function (r) { return r.group === 'tools'; }).length + ' 件示例馆藏'
+    };
+    Object.keys(counts).forEach(function (k) {
+      $$('[data-hall-count="' + k + '"]').forEach(function (el) { el.textContent = counts[k]; });
+    });
+  }
+
+  async function boot() {
+    initCounts();
+    setView('overview');
+
+    var route = parseRoute(location.pathname);
+    if (route.book) {
+      await fontsReady();
+      var book = BY_ID[route.book];
+      if (book) {
+        filter = '全部';
+        setView(book.group);
+        var spine = $('a[data-book-link="' + book.id + '"]');
+        openedViaPush = false;
+        openReader(book, spine, false);
+      }
+    } else if (route.view !== 'overview') {
+      setView(route.view);
+    }
+  }
+
+  boot();
+})();

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知识藏馆 · HogRush</title>
+  <meta name="description" content="HogRush 的知识藏馆：读书笔记、AI 与工作流、工作与资源。整理日常积累的笔记、资料与素材，收藏那些值得反复翻阅的内容。" />
+  <meta name="theme-color" content="#f5f5f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
+  <meta property="og:title" content="知识藏馆 · HogRush" />
+  <meta property="og:description" content="三个展厅：读书笔记、AI 与工作流、工作与资源。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://hogrush.pages.dev/assets/og-image-1200x630.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HogRush · 做点有意思的事" />
+  <meta property="og:url" content="https://hogrush.pages.dev/archive" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://hogrush.pages.dev/assets/og-image-1200x630.png" />
+  <link rel="canonical" href="https://hogrush.pages.dev/archive" />
+  <link rel="icon" href="/favicon.ico?v=20261028b" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261028b" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261028b" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261028b" />
+  <link rel="manifest" href="/site.webmanifest?v=20261028b" />
+  <script>
+    /* 防止主题闪烁：首屏渲染前应用偏好（light / dark / system） */
+    (function () {
+      var pref = 'system';
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark' || saved === 'system') pref = saved;
+      } catch (e) {}
+      var dark = pref === 'dark' ||
+        (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var root = document.documentElement;
+      if (dark) root.classList.add('dark');
+      root.setAttribute('data-theme', pref);
+      /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
+      root.classList.add('js');
+      /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
+         避免恢复到的位置先空白、再淡入 */
+      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var isReload = navEntry ? navEntry.type === 'reload'
+        : !!(performance.navigation && performance.navigation.type === 1);
+      if (isReload) root.classList.add('is-reload');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
+        as="font" type="font/woff2" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=20261201" />
+  <link rel="stylesheet" href="/archive.css?v=20261201g" />
+</head>
+<body id="top" data-no-paper>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="paper-texture" aria-hidden="true"></div>
+
+  <header class="site-header article-topbar">
+    <div class="header-inner">
+      <a class="article-back" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+        <span>返回首页</span>
+      </a>
+      <a class="brand" href="/" aria-label="HogRush · 返回首页">
+        <img class="brand-mark" src="/assets/hogrush-logo-116.webp"
+             srcset="/assets/hogrush-logo-116.webp 116w, /assets/hogrush-logo-232.webp 232w"
+             sizes="32px"
+             alt="" width="32" height="32" decoding="async" />
+        <span class="brand-name">HogRush</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#about">关于</a>
+        <a class="nav-link" href="/#projects">项目</a>
+        <a class="nav-link" href="/blog">博客</a>
+        <a class="nav-link" href="/#contact">联系</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-primary header-cta" href="/#contact">来信</a>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" data-mode="system" aria-label="当前：跟随系统，点击切换为浅色" title="当前：跟随系统，点击切换为浅色">
+          <svg class="icon-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" /></svg>
+        </button>
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="site-nav">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          <svg class="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="archive-page">
+    <!-- ================= 总览 ================= -->
+    <section class="archive-view" id="view-overview">
+      <div class="archive-wrap">
+        <header class="archive-hero">
+          <p class="archive-kicker"><span class="archive-index">04.</span> THE KNOWLEDGE ARCHIVE</p>
+          <h1 class="archive-h1">知识藏馆</h1>
+          <p class="archive-hero-sub">整理日常积累的笔记、资料与素材，收藏那些值得反复翻阅的内容。</p>
+          <p class="archive-sample-note"><span class="sample-dot" aria-hidden="true"></span>全部条目均为示例馆藏，尚未接入真实阅读数据</p>
+        </header>
+
+        <div class="archive-toolbar">
+          <label class="archive-search" for="archive-search-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+            <input id="archive-search-input" type="search" autocomplete="off" spellcheck="false"
+                   placeholder="寻找一本书、一个专题或一件藏品…" aria-label="搜索馆藏：标题、作者、标签、简介或状态" />
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <button class="archive-random" id="archive-random" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5" /><path d="M4 20 21 3" /><path d="M21 16v5h-5" /><path d="m15 15 6 6" /><path d="M4 4l5 5" /></svg>
+            随便逛逛
+          </button>
+        </div>
+
+        <section class="archive-halls" id="archive-halls" aria-labelledby="halls-title">
+          <div class="archive-section-head">
+            <h2 id="halls-title">探索展厅</h2>
+            <span class="archive-section-meta">THE COLLECTIONS / 01–03</span>
+          </div>
+
+          <div class="halls-grid">
+            <a class="hall-card hall-card--feature" href="/archive/reading" data-hall="reading">
+              <span class="hall-num">01 / LIBRARY</span>
+              <span class="hall-art hall-art--books" aria-hidden="true">
+                <span class="mini-book mini-book--a"><span>READING<br />NOTES</span></span>
+                <span class="mini-book mini-book--b"><span>深度<br />工作</span></span>
+                <span class="mini-book mini-book--c"><span>私人<br />书房</span></span>
+                <span class="mini-slip">ARCHIVE / 01</span>
+              </span>
+              <span class="hall-bottom">
+                <span class="hall-title">读书笔记</span>
+                <span class="hall-desc">一本本书，留下阅读的痕迹。<br />进入私人数字书房。</span>
+              </span>
+              <span class="hall-count" data-hall-count="reading"></span>
+              <span class="hall-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15" /><path d="m13 6 6 6-6 6" /></svg>
+              </span>
+            </a>
+
+            <a class="hall-card" href="/archive/ai" data-hall="ai">
+              <span class="hall-num">02 / WORKFLOW</span>
+              <span class="hall-art hall-art--nodes" aria-hidden="true">
+                <svg viewBox="0 0 180 110" fill="none">
+                  <g stroke="currentColor" stroke-width="0.9" opacity="0.62">
+                    <path d="M90 18 30 44 57 87 122 91 151 40Z" />
+                    <path d="M90 18 57 87 151 40 30 44 122 91Z" />
+                    <path d="M90 18 122 91M30 44 57 87" />
+                    <circle cx="90" cy="54" r="38" stroke-dasharray="2 6" />
+                    <ellipse cx="90" cy="54" rx="73" ry="29" transform="rotate(-24 90 54)" />
+                  </g>
+                  <g fill="currentColor">
+                    <circle cx="90" cy="18" r="4.5" /><circle cx="30" cy="44" r="3.5" />
+                    <circle cx="57" cy="87" r="3.5" /><circle cx="122" cy="91" r="3.5" />
+                    <circle cx="151" cy="40" r="4.5" />
+                  </g>
+                  <circle cx="90" cy="54" r="9" class="hall-node-core" />
+                  <circle cx="90" cy="54" r="16" class="hall-node-ring" />
+                </svg>
+              </span>
+              <span class="hall-bottom">
+                <span class="hall-title">AI与工作流</span>
+                <span class="hall-desc">整理 AI、自动化与工作流方法。</span>
+              </span>
+              <span class="hall-count" data-hall-count="ai"></span>
+              <span class="hall-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15" /><path d="m13 6 6 6-6 6" /></svg>
+              </span>
+            </a>
+
+            <a class="hall-card" href="/archive/tools" data-hall="tools">
+              <span class="hall-num">03 / RESOURCE</span>
+              <span class="hall-art hall-art--box" aria-hidden="true">
+                <svg viewBox="0 0 120 96" fill="none">
+                  <rect x="14" y="18" width="92" height="66" rx="5" stroke="currentColor" stroke-width="1.4" />
+                  <path d="M14 36h92M46 18v66M78 18v66" stroke="currentColor" stroke-width="1" opacity="0.55" />
+                  <rect x="24" y="44" width="14" height="30" rx="2" class="hall-box-fill" />
+                  <circle cx="62" cy="55" r="7" stroke="currentColor" stroke-width="1.4" />
+                  <path d="M88 45v22M83 51l10 12M93 51 83 63" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="hall-bottom">
+                <span class="hall-title">工作与资源</span>
+                <span class="hall-desc">沉淀工作方法、工具与可复用资源。</span>
+              </span>
+              <span class="hall-count" data-hall-count="tools"></span>
+              <span class="hall-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15" /><path d="m13 6 6 6-6 6" /></svg>
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <section class="archive-results" id="archive-results" aria-labelledby="results-title" hidden>
+          <div class="archive-section-head">
+            <h2 id="results-title">搜索结果</h2>
+            <span class="archive-section-meta" id="results-count"></span>
+          </div>
+          <ul class="result-list" id="result-list"></ul>
+          <p class="result-empty" id="result-empty" hidden>没有找到匹配的馆藏，换一个词试试。</p>
+        </section>
+
+        <p class="archive-foot-note">示例馆藏 · 结构与内容可在 archive-data.js 中整体替换。</p>
+      </div>
+    </section>
+
+    <!-- ================= 书架 ================= -->
+    <section class="archive-view" id="view-shelf" hidden>
+      <div class="archive-wrap archive-wrap--shelf">
+        <a class="shelf-back" href="/archive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+          返回展馆总览
+        </a>
+
+        <header class="shelf-head">
+          <div class="shelf-head-main">
+            <p class="archive-kicker" id="shelf-kicker">01 / PRIVATE LIBRARY</p>
+            <h1 class="shelf-h1" id="shelf-title">私人书房</h1>
+            <p class="shelf-desc" id="shelf-desc">那些值得反复阅读的书，以及阅读之后留下的想法。</p>
+          </div>
+          <nav class="shelf-switch" aria-label="切换书架">
+            <a href="/archive/reading" data-shelf="reading">读书笔记</a>
+            <a href="/archive/thought" data-shelf="thought">个人思考</a>
+          </nav>
+        </header>
+
+        <div class="shelf-tools">
+          <div class="shelf-filters" id="shelf-filters" role="group" aria-label="按状态筛选">
+            <button type="button" data-filter="全部" aria-pressed="true">全部</button>
+            <button type="button" data-filter="已整理" aria-pressed="false">已整理</button>
+            <button type="button" data-filter="持续更新" aria-pressed="false">持续更新</button>
+            <button type="button" data-filter="在读" aria-pressed="false">在读</button>
+          </div>
+          <p class="shelf-count" id="shelf-count" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="room" id="room">
+          <div class="room-label">
+            <span><i class="room-lamp" aria-hidden="true"></i>PRIVATE LIBRARY / <span id="room-number">01</span></span>
+            <span class="room-note">示例书架</span>
+          </div>
+          <div class="shelves" id="shelves"></div>
+        </div>
+
+        <p class="shelf-foot">书脊只保留书名与作者。点击任意一本书，打开双页阅读器。</p>
+      </div>
+    </section>
+
+    <!-- ================= 分类列表 ================= -->
+    <section class="archive-view" id="view-category" hidden>
+      <div class="archive-wrap">
+        <a class="shelf-back" href="/archive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+          返回展馆总览
+        </a>
+
+        <header class="cat-head">
+          <p class="archive-kicker" id="cat-kicker">02 / WORKFLOW</p>
+          <h1 class="cat-h1" id="cat-title">AI与工作流</h1>
+          <p class="cat-desc" id="cat-desc">整理 AI、自动化与工作流方法。</p>
+        </header>
+
+        <ul class="resource-list" id="resource-list"></ul>
+        <p class="archive-foot-note">全部为示例馆藏，没有接入真实原文链接。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="brand" href="/" aria-label="HogRush · 返回首页">
+        <span class="brand-name">HogRush</span>
+      </a>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="/#about">关于</a>
+        <a href="/#projects">项目</a>
+        <a href="/blog">博客</a>
+        <a href="/#contact">联系</a>
+      </nav>
+      <div class="footer-social">
+        <a class="icon-btn" href="https://github.com/HogRush" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" /><path d="M9 18c-4.51 2-5-2-7-2" /></svg>
+        </a>
+        <a class="icon-btn" href="mailto:kdsc2974@gmail.com" aria-label="邮箱">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
+        </a>
+        <a class="icon-btn" href="https://www.linkedin.com/in/stephen-lee-work" target="_blank" rel="noopener" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+      </div>
+    </div>
+    <p class="footer-bottom">© <span id="year">2026</span> HogRush · 保持好奇，把想法做出来</p>
+  </footer>
+
+  <!-- ============ 阅读器 ============ -->
+  <dialog id="reader-dialog" class="reader-dialog" closedby="any" aria-labelledby="reader-title">
+    <h1 class="visually-hidden" id="reader-title">阅读器</h1>
+    <div class="reader-scrim" id="reader-scrim" aria-hidden="true"></div>
+    <button class="reader-close" id="reader-close" type="button" aria-label="合上书本">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+    <div class="reader" id="reader">
+      <div class="reader-page reader-page--right">
+        <div class="page-pad" id="right-paper"></div>
+      </div>
+      <div class="reader-leaf" id="reader-leaf">
+        <div class="leaf-face leaf-front">
+          <div class="book-cover" id="book-cover"></div>
+        </div>
+        <div class="leaf-face leaf-back">
+          <div class="page-pad" id="left-paper"></div>
+        </div>
+      </div>
+      <div class="reader-turn-shadow" id="reader-turn-shadow" aria-hidden="true"></div>
+      <div class="reader-spine-shade" aria-hidden="true"></div>
+    </div>
+    <p class="visually-hidden" role="status" aria-live="polite" id="reader-status"></p>
+  </dialog>
+
+  <!-- ============ 资源详情 ============ -->
+  <dialog id="resource-dialog" class="resource-dialog" closedby="any" aria-labelledby="resource-title">
+    <div class="resource-sheet">
+      <button class="resource-close" id="resource-close" type="button" aria-label="关闭藏品详情">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+      <p class="resource-kicker" id="resource-kicker"></p>
+      <h2 id="resource-title"></h2>
+      <p class="resource-intro" id="resource-intro"></p>
+      <ul class="resource-notes" id="resource-notes"></ul>
+      <p class="resource-sample">示例馆藏 · 暂未附真实原文链接</p>
+    </div>
+  </dialog>
+
+  <script src="/script.js?v=20261201" defer></script>
+  <script src="/archive-data.js?v=20261201g" defer></script>
+  <script src="/archive.js?v=20261201g" defer></script>
+</body>
+</html>
