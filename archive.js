@@ -60,6 +60,8 @@
     rightPaper: $('#right-paper'),
     leftPaper: $('#left-paper'),
     leaf: $('#reader-leaf'),
+    leafFront: $('#reader-leaf .leaf-front'),
+    leafBack: $('#reader-leaf .leaf-back'),
     cover: $('#book-cover'),
     turnShadow: $('#reader-turn-shadow'),
     status: $('#reader-status'),
@@ -209,6 +211,11 @@
      视图
      --------------------------------------------------------- */
   function setView(next) {
+    var prev = view;
+    var keepScroll = (prev === 'reading' || prev === 'thought') &&
+      (next === 'reading' || next === 'thought');
+    var scrollY = window.scrollY;
+
     view = next;
     var isOverview = next === 'overview';
     var isShelf = next === 'reading' || next === 'thought';
@@ -230,7 +237,15 @@
       setDocTitle('知识藏馆 · HogRush');
     }
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (keepScroll) {
+      // 两个书架视图之间切换：保留阅读位置，渲染完成后再恢复并夹到新文档高度。
+      requestAnimationFrame(function () {
+        var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({ top: Math.min(scrollY, max), behavior: 'instant' });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
   }
 
   function setShelfFilter(next) {
@@ -909,6 +924,7 @@
   function snapshotPage(pad) {
     var copy = pad.cloneNode(true);
     copy.removeAttribute('id');
+    copy.classList.add('is-snapshot');
     copy.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
     copy.querySelectorAll('button,select,a,input').forEach(function (el) { el.tabIndex = -1; });
     copy.inert = true;
@@ -920,6 +936,17 @@
     face.replaceChildren(snap.copy);
     var flow = snap.copy.querySelector('.reading-flow');
     if (flow) flow.scrollTop = snap.scroll;
+  }
+
+  /* 快照只属于翻页动画：动画结束后把两面清回实时纸页，避免任何克隆层压住目录 */
+  function restoreLeafFaces() {
+    if (!els.leafFront || !els.leafBack) return;
+    if (els.leafFront.children.length !== 1 || els.leafFront.firstElementChild !== els.cover) {
+      els.leafFront.replaceChildren(els.cover);
+    }
+    if (els.leafBack.children.length !== 1 || els.leafBack.firstElementChild !== els.leftPaper) {
+      els.leafBack.replaceChildren(els.leftPaper);
+    }
   }
 
   function requestNavigation(action) {
@@ -1090,6 +1117,7 @@
     turnState = null;
     turning = false;
     if (currentBook) renderSpread(nav);
+    restoreLeafFaces();
     if (allowQueue && queuedNav !== null) {
       var q = queuedNav;
       queuedNav = null;
@@ -1392,6 +1420,8 @@
       pendingMeasure = false;
       reflow(true);
     }
+
+    restoreLeafFaces();
   }
 
   function finishReturn() {
