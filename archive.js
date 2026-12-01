@@ -63,7 +63,6 @@
     leafFront: $('#reader-leaf .leaf-front'),
     leafBack: $('#reader-leaf .leaf-back'),
     cover: $('#book-cover'),
-    turnShadow: $('#reader-turn-shadow'),
     status: $('#reader-status'),
     resourceDialog: $('#resource-dialog'),
     resourceClose: $('#resource-close'),
@@ -1357,8 +1356,6 @@
       els.leaf.style.removeProperty('opacity');
     }
 
-    els.turnShadow.style.opacity = String(Math.sin(Math.PI * t) * 0.7);
-
     if (!ready) {
       var q = travelPose(p);
       var v = motion.visual;
@@ -1463,7 +1460,6 @@
     els.leaf.style.removeProperty('visibility');
     els.scrim.style.opacity = '0';
     els.close.style.opacity = '0';
-    els.turnShadow.style.opacity = '0';
     els.reader.inert = false;
 
     if (sourceSpine) {
@@ -1572,7 +1568,6 @@
     els.leaf.style.transform = 'rotateY(-180deg)';
     if (isMobile()) els.leaf.style.opacity = '0';
     else els.leaf.style.removeProperty('opacity');
-    els.turnShadow.style.opacity = '0';
   }
 
   function requestClose(opts) {
