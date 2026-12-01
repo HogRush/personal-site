@@ -826,9 +826,8 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
   color: var(--arc-ink-3);
 }
 
-/* 读书笔记保留切换入口和计数，个人思考沿用原书架界面。 */
+/* 读书笔记保留简介、切换入口和计数，个人思考沿用原书架界面。 */
 [data-archive-view="reading"] #shelf-kicker,
-[data-archive-view="reading"] #shelf-desc,
 [data-archive-view="reading"] .shelf-filters,
 [data-archive-view="reading"] .room-label,
 [data-archive-view="reading"] .shelf-foot { display: none; }
@@ -853,7 +852,7 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
   padding: clamp(14px, 2vw, 22px);
   border: 1px solid var(--arc-line);
   border-radius: var(--radius-lg);
-  background: var(--arc-card);
+  background: transparent;
 }
 
 [data-archive-view="reading"] #archive-footer .footer-inner,
@@ -863,7 +862,7 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
   display: block;
   padding: clamp(16px, 2.4vw, 28px) 20px;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--arc-room-1) 40%, var(--arc-card));
+  background: transparent;
   text-align: center;
 }
 
