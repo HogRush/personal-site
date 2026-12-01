@@ -351,7 +351,7 @@
 
       var tag = document.createElement('span');
       tag.className = 'resource-tag';
-      tag.textContent = r.tag;
+      tag.textContent = r.tag + ' · 示例馆藏';
 
       btn.append(id, body, tag);
       li.append(btn);
