@@ -1181,6 +1181,8 @@
     var root = document.createElement('div');
     root.className = 'travel-book';
     root.setAttribute('aria-hidden', 'true');
+    // 书脊面的不透明底色需要同一块书布颜色（--cover-cloth 设在 #book-cover 上）。
+    root.style.setProperty('--cover-cloth', els.cover.style.getPropertyValue('--cover-cloth') || '#4a5d52');
 
     var rotor = document.createElement('div');
     rotor.className = 'travel-rotor';
@@ -1332,7 +1334,9 @@
     motion.p = clamp(p);
     p = motion.p;
 
-    var t = ease(COVER_AT, 1, p);
+    // 0.51 是唯一交接点：此前 leaf / 封面自身的 rotateY 恒为 0，
+    // 飞行阶段只允许整本飞行体做位置、缩放、rotateZ 与 yaw 的刚体运动。
+    var t = p >= COVER_AT ? ease(COVER_AT, 1, p) : 0;
     var dim = ease(HOVER_AT + 0.015, COVER_AT - 0.025, p);
 
     els.scrim.style.opacity = String(dim);
@@ -1343,6 +1347,8 @@
     var ready = p >= COVER_AT;
     els.reader.classList.toggle('is-ready', ready);
 
+    // leaf 在交接前不可见，且 rotateY 恒为 0：任何 0 → -180 的中间值只允许出现在 p≥0.51。
+    els.leaf.style.visibility = ready ? 'visible' : 'hidden';
     els.leaf.style.transform = 'rotateY(' + (-180 * t) + 'deg)';
     if (g.mobile) {
       els.leaf.style.opacity = String(1 - ease(0.35, 0.86, t));
@@ -1358,6 +1364,12 @@
       v.style.visibility = 'visible';
       v.style.transform = 'translate3d(' + (q.x - g.W / 2) + 'px,' + (q.y - g.H / 2) + 'px,0) rotateZ(' + q.angle + 'deg) scale(' + q.scale + ')';
       motion.rotor.style.transform = 'rotateY(' + q.yaw + 'deg)';
+      // 封面面自身永远不旋转：厚度由书脊面承担，封面只随 rotor 做刚体转动。
+      motion.frontFace.style.transform = 'translateZ(' + (g.D / 2) + 'px) rotateY(0deg)';
+      // 书脊面是不透明书布，yaw 再小也是这本书的厚度边；只在投影宽度不足 2px
+      // （yaw < 2°）时关掉，避免最后一帧留一条亚像素线。提前到 15° 隐藏会让
+      // 封面在最后约 65ms 独自存在，那正是要消掉的“薄片”。
+      motion.spineFace.style.visibility = q.yaw < 2 ? 'hidden' : 'visible';
       if (motion.coverShade) motion.coverShade.style.opacity = String(Math.sin(q.yaw * Math.PI / 180) * 0.16);
       if (motion.spineShade) motion.spineShade.style.opacity = String(Math.cos(q.yaw * Math.PI / 180) * 0.14);
     } else if (motion.visual) {
@@ -1445,6 +1457,7 @@
     els.reader.style.setProperty('--reader-shift', '0px');
     els.leaf.style.transform = 'rotateY(0deg)';
     els.leaf.style.removeProperty('opacity');
+    els.leaf.style.removeProperty('visibility');
     els.scrim.style.opacity = '0';
     els.close.style.opacity = '0';
     els.turnShadow.style.opacity = '0';
@@ -1552,6 +1565,7 @@
     els.close.style.opacity = '1';
     els.reader.style.setProperty('--reader-shift', '0px');
     els.reader.classList.add('is-ready');
+    els.leaf.style.visibility = 'visible';
     els.leaf.style.transform = 'rotateY(-180deg)';
     if (isMobile()) els.leaf.style.opacity = '0';
     else els.leaf.style.removeProperty('opacity');
@@ -1594,6 +1608,7 @@
     els.scrim.style.opacity = '0';
     els.close.style.opacity = '0';
     els.leaf.style.transform = 'rotateY(0deg)';
+    els.leaf.style.removeProperty('visibility');
     els.reader.inert = false;
     document.documentElement.classList.remove('is-reader-active');
     if (els.readerDialog.open) {
