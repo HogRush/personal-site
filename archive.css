@@ -1616,7 +1616,16 @@ html.dark .page-pad {
   -webkit-backface-visibility: hidden;
 }
 
-.travel-front { overflow: hidden; }
+.travel-front {
+  overflow: hidden;
+  border-radius: 0 6px 6px 0;
+  /* 封面板必须是实体：右缘、底缘两道纸口 + 落地阴影（与原型页同一组），
+     否则 yaw≈82° 时只剩一条 42px 宽的布面，看着就是一张会展开的封皮纸。 */
+  box-shadow:
+    5px 4px 0 #a6987d,
+    9px 7px 0 #73644d,
+    0 15px 28px rgba(0, 0, 0, 0.32);
+}
 .travel-front .book-cover { position: absolute; inset: 0; }
 
 .travel-spine-face {
@@ -1624,7 +1633,15 @@ html.dark .page-pad {
   top: 0;
   left: 50%;
   transform-style: preserve-3d;
-  overflow: visible;
+  overflow: hidden;
+  /* 书脊面是不透明书布：克隆体之外的部分也必须有色，
+     透明会让整本书在 yaw 82° 时只剩一层没有厚度的封面。 */
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0%, rgba(255, 255, 255, 0.10) 12%, transparent 42%, rgba(0, 0, 0, 0.30) 100%),
+    var(--cover-cloth, #4a5d52);
+  border-radius: 2px 0 0 2px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .travel-spine-face .book-spine {
