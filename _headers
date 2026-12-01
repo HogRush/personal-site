@@ -31,6 +31,15 @@
 /project.css
   Cache-Control: public, max-age=60
 
+/archive.css
+  Cache-Control: public, max-age=60
+
+/archive.js
+  Cache-Control: public, max-age=60
+
+/archive-data.js
+  Cache-Control: public, max-age=60
+
 # 前置条件：/assets/* 的一年强缓存依赖「文件名即版本」。
 # 如果原地替换同名文件（例如更新案例截图、文档页图），
 # 浏览器最长一年不会重新请求；替换前必须改文件名，或给该文件单独列一条更短的
