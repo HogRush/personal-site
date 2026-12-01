@@ -1080,39 +1080,24 @@ html.dark .reader-scrim {
 
 .reader.is-ready { visibility: visible; }
 
-/* 封面板：比纸页四周各外扩 8px，暖棕布面 + 极细布纹，托住整本书 */
+/* 左半衬页：p≥0.51 时右半还被封面压着，左半必须是纸色，不能露出任何深色底
+   z-index 0 位于纸页与 leaf 之下；leaf 翻到 -180° 后由目录（leaf-back）完全盖住 */
 .reader::before {
   content: "";
   position: absolute;
-  inset: -8px;
+  left: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: var(--arc-page);
   z-index: 0;
   pointer-events: none;
-  border-radius: 10px;
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 246, 232, 0.055) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 4px),
-    linear-gradient(152deg, #80674d 0%, #6b5540 34%, #5f4a36 68%, #52402e 100%);
-  box-shadow:
-    0 24px 60px rgba(28, 25, 23, 0.32),
-    0 8px 18px rgba(28, 25, 23, 0.2),
-    0 0 0 1px rgba(38, 28, 18, 0.45),
-    inset 0 0 0 2px rgba(0, 0, 0, 0.16),
-    inset 0 1px 0 rgba(255, 246, 232, 0.18),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  box-shadow: inset -18px 0 22px -18px rgba(60, 45, 30, 0.28);
 }
 
 html.dark .reader::before {
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 236, 210, 0.035) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 4px),
-    linear-gradient(152deg, #4a3a2b 0%, #3c2f22 40%, #31261b 72%, #241c14 100%);
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.62),
-    0 8px 18px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(0, 0, 0, 0.6),
-    inset 0 0 0 2px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 236, 210, 0.1),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  background: #1b1713;
+  box-shadow: inset -18px 0 22px -18px rgba(0, 0, 0, 0.55);
 }
 
 .reader.is-mobile {
@@ -1131,30 +1116,22 @@ html.dark .reader::before {
 .reader-page--right {
   left: 50%;
   border-radius: 2px 7px 7px 2px;
-  /* 右侧与底部 4 条 1px 阶梯纸边，做出纸叠厚度 */
+  /* 纸口长在纸页自己身上：右缘与底缘各两条 3px 纸边，再落到桌面上 */
   box-shadow:
-    1px 0 0 #e8dcc4,
-    2px 0 0 #d8c8a8,
-    3px 0 0 #c6b28d,
-    4px 0 0 #b39d76,
-    0 1px 0 #e8dcc4,
-    0 2px 0 #d8c8a8,
-    0 3px 0 #c6b28d,
-    0 4px 0 #b39d76,
-    0 14px 34px rgba(28, 25, 23, 0.18);
+    3px 0 0 #e8dcc4,
+    6px 0 0 #d8c8a8,
+    3px 3px 0 #e8dcc4,
+    6px 6px 0 #d8c8a8,
+    0 18px 40px rgba(40, 30, 20, 0.18);
 }
 
 html.dark .reader-page--right {
   box-shadow:
-    1px 0 0 #3b332a,
-    2px 0 0 #332b23,
-    3px 0 0 #2b241d,
-    4px 0 0 #241e18,
-    0 1px 0 #3b332a,
-    0 2px 0 #332b23,
-    0 3px 0 #2b241d,
-    0 4px 0 #241e18,
-    0 14px 34px rgba(0, 0, 0, 0.5);
+    3px 0 0 #4a4136,
+    6px 0 0 #3b332a,
+    3px 3px 0 #4a4136,
+    6px 6px 0 #3b332a,
+    0 18px 40px rgba(0, 0, 0, 0.5);
 }
 
 .reader.is-mobile .reader-page--right {
@@ -1165,17 +1142,19 @@ html.dark .reader-page--right {
 .reader-page--right::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 34px;
+  inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(60, 45, 30, 0.26), rgba(60, 45, 30, 0.09) 46%, transparent);
+  background:
+    linear-gradient(90deg, rgba(60, 45, 30, 0.26), rgba(60, 45, 30, 0.09) 46%, transparent) left top / 34px 100% no-repeat;
+  /* 纸向书脊下凹：右页左缘的暗边 */
+  box-shadow: inset 14px 0 18px -14px rgba(60, 45, 30, 0.35);
 }
 
 html.dark .reader-page--right::before {
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.2) 46%, transparent);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.2) 46%, transparent) left top / 34px 100% no-repeat;
+  box-shadow: inset 14px 0 18px -14px rgba(0, 0, 0, 0.5);
 }
 
 .reader-leaf {
@@ -1217,44 +1196,38 @@ html.dark .reader-page--right::before {
 .leaf-back {
   transform: rotateY(180deg);
   border-radius: 2px 0 0 2px;
-  /* 左页左侧与底部 4 条 1px 阶梯纸边 */
+  /* 镜像右页：左缘与底缘各两条 3px 纸口 */
   box-shadow:
-    -1px 0 0 #e8dcc4,
-    -2px 0 0 #d8c8a8,
-    -3px 0 0 #c6b28d,
-    -4px 0 0 #b39d76,
-    0 1px 0 #e8dcc4,
-    0 2px 0 #d8c8a8,
-    0 3px 0 #c6b28d,
-    0 4px 0 #b39d76;
+    -3px 0 0 #e8dcc4,
+    -6px 0 0 #d8c8a8,
+    -3px 3px 0 #e8dcc4,
+    -6px 6px 0 #d8c8a8;
 }
 
 html.dark .leaf-back {
   box-shadow:
-    -1px 0 0 #3b332a,
-    -2px 0 0 #332b23,
-    -3px 0 0 #2b241d,
-    -4px 0 0 #241e18,
-    0 1px 0 #3b332a,
-    0 2px 0 #332b23,
-    0 3px 0 #2b241d,
-    0 4px 0 #241e18;
+    -3px 0 0 #4a4136,
+    -6px 0 0 #3b332a,
+    -3px 3px 0 #4a4136,
+    -6px 6px 0 #3b332a;
 }
 
 .leaf-back::before {
   content: "";
   position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 34px;
+  inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(270deg, rgba(60, 45, 30, 0.26), rgba(60, 45, 30, 0.09) 46%, transparent);
+  background:
+    linear-gradient(270deg, rgba(60, 45, 30, 0.26), rgba(60, 45, 30, 0.09) 46%, transparent) right top / 34px 100% no-repeat;
+  /* 纸向书脊下凹：左页右缘的暗边 */
+  box-shadow: inset -14px 0 18px -14px rgba(60, 45, 30, 0.35);
 }
 
 html.dark .leaf-back::before {
-  background: linear-gradient(270deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.2) 46%, transparent);
+  background:
+    linear-gradient(270deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.2) 46%, transparent) right top / 34px 100% no-repeat;
+  box-shadow: inset -14px 0 18px -14px rgba(0, 0, 0, 0.5);
 }
 
 .reader-turn-shadow {
@@ -1270,25 +1243,18 @@ html.dark .leaf-back::before {
   position: absolute;
   left: 50%;
   top: 0;
-  width: 76px;
+  width: 120px;
   height: 100%;
   transform: translateX(-50%);
   z-index: 6;
   pointer-events: none;
-  /* 中缝双侧渐变 + 一条 1px 深色缝线：纸页向书脊下凹的明暗转折 */
+  /* 中缝：高光转折（44%）后落进缝线暗谷（50%），再缓慢回亮 —— 纸向书脊下凹 */
   background: linear-gradient(90deg,
     rgba(64, 46, 28, 0) 0%,
-    rgba(64, 46, 28, 0.04) 18%,
-    rgba(64, 46, 28, 0.12) 34%,
-    rgba(56, 39, 22, 0.24) 43%,
-    rgba(255, 246, 232, 0.1) 46%,
-    rgba(48, 33, 18, 0.36) 49.4%,
-    rgba(48, 33, 18, 0.44) 50%,
-    rgba(48, 33, 18, 0.36) 50.6%,
-    rgba(255, 246, 232, 0.1) 54%,
-    rgba(56, 39, 22, 0.24) 57%,
-    rgba(64, 46, 28, 0.12) 66%,
-    rgba(64, 46, 28, 0.04) 82%,
+    rgba(64, 46, 28, 0.10) 26%,
+    rgba(255, 255, 255, 0.38) 44%,
+    rgba(64, 46, 28, 0.30) 50%,
+    rgba(64, 46, 28, 0.12) 58%,
     rgba(64, 46, 28, 0) 100%);
 }
 
@@ -1307,19 +1273,16 @@ html.dark .leaf-back::before {
 html.dark .reader-spine-shade {
   background: linear-gradient(90deg,
     rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.16) 20%,
-    rgba(0, 0, 0, 0.3) 38%,
-    rgba(0, 0, 0, 0.46) 47%,
-    rgba(0, 0, 0, 0.58) 50%,
-    rgba(0, 0, 0, 0.46) 53%,
-    rgba(0, 0, 0, 0.3) 62%,
-    rgba(0, 0, 0, 0.16) 80%,
+    rgba(0, 0, 0, 0.14) 26%,
+    rgba(255, 246, 232, 0.10) 44%,
+    rgba(0, 0, 0, 0.42) 50%,
+    rgba(0, 0, 0, 0.18) 58%,
     rgba(0, 0, 0, 0) 100%);
 }
 
 html.dark .reader-spine-shade::after {
-  background: rgba(0, 0, 0, 0.72);
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
 }
 
 .reader.is-mobile .reader-spine-shade { display: none; }
@@ -1333,12 +1296,14 @@ html.dark .reader-spine-shade::after {
   padding: 7.5% 9% 0;
   overflow: hidden;
   background:
+    linear-gradient(105deg, rgba(255, 255, 255, 0.18), rgba(120, 95, 60, 0.05) 55%, rgba(255, 255, 255, 0.10)),
     radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--arc-page) 94%, white) 0%, var(--arc-page) 55%, var(--arc-page-2) 100%);
   color: var(--arc-page-ink);
 }
 
 html.dark .page-pad {
   background:
+    linear-gradient(105deg, rgba(255, 244, 226, 0.055), rgba(0, 0, 0, 0.16) 55%, rgba(255, 244, 226, 0.035)),
     radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--arc-page) 92%, white) 0%, var(--arc-page) 60%, var(--arc-page-2) 100%);
 }
 
