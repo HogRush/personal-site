@@ -1080,26 +1080,6 @@ html.dark .reader-scrim {
 
 .reader.is-ready { visibility: visible; }
 
-/* 左半衬页：p≥0.51 时右半还被封面压着，左半必须是纸色，不能露出任何深色底
-   z-index 0 位于纸页与 leaf 之下；leaf 翻到 -180° 后由目录（leaf-back）完全盖住 */
-.reader::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 50%;
-  height: 100%;
-  background: var(--arc-page);
-  z-index: 0;
-  pointer-events: none;
-  box-shadow: inset -18px 0 22px -18px rgba(60, 45, 30, 0.28);
-}
-
-html.dark .reader::before {
-  background: #1b1713;
-  box-shadow: inset -18px 0 22px -18px rgba(0, 0, 0, 0.55);
-}
-
 .reader.is-mobile {
   width: var(--page-w, 380px);
 }
@@ -1228,15 +1208,6 @@ html.dark .leaf-back::before {
   background:
     linear-gradient(270deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.2) 46%, transparent) right top / 34px 100% no-repeat;
   box-shadow: inset -14px 0 18px -14px rgba(0, 0, 0, 0.5);
-}
-
-.reader-turn-shadow {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(90deg, rgba(50, 34, 16, 0.3), transparent 34%);
 }
 
 .reader-spine-shade {
