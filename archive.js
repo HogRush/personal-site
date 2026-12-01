@@ -30,6 +30,7 @@
   var center = function (r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
 
   var els = {
+    back: $('#archive-back'),
     overview: $('#view-overview'),
     shelf: $('#view-shelf'),
     category: $('#view-category'),
@@ -40,13 +41,10 @@
     resultsCount: $('#results-count'),
     search: $('#archive-search-input'),
     random: $('#archive-random'),
-    shelfKicker: $('#shelf-kicker'),
     shelfTitle: $('#shelf-title'),
     shelfDesc: $('#shelf-desc'),
-    shelfFilters: $('#shelf-filters'),
     shelfCount: $('#shelf-count'),
     shelves: $('#shelves'),
-    roomNumber: $('#room-number'),
     catKicker: $('#cat-kicker'),
     catTitle: $('#cat-title'),
     catDesc: $('#cat-desc'),
@@ -73,18 +71,14 @@
 
   var VIEW_META = {
     reading: {
-      kicker: '01 / PRIVATE LIBRARY',
       title: '私人书房',
       desc: '那些值得反复阅读的书，以及阅读之后留下的想法。',
-      room: '01',
       unit: '本示例笔记',
       docTitle: '私人书房 · 知识藏馆 · HogRush'
     },
     thought: {
-      kicker: '02 / THINKING SHELF',
       title: '思考书架',
       desc: '把零散的思考，装订成一本本不断生长的札记。',
-      room: '02',
       unit: '个示例专题',
       docTitle: '思考书架 · 知识藏馆 · HogRush'
     },
@@ -107,9 +101,7 @@
      --------------------------------------------------------- */
   var view = 'overview';
   var shelfGroup = 'reading';
-  var filter = '全部';
   var currentBook = null;
-  var currentFilterGroup = 'reading';
   var openedViaPush = false;
   var closeSync = true;
   var pendingMeasure = false;
@@ -220,6 +212,11 @@
     var isShelf = next === 'reading' || next === 'thought';
     var isCategory = next === 'ai' || next === 'tools';
 
+    document.documentElement.classList.toggle('is-archive-shelf', isShelf);
+    els.back.setAttribute('href', isShelf ? pathFor({ view: 'overview' }) : '/');
+    // 可见文字也是链接的无障碍名称，随视图一同更新。
+    els.back.querySelector('span').textContent = isShelf ? '返回展馆总览' : '返回首页';
+
     els.overview.hidden = !isOverview;
     els.shelf.hidden = !isShelf;
     els.category.hidden = !isCategory;
@@ -247,20 +244,10 @@
     }
   }
 
-  function setShelfFilter(next) {
-    filter = next;
-    $$('#shelf-filters button').forEach(function (b) {
-      b.setAttribute('aria-pressed', b.dataset.filter === filter ? 'true' : 'false');
-    });
-    renderShelfBooks();
-  }
-
   function renderShelf() {
     var meta = VIEW_META[shelfGroup];
-    els.shelfKicker.textContent = meta.kicker;
     els.shelfTitle.textContent = meta.title;
     els.shelfDesc.textContent = meta.desc;
-    els.roomNumber.textContent = meta.room;
     $$('.shelf-switch a').forEach(function (a) {
       if (a.dataset.shelf === shelfGroup) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -269,10 +256,7 @@
   }
 
   function renderShelfBooks() {
-    var list = (shelfGroup === 'reading' ? DATA.books : DATA.thoughts).slice();
-    var shown = shelfGroup === 'reading' ? list : list.filter(function (b) {
-      return filter === '全部' || b.status === filter;
-    });
+    var shown = shelfGroup === 'reading' ? DATA.books : DATA.thoughts;
     var unit = VIEW_META[shelfGroup].unit;
 
     els.shelfCount.textContent = shown.length + ' ' + unit;
@@ -281,7 +265,7 @@
     if (!shown.length) {
       var empty = document.createElement('p');
       empty.className = 'shelf-empty';
-      empty.textContent = '该状态下暂时没有馆藏。';
+      empty.textContent = '暂时没有馆藏。';
       els.shelves.append(empty);
       return;
     }
@@ -307,7 +291,7 @@
 
     books.forEach(function (b) {
       var a = document.createElement('a');
-      a.className = 'book-spine' + (b.group === 'reading' ? ' book-spine--reading' : '');
+      a.className = 'book-spine';
       a.href = '/archive/book/' + b.id;
       a.dataset.bookLink = b.id;
       a.style.setProperty('--cloth', b.cloth);
@@ -1510,6 +1494,13 @@
 
     await fontsReady();
 
+    // 字体就绪前用户可能已从深链接返回总览。
+    if (parseRoute(location.pathname).book !== book.id) {
+      preparing = false;
+      return;
+    }
+    if (trigger && !trigger.isConnected) trigger = $('a[data-book-link="' + book.id + '"]');
+
     var initial = null;
     if (trigger) initial = actualPose(trigger);
 
@@ -1623,7 +1614,6 @@
       if (motion.phase !== PHASE.IDLE || preparing) return;
       var book = BY_ID[route.book];
       if (!book) return;
-      filter = '全部';
       setView(book.group);
       var spine = $('a[data-book-link="' + book.id + '"]');
       openedViaPush = false;
@@ -1649,7 +1639,6 @@
     var route = parseRoute(path);
     if (route.book) {
       if (motion.phase !== PHASE.IDLE || preparing) return;
-      filter = '全部';
       setView(route.view);
       if (opts.replace) history.replaceState({ archive: true }, '', pathFor(route));
       else history.pushState({ archive: true }, '', pathFor(route));
@@ -1687,7 +1676,6 @@
     var book = BY_ID[id];
     if (!book) return;
     opts = opts || {};
-    filter = '全部';
     setView(book.group);
     if (opts.push !== false) {
       history.pushState({ archive: true, book: id }, '', '/archive/book/' + id);
@@ -1787,12 +1775,6 @@
 
   els.random.addEventListener('click', randomBook);
 
-  els.shelfFilters.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-filter]');
-    if (!b) return;
-    setShelfFilter(b.dataset.filter);
-  });
-
   var scrimPress = null;
   var scrimTap = false;
   els.readerDialog.addEventListener('pointerdown', function (e) {
@@ -1880,7 +1862,6 @@
       if (motion.phase !== PHASE.IDLE) return;
       var book = BY_ID[route.book];
       if (!book) return;
-      filter = '全部';
       setView(book.group);
       var spine = $('a[data-book-link="' + book.id + '"]');
       openedViaPush = false;
@@ -1982,24 +1963,9 @@
     });
   }
 
-  async function boot() {
+  function boot() {
     initCounts();
-    setView('overview');
-
-    var route = parseRoute(location.pathname);
-    if (route.book) {
-      await fontsReady();
-      var book = BY_ID[route.book];
-      if (book) {
-        filter = '全部';
-        setView(book.group);
-        var spine = $('a[data-book-link="' + book.id + '"]');
-        openedViaPush = false;
-        openReader(book, spine, false);
-      }
-    } else if (route.view !== 'overview') {
-      setView(route.view);
-    }
+    applyRoute(parseRoute(location.pathname));
   }
 
   boot();
