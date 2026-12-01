@@ -53,7 +53,7 @@
         as="font" type="font/woff2" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css?v=20261201" />
-  <link rel="stylesheet" href="/archive.css?v=20261202a" />
+  <link rel="stylesheet" href="/archive.css?v=20261202b" />
 </head>
 <body id="top" data-no-paper>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -61,7 +61,7 @@
 
   <header class="site-header article-topbar">
     <div class="header-inner">
-      <a class="article-back" href="/">
+      <a class="article-back" id="archive-back" href="/">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
         <span>返回首页</span>
       </a>
@@ -213,14 +213,8 @@
     <!-- ================= 书架 ================= -->
     <section class="archive-view" id="view-shelf" hidden>
       <div class="archive-wrap archive-wrap--shelf">
-        <a class="shelf-back" href="/archive">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
-          返回展馆总览
-        </a>
-
         <header class="shelf-head">
           <div class="shelf-head-main">
-            <p class="archive-kicker" id="shelf-kicker">01 / PRIVATE LIBRARY</p>
             <h1 class="shelf-h1" id="shelf-title">私人书房</h1>
             <p class="shelf-desc" id="shelf-desc">那些值得反复阅读的书，以及阅读之后留下的想法。</p>
           </div>
@@ -230,25 +224,11 @@
           </nav>
         </header>
 
-        <div class="shelf-tools">
-          <div class="shelf-filters" id="shelf-filters" role="group" aria-label="按状态筛选">
-            <button type="button" data-filter="全部" aria-pressed="true">全部</button>
-            <button type="button" data-filter="已整理" aria-pressed="false">已整理</button>
-            <button type="button" data-filter="持续更新" aria-pressed="false">持续更新</button>
-            <button type="button" data-filter="在读" aria-pressed="false">在读</button>
-          </div>
-          <p class="shelf-count" id="shelf-count" role="status" aria-live="polite"></p>
-        </div>
+        <p class="shelf-count" id="shelf-count" role="status" aria-live="polite"></p>
 
         <div class="room" id="room">
-          <div class="room-label">
-            <span><i class="room-lamp" aria-hidden="true"></i>PRIVATE LIBRARY / <span id="room-number">01</span></span>
-            <span class="room-note">示例书架</span>
-          </div>
           <div class="shelves" id="shelves"></div>
         </div>
-
-        <p class="shelf-foot">书脊只保留书名与作者。点击任意一本书，打开双页阅读器。</p>
       </div>
     </section>
 
@@ -296,11 +276,11 @@
         </a>
       </div>
     </div>
-    <div class="reading-footer-panel">
-      <div class="reading-footer-rule" aria-hidden="true">
+    <div class="shelf-footer-panel">
+      <div class="shelf-footer-rule" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14M12 7C9 5 6 4 2 5v14c4-1 7 0 10 2 3-2 6-3 10-2V5c-4-1-7 0-10 2Z" /></svg>
       </div>
-      <p class="reading-footer-copy">收藏知识，也收藏思考</p>
+      <p class="shelf-footer-copy">收藏知识，也收藏思考</p>
     </div>
     <p class="footer-bottom">© <span id="year">2026</span> HogRush<span class="archive-footer-motto"> · 保持好奇，把想法做出来</span></p>
   </footer>
@@ -342,6 +322,6 @@
 
   <script src="/script.js?v=20261201" defer></script>
   <script src="/archive-data.js?v=20261201l" defer></script>
-  <script src="/archive.js?v=20261201l" defer></script>
+  <script src="/archive.js?v=20261202b" defer></script>
 </body>
 </html>
