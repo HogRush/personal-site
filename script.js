@@ -156,6 +156,24 @@
     }, 3000);
   }
 
+  /* 同一批入屏的入口共享起点；还在屏幕外的卡片不提前播放。 */
+  var projectEntries = document.querySelectorAll('#projects .project-entry');
+  if (projectEntries.length && !reduceMotion && 'IntersectionObserver' in window) {
+    var projectsObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('is-pending');
+        if (!root.classList.contains('is-reload')) entry.target.classList.add('is-visible');
+        projectsObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    projectEntries.forEach(function (el) {
+      if (root.classList.contains('is-reload') && el.getBoundingClientRect().top < window.innerHeight) return;
+      projectsObserver.observe(el);
+      el.classList.add('is-pending');
+    });
+  }
+
   /* ---------- 页脚纸屑：滚入视口时飘落一次 ---------- */
   var PAPER_KEY = 'footerPaperPlayed';
   /* 只用站点色板：柔色 / 边框 / accent / 弱化 / 主色 */

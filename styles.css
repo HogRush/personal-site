@@ -531,24 +531,89 @@ html.dark .btn-primary:hover { background-color: var(--color-accent-hover); }
 /* ---------- 项目卡片 ---------- */
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
+  --project-stagger: 80ms;
+  --project-ease: cubic-bezier(.22, 1, .36, 1);
 }
+.project-entry { display: flex; min-width: 0; }
 .card {
+  --card-inset: 28px;
+  --card-glyph-size: 52px;
+  position: relative;
+  width: 100%;
+  min-height: 206px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: 28px;
+  padding: var(--card-inset);
   display: flex;
   flex-direction: column;
-  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out,
-    transform 0.15s ease-out, background-color 0.3s ease;
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
 }
-.card:hover {
+.card-glyph {
+  position: absolute;
+  inset-block-start: var(--card-inset);
+  inset-inline-end: var(--card-inset);
+  width: var(--card-glyph-size);
+  height: var(--card-glyph-size);
+  color: var(--color-text-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.projects-grid :is(.card-title, .card-desc) {
+  margin-inline-end: calc(var(--card-glyph-size) + 14px);
+}
+.projects-grid .card-link { align-self: end; }
+.projects-grid .card-link:hover svg { transform: none; }
+.card--live:focus-within {
   border-color: var(--color-border-hover);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+}
+.card--live:focus-within :is(.card-link, .card-glyph) { color: var(--hero-ink); }
+@media (hover: hover) {
+  .projects-grid .card--live:hover {
+    border-color: color-mix(in srgb, var(--color-border-hover) 70%, var(--color-accent) 30%);
+    box-shadow: var(--shadow-md);
+  }
+  .projects-grid .card--live:hover :is(.card-link, .card-glyph) { color: var(--hero-ink); }
+}
+
+/* 错峰在外层，悬停在卡面：两个位移互不覆盖。 */
+@keyframes project-enter {
+  from { opacity: .32; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-entry.is-pending:not(:focus-within) {
+    opacity: .32;
+    transform: translateY(14px);
+  }
+  .project-entry.is-visible {
+    animation: project-enter 480ms var(--project-ease) backwards;
+  }
+  @supports (animation-delay: calc(sibling-index() * 80ms)) {
+    .project-entry.is-visible {
+      animation-delay: calc((sibling-index() - 1) * var(--project-stagger));
+    }
+  }
+  @supports not (animation-delay: calc(sibling-index() * 80ms)) {
+    .project-entry.is-visible:nth-child(2) { animation-delay: var(--project-stagger); }
+    .project-entry.is-visible:nth-child(3) { animation-delay: calc(2 * var(--project-stagger)); }
+    .project-entry.is-visible:nth-child(4) { animation-delay: calc(3 * var(--project-stagger)); }
+  }
+  .projects-grid .card {
+    transition: transform 240ms var(--project-ease), border-color 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  .projects-grid .card-link svg { transition: transform 240ms var(--project-ease); }
+  @media (hover: hover) {
+    .projects-grid .card--live:hover { transform: translateY(-4px); }
+    .projects-grid .card--live:hover .card-link svg { transform: translateX(4px); }
+  }
 }
 .card-index {
   font-family: var(--font-serif);
@@ -781,7 +846,7 @@ html.dark .btn-primary:hover { background-color: var(--color-accent-hover); }
   .section { padding: var(--space-section) 24px; }
   .section-head { margin-bottom: 32px; }
   .projects-grid { grid-template-columns: 1fr; }
-  .card { padding: 24px; }
+  .card { --card-inset: 24px; --card-glyph-size: 44px; }
 
   .footer-inner {
     flex-direction: column;
@@ -806,7 +871,7 @@ html.dark .btn-primary:hover { background-color: var(--color-accent-hover); }
   .hero-actions { flex-direction: column; }
   .hero-actions .btn { width: 100%; max-width: 280px; }
   .section { padding: var(--space-section) 16px; }
-  .card { padding: 20px; }
+  .card { --card-inset: 20px; }
 }
 
 /* 矮屏保护：视口高度 < 640px（横屏手机、小窗口）时撤掉满屏，
