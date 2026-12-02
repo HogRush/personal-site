@@ -552,6 +552,8 @@ html.dark .btn-primary:hover { background-color: var(--color-accent-hover); }
   flex-direction: column;
   transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
 }
+/* 首页浅色卡面沿用暖纸色系，不改全站白色卡面。 */
+html:not(.dark) #projects .card { background-color: #fafaf6; }
 .card-glyph {
   position: absolute;
   inset-block-start: var(--card-inset);
