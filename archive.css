@@ -1401,7 +1401,14 @@ html.dark .page-pad {
   color: var(--arc-page-muted);
 }
 
-.toc-list { display: flex; flex-direction: column; }
+.toc-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
 
 .toc-item {
   display: flex;
@@ -1435,7 +1442,8 @@ html.dark .page-pad {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  /* 44px 翻页按钮 + 上下内边距；不带按钮的页脚也占同样高度。 */
+  min-height: 58px;
   padding: 4px 0 10px;
   font-size: 10.5px;
   line-height: 1.2;
