@@ -1417,27 +1417,48 @@ html.dark .article-body .article-quote {
 
 /* ============================================================
    工作项目页（/work）
-   全部沿用既有变量与组件：.blog-hero 页首尺度、.blog-list 的 720/20 节奏、
+   沿用 .blog-list 的 720/20 节奏与共享的项目页首、
    .card-index / .card-title / .card-tags / .tag / .card-link 的卡片语言。
    没有新增任何颜色。
    ============================================================ */
-.work-page { min-height: calc(100vh - var(--header-h)); }
-
-/* 页首：blog-hero 的居中节奏 + 一行小标签（.section-kicker 的线 + 间距） */
-.work-hero { padding-bottom: 8px; }
-.work-hero .section-kicker {
-  justify-content: center;
-  margin: 0 0 14px;
+/* 三个项目入口页共用页首：左边缘随各自的内容列。 */
+.page-intro {
+  padding-block: 32px;
+  text-align: start;
 }
-.work-hero-sub {
-  max-width: 620px;
-  margin-left: auto;
-  margin-right: auto;
-  text-wrap: balance;
+.page-intro > h1 {
+  margin: 0 0 12px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif SC Subset", SimSun, serif;
+  font-size: clamp(1.875rem, 0.75rem + 3vw, 2.625rem);
+  font-weight: 400;
+  line-height: 1.25;
+  font-synthesis: none;
+  color: var(--color-text);
+}
+.page-intro > p {
+  max-inline-size: 42.75rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+@media (max-width: 640px) {
+  .page-intro { padding-block: 28px 24px; }
 }
 
-/* 列表：与博客列表同一列宽（720）与同一间距（20） */
-.work-list-section { padding: 32px 24px 40px; }
+.work-page {
+  --work-column: 720px;
+  --work-gutter: 24px;
+  min-height: calc(100vh - var(--header-h));
+}
+.work-page > .page-intro {
+  inline-size: min(var(--work-column), calc(100% - 2 * var(--work-gutter)));
+  margin-inline: auto;
+}
+
+/* 保留案例列表原有的居中列宽和卡片间距。 */
+.work-list-section { padding: 0 var(--work-gutter) 40px; }
+.work-list-section .blog-list { max-width: var(--work-column); }
 
 /* 卡片：白底 / 1px 边框 / 16 圆角 / 28-32 内边距 / hover 上浮 2px（同 .blog-card、.card） */
 .work-card {
@@ -1547,15 +1568,14 @@ html.dark .article-body .article-quote {
 
 
 @media (max-width: 768px) {
-  .work-hero { padding-bottom: 4px; }
-  .work-list-section { padding: 24px 24px 32px; }
+  .work-list-section { padding-block-end: 32px; }
   .work-card { padding: 24px; }
   .work-card .card-title { font-size: 18px; }
 }
 
 @media (max-width: 480px) {
-  .work-hero { padding-bottom: 2px; }
-  .work-list-section { padding: 20px 16px 24px; }
+  .work-page { --work-gutter: 16px; }
+  .work-list-section { padding-block-end: 24px; }
   .work-card { padding: 20px; }
   /* 窄屏：字段标签折到正文上方 */
   .work-fact { grid-template-columns: 1fr; gap: 4px; }
