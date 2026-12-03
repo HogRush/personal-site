@@ -552,8 +552,112 @@ html.dark .btn-primary:hover { background-color: var(--color-accent-hover); }
   flex-direction: column;
   transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
 }
-/* 首页浅色卡面沿用暖纸色系，不改全站白色卡面。 */
-html:not(.dark) #projects .card { background-color: #fafaf6; }
+/* Quiet Motion：只作用于首页入口，保留原有静态卡面。 */
+.projects-grid .card {
+  --quiet-surface: var(--quiet-rest-surface, var(--color-surface));
+  --quiet-active-surface: color-mix(in srgb, var(--quiet-rest-surface, var(--color-surface)) 94%, var(--color-accent) 6%);
+  --quiet-active-border: color-mix(in srgb, var(--color-border-hover) 70%, var(--color-accent) 30%);
+  --quiet-flow: cubic-bezier(.45, 0, .25, 1);
+  background-color: var(--quiet-surface);
+  border-color: var(--quiet-border, var(--color-border));
+  box-shadow: var(--quiet-shadow, var(--shadow-sm));
+}
+html:not(.dark) #projects .card { --quiet-rest-surface: #fafaf6; }
+.projects-grid .card .card-glyph { color: var(--quiet-ink, var(--color-text-muted)); }
+.projects-grid .card--live .card-link { color: var(--quiet-ink, var(--color-text)); }
+/* 外层不随卡片上移，避免指针停在边缘时反复触发。 */
+.projects-grid .card--live:has(.card-link:focus-visible) {
+  --quiet-surface: var(--quiet-active-surface);
+  --quiet-border: var(--quiet-active-border);
+  --quiet-shadow: var(--shadow-md);
+  --quiet-ink: var(--hero-ink);
+  --quiet-lift: translateY(-3px);
+  --quiet-arrow: translate(3px, -3px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .projects-grid .project-entry:hover > .card--live {
+    --quiet-surface: var(--quiet-active-surface);
+    --quiet-border: var(--quiet-active-border);
+    --quiet-shadow: var(--shadow-md);
+    --quiet-ink: var(--hero-ink);
+    --quiet-lift: translateY(-3px);
+    --quiet-arrow: translate(3px, -3px);
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .projects-grid .card--live:active { --quiet-border: var(--quiet-active-border); }
+}
+.projects-grid .card .card-link svg { transform: none; }
+.projects-grid .quiet-work-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.projects-grid .quiet-lab-bubble { opacity: 0; }
+.projects-grid .quiet-archive-book {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .projects-grid .card {
+    transition: transform 260ms var(--project-ease),
+                border-color 260ms var(--project-ease),
+                background-color 260ms var(--project-ease),
+                box-shadow 260ms var(--project-ease);
+  }
+  .projects-grid .card--live { transform: var(--quiet-lift, none); }
+  .projects-grid :is(.card-glyph, .card-link) { transition: color 230ms var(--project-ease); }
+  .projects-grid .card .card-link svg {
+    transform: var(--quiet-arrow, none);
+    transition: transform 260ms var(--project-ease);
+  }
+  /* 活动部件的遮盖色跟卡面同步，过渡中也不会露出异色。 */
+  .projects-grid :is(.quiet-cube-lid > path:first-child, .quiet-archive-book) {
+    transition: fill 260ms var(--project-ease);
+  }
+  .projects-grid .is-quiet-playing .quiet-work-bar {
+    animation: quiet-bar-grow 570ms var(--quiet-flow) both;
+    animation-delay: 60ms;
+  }
+  .projects-grid .is-quiet-playing .quiet-work-bar:nth-of-type(2) { animation-delay: 110ms; }
+  .projects-grid .is-quiet-playing .quiet-work-bar:nth-of-type(3) { animation-delay: 160ms; }
+  .projects-grid .is-quiet-playing .quiet-cube-lid { animation: quiet-lid-lift 740ms var(--quiet-flow) 60ms both; }
+  .projects-grid .is-quiet-playing .quiet-cube-interior { animation: quiet-interior-reveal 740ms var(--quiet-flow) 60ms both; }
+  .projects-grid .is-quiet-playing .quiet-lab-wave { animation: quiet-wave-shift 740ms var(--quiet-flow) 45ms both; }
+  .projects-grid .is-quiet-playing .quiet-lab-bubble { animation: quiet-bubble-rise 660ms var(--project-ease) 75ms both; }
+  .projects-grid .is-quiet-playing .quiet-bubble-b { animation-delay: 155ms; }
+  .projects-grid .is-quiet-playing .quiet-archive-book { animation: quiet-book-pull 700ms var(--quiet-flow) 65ms both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .projects-grid :is(.card, .card-link, .card-link svg) { transition: none; }
+}
+@keyframes quiet-bar-grow {
+  0%, 100% { transform: scaleY(1); }
+  24% { transform: scaleY(.55); }
+  76% { transform: scaleY(1.035); }
+}
+@keyframes quiet-lid-lift {
+  0%, 100% { transform: translateY(0); }
+  42%, 53% { transform: translateY(-5.5px); }
+}
+@keyframes quiet-interior-reveal {
+  0%, 100% { opacity: .045; }
+  42%, 53% { opacity: .16; }
+}
+@keyframes quiet-wave-shift {
+  0%, 100% { transform: translate(0, 0); }
+  32% { transform: translate(3px, -1px); }
+  65% { transform: translate(-3px, .5px); }
+}
+@keyframes quiet-bubble-rise {
+  0% { transform: translate(0, 2px); opacity: 0; }
+  22% { opacity: .95; }
+  70% { opacity: .8; }
+  100% { transform: translate(0, -17px); opacity: 0; }
+}
+@keyframes quiet-book-pull {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  43%, 53% { transform: translate(1.2px, -4px) rotate(-6deg); }
+}
 .card-glyph {
   position: absolute;
   inset-block-start: var(--card-inset);
@@ -561,29 +665,12 @@ html:not(.dark) #projects .card { background-color: #fafaf6; }
   width: var(--card-glyph-size);
   height: var(--card-glyph-size);
   color: var(--color-text-muted);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
   pointer-events: none;
 }
 .projects-grid :is(.card-title, .card-desc) {
   margin-inline-end: calc(var(--card-glyph-size) + 14px);
 }
 .projects-grid .card-link { align-self: end; }
-.projects-grid .card-link:hover svg { transform: none; }
-.card--live:focus-within {
-  border-color: var(--color-border-hover);
-}
-.card--live:focus-within :is(.card-link, .card-glyph) { color: var(--hero-ink); }
-@media (hover: hover) {
-  .projects-grid .card--live:hover {
-    border-color: color-mix(in srgb, var(--color-border-hover) 70%, var(--color-accent) 30%);
-    box-shadow: var(--shadow-md);
-  }
-  .projects-grid .card--live:hover :is(.card-link, .card-glyph) { color: var(--hero-ink); }
-}
 
 /* 错峰在外层，悬停在卡面：两个位移互不覆盖。 */
 @keyframes project-enter {
@@ -607,14 +694,6 @@ html:not(.dark) #projects .card { background-color: #fafaf6; }
     .project-entry.is-visible:nth-child(2) { animation-delay: var(--project-stagger); }
     .project-entry.is-visible:nth-child(3) { animation-delay: calc(2 * var(--project-stagger)); }
     .project-entry.is-visible:nth-child(4) { animation-delay: calc(3 * var(--project-stagger)); }
-  }
-  .projects-grid .card {
-    transition: transform 240ms var(--project-ease), border-color 200ms ease-out, box-shadow 200ms ease-out;
-  }
-  .projects-grid .card-link svg { transition: transform 240ms var(--project-ease); }
-  @media (hover: hover) {
-    .projects-grid .card--live:hover { transform: translateY(-4px); }
-    .projects-grid .card--live:hover .card-link svg { transform: translateX(4px); }
   }
 }
 .card-index {
@@ -1602,10 +1681,10 @@ html.dark .article-body .article-quote {
 .card--live .card-link:focus-visible { outline: none; }
 .card--live:has(.card-link:focus-visible) {
   outline: 2px solid var(--color-focus);
-  outline-offset: 3px;
+  outline-offset: 4px;
 }
 
-/* 首页占位卡（03 实验探索 / 04 知识藏馆）：详情未上线，
+/* 首页占位卡（03 实验探索）：详情未上线，
    照 /work 的写法 aria-disabled——去掉 hover 抬升与 pointer 光标 */
 .card:has(.card-link[aria-disabled="true"]) { cursor: default; }
 .card:has(.card-link[aria-disabled="true"]):hover {
