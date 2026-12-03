@@ -65,6 +65,13 @@ test('homepage footer places the copyright and motto beside the existing social 
   expect(footer).toContain('https://www.linkedin.com/in/stephen-lee-work');
 });
 
+test('blog articles end without the mail invitation card', () => {
+  for (const article of articles) {
+    expect(article).not.toContain('article-invite');
+    expect(article).not.toContain('有想法，随时来信。');
+  }
+});
+
 test('shared CSS and JavaScript have bounded browser freshness', () => {
   expect(existsSync(new URL('../_headers', import.meta.url))).toBe(true);
   expect(headers()).toMatch(/\/styles\.css\s+Cache-Control:\s*public,\s*max-age=60/);
