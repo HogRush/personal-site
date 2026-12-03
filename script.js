@@ -174,6 +174,74 @@
     });
   }
 
+  /* ---------- Quiet Motion：原生链接不参与播放控制 ---------- */
+  function initProjectMotion() {
+    var entries = document.querySelectorAll('#projects .project-entry');
+    if (!entries.length) return;
+
+    var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    var cleanupMs = 880; // 最后一颗气泡 815ms 结束，留 65ms 余量。
+    var reset = [];
+
+    entries.forEach(function (entry) {
+      var card = entry.querySelector('.card');
+      var link = card && card.querySelector('.card-link');
+      if (!link) return;
+      var hovered = false;
+      var focused = false;
+      var timer = null;
+
+      function stop() {
+        if (timer !== null) window.clearTimeout(timer);
+        timer = null;
+        card.classList.remove('is-quiet-playing');
+      }
+
+      function enter(channel) {
+        var wasActive = hovered || focused;
+        if (channel === 'pointer') hovered = true;
+        else focused = true;
+        if (wasActive || motion.matches) return;
+
+        // 只在上一轮尚未清理时刷一次布局，使重进能从首帧开始。
+        if (timer !== null) {
+          stop();
+          void card.offsetWidth;
+        }
+        card.classList.add('is-quiet-playing');
+        timer = window.setTimeout(stop, cleanupMs);
+      }
+
+      entry.addEventListener('pointerenter', function (event) {
+        if (fineHover.matches && event.pointerType !== 'touch' && event.buttons === 0) enter('pointer');
+      });
+      function leavePointer() { hovered = false; }
+      entry.addEventListener('pointerleave', leavePointer);
+      entry.addEventListener('pointercancel', leavePointer);
+      link.addEventListener('focus', function () {
+        if (link.matches(':focus-visible')) enter('keyboard');
+      });
+      link.addEventListener('blur', function () { focused = false; });
+
+      reset.push(function () {
+        hovered = false;
+        focused = false;
+        stop();
+      });
+    });
+
+    function resetAll() { reset.forEach(function (clear) { clear(); }); }
+    if (typeof motion.addEventListener === 'function') {
+      motion.addEventListener('change', function () { if (motion.matches) resetAll(); });
+    } else if (typeof motion.addListener === 'function') {
+      motion.addListener(function () { if (motion.matches) resetAll(); });
+    }
+    window.addEventListener('pagehide', resetAll);
+  }
+
+  initProjectMotion();
+
   /* ---------- 页脚纸屑：滚入视口时飘落一次 ---------- */
   var PAPER_KEY = 'footerPaperPlayed';
   /* 只用站点色板：柔色 / 边框 / accent / 弱化 / 主色 */

@@ -52,7 +52,7 @@
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261203-footer-layout" />
+  <link rel="stylesheet" href="styles.css?v=20261203-quiet-motion" />
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -143,14 +143,19 @@
         <div class="projects-grid">
           <div class="project-entry">
             <article class="card card--live">
-              <svg class="card-glyph" viewBox="0 0 52 52" aria-hidden="true">
-                <rect x="7" y="7" width="38" height="38" rx="3" />
-                <path d="M15 35V25h6v10m5 0V17h6v18m5 0V12M12 35h28" />
+              <svg class="card-glyph" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="6" y="6" width="52" height="52" rx="4"/>
+                <g>
+                  <path class="quiet-work-bar" d="M17 45V31H24V45"/>
+                  <path class="quiet-work-bar" d="M31 45V22H38V45"/>
+                  <path class="quiet-work-bar" d="M45 45V13H50V45"/>
+                </g>
+                <path d="M12 45H52"/>
               </svg>
-              <h3 class="card-title">工作项目</h3>
-              <p class="card-desc">记录参与过的实际项目，分享从需求、设计到最终落地的过程与收获。</p>
-              <a class="card-link" href="/work">
-                查看详情
+              <h3 class="card-title" id="entry-work-title">工作项目</h3>
+              <p class="card-desc" id="entry-work-desc">记录参与过的实际项目，分享从需求、设计到最终落地的过程与收获。</p>
+              <a class="card-link" href="/work" aria-labelledby="entry-work-title entry-work-cta" aria-describedby="entry-work-desc">
+                <span id="entry-work-cta">查看详情</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
               </a>
             </article>
@@ -158,13 +163,19 @@
 
           <div class="project-entry">
             <article class="card card--live">
-              <svg class="card-glyph" viewBox="0 0 52 52" aria-hidden="true">
-                <path d="m26 5 20 11v21L26 48 6 37V16L26 5Z M6 16l20 11 20-11M26 27v21M16 10l20 11" />
+              <svg class="card-glyph" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M5 22V44L32 59L59 44V22M32 37V59"/>
+                <path class="quiet-cube-interior" d="M5 22L32 8L59 22L32 37Z" fill="currentColor" stroke="none" opacity=".045"/>
+                <path d="M5 22L32 8L59 22L32 37Z"/>
+                <g class="quiet-cube-lid">
+                  <path d="M5 22L32 8L59 22L32 37Z" fill="var(--quiet-surface)"/>
+                  <path d="M19 14.7L45.5 29.5"/>
+                </g>
               </svg>
-              <h3 class="card-title">独立项目</h3>
-              <p class="card-desc">把自己的想法一步步变成作品，记录独立设计、开发与打磨的过程。</p>
-              <a class="card-link" href="/project">
-                查看详情
+              <h3 class="card-title" id="entry-independent-title">独立项目</h3>
+              <p class="card-desc" id="entry-independent-desc">把自己的想法一步步变成作品，记录独立设计、开发与打磨的过程。</p>
+              <a class="card-link" href="/project" aria-labelledby="entry-independent-title entry-independent-cta" aria-describedby="entry-independent-desc">
+                <span id="entry-independent-cta">查看详情</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
               </a>
             </article>
@@ -172,15 +183,28 @@
 
           <div class="project-entry">
             <article class="card">
-              <svg class="card-glyph" viewBox="0 0 52 52" aria-hidden="true">
-                <path d="M19 6h14m-11 0v14L9 39a5 5 0 0 0 4 7h26a5 5 0 0 0 4-7L30 20V6M16 30h20" />
-                <circle cx="23" cy="36" r="2" />
-                <circle cx="31" cy="41" r="1.5" />
+              <svg class="card-glyph" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <defs>
+                  <clipPath id="quiet-lab-interior">
+                    <path d="M27 7H37V24L54 49Q58 55 50 55H14Q6 55 10 49L27 24Z"/>
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#quiet-lab-interior)">
+                  <g class="quiet-lab-wave">
+                    <path d="M-8 39Q0 37 8 39T24 39T40 39T56 39T72 39V64H-8Z" fill="currentColor" fill-opacity=".055" stroke="none"/>
+                    <path d="M-8 39Q0 37 8 39T24 39T40 39T56 39T72 39" stroke-width="1.5"/>
+                  </g>
+                  <circle cx="27" cy="46" r="2.5" stroke-width="1.5"/>
+                  <circle cx="39" cy="51" r="2" stroke-width="1.5"/>
+                  <circle class="quiet-lab-bubble quiet-bubble-a" cx="29" cy="48" r="2.1" stroke-width="1.35"/>
+                  <circle class="quiet-lab-bubble quiet-bubble-b" cx="37" cy="45" r="1.6" stroke-width="1.35"/>
+                </g>
+                <path d="M22 6H42M26 6V24L8 49Q3 57 13 57H51Q61 57 56 49L38 24V6"/>
               </svg>
-              <h3 class="card-title">实验探索</h3>
-              <p class="card-desc">尝试新技术、新玩法与新灵感，在小实验中探索更多有趣的可能。</p>
-              <a class="card-link" href="#" aria-disabled="true" title="案例详情稍后上线">
-                查看详情
+              <h3 class="card-title" id="entry-lab-title">实验探索</h3>
+              <p class="card-desc" id="entry-lab-desc">尝试新技术、新玩法与新灵感，在小实验中探索更多有趣的可能。</p>
+              <a class="card-link" href="#" aria-labelledby="entry-lab-title entry-lab-cta" aria-describedby="entry-lab-desc" aria-disabled="true" title="案例详情稍后上线">
+                <span id="entry-lab-cta">查看详情</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
               </a>
             </article>
@@ -188,14 +212,15 @@
 
           <div class="project-entry">
             <article class="card card--live">
-              <svg class="card-glyph" viewBox="0 0 52 52" aria-hidden="true">
-                <rect x="7" y="8" width="38" height="37" rx="2" />
-                <path d="M7 26h38M15 13v9m6-9v9m9-9 4 9m4-9v9M15 31v9m6-9v9m6-9v9m9-9v9" />
+              <svg class="card-glyph" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="6" y="7" width="52" height="50" rx="3"/>
+                <path d="M6 32H58M17 16V26M36 15L42 26M49 16V26M17 40V49M25 40V49M35 40V49M49 40V49"/>
+                <rect class="quiet-archive-book" x="24" y="15" width="5" height="12" rx=".65" fill="var(--quiet-surface)"/>
               </svg>
-              <h3 class="card-title">知识藏馆</h3>
-              <p class="card-desc">整理日常积累的笔记、资料与素材，收藏那些值得反复翻阅的内容。</p>
-              <a class="card-link" href="/archive">
-                查看详情
+              <h3 class="card-title" id="entry-archive-title">知识藏馆</h3>
+              <p class="card-desc" id="entry-archive-desc">整理日常积累的笔记、资料与素材，收藏那些值得反复翻阅的内容。</p>
+              <a class="card-link" href="/archive" aria-labelledby="entry-archive-title entry-archive-cta" aria-describedby="entry-archive-desc">
+                <span id="entry-archive-cta">查看详情</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
               </a>
             </article>
@@ -242,6 +267,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261202-projects" defer></script>
+  <script src="script.js?v=20261203-quiet-motion" defer></script>
 </body>
 </html>
