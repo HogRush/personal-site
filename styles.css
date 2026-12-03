@@ -767,8 +767,8 @@ html:not(.dark) #projects .card { background-color: #fafaf6; }
 }
 .blog-footer-byline {
   color: var(--color-text-secondary);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 .blog-footer-row {
   padding-block-start: 14px;
@@ -1170,7 +1170,7 @@ html:not(.dark) #projects .card { background-color: #fafaf6; }
    720 容器 / 672 正文、16px·1.75 正文、22px h2、上游 64 下游 80；
    颜色与字体走本站三态主题变量）
    ============================================================ */
-.article-page { padding: 48px 0 0; min-height: calc(100vh - var(--header-h)); }
+.article-page { padding: 48px 0 40px; min-height: calc(100vh - var(--header-h)); }
 
 .article { display: block; }
 
@@ -1392,33 +1392,8 @@ html.dark .article-body .article-quote {
   color: var(--color-text-muted);
 }
 
-/* 文末卡片（对应 sitor 的 invite card 位置） */
-.article-invite {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 40px 24px 64px;
-}
-.article-invite-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 20px 24px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
-  transition: border-color 0.2s ease-out, background-color 0.3s ease;
-}
-.article-invite-text {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-}
-
 @media (max-width: 768px) {
-  .article-page { padding-top: 32px; }
+  .article-page { padding-block: 32px; }
   .article-back { margin-bottom: 28px; }
   .article-title { font-size: 26px; margin-bottom: 32px; }
   .article-deck { font-size: 17px; margin-bottom: 32px; }
@@ -1428,8 +1403,6 @@ html.dark .article-body .article-quote {
   .article-body h3 { font-size: 16px; margin: 24px 0 8px; }
   .article-signoff { margin-top: 44px; padding-top: 28px; }
   .article-body .article-signoff-line { font-size: 20px; }
-  .article-invite { padding: 32px 24px 52px; }
-  .article-invite-card { padding: 18px 20px; }
 }
 
 @media (max-width: 640px) {
@@ -1438,7 +1411,6 @@ html.dark .article-body .article-quote {
 
 @media (max-width: 480px) {
   .article-shell { padding: 0 20px; }
-  .article-invite { padding: 28px 20px 48px; }
   .article-title { font-size: 26px; }
 }
 
@@ -1573,7 +1545,6 @@ html.dark .article-body .article-quote {
   color: var(--color-text);
 }
 
-/* 2026-11-23：/work 页尾那块来信 CTA 已按要求删除，.work-invite 规则一并移除（.article-invite 仍服务 4 篇文章页） */
 
 @media (max-width: 768px) {
   .work-hero { padding-bottom: 4px; }
