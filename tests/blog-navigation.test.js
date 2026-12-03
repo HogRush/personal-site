@@ -46,8 +46,8 @@ test('blog entry is animated without waiting for scroll observers', () => {
 test('blog listing and published articles share a compact footer with a native return-to-top link', () => {
   const getFooter = page => page.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
   const footer = getFooter(blog);
-  expect(footer).toContain('Written by HogRush');
-  expect(footer).toContain('© <span id="year">2026</span> HogRush');
+  expect(footer).toMatch(/<div class="blog-footer-row">\s*<p[^>]+>© <span id="year">\d{4}<\/span> HogRush<\/p>\s*<p[^>]+>Written by HogRush<\/p>/);
+  expect(footer).toContain('https://www.linkedin.com/in/stephen-lee-work');
   expect(footer).toMatch(/href="#top"\s+aria-label="返回顶部"/);
   expect(footer).not.toContain('footer-nav');
   expect(footer).not.toContain('footer-bottom');
@@ -55,9 +55,14 @@ test('blog listing and published articles share a compact footer with a native r
     expect(page).toContain('<body id="top"');
     expect(getFooter(page)).toBe(footer);
   }
+});
+
+test('homepage footer places the copyright and motto beside the existing social links, without footer navigation', () => {
   const homepage = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  expect(getFooter(homepage)).toContain('footer-nav');
-  expect(getFooter(homepage)).not.toContain('Written by HogRush');
+  const footer = homepage.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
+  expect(footer).toMatch(/© <span id="year">\d{4}<\/span> HogRush<\/p>\s*<p[^>]+>保持好奇，把想法做出来<\/p>/);
+  expect(footer).not.toMatch(/footer-nav|footer-bottom|brand-name/);
+  expect(footer).toContain('https://www.linkedin.com/in/stephen-lee-work');
 });
 
 test('shared CSS and JavaScript have bounded browser freshness', () => {
