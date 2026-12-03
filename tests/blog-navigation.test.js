@@ -43,6 +43,23 @@ test('blog entry is animated without waiting for scroll observers', () => {
   expect(/\.blog-item:nth-child\(2\)\s*\{\s*animation-delay:\s*110ms/.test(css)).toBe(true);
 });
 
+test('blog listing and published articles share a compact footer with a native return-to-top link', () => {
+  const getFooter = page => page.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
+  const footer = getFooter(blog);
+  expect(footer).toContain('Written by HogRush');
+  expect(footer).toContain('© <span id="year">2026</span> HogRush');
+  expect(footer).toMatch(/href="#top"\s+aria-label="返回顶部"/);
+  expect(footer).not.toContain('footer-nav');
+  expect(footer).not.toContain('footer-bottom');
+  for (const page of [blog, ...articles]) {
+    expect(page).toContain('<body id="top"');
+    expect(getFooter(page)).toBe(footer);
+  }
+  const homepage = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  expect(getFooter(homepage)).toContain('footer-nav');
+  expect(getFooter(homepage)).not.toContain('Written by HogRush');
+});
+
 test('shared CSS and JavaScript have bounded browser freshness', () => {
   expect(existsSync(new URL('../_headers', import.meta.url))).toBe(true);
   expect(headers()).toMatch(/\/styles\.css\s+Cache-Control:\s*public,\s*max-age=60/);
