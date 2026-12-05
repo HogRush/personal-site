@@ -4118,7 +4118,8 @@ html.dark .site-header[data-nav="dual"] {
 
 .site-header[data-nav="dual"] .nav-link[aria-current="location"] { color: var(--color-text); }
 
-/* 唯一的共享下划线：宽度按目标项实测宽度算，位移用 transform */
+/* 唯一的共享下划线：宽度按目标项实测宽度算，位移用 transform。
+   两种形态都显示——全宽态悬停时同样是同一条线滑过去，不是只在胶囊态才有 */
 .site-header[data-nav="dual"] .nav-indicator {
   position: absolute;
   left: 0;
@@ -4135,7 +4136,7 @@ html.dark .site-header[data-nav="dual"] {
     width .4s var(--nav-ease),
     opacity .25s ease;
 }
-.site-header[data-nav="dual"][data-compact="true"] .nav-indicator.is-visible { opacity: 1; }
+.site-header[data-nav="dual"] .nav-indicator.is-visible { opacity: 1; }
 /* 首次测量定位时关闭位移动画，避免从 x=0 飞入 */
 .site-header[data-nav="dual"] .nav-indicator.is-measuring { transition: none; }
 
