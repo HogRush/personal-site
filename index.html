@@ -52,13 +52,13 @@
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261203-quiet-motion" />
+  <link rel="stylesheet" href="styles.css?v=20261205-dual-nav" />
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳到主要内容</a>
   <div class="paper-texture" aria-hidden="true"></div>
 
-  <header class="site-header">
+  <header class="site-header" data-nav="dual">
     <div class="header-inner">
       <a class="brand" href="#top" aria-label="HogRush · 返回顶部">
         <img class="brand-mark" src="/assets/hogrush-logo-116.webp"
@@ -73,10 +73,16 @@
         <a class="nav-link" href="#projects">项目</a>
         <a class="nav-link" href="/blog">博客</a>
         <a class="nav-link" href="#contact">联系</a>
+        <span class="nav-indicator" aria-hidden="true"></span>
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn-primary header-cta" href="#contact">来信</a>
+        <a class="btn btn-primary header-cta" href="#contact">
+          来信
+          <span class="header-cta-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </span>
+        </a>
         <button class="icon-btn theme-toggle" id="theme-toggle" type="button" data-mode="system" aria-label="当前：跟随系统，点击切换为浅色" title="当前：跟随系统，点击切换为浅色">
           <svg class="icon-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
@@ -267,6 +273,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261203-quiet-motion" defer></script>
+  <script src="script.js?v=20261205-dual-nav" defer></script>
 </body>
 </html>
