@@ -666,6 +666,60 @@
     }
   );
 
+  /* ---------- 邮箱地址：点击复制（不发邮件） ---------- */
+  var copyMailBtn = document.querySelector('[data-copy-mail]');
+  if (copyMailBtn) {
+    var copyToast = null;
+    var copyTimer = 0;
+
+    var showCopyToast = function (text) {
+      if (!copyToast) {
+        copyToast = document.createElement('div');
+        copyToast.className = 'copy-toast';
+        copyToast.setAttribute('role', 'status');
+        document.body.appendChild(copyToast);
+      }
+      copyToast.textContent = text;
+      void copyToast.offsetWidth; /* 先落一帧，首次创建也能播过渡 */
+      copyToast.classList.add('is-on');
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(function () {
+        copyToast.classList.remove('is-on');
+      }, 1800);
+    };
+
+    /* 老浏览器 / 非安全上下文没有 Clipboard API，退回到 execCommand */
+    var legacyCopy = function (value) {
+      var field = document.createElement('textarea');
+      field.value = value;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.top = '-1000px';
+      document.body.appendChild(field);
+      field.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(field);
+      return ok;
+    };
+
+    copyMailBtn.addEventListener('click', function () {
+      var value = copyMailBtn.getAttribute('data-copy-mail') || '';
+      if (!value) return;
+      var fail = function () { showCopyToast('复制失败，请手动选中复制'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(
+          function () { showCopyToast('邮箱已复制'); },
+          function () { if (legacyCopy(value)) showCopyToast('邮箱已复制'); else fail(); }
+        );
+      } else if (legacyCopy(value)) {
+        showCopyToast('邮箱已复制');
+      } else {
+        fail();
+      }
+    });
+  }
+
   /* ---------- 页脚年份 ---------- */
   var yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
