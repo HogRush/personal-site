@@ -380,7 +380,7 @@ html.dark .btn-primary:hover { background-color: var(--color-accent-hover); }
 }
 .hero-logo {
   display: block;
-  width: 116px;
+  width: 133px;
   height: auto;
   margin: 0 auto 24px;
 }
@@ -768,17 +768,47 @@ html:not(.dark) #projects .card { --quiet-rest-surface: #fafaf6; }
   gap: 20px;
   flex-wrap: wrap;
 }
+/* 邮箱地址：外观与之前的链接完全一致，点击行为改为复制。
+   button 需要先清掉浏览器默认字体/边框/背景，否则字色和字号会变 */
 .mail-link {
+  font: inherit;
   font-size: 15px;
   color: var(--color-text);
   text-decoration: none;
+  background: none;
+  border: 0;
   border-bottom: 1px solid var(--color-accent);
-  padding-bottom: 2px;
+  padding: 0 0 2px;
+  cursor: pointer;
   transition: color 0.15s ease-out, border-color 0.15s ease-out;
 }
 .mail-link:hover {
   color: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
+}
+
+/* 复制邮箱后的轻提示：只提示，不动邮箱地址本身的外观 */
+.copy-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 120;
+  transform: translate(-50%, 12px);
+  padding: 10px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+}
+.copy-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .copy-toast { transition: none; }
 }
 
 /* ---------- 页脚 ---------- */
@@ -1012,7 +1042,7 @@ html:not(.dark) #projects .card { --quiet-rest-surface: #fafaf6; }
 @media (max-width: 480px) {
   :root { --space-section: 56px; --space-hero-bottom: 56px; --space-about-projects: 10px; }
   .hero { --hero-top: 40px; --hero-x: 16px; --hero-bottom: clamp(24px, 3.5vh, var(--space-hero-bottom)); }
-  .hero-logo { width: 70px; margin-bottom: 20px; }
+  .hero-logo { width: 80px; margin-bottom: 20px; }
   .brand { gap: 8px; }
   .brand-mark { width: 26px; height: 26px; }
   .hero-actions { flex-direction: column; }
@@ -4087,7 +4117,6 @@ html.dark .site-header[data-nav="dual"] {
 .site-header[data-nav="dual"].is-booting,
 .site-header[data-nav="dual"].is-booting .header-inner,
 .site-header[data-nav="dual"].is-booting .nav-indicator,
-.site-header[data-nav="dual"].is-booting .header-cta-arrow,
 .site-header[data-nav="dual"].is-booting .brand-mark { transition: none; }
 
 /* 品牌字标：悬停时兽首轻微旋转（仅精确指针设备） */
@@ -4108,7 +4137,6 @@ html.dark .site-header[data-nav="dual"] {
 }
 
 .site-header[data-nav="dual"] .nav-link[aria-current="location"] { color: var(--color-text); }
-
 /* 唯一的共享下划线：宽度按目标项实测宽度算，位移用 transform。
    两种形态都显示——全宽态悬停时同样是同一条线滑过去，不是只在胶囊态才有 */
 .site-header[data-nav="dual"] .nav-indicator {
@@ -4131,32 +4159,9 @@ html.dark .site-header[data-nav="dual"] {
 /* 首次测量定位时关闭位移动画，避免从 x=0 飞入 */
 .site-header[data-nav="dual"] .nav-indicator.is-measuring { transition: none; }
 
-/* 来信按钮：悬浮态才展开右上箭头 */
-.site-header[data-nav="dual"] .header-cta { gap: 0; }
-.site-header[data-nav="dual"] .header-cta-arrow {
-  display: inline-flex;
-  align-items: center;
-  width: 0;
-  margin-left: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition:
-    width .36s var(--nav-ease),
-    margin-left .36s var(--nav-ease),
-    opacity .22s ease;
-}
-.site-header[data-nav="dual"][data-compact="true"] .header-cta-arrow {
-  width: 16px;
-  margin-left: 7px;
-  opacity: 1;
-}
-.site-header[data-nav="dual"] .header-cta-arrow svg { transition: transform .3s var(--nav-ease); }
-
+/* 首页页头不再有来信按钮（2026-12-05 业主指令），箭头的展开动效一并撤掉 */
 @media (hover: hover) and (pointer: fine) {
   .site-header[data-nav="dual"] .brand:hover .brand-mark { transform: rotate(-8deg); }
-  .site-header[data-nav="dual"] .header-cta:hover .header-cta-arrow svg {
-    transform: translate(2px, -2px);
-  }
 }
 
 /* 不支持背景模糊时降级为清晰实色（两种形态都要，否则全宽态的文字会压在正文上） */
@@ -4192,7 +4197,6 @@ html.dark .site-header[data-nav="dual"] {
   .site-header[data-nav="dual"],
   .site-header[data-nav="dual"] .header-inner,
   .site-header[data-nav="dual"] .nav-indicator,
-  .site-header[data-nav="dual"] .header-cta-arrow,
   .site-header[data-nav="dual"] .brand-mark {
     transition: none !important;
   }
