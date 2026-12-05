@@ -4045,9 +4045,11 @@ html.dark .site-header[data-nav="dual"] {
   border: 1px solid transparent;
   border-bottom-color: var(--color-border);
   border-radius: 0;
-  background-color: var(--color-bg-translucent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  /* 玻璃材质两种形态共用：全宽态也是同一层半透明暖白 + 背景模糊，
+     只是形状不同。透明度只写在 background-color 里，不做父级 opacity */
+  background-color: var(--nav-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+  backdrop-filter: blur(18px) saturate(1.08);
   box-shadow: none;
   transition:
     width .66s var(--nav-ease),
@@ -4085,9 +4087,6 @@ html.dark .site-header[data-nav="dual"] {
   padding: 0 32px;
   border-radius: 999px;
   border-color: var(--nav-edge);
-  background-color: var(--nav-glass);
-  -webkit-backdrop-filter: blur(18px) saturate(1.08);
-  backdrop-filter: blur(18px) saturate(1.08);
   box-shadow: var(--nav-shadow);
 }
 .site-header[data-nav="dual"][data-compact="true"] .header-inner::after { opacity: 1; }
@@ -4168,9 +4167,9 @@ html.dark .site-header[data-nav="dual"] {
   }
 }
 
-/* 不支持背景模糊时降级为清晰实色胶囊 */
+/* 不支持背景模糊时降级为清晰实色（两种形态都要，否则全宽态的文字会压在正文上） */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-header[data-nav="dual"][data-compact="true"] .header-inner {
+  .site-header[data-nav="dual"] .header-inner {
     background-color: var(--nav-solid);
   }
 }
