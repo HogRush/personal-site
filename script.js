@@ -149,9 +149,17 @@
 
     function place() {
       placeFrame = 0;
-      var index = hovered >= 0 ? hovered : (focused >= 0 ? focused : active);
+      /* 是否算「键盘焦点」放到这一帧再判：focusin 触发的瞬间 :focus-visible
+         还没算出来，逐项 Tab 时会导致下划线卡在上一项 */
+      var focusIndex = -1;
+      if (focused >= 0) {
+        try { focusIndex = links[focused].matches(':focus-visible') ? focused : -1; }
+        catch (e) { focusIndex = focused; }
+      }
+      /* 悬停 > 键盘焦点 > 当前栏目；两种形态都显示，全宽态同样有滑动下划线 */
+      var index = hovered >= 0 ? hovered : (focusIndex >= 0 ? focusIndex : active);
 
-      if (!compact || !horizontal.matches || index < 0 ||
+      if (!horizontal.matches || index < 0 ||
           !links[index].getClientRects().length) {
         indicator.classList.remove('is-visible');
         if (index < 0) lastPlaced = -1;
@@ -237,14 +245,11 @@
     nav.addEventListener('pointerleave', function () { hovered = -1; schedulePlace(); });
     nav.addEventListener('pointercancel', function () { hovered = -1; schedulePlace(); });
 
-    /* 键盘：只有 :focus-visible 才让下划线跟过去，
-       鼠标点击产生的焦点不会在移开后长期锁住某个项目 */
+    /* 键盘：focusin 只记录焦点项，是否「可见焦点」由 place() 在下一帧用
+       :focus-visible 判定，鼠标点击产生的焦点不会在移开后长期锁住下划线 */
     nav.addEventListener('focusin', function (event) {
       var index = links.indexOf(event.target);
       if (index < 0) return;
-      var visible = false;
-      try { visible = event.target.matches(':focus-visible'); } catch (e) {}
-      if (!visible) return;
       focused = index;
       schedulePlace();
     });
