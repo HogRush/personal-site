@@ -4012,11 +4012,13 @@ a.cs-code-path:hover { color: var(--color-text); text-decoration-color: currentC
 .site-header[data-nav="dual"] {
   --nav-ease: cubic-bezier(.22, 1, .36, 1);
   --nav-glass: rgba(251, 249, 244, .40);
-  --nav-edge: rgba(110, 97, 79, .18);
+  /* 描边压到 8%：合成后约 (238,237,232)，比卡片自己的 1px 边 #E7E5E4(231,229,228) 更浅。
+     胶囊边一旦比内容边深，两根线挨在一起就成了「双线缝」 */
+  --nav-edge: rgba(110, 97, 79, .08);
   --nav-solid: #f7f6f1;
   --nav-shadow: 0 6px 20px rgba(55, 43, 25, .045),
                 0 1px 3px rgba(55, 43, 25, .025),
-                inset 0 1px 0 rgba(255, 255, 255, .30);
+                inset 0 1px 0 rgba(255, 255, 255, .45);
   background-color: transparent;
   border-bottom-color: transparent;
   -webkit-backdrop-filter: none;
@@ -4029,7 +4031,7 @@ a.cs-code-path:hover { color: var(--color-text); text-decoration-color: currentC
 }
 html.dark .site-header[data-nav="dual"] {
   --nav-glass: rgba(42, 39, 34, .38);
-  --nav-edge: rgba(241, 235, 224, .10);
+  --nav-edge: rgba(241, 235, 224, .08);
   --nav-solid: #1c1917;
   --nav-shadow: 0 6px 20px rgba(0, 0, 0, .15),
                 0 1px 3px rgba(0, 0, 0, .08),
@@ -4064,17 +4066,8 @@ html.dark .site-header[data-nav="dual"] {
     backdrop-filter .42s ease;
 }
 
-/* 单层内描边高光：不填背景、不新增模糊层，因此不会遮住后面的正文 */
-.site-header[data-nav="dual"] .header-inner::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  border: 1px solid rgba(255, 255, 255, .20);
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .42s ease;
-}
+/* 单层内描边高光改由 box-shadow 的 inset 承担（只在顶边 1px），
+   不再额外压一条整圈伪元素描边：少一层线，边缘就不会显得又厚又重 */
 
 /* 悬浮态：92% / 上限 1440px，16px 顶部间距，68px 高，全圆角。
    内边距用左右对称的 32px：文档给的 34 / 28 会让三列网格整体右移 3px，
@@ -4089,12 +4082,10 @@ html.dark .site-header[data-nav="dual"] {
   border-color: var(--nav-edge);
   box-shadow: var(--nav-shadow);
 }
-.site-header[data-nav="dual"][data-compact="true"] .header-inner::after { opacity: 1; }
 
 /* 首次载入（含刷新 / 返回恢复滚动位置）直接落位，不播一次收拢动画 */
 .site-header[data-nav="dual"].is-booting,
 .site-header[data-nav="dual"].is-booting .header-inner,
-.site-header[data-nav="dual"].is-booting .header-inner::after,
 .site-header[data-nav="dual"].is-booting .nav-indicator,
 .site-header[data-nav="dual"].is-booting .header-cta-arrow,
 .site-header[data-nav="dual"].is-booting .brand-mark { transition: none; }
@@ -4200,7 +4191,6 @@ html.dark .site-header[data-nav="dual"] {
 @media (prefers-reduced-motion: reduce) {
   .site-header[data-nav="dual"],
   .site-header[data-nav="dual"] .header-inner,
-  .site-header[data-nav="dual"] .header-inner::after,
   .site-header[data-nav="dual"] .nav-indicator,
   .site-header[data-nav="dual"] .header-cta-arrow,
   .site-header[data-nav="dual"] .brand-mark {
