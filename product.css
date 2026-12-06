@@ -1,0 +1,61 @@
+/* 独立项目：沿用 demo 的宽幅双栏卡片与站点的主题变量。 */
+.independent-page { width:min(1216px,calc(100% - 72px)); margin:0 auto; }
+.ip-list { display:grid; gap:28px; padding-bottom:76px; }
+.ip-card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:21px; box-shadow:var(--shadow-sm); --ip-split-cols:minmax(0,1fr) minmax(0,1fr); --ip-split-gap:20px; }
+.ip-feature { padding:30px; display:grid; grid-template-columns:minmax(0,1fr) minmax(390px,.88fr); gap:30px; align-items:stretch; }
+.ip-content { min-width:0; display:flex; flex-direction:column; }
+.ip-index { color:var(--hero-ink); font-family:var(--font-metric,var(--font-sans)); font-weight:300; font-variant-numeric:tabular-nums; font-size:19px; margin:0 0 13px; }
+.ip-feature .ip-index::after { content:""; display:inline-block; vertical-align:middle; width:31px; height:1px; background:var(--color-border-hover); margin-left:13px; }
+.ip-card h2 { font-size:27px; letter-spacing:-.04em; line-height:1.45; margin:0 0 7px; }
+.ip-subtitle { color:var(--color-text-secondary); font-size:15px; line-height:1.85; margin:0; }
+.ip-meta { color:var(--color-text-secondary); font-size:13px; line-height:1.8; margin:14px 0 16px; }
+.ip-meta span { padding:0 8px; color:var(--color-text-muted); }
+.ip-facts { border-top:1px solid var(--color-border); padding-top:17px; display:grid; grid-template-columns:var(--ip-split-cols); gap:var(--ip-split-gap); margin-bottom:20px; flex:0 0 auto; }
+.ip-facts section { display:flex; flex-direction:column; }
+.ip-facts h3 { font-size:12px; margin:0 0 8px; }
+.ip-facts p { color:var(--color-text-secondary); font-size:13px; line-height:1.9; margin:0; }
+.ip-facts .ip-usage { grid-column:auto; }
+.ip-actions { display:grid; grid-template-columns:var(--ip-split-cols); gap:var(--ip-split-gap); align-items:start; }
+.ip-tags { grid-column:1; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.ip-tags span { color:var(--color-text-secondary); background:var(--color-bg); border:1px solid var(--color-border); border-radius:99px; padding:4px 12px; font-size:12px; line-height:1.4; }
+.ip-download { grid-column:2; justify-self:start; display:inline-flex; align-items:center; gap:7px; flex:0 0 auto; font-size:13px; font-weight:600; color:#fff; text-decoration:none; padding:6px 18px; }
+.ip-download:hover { text-decoration:none; }
+html.dark .ip-download { color:var(--color-accent-foreground); }
+.ip-download span { color:inherit; opacity:.8; background:none; border-color:transparent; font-size:11.5px; font-weight:500; }
+.ip-download svg { width:14px; height:14px; }
+.ip-preview { margin:0; position:relative; background:var(--color-accent-soft); border:1px solid var(--color-border); border-radius:15px; padding:20px; display:flex; align-items:center; justify-content:center; min-height:0; }
+.ip-preview picture { width:100%; max-width:553px; display:flex; justify-content:center; }
+.ip-preview img { width:auto; max-width:100%; max-height:268px; height:auto; border-radius:10px; box-shadow:var(--shadow-md); }
+.ip-preview video { display:block; width:100%; max-width:553px; max-height:268px; height:auto; border-radius:10px; box-shadow:var(--shadow-md); background:var(--color-bg); }
+/* 减少动效：不自动播放视频，退回同一帧的静态 PNG（海报图）——原 <picture> 降级的等价物 */
+@media (prefers-reduced-motion: reduce) {
+  .ip-preview .ip-video { display:none; }
+  .ip-preview::after {
+    content: "";
+    display: block;
+    width: 100%;
+    max-width: 553px;
+    aspect-ratio: 508 / 338;
+    max-height: 268px;
+    background: url("/assets/img/projects/spacebar-quick-translator.png") center / contain no-repeat;
+    border-radius: 10px;
+    box-shadow: var(--shadow-md);
+  }
+}
+.ip-compact { padding:30px 38px; display:grid; grid-template-columns:64px minmax(0,1fr) 220px; gap:24px; align-items:center; }
+.ip-compact .ip-index { align-self:start; }
+.ip-compact h2 { font-size:23px; }
+.ip-compact .ip-subtitle { font-size:13px; }
+.ip-compact .ip-meta { margin:14px 0 17px; }
+.ip-placeholder { height:151px; border:1px solid var(--color-border); border-radius:12px; background:var(--color-accent-soft); display:grid; place-items:center; }
+.ip-paper { width:106px; height:100px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-surface); box-shadow:var(--shadow-sm); transform:rotate(-5deg); padding:14px; }
+.ip-paper i { display:block; height:5px; border-radius:99px; background:var(--color-border); margin-bottom:8px; }
+.ip-paper i:nth-child(1) { width:50%; background:var(--color-accent); }.ip-paper i:nth-child(2){width:80%}.ip-paper i:nth-child(3){width:63%}.ip-paper i:nth-child(4){width:90%}
+.ip-plus { font-size:45px; color:var(--color-accent); font-weight:300; }
+.ip-end h2 { font-family:"Songti SC","STSong","Noto Serif SC",serif; font-size:27px; font-weight:500; margin:0 0 10px; }
+.ip-end p { color:var(--color-text-secondary); font-size:14px; line-height:1.9; margin:0; }
+.ip-end { border-top:1px solid var(--color-border); padding:33px 0 73px; display:flex; align-items:center; justify-content:space-between; gap:25px; }
+@media(max-width:1040px) { .ip-feature { grid-template-columns:1fr; gap:27px; } .ip-compact { grid-template-columns:50px minmax(0,1fr) 170px; padding:28px; } }
+@media(max-width:720px) { .independent-page { width:calc(100% - 34px); } .ip-list { gap:16px; padding-bottom:56px; } .ip-card { border-radius:16px; } .ip-feature { padding:22px; gap:22px; } .ip-card h2 { font-size:24px; } .ip-subtitle { font-size:13px; } .ip-meta { font-size:12px; } .ip-preview { min-height:0; padding:14px; } .ip-compact { grid-template-columns:39px minmax(0,1fr); gap:10px 12px; padding:24px; } .ip-compact h2 { font-size:21px; } .ip-compact .ip-placeholder { grid-column:1 / -1; height:140px; } .ip-end { align-items:flex-start; flex-direction:column; padding:30px 0 53px; } }
+@media(max-width:720px) { .ip-feature .ip-index { margin-bottom:9px; } .ip-feature .ip-facts { grid-template-columns:minmax(0,1fr); padding-top:13px; gap:15px; margin-bottom:15px; flex:0 0 auto; } .ip-feature .ip-facts p { line-height:1.7; } .ip-facts section { display:block; } .ip-facts p { margin-top:0; } .ip-actions { grid-template-columns:minmax(0,1fr); align-items:start; gap:12px; } .ip-tags, .ip-download { grid-column:1; } }
+@media(max-width:390px) { .independent-page { width:calc(100% - 26px); } .ip-feature { padding:17px; } }

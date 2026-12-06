@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>独立项目 · HogRush</title>
-  <meta name="description" content="HogRush 的独立项目：记录从想法到作品的探索。" />
+  <title>项目 · HogRush</title>
+  <meta name="description" content="HogRush 的项目总览：汇总工作项目、独立项目、实验探索与知识藏馆，展示精选案例与全部作品索引。" />
   <meta name="theme-color" content="#f5f5f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
-  <meta property="og:title" content="独立项目 · HogRush" />
-  <meta property="og:description" content="记录从想法到作品的探索。" />
+  <meta property="og:title" content="项目 · HogRush" />
+  <meta property="og:description" content="汇总工作项目、独立项目、实验探索与知识藏馆，展示精选案例与全部作品索引。" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://hogrush.pages.dev/assets/og-image-1200x630.png" />
   <meta property="og:image:type" content="image/png" />
@@ -37,10 +37,7 @@
       var root = document.documentElement;
       if (dark) root.classList.add('dark');
       root.setAttribute('data-theme', pref);
-      /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
       root.classList.add('js');
-      /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
-         避免恢复到的位置先空白、再淡入 */
       var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
       var isReload = navEntry ? navEntry.type === 'reload'
         : !!(performance.navigation && performance.navigation.type === 1);
@@ -49,9 +46,11 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
+        as="font" type="font/woff2" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261206-chrome" />
-  <link rel="stylesheet" href="/project.css?v=20261203-page-intro" />
+  <link rel="stylesheet" href="/styles.css?v=20261206-overview" />
+  <link rel="stylesheet" href="/project.css?v=20261206-overview" />
 </head>
 <body id="top" data-no-paper>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -69,7 +68,7 @@
 
       <nav class="site-nav" id="site-nav" aria-label="主导航">
         <a class="nav-link" href="/#about">关于</a>
-        <a class="nav-link" href="/#projects">项目</a>
+        <a class="nav-link" href="/project" aria-current="page">项目</a>
         <a class="nav-link" href="/blog">博客</a>
         <span class="nav-indicator" aria-hidden="true"></span>
       </nav>
@@ -88,35 +87,310 @@
     </div>
   </header>
 
-  <main id="main" class="independent-page">
-    <header class="page-intro">
-      <h1>独立项目</h1>
-      <p>把自己的想法一步步变成作品，记录从发现问题、独立设计到开发打磨的过程。<br />不一定是很大的产品，但希望每个小工具都能解决一点真实的问题。</p>
-    </header>
-    <div class="ip-list">
-      <article class="ip-card ip-feature">
-        <div class="ip-content">
-          <p class="ip-index">01</p>
-          <h2>点击三下空格快速翻译</h2>
-          <p class="ip-subtitle">一款浏览器翻译扩展，在输入框中连续按三下空格，即可调用你配置的模型翻译文本。</p>
-          <p class="ip-meta"><span class="ip-meta-label">适用角色</span>：外贸、渠道、市场人员 <span>·</span> 类型：浏览器扩展 <span>·</span> 版本：0.1.3</p>
-          <div class="ip-facts">
-            <section><h3>起点</h3><p>在输入框里写好内容后，不想再复制文本、打开翻译页面，然后切换回来。</p></section>
-            <section class="ip-usage"><h3>使用方式</h3><p>在 Chrome浏览器中安装扩展并配置模型API，在输入框中连按三下空格即可自动翻译。</p></section>
-          </div>
-          <div class="ip-actions"><div class="ip-tags"><span>文本处理</span><span>交互体验</span><span>轻量工具</span></div><a class="ip-download btn btn-primary" href="/assets/downloads/spacebar-quick-translator-v0.1.3-quality-fast.zip" download="spacebar-quick-translator-v0.1.3-quality-fast.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>下载插件 <span>ZIP · v0.1.3</span></a></div>
+  <main id="main" class="po-page">
+    <!-- ============ 1. 顶部介绍与板块切换 ============ -->
+    <section class="po-hero reveal" aria-labelledby="po-title">
+      <div class="po-hero-main">
+        <p class="po-kicker"><span class="kicker-line"></span>项目总览</p>
+        <h1 class="po-h1" id="po-title">把想法，变成现实。</h1>
+        <p class="po-lead">从工作实践到独立创作，按四大板块整理我做过的项目、工具与藏馆。</p>
+        <div class="po-hero-actions">
+          <a class="btn btn-primary" href="#featured">
+            看看精选作品
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
+          </a>
+          <button class="btn btn-ghost" id="po-random" type="button">
+            随便逛逛
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5" /><path d="M4 20 21 3" /><path d="M21 16v5h-5" /><path d="m15 15 6 6" /><path d="M4 4l5 5" /></svg>
+          </button>
         </div>
-        <figure class="ip-preview"><video class="ip-video" autoplay loop muted playsinline preload="none" poster="/assets/img/projects/spacebar-quick-translator.png" width="508" height="338" aria-label="按三下空格直接翻译当前网页的演示"><source src="/assets/img/projects/spacebar-quick-translator.mp4" type="video/mp4" /></video></figure>
-      </article>
-      <article class="ip-card ip-compact">
-        <p class="ip-index">02</p><div><h2>项目名称待填</h2><p class="ip-subtitle">这里留给下一个真正做过的小工具，不需要为了填满作品集而虚构项目。</p><p class="ip-meta">角色待填 <span>·</span> 类型待填 <span>·</span> 时间待填</p><div class="ip-tags"><span>占位标签</span><span>占位标签</span></div></div><div class="ip-placeholder" aria-hidden="true"><div class="ip-paper"><i></i><i></i><i></i><i></i></div></div>
-      </article>
-      <article class="ip-card ip-compact">
-        <p class="ip-index">03</p><div><h2>更多项目待补充</h2><p class="ip-subtitle">保持统一的项目卡片结构。之后新增作品，只需要替换内容和产品预览。</p><p class="ip-meta">角色待填 <span>·</span> 类型待填 <span>·</span> 时间待填</p><div class="ip-tags"><span>占位标签</span><span>占位标签</span></div></div><div class="ip-placeholder ip-plus" aria-hidden="true">+</div>
-      </article>
-    </div>
+      </div>
 
-    <section class="ip-end"><div><h2>有个小想法，正在慢慢做。</h2><p>欢迎交流产品、技术，或者生活里那些值得解决的小问题。</p></div><a class="btn btn-primary" href="mailto:kdsc2974@gmail.com">给我写信 ↗</a></section>
+      <!-- 四个分类直达切换栏 -->
+      <nav class="po-hub" aria-label="项目四大分类">
+        <a class="po-hub-item" href="/work">
+          <span class="po-hub-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 17v-5h3v5m2 0V9h3v8m2 0V6h2v11" /></svg>
+          </span>
+          <span class="po-hub-body">
+            <strong>工作项目</strong>
+            <span>真实项目从需求到落地</span>
+          </span>
+          <svg class="po-hub-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+
+        <a class="po-hub-item" href="/product">
+          <span class="po-hub-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z" /><path d="M12 22V12M3 7l9 5 9-5" /></svg>
+          </span>
+          <span class="po-hub-body">
+            <strong>独立项目</strong>
+            <span>个人创意的实现与打磨</span>
+          </span>
+          <svg class="po-hub-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+
+        <button class="po-hub-item po-hub-item--lab" id="po-hub-lab" type="button">
+          <span class="po-hub-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19L14 9V3" /><path d="M6.5 15c3-1.5 7 1.5 11 0" /></svg>
+          </span>
+          <span class="po-hub-body">
+            <strong>实验探索</strong>
+            <span>尝试新技术与更多可能</span>
+          </span>
+          <svg class="po-hub-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
+        </button>
+
+        <a class="po-hub-item" href="/archive">
+          <span class="po-hub-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 12h18M8 6v4m4-4v4m4-4v4M8 15v4m4-4v4m4-4v4" /></svg>
+          </span>
+          <span class="po-hub-body">
+            <strong>知识藏馆</strong>
+            <span>值得反复翻阅的笔记与素材</span>
+          </span>
+          <svg class="po-hub-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+      </nav>
+    </section>
+
+    <!-- ============ 2. 精选作品 ============ -->
+    <section class="po-section" id="featured" aria-labelledby="featured-title">
+      <header class="po-sec-head reveal">
+        <div>
+          <p class="po-kicker"><span class="kicker-line"></span>01 / 精选作品</p>
+          <h2 class="po-h2" id="featured-title">精选作品</h2>
+        </div>
+        <p class="po-sec-desc">从想法走向落地的代表性实践。</p>
+      </header>
+
+      <div class="po-featured">
+        <!-- 精选 01：Thordata -->
+        <article class="po-workcard reveal" id="work-thordata">
+          <div class="po-cover po-cover--seo">
+            <div class="po-cover-inner">
+              <div class="po-cover-top">
+                <span class="po-seo-brand">
+                  <img class="po-seo-mark po-seo-mark--light" src="/assets/img/thordata/thordata-mark-light.svg" alt="" width="24" height="24" />
+                  <img class="po-seo-mark po-seo-mark--dark" src="/assets/img/thordata/thordata-mark.svg" alt="" width="24" height="24" />
+                  Thordata
+                </span>
+                <span class="po-cover-badge">工作案例 · 01</span>
+              </div>
+              <div class="po-metrics">
+                <div class="po-metric">
+                  <strong>12→25<span class="po-metric-unit">万</span></strong>
+                  <small>官网单月自然搜索流量峰值</small>
+                </div>
+                <div class="po-metric">
+                  <strong>−40<span class="po-metric-unit">%</span></strong>
+                  <small>内容生产与验收周期</small>
+                </div>
+              </div>
+              <p class="po-cover-foot">SEO 内容体系从 0 到 1 · 项目整体口径</p>
+            </div>
+          </div>
+
+          <div class="po-card-body">
+            <div class="po-card-meta">
+              <span>01 · 工作项目</span>
+              <span>2024–2026 · ToB SaaS</span>
+            </div>
+            <div class="po-card-head">
+              <h3><a class="po-card-title-link" href="/work/thordata">Thordata · SEO 内容增长</a></h3>
+              <a class="po-circle-go" href="/work/thordata" aria-label="查看 Thordata 案例详情">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+              </a>
+            </div>
+            <p class="po-card-desc">从零搭建官网 SEO 内容体系，以关键词集群、生产 SOP 与数据复盘驱动自然流量增长。</p>
+            <div class="card-tags">
+              <span class="tag">SEO 策略</span>
+              <span class="tag">内容体系</span>
+              <span class="tag">数据驱动</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 精选 02：三击空格快速翻译 -->
+        <article class="po-workcard reveal" id="work-translate">
+          <div class="po-cover po-cover--translate">
+            <div class="po-cover-inner">
+              <div class="po-cover-top">
+                <span class="po-translate-name">点击三下空格快速翻译</span>
+                <span class="po-cover-badge">独立项目 · 02</span>
+              </div>
+              <div class="po-demo-win">
+                <div class="po-demo-head">
+                  <span class="po-demo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span id="po-lang">中文 → EN</span>
+                </div>
+                <div class="po-demo-text" id="po-sentence" aria-live="polite">保持好奇，把想法做出来。</div>
+                <div class="po-demo-bar">
+                  <button class="po-key" id="po-space" type="button" aria-label="点击模拟连续按三下空格">Space</button>
+                  <span class="po-steps" aria-live="polite">
+                    <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+                    <span id="po-steptext">0 / 3</span>
+                  </span>
+                </div>
+              </div>
+              <p class="po-cover-foot" id="po-hint">连续点击三次 Space 体验预设翻译演示</p>
+            </div>
+          </div>
+
+          <div class="po-card-body">
+            <div class="po-card-meta">
+              <span>02 · 独立项目</span>
+              <span>浏览器扩展 · v0.1.3</span>
+            </div>
+            <div class="po-card-head">
+              <h3><a class="po-card-title-link" href="/product">点击三下空格快速翻译</a></h3>
+              <a class="po-circle-go" href="/product" aria-label="查看独立项目：点击三下空格快速翻译">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+              </a>
+            </div>
+            <p class="po-card-desc">在输入框中连按三下空格即可调用配置的模型完成翻译，减少复制、粘贴与切页打断。</p>
+            <div class="card-tags">
+              <span class="tag">文本处理</span>
+              <span class="tag">交互体验</span>
+              <span class="tag">轻量工具</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 3. 全部作品索引 ============ -->
+    <section class="po-section" id="index" aria-labelledby="index-title">
+      <header class="po-sec-head reveal">
+        <div>
+          <p class="po-kicker"><span class="kicker-line"></span>02 / 全部作品</p>
+          <h2 class="po-h2" id="index-title">全部作品</h2>
+        </div>
+        <p class="po-sec-desc">按分类筛选，直接进入具体项目或案例详情。</p>
+      </header>
+
+      <div class="po-toolbar">
+        <div class="po-filters" role="group" aria-label="按分类筛选作品">
+          <button class="po-filter" type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button class="po-filter" type="button" data-filter="work" aria-pressed="false">工作项目</button>
+          <button class="po-filter" type="button" data-filter="product" aria-pressed="false">独立项目</button>
+          <button class="po-filter" type="button" data-filter="lab" aria-pressed="false">实验探索</button>
+          <button class="po-filter" type="button" data-filter="archive" aria-pressed="false">知识藏馆</button>
+        </div>
+        <span class="po-count" id="po-count" aria-live="polite">03 项内容</span>
+      </div>
+
+      <div class="po-index" id="po-index-list">
+        <a class="po-row" data-cat="work" href="/work/thordata">
+          <span class="po-row-no">01</span>
+          <span class="po-row-main">
+            <span class="po-row-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 17v-5h3v5m2 0V9h3v8m2 0V6h2v11" /></svg>
+            </span>
+            <span class="po-row-text">
+              <strong>Thordata</strong>
+              <small>ToB SaaS 官网 SEO 内容体系从 0 到 1</small>
+            </span>
+          </span>
+          <span class="po-row-type">工作项目 · 案例详情</span>
+          <svg class="po-row-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+
+        <a class="po-row" data-cat="product" href="/product">
+          <span class="po-row-no">02</span>
+          <span class="po-row-main">
+            <span class="po-row-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M9 2v3m-3 3c1 4 4 7 8 9M13 5c0 6-5 11-10 13m11 3 4-10 4 10m-6.6-3h5.2" /></svg>
+            </span>
+            <span class="po-row-text">
+              <strong>点击三下空格快速翻译</strong>
+              <small>轻量级浏览器翻译扩展 v0.1.3</small>
+            </span>
+          </span>
+          <span class="po-row-type">独立项目 · 浏览器扩展</span>
+          <svg class="po-row-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+
+        <a class="po-row" data-cat="archive" href="/archive">
+          <span class="po-row-no">03</span>
+          <span class="po-row-main">
+            <span class="po-row-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 12h18M8 6v4m4-4v4m4-4v4M8 15v4m4-4v4m4-4v4" /></svg>
+            </span>
+            <span class="po-row-text">
+              <strong>知识藏馆</strong>
+              <small>读书笔记、AI 与工作流、工作与资源展厅</small>
+            </span>
+          </span>
+          <span class="po-row-type">知识藏馆 · 展厅总览</span>
+          <svg class="po-row-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+
+        <div class="po-empty" id="po-empty" hidden>实验探索板块正在整理中，上线后会第一时间收录到这里。</div>
+      </div>
+    </section>
+
+    <!-- ============ 4. 四大板块直达 ============ -->
+    <section class="po-section" id="collections" aria-labelledby="collections-title">
+      <header class="po-sec-head reveal">
+        <div>
+          <p class="po-kicker"><span class="kicker-line"></span>03 / 按板块浏览</p>
+          <h2 class="po-h2" id="collections-title">探索更多板块</h2>
+        </div>
+        <p class="po-sec-desc">四个分类之间可直接切换，按需查看完整内容。</p>
+      </header>
+
+      <div class="po-collections">
+        <a class="po-col" href="/work">
+          <svg class="po-col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 17v-5h3v5m2 0V9h3v8m2 0V6h2v11" /></svg>
+          <span>
+            <strong>工作项目</strong>
+            <small>记录实际项目从需求、设计到落地的过程与收获。</small>
+          </span>
+          <svg class="po-col-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+
+        <a class="po-col" href="/product">
+          <svg class="po-col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z" /><path d="M12 22V12M3 7l9 5 9-5" /></svg>
+          <span>
+            <strong>独立项目</strong>
+            <small>记录从个人创意落地为作品的实现与打磨过程。</small>
+          </span>
+          <svg class="po-col-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+
+        <button class="po-col po-col--pending" id="po-col-lab" type="button">
+          <svg class="po-col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19L14 9V3" /><path d="M6.5 15c3-1.5 7 1.5 11 0" /></svg>
+          <span>
+            <strong>实验探索</strong>
+            <small>尝试新技术与灵感，探索更多有趣可能。</small>
+          </span>
+          <span class="po-col-tag">整理中</span>
+        </button>
+
+        <a class="po-col" href="/archive">
+          <svg class="po-col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 12h18M8 6v4m4-4v4m4-4v4M8 15v4m4-4v4m4-4v4" /></svg>
+          <span>
+            <strong>知识藏馆</strong>
+            <small>整理与收藏值得反复翻阅的笔记、资料与素材。</small>
+          </span>
+          <svg class="po-col-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ 5. 页尾交流 ============ -->
+    <section class="po-closing reveal" aria-labelledby="closing-title">
+      <div>
+        <p class="po-kicker"><span class="kicker-line"></span>联系</p>
+        <h2 class="po-h2" id="closing-title">还有一些想法，正在路上。</h2>
+        <p class="po-closing-desc">如果你也喜欢产品、技术与创作，欢迎随时给我写信。</p>
+      </div>
+      <a class="btn btn-primary" href="mailto:kdsc2974@gmail.com">
+        给我写信
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+      </a>
+    </section>
   </main>
 
   <!-- ============ 页脚 ============ -->
@@ -138,6 +412,11 @@
     </div>
   </footer>
 
-  <script src="/script.js?v=20261206-chrome" defer></script>
+  <a class="po-topbtn" id="po-topbtn" href="#top" aria-label="返回顶部" title="返回顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+  </a>
+
+  <script src="/script.js?v=20261206-overview" defer></script>
+  <script src="/project.js?v=20261206-overview" defer></script>
 </body>
 </html>

@@ -4136,7 +4136,8 @@ html.dark .site-header[data-nav="dual"] {
   }
 }
 
-.site-header[data-nav="dual"] .nav-link[aria-current="location"] { color: var(--color-text); }
+.site-header[data-nav="dual"] .nav-link[aria-current="location"],
+.site-header[data-nav="dual"] .nav-link[aria-current="page"] { color: var(--color-text); }
 /* 唯一的共享下划线：宽度按目标项实测宽度算，位移用 transform。
    两种形态都显示——全宽态悬停时同样是同一条线滑过去，不是只在胶囊态才有 */
 .site-header[data-nav="dual"] .nav-indicator {

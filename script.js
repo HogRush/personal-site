@@ -133,6 +133,10 @@
     });
 
     var compact = false;
+    var pageIndex = -1;
+    links.forEach(function (link, index) {
+      if (link.getAttribute('aria-current') === 'page') pageIndex = index;
+    });
     var active = -1;
     var hovered = -1;
     var focused = -1;
@@ -156,8 +160,9 @@
         try { focusIndex = links[focused].matches(':focus-visible') ? focused : -1; }
         catch (e) { focusIndex = focused; }
       }
-      /* 悬停 > 键盘焦点 > 当前栏目；两种形态都显示，全宽态同样有滑动下划线 */
-      var index = hovered >= 0 ? hovered : (focusIndex >= 0 ? focusIndex : active);
+      /* 悬停 > 键盘焦点 > 当前栏目 > 当前页面；两种形态都显示，全宽态同样有滑动下划线 */
+      var current = active >= 0 ? active : pageIndex;
+      var index = hovered >= 0 ? hovered : (focusIndex >= 0 ? focusIndex : current);
 
       if (!horizontal.matches || index < 0 ||
           !links[index].getClientRects().length) {
