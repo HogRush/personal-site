@@ -30,6 +30,7 @@
   var center = function (r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
 
   var els = {
+    header: $('#archive-header'),
     back: $('#archive-back'),
     overview: $('#view-overview'),
     shelf: $('#view-shelf'),
@@ -213,9 +214,19 @@
     var isCategory = next === 'ai' || next === 'tools';
 
     document.documentElement.classList.toggle('is-archive-shelf', isShelf);
+    if (els.header) {
+      els.header.classList.toggle('article-topbar', !isOverview);
+      if (isOverview) els.header.setAttribute('data-nav', 'dual');
+      else {
+        els.header.removeAttribute('data-nav');
+        els.header.removeAttribute('data-compact');
+      }
+    }
     if (els.back) {
-      els.back.setAttribute('href', pathFor({ view: 'overview' }));
-      els.back.querySelector('span').textContent = '返回展馆总览';
+      els.back.hidden = isOverview;
+      els.back.setAttribute('href', isShelf ? pathFor({ view: 'overview' }) : '/');
+      // 可见文字也是链接的无障碍名称，随视图一同更新。
+      els.back.querySelector('span').textContent = isShelf ? '返回展馆总览' : '返回首页';
     }
 
     els.overview.hidden = !isOverview;

@@ -714,6 +714,10 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
   padding: 0 20px;
 }
 
+/* 总览态用首页双形态顶栏（隐藏返回链），子视图恢复 article-topbar（隐藏滑动下划线） */
+#archive-header[data-nav="dual"] .article-back,
+#archive-header:not([data-nav="dual"]) .nav-indicator { display: none; }
+
 .is-archive-shelf .archive-page {
   min-height: 0;
   padding-bottom: 48px;
