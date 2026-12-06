@@ -31,6 +31,12 @@
 /project.css
   Cache-Control: public, max-age=60
 
+/project.js
+  Cache-Control: public, max-age=60
+
+/product.css
+  Cache-Control: public, max-age=60
+
 /archive.css
   Cache-Control: public, max-age=60
 

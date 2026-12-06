@@ -5,7 +5,7 @@ const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'
 
 test.each([
   ['work.html', '工作项目'],
-  ['project.html', '独立项目'],
+  ['product.html', '独立项目'],
   ['archive.html', '知识藏馆'],
 ])('%s uses the shared title and description without a kicker', (file, title) => {
   const intro = read(file).match(/<header class="page-intro">([\s\S]*?)<\/header>/)?.[1];

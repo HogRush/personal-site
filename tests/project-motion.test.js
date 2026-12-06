@@ -8,7 +8,7 @@ const cards = [...projects.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].m
 test('the four project entries keep one original link each, with the lab still disabled', () => {
   expect(cards).toHaveLength(4);
   expect(cards.map(card => [...card.matchAll(/<a\b[^>]* href="([^"]+)"/g)].map(match => match[1])))
-    .toEqual([['/work'], ['/project'], ['#'], ['/archive']]);
+    .toEqual([['/work'], ['/product'], ['#'], ['/archive']]);
   expect(cards.map(card => /aria-disabled="true"/.test(card))).toEqual([false, false, true, false]);
   expect(projects).not.toMatch(/preview-tools|replay-all|speed-select|motion-status/);
   for (const card of cards) {
