@@ -36,17 +36,16 @@
   });
 
   /* 实验探索入口：跳到索引并切到实验筛选 */
-  ['po-hub-lab', 'po-col-lab'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('click', function () {
+  var hubLab = document.getElementById('po-hub-lab');
+  if (hubLab) {
+    hubLab.addEventListener('click', function () {
       applyFilter('lab');
       var target = document.getElementById('index');
       if (target) {
         target.scrollIntoView({ behavior: reduceMotion.matches ? 'instant' : 'smooth' });
       }
     });
-  });
+  }
 
   /* ---------- 2. 随便逛逛：在精选作品之间切换聚焦 ---------- */
   var randomBtn = document.getElementById('po-random');
