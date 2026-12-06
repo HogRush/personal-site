@@ -213,9 +213,10 @@
     var isCategory = next === 'ai' || next === 'tools';
 
     document.documentElement.classList.toggle('is-archive-shelf', isShelf);
-    els.back.setAttribute('href', isShelf ? pathFor({ view: 'overview' }) : '/');
-    // 可见文字也是链接的无障碍名称，随视图一同更新。
-    els.back.querySelector('span').textContent = isShelf ? '返回展馆总览' : '返回首页';
+    if (els.back) {
+      els.back.setAttribute('href', pathFor({ view: 'overview' }));
+      els.back.querySelector('span').textContent = '返回展馆总览';
+    }
 
     els.overview.hidden = !isOverview;
     els.shelf.hidden = !isShelf;

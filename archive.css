@@ -714,59 +714,9 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
   padding: 0 20px;
 }
 
-.shelf-footer-panel { display: none; }
-
 .is-archive-shelf .archive-page {
   min-height: 0;
-  padding-bottom: 0;
-}
-
-.is-archive-shelf #archive-footer {
-  width: min(1080px, calc(100% - 48px));
-  margin: clamp(24px, 3vw, 40px) auto 20px;
-  padding: clamp(14px, 2vw, 22px);
-  border: 0;
-  background: transparent;
-}
-
-.is-archive-shelf #archive-footer .footer-inner,
-.is-archive-shelf .archive-footer-motto { display: none; }
-
-.is-archive-shelf .shelf-footer-panel {
-  display: block;
-  padding: clamp(16px, 2.4vw, 28px) 20px;
-  text-align: center;
-}
-
-.shelf-footer-rule {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--arc-accent-ink);
-}
-
-.shelf-footer-rule::before,
-.shelf-footer-rule::after {
-  content: "";
-  flex: 1;
-  border-top: 1px solid var(--arc-room-line);
-}
-
-.shelf-footer-rule svg { flex: none; width: 22px; height: 22px; }
-
-.shelf-footer-copy {
-  margin: 10px 0 0;
-  color: var(--arc-ink-2);
-  font: 400 1rem/1.5 var(--font-sans);
-  font-synthesis: none;
-  text-wrap: balance;
-}
-
-.is-archive-shelf #archive-footer .footer-bottom {
-  margin: 12px 0 0;
-  padding: 0;
-  border: 0;
-  text-align: center;
+  padding-bottom: 48px;
 }
 
 /* ---------------- 分类列表 ---------------- */
@@ -1674,7 +1624,6 @@ html.dark .packet-bottom { background: repeating-linear-gradient(0deg, #332c24 0
 
 @media (max-width: 760px) {
   .archive-wrap { width: calc(100% - 40px); }
-  .is-archive-shelf #archive-footer { width: calc(100% - 40px); }
   .archive-toolbar { flex-direction: column; margin-bottom: 40px; }
   .archive-random { min-height: 48px; }
   .halls-grid { grid-template-columns: 1fr; gap: 14px; }
