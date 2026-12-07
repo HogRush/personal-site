@@ -4138,6 +4138,9 @@ html.dark .site-header[data-nav="dual"] {
 
 .site-header[data-nav="dual"] .nav-link[aria-current="location"],
 .site-header[data-nav="dual"] .nav-link[aria-current="page"] { color: var(--color-text); }
+/* 当前页不再画固定的焦糖横线：双形态页头只留一条滑动下划线，
+   否则静止时 aria-current 的 ::after 会和 .nav-indicator 叠成一条粗线（2026-12-07 业主指令） */
+.site-header[data-nav="dual"] .nav-link[aria-current="page"]::after { display: none; }
 /* 唯一的共享下划线：宽度按目标项实测宽度算，位移用 transform。
    两种形态都显示——全宽态悬停时同样是同一条线滑过去，不是只在胶囊态才有 */
 .site-header[data-nav="dual"] .nav-indicator {

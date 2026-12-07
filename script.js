@@ -133,10 +133,6 @@
     });
 
     var compact = false;
-    var pageIndex = -1;
-    links.forEach(function (link, index) {
-      if (link.getAttribute('aria-current') === 'page') pageIndex = index;
-    });
     var active = -1;
     var hovered = -1;
     var focused = -1;
@@ -160,9 +156,11 @@
         try { focusIndex = links[focused].matches(':focus-visible') ? focused : -1; }
         catch (e) { focusIndex = focused; }
       }
-      /* 悬停 > 键盘焦点 > 当前栏目 > 当前页面；两种形态都显示，全宽态同样有滑动下划线 */
-      var current = active >= 0 ? active : pageIndex;
-      var index = hovered >= 0 ? hovered : (focusIndex >= 0 ? focusIndex : current);
+      /* 悬停 > 键盘焦点 > 同页滚动栏目；静止时（没有悬停、没有键盘焦点、
+         也不是同页栏目）不画线，当前页只靠文字色区分，不再常驻一条固定横线
+         （2026-12-07 业主指令：只保留悬停特效）。
+         两种形态都显示——全宽态悬停时同样是同一条线滑过去 */
+      var index = hovered >= 0 ? hovered : (focusIndex >= 0 ? focusIndex : active);
 
       if (!horizontal.matches || index < 0 ||
           !links[index].getClientRects().length) {
