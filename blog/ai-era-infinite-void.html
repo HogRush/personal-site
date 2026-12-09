@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 时代来临，我们也中了“无量空处” · HogRush</title>
+  <meta name="description" content="当信息的生产速度远远超过人类的消化速度，知道更多还是一件好事吗？" />
+  <meta name="theme-color" content="#f5f5f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
+  <meta property="og:title" content="AI 时代来临，我们也中了“无量空处”" />
+  <meta property="og:description" content="当信息的生产速度远远超过人类的消化速度，知道更多还是一件好事吗？" />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://hogrush.pages.dev/assets/og-image-1200x630.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HogRush · 做点有意思的事" />
+  <meta property="og:url" content="https://hogrush.pages.dev/blog/ai-era-infinite-void" />
+  <meta property="article:published_time" content="2026-12-09" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://hogrush.pages.dev/assets/og-image-1200x630.png" />
+  <link rel="canonical" href="https://hogrush.pages.dev/blog/ai-era-infinite-void" />
+  <link rel="icon" href="/favicon.ico?v=20261028b" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261028b" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261028b" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261028b" />
+  <link rel="manifest" href="/site.webmanifest?v=20261028b" />
+  <script>
+    /* 防止主题闪烁：首屏渲染前应用偏好（light / dark / system） */
+    (function () {
+      var pref = 'system';
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark' || saved === 'system') pref = saved;
+      } catch (e) {}
+      var dark = pref === 'dark' ||
+        (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var root = document.documentElement;
+      if (dark) root.classList.add('dark');
+      root.setAttribute('data-theme', pref);
+      /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
+      root.classList.add('js');
+      /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
+         避免恢复到的位置先空白、再淡入 */
+      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var isReload = navEntry ? navEntry.type === 'reload'
+        : !!(performance.navigation && performance.navigation.type === 1);
+      if (isReload) root.classList.add('is-reload');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
+        as="font" type="font/woff2" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=20261203-article-footer" />
+</head>
+<body id="top" data-no-paper>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="paper-texture" aria-hidden="true"></div>
+
+  <header class="site-header article-topbar">
+    <div class="header-inner">
+      <a class="article-back" href="/blog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+          <span>返回博客</span>
+        </a>
+      <a class="brand" href="/" aria-label="HogRush · 返回首页">
+        <img class="brand-mark" src="/assets/hogrush-logo-116.webp"
+             srcset="/assets/hogrush-logo-116.webp 116w, /assets/hogrush-logo-232.webp 232w"
+             sizes="32px"
+             alt="" width="32" height="32" decoding="async" />
+        <span class="brand-name">HogRush</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#about">关于</a>
+        <a class="nav-link" href="/project">项目</a>
+        <a class="nav-link" href="/blog" aria-current="page">博客</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" data-mode="system" aria-label="当前：跟随系统，点击切换为浅色" title="当前：跟随系统，点击切换为浅色">
+          <svg class="icon-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" /></svg>
+        </button>
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="site-nav">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          <svg class="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="article-page">
+    <article class="article" aria-labelledby="article-title">
+      <div class="article-shell">
+        <!-- 元信息：分类 → 日期 → 阅读时长 -->
+        <div class="article-meta reveal">
+          <span class="blog-tag blog-tag--essay">随笔</span>
+          <time datetime="2026-12-09">2026 年 12 月 9 日</time>
+          <span class="article-time">4 分钟阅读</span>
+        </div>
+
+        <h1 class="article-title reveal" id="article-title">AI 时代来临，我们也中了“无量空处”</h1>
+
+        <p class="article-deck reveal">当信息的生产速度远远超过人类的消化速度，知道更多还是一件好事吗？</p>
+
+        <hr class="article-rule" />
+
+        <div class="article-body">
+
+          <p>我个人非常喜欢的动漫作品《咒术回战》中，有一个角色叫五条悟，他名为“无量空处”的领域展开，该技能的攻击方式非常有意思，不是直接摧毁对手的身体，而是让对手的大脑被迫接收近乎无限的信息。</p>
+          <p>由于无法完成对这些信息的处理，人会陷入一种既能感知一切、又无法采取任何行动的状态，也就是宕机了。</p>
+            <figure class="article-figure">
+              <img
+                src="/assets/img/blog/wuliang-kongchu-manga-672.webp"
+                srcset="/assets/img/blog/wuliang-kongchu-manga-672.webp 672w, /assets/img/blog/wuliang-kongchu-manga-1344.webp 1344w"
+                sizes="(max-width: 480px) calc(100vw - 40px), (max-width: 719px) calc(100vw - 48px), 672px"
+                width="672"
+                height="582"
+                alt="黑白漫画分镜：五条悟穿黑色高领、抬手结印，右侧对话框竖排写着“无量空处”，背景是墨色斑块与白色星点。"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <figure class="article-figure">
+              <img
+                src="/assets/img/blog/wuliang-kongchu-mechanics-672.webp"
+                srcset="/assets/img/blog/wuliang-kongchu-mechanics-672.webp 672w, /assets/img/blog/wuliang-kongchu-mechanics-1344.webp 1344w"
+                sizes="(max-width: 480px) calc(100vw - 40px), (max-width: 719px) calc(100vw - 48px), 672px"
+                width="672"
+                height="278"
+                alt="百科页面截图：无量空处的效果与机制，正文说明领域内的人会被强制灌入无限信息，陷入感知一切却无法行动的分析瘫痪。"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          <p>最近越来越觉得，我们正在经历某种现实意义上的无量空处。</p>
+
+          <section id="technology-fatigue" aria-labelledby="h-technology-fatigue">
+            <h2 id="h-technology-fatigue">技术的迭代速度，开始让人感到疲惫</h2>
+
+          <p>从 GPT、Claude、DeepSeek 等大模型的持续迭代，到 Cursor、Claude Code、Codex、OpenCode 等 AI 编程工具对软件开发方式的重塑，再到 OpenClaw、Hermes Agent 等开源智能体项目的走红，如今 Muse、OpenAI Dots、Hark Pro、国产的小豆等面向个人的 AI 产品也纷纷涌现。</p>
+          <p>AI 正在从一个被动响应问题的工具，逐渐走向能够理解个人需求、主动规划任务、持续执行工作的智能体。</p>
+          <p>与此同时，我们需要理解的概念也在不断增加。RAG、MCP、Agent Skills、Multi-Agent、Harness Engineering、Vibe Coding……</p>
+          <p>过去大家讨论如何写好一个 Prompt，现在已经开始研究如何为 Agent 构建一套完整的运行环境，让它具备记忆、工具调用、任务规划和持续执行的能力。</p>
+          <p>这些技术当然有价值，甚至有些确实在改变我们的工作方式。但作为一个对技术感兴趣的人，我发现，仅仅是了解这些变化，就已经需要投入相当多的时间。</p>
+          <p>GitHub 上收藏的开源项目越来越多，浏览器里没关掉的技术文章越来越多，稍后阅读里的内容堆积如山。可真正经过自己实践、验证并转化为能力的东西，却没有以同样的速度增长。</p>
+          </section>
+
+          <section id="information-overload" aria-labelledby="h-information-overload">
+            <h2 id="h-information-overload">信息过剩的背后</h2>
+
+          <p>信息爆炸并不是 AI 时代才出现的问题，但 AI 把它推向了一个新的量级。</p>
+          <p>一家公司发布一个新模型，媒体开始报道，自媒体开始测评，博主开始制作教程，紧接着就是各种技术解读、横向对比和行业预测。而这整个内容生产链条中的许多环节，本身又可以通过 AI 加速甚至自动化。</p>
+          <p>从内容运营的角度来看，这里面存在一个很有意思的矛盾。内容生产者希望尽可能多地占据用户的注意力，平台希望延长用户的停留时间，而用户真正需要的，可能只是其中很小一部分信息。</p>
+          <p>大家都在优化信息的生产与分发效率，却很少有人为信息接收者的时间成本负责，生成一篇几千字的技术分析可能只需要几十秒，但一个人阅读、理解、验证它，依然需要花费大量时间。更何况，其中可能充斥着未经验证的信息。</p>
+          <p>信息的生产成本在下降，筛选信息的成本却在上升。</p>
+          </section>
+
+          <section id="novelty" aria-labelledby="h-novelty">
+            <h2 id="h-novelty">是不是高估了技术的新鲜感？</h2>
+
+          <p>现在打开社交媒体，经常能看到类似的内容：某个职业即将被取代，某种工作流已经过时，某款新产品彻底改变了游戏规则。</p>
+          <p>看得多了，很容易产生一种错觉，好像整个世界都在以惊人的速度向前奔跑，只有自己还停留在原地。但技术的发布、技术的成熟，以及技术真正产生价值，其实是三个不同的阶段。</p>
+          <p>一个 Agent 在演示视频里完成了一项复杂任务，不代表它已经能够稳定地处理真实业务。我觉得现在很多技术焦虑，恰恰源于我们把技术进步的速度，误认为自己必须进步的速度，大家甚至还没有充分利用手中已有的工具，就开始担心它们是不是已经过时了。</p>
+          </section>
+
+          <section id="context-window" aria-labelledby="h-context-window">
+            <h2 id="h-context-window">人的大脑不需要无限的上下文窗口</h2>
+
+          <p>很有意思的是，大模型厂商一直在努力扩大上下文窗口，而我们作为人，似乎更应该学会主动缩小自己的信息输入范围。</p>
+          <p>我依然愿意花时间研究新技术，但我也开始反思，自己究竟有多少次是因为真实需求去寻找技术，又有多少次是因为看到了某项技术，才开始试图为它寻找一个需求。两者看似都是学习，最终产生的价值却可能完全不同。</p>
+          <p>与其每天了解十个新的开源项目，我可能更需要花一个下午，把手头正在做的产品完善一点。与其不断收藏别人的最佳实践，不如亲自解决几个问题，形成自己的判断。</p>
+          <p>当然了，我不认为应该放弃追逐技术进步，只是没有必要让整个科技行业的更新频率，成为个人生活的节奏。毕竟，五条老师的无量空处之所以可怕，是因为领域中的人无法从无尽的信息中抽身，连完成一个最简单的动作都做不到。</p>
+          <p>我不希望自己最后成为一个熟知各种前沿技术，却没有真正做出什么东西的人。</p>
+          </section>
+
+          <!-- 尾句 -->
+          <div class="article-signoff">
+            <p class="article-signoff-line">保持好奇，把想法做出来。</p>
+            <p class="article-signoff-end">欢迎来到 HogRush。</p>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="blog-footer">
+    <div class="blog-footer-row">
+      <p class="blog-footer-copy">© <span id="year">2026</span> HogRush</p>
+      <p class="blog-footer-byline">Written by HogRush</p>
+      <div class="blog-footer-actions">
+        <a href="https://github.com/HogRush" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.23 1.84 1.23 1.07 1.83 2.81 1.3 3.49.99.11-.77.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.18 0 0 1.01-.32 3.3 1.23A11.52 11.52 0 0 1 12 5.79c1.02.01 2.05.14 3.01.4 2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.82 1.1.82 2.22v3.31c0 .32.22.69.83.57A12 12 0 0 0 24 12C24 5.37 18.63 0 12 0Z" /></svg>
+        </a>
+        <a href="mailto:kdsc2974@gmail.com" aria-label="邮箱">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/stephen-lee-work" target="_blank" rel="noopener" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a href="#top" aria-label="返回顶部">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-5 5 5-5 5 5" /></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/script.js?v=20261122" defer></script>
+</body>
+</html>
