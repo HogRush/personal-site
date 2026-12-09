@@ -1420,6 +1420,8 @@ html:not(.dark) #projects .card { --quiet-rest-surface: #fafaf6; }
 /* 正文配图（2026-11-24）：与正文同宽 672，无边框、无阴影，圆角与卡片一致（16）。
    上下外边距 24 与引文块同一节奏；不加图注——画面自带字幕，再写一行就是重复。 */
 .article-body figure { margin: 24px 0; }
+/* 单张插画不铺满正文栏，缩到 440px 居中，避免压过正文 */
+.article-body .article-figure--inset { max-width: 440px; margin-inline: auto; }
 .article-body figure img {
   display: block;
   width: 100%;
