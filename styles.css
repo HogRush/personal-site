@@ -1558,7 +1558,6 @@ html.dark .article-body .article-quote {
 .work-page {
   --work-column: 720px;
   --work-gutter: 24px;
-  min-height: calc(100vh - var(--header-h));
 }
 .work-page > .page-intro {
   inline-size: min(var(--work-column), calc(100% - 2 * var(--work-gutter)));
@@ -3879,7 +3878,7 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
 
 @media (max-width: 640px) {
   .cs-doc-sum { padding: 16px; }
-  .cs-doc-t { padding-right: 0; flex-wrap: wrap; row-gap: 4px; font-size: 16px; }
+  .cs-doc-t { padding-right: 88px; flex-wrap: wrap; row-gap: 4px; font-size: 16px; }
   .cs-doc-badge { top: 12px; right: 14px; }
   .cs-doc-actions { gap: 10px 14px; }
   .cs-doc-head { height: 76px; gap: 12px; padding: 0 16px; }
