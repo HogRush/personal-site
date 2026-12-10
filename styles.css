@@ -1371,11 +1371,13 @@ html:not(.dark) #projects .card { --quiet-rest-surface: #fafaf6; }
   color: var(--color-text-muted);
 }
 
-/* 标题：32px / 1.3 / 衬线斜体 / 字距 -0.02em / 下距 40（sitor 实测同值） */
+/* 标题：32px / 1.3 / 宋体直立 / 字距 -0.02em / 下距 40。
+   2026-12-10：不用 Playfair 斜体——拉丁斜体 + 汉字直立会像两种字体拼在一起；
+   标题统一走系统宋体，Playfair 只留给首页 H1。 */
 .article-title {
   margin: 0 0 40px;
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: "Songti SC", "STSong", "Noto Serif SC Subset", serif;
+  font-style: normal;
   font-weight: 400;
   font-size: 32px;
   line-height: 1.3;
@@ -1385,11 +1387,12 @@ html:not(.dark) #projects .card { --quiet-rest-surface: #fafaf6; }
   text-wrap: pretty;
 }
 
-/* 引言：sitor 用引言块承接副标题；本站副标题仅一行，改用衬线引题（见汇报） */
+/* 引言：sitor 用引言块承接副标题；本站副标题仅一行，改用衬线引题（见汇报）。
+   2026-12-10：同样改为宋体直立，与标题保持同一套字。 */
 .article-deck {
   margin: 0 0 40px;
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: "Songti SC", "STSong", "Noto Serif SC Subset", serif;
+  font-style: normal;
   font-weight: 400;
   font-size: 19px;
   line-height: 1.6;
