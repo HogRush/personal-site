@@ -5582,6 +5582,7 @@ SOFTWARE.
       hintTimer = 0;
       if (!hint.hidden) {
         hint.hidden = true;
+        stopPeace();
         dockSoon();
       }
       if (glove.getAttribute('aria-describedby') === hint.id) glove.removeAttribute('aria-describedby');
@@ -5593,6 +5594,7 @@ SOFTWARE.
         dockSoon();
         glove.setAttribute('aria-describedby', hint.id);
         announce.textContent = hint.textContent;
+        playPeace();
       }, 160);
     }
   }
@@ -5890,13 +5892,54 @@ SOFTWARE.
   const atlases = {};
   let loadStarted = false;
   let lastPose = -1;
+  function cleanRewindAtlas(image) {
+    try {
+      const w = FRAME_SIZE * FRAME_COUNT, h = FRAME_SIZE;
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      if (!ctx) return image;
+      ctx.drawImage(image, 0, 0);
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+      for (let f = 0; f < FRAME_COUNT; f++) {
+        const x0 = f * FRAME_SIZE;
+        for (let y = 0; y < FRAME_SIZE; y++) {
+          const dy = y - 41, ey = Math.min(y, 79 - y);
+          for (let x = 0; x < FRAME_SIZE; x++) {
+            const idx = (y * w + x0 + x) * 4;
+            const a = d[idx + 3];
+            if (!a) continue;
+            const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+            /* 保留金色手套本体与袖口，只羽化外溢至 80×80 四边的低透明绿色泛光 */
+            if (r > 110 && r > g * .9 && b < 80 && a > 60) continue;
+            const edge = Math.min(x, 79 - x, ey);
+            const edgeMask = smooth(edge / 8);
+            if (a < 64) {
+              const dist = Math.hypot(x - 41, dy);
+              const mask = smooth((39 - dist) / 10) * edgeMask;
+              const hw = smooth((64 - a) / 36);
+              const cleaned = Math.max(0, (a - 6) / 249 * 255) * mask;
+              d[idx + 3] = Math.round(a * (1 - hw) + cleaned * hw);
+            } else {
+              d[idx + 3] = Math.round(a * edgeMask);
+            }
+          }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return cv;
+    } catch { return image; }
+  }
   function prepareAtlases() {
     if (loadStarted || motion.matches || !painter) return;
     loadStarted = true;
     for (const kind of ['snap', 'rewind']) {
       const image = new Image();
       image.onload = () => {
-        if (image.naturalWidth === FRAME_SIZE * FRAME_COUNT && image.naturalHeight === FRAME_SIZE) atlases[kind] = image;
+        if (image.naturalWidth === FRAME_SIZE * FRAME_COUNT && image.naturalHeight === FRAME_SIZE) {
+          atlases[kind] = kind === 'rewind' ? cleanRewindAtlas(image) : image;
+        }
       };
       image.src = media[kind].image;
     }
@@ -5928,6 +5971,248 @@ SOFTWARE.
     sprites.clear();
     for (const canvas of [back,front]) canvas.width=canvas.height=1;
     width=height=0;
+  }
+
+  /* 提示框弹出时的比耶（✌️）手势：沿用原版 80×80 配色与 48 帧节奏，直接绘制到 [data-inf-sprite] */
+  let peaceRaf = 0, peaceStart = 0, lastPeaceCell = -1;
+  const PEACE_STONES = {
+    soul:    { hi: '#ff9436', mid: '#ff5e00', deep: '#b83200', spec: '#ffd6a8', hot: '#fff2cc', flare: '#ff8833' },
+    reality: { hi: '#ff5252', mid: '#e60000', deep: '#990000', spec: '#ffb8b8', hot: '#ffe0e0', flare: '#ff4444' },
+    space:   { hi: '#5cc8ff', mid: '#0091ff', deep: '#0b52cc', spec: '#d4f3ff', hot: '#eefaff', flare: '#33b5ff' },
+    power:   { hi: '#ff66e0', mid: '#f000c0', deep: '#8c008c', spec: '#ffd6f8', hot: '#fff0fc', flare: '#ff44dd' },
+    mind:    { hi: '#ffe53b', mid: '#ffaa00', deep: '#d67400', spec: '#fff8b8', hot: '#ffffff', flare: '#ffdd33' },
+    time:    { hi: '#55ee55', mid: '#00a800', deep: '#005c00', spec: '#ccffcc', hot: '#e8ffe8', flare: '#44ee55' },
+  };
+  function renderPeaceFrame(ctx, frameIdx) {
+    const f = clamp(frameIdx, 0, FRAME_COUNT - 1);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const rangeT = (v, a, b) => clamp((v - a) / (b - a));
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeOutBack = (t, s) => { const x = t - 1; return 1 + (s + 1) * x * x * x + s * x * x; };
+
+    const antic = f <= 5 ? Math.sin(rangeT(f, 0, 5) * Math.PI) : 0;
+    const peace = clamp(f < 33 ? easeOutBack(rangeT(f, 4, 15), 1.35) : 1 - easeInOutCubic(rangeT(f, 33, 45)), 0, 1.15);
+    const spread = clamp(f < 32.5 ? easeOutBack(rangeT(f, 5.5, 16.5), 1.55) : 1 - easeInOutCubic(rangeT(f, 32.5, 44)), 0, 1.18);
+    const curlPinky = clamp(f < 33 ? easeOutCubic(rangeT(f, 3.5, 13.5)) : 1 - easeInOutCubic(rangeT(f, 34, 45)), 0, 1);
+    const curlRing = clamp(f < 33 ? easeOutCubic(rangeT(f, 5, 14.5)) : 1 - easeInOutCubic(rangeT(f, 33, 44.5)), 0, 1);
+    const curlThumb = clamp(f < 33 ? easeOutCubic(rangeT(f, 5.5, 15.5)) : 1 - easeInOutCubic(rangeT(f, 32.5, 44.5)), 0, 1);
+
+    let bobAngle = 0, bobY = 0;
+    if (f >= 17 && f <= 31) {
+      const u = (f - 17) / 14, env = Math.sin(u * Math.PI);
+      bobAngle = Math.sin(u * Math.PI * 2) * 2.6 * env;
+      bobY = -Math.abs(Math.sin(u * Math.PI * 2)) * 1.15 * env;
+    }
+    const wristRad = ((-3.2 * antic) + (5.2 * clamp(peace, 0, 1.12)) + bobAngle) * Math.PI / 180;
+    const offsetX = 1.0 * clamp(peace, 0, 1.1);
+    const offsetY = (1.3 * antic) - (2.1 * clamp(peace, 0, 1.12)) + bobY;
+    const flareRaw = f < 27 ? easeOutCubic(rangeT(f, 14, 19)) : 1 - smooth(rangeT(f, 27, 34));
+    const flare = clamp(flareRaw > 0 ? flareRaw * (.86 + .14 * Math.sin((f - 15) * .9)) : 0, 0, 1);
+    const tipSpark = (f >= 17 && f <= 30) ? Math.sin(rangeT(f, 17, 30) * Math.PI) : 0;
+
+    const GOLD = '#cc9900', GOLD_HI = '#dba814', GOLD_MID = '#b68300', GOLD_DARK = '#996600', GOLD_DEEP = '#7e5200';
+    const roundPath = (x, y, w, h, r) => {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    };
+    const drawExtended = (px, py, w, len, ang, topR, lowA, lowB) => {
+      ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+      const x = -w / 2, y = -len, r = w * .46;
+      ctx.fillStyle = GOLD; roundPath(x, y, w, len + 2.2, r); ctx.fill();
+      ctx.save(); roundPath(x, y, w, len + 2, r); ctx.clip();
+      ctx.fillStyle = GOLD_HI; ctx.fillRect(x + w - 1.15, y, 1.15, len);
+      ctx.fillStyle = GOLD_DARK; ctx.fillRect(x - .5, y + len * topR, w + 1, 1.45);
+      const ly = y + len * lowA, lh = len * (lowB - lowA);
+      ctx.fillRect(x - .5, ly, w + 1, lh);
+      ctx.fillStyle = GOLD_MID; ctx.fillRect(x - .5, ly + lh, w + 1, .8);
+      ctx.restore(); ctx.restore();
+    };
+    const drawCurled = (px, py, w, fullLen, curl, leanDeg, topR, lowA, lowB) => {
+      const len = lerp(fullLen, 5.2, curl);
+      ctx.save(); ctx.translate(px, py); ctx.rotate(leanDeg * curl * Math.PI / 180);
+      const x = -w / 2, y = -len, r = w * .48;
+      ctx.fillStyle = GOLD; roundPath(x, y, w, len + 2.2, r); ctx.fill();
+      ctx.save(); roundPath(x, y, w, len + 2, r); ctx.clip();
+      if (curl < .72) { ctx.fillStyle = GOLD_DARK; ctx.fillRect(x - .5, y + len * topR, w + 1, 1.4); }
+      const la = lerp(lowA, .36, curl), lb = lerp(lowB, .92, curl);
+      ctx.fillStyle = GOLD_DARK; ctx.fillRect(x - .5, y + len * la, w + 1, len * (lb - la));
+      if (curl > .25) {
+        ctx.fillStyle = GOLD_HI; ctx.globalAlpha = clamp((curl - .25) / .6, 0, .85);
+        ctx.fillRect(x + .8, y + .4, w - 1.6, 1.2);
+      }
+      ctx.restore(); ctx.restore();
+    };
+    const drawGem = (cx, cy, rx, ry, c, gVal) => {
+      ctx.fillStyle = GOLD_DARK;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx + 1.35, ry + 1.35, 0, 0, TAU); ctx.fill();
+      const grad = ctx.createRadialGradient(cx - rx * .28, cy - ry * .3, rx * .12, cx, cy, Math.max(rx, ry) * 1.15);
+      grad.addColorStop(0, gVal > .35 ? c.hot : c.hi);
+      grad.addColorStop(.55, c.mid);
+      grad.addColorStop(1, c.deep);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = gVal > .2 ? '#ffffff' : c.spec;
+      ctx.globalAlpha = lerp(.72, 1, gVal);
+      ctx.beginPath(); ctx.ellipse(cx - rx * .3, cy - ry * .28, Math.max(.8, rx * .32), Math.max(.8, ry * .28), -.4, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    };
+    const drawFlare = (cx, cy, color, intensity, longLen, shortLen) => {
+      if (intensity <= .01) return;
+      ctx.save(); ctx.translate(cx, cy);
+      const hr = longLen * .62, halo = ctx.createRadialGradient(0, 0, 0, 0, 0, hr);
+      halo.addColorStop(0, color + 'aa'); halo.addColorStop(.45, color + '44'); halo.addColorStop(1, color + '00');
+      ctx.globalAlpha = intensity * .72; ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(0, 0, hr, 0, TAU); ctx.fill();
+      const ray = (deg, len, th, al) => {
+        ctx.save(); ctx.rotate(deg * Math.PI / 180);
+        const g = ctx.createLinearGradient(-len, 0, len, 0);
+        g.addColorStop(0, color + '00'); g.addColorStop(.24, color + 'cc'); g.addColorStop(.5, color);
+        g.addColorStop(.76, color + 'cc'); g.addColorStop(1, color + '00');
+        ctx.globalAlpha = intensity * al; ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(-len, 0); ctx.quadraticCurveTo(0, -th, len, 0); ctx.quadraticCurveTo(0, th, -len, 0); ctx.closePath(); ctx.fill();
+        const cl = len * .55, ct = th * .45, cg = ctx.createLinearGradient(-cl, 0, cl, 0);
+        cg.addColorStop(0, '#ffffff00'); cg.addColorStop(.5, '#ffffff'); cg.addColorStop(1, '#ffffff00');
+        ctx.globalAlpha = intensity * .9; ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.moveTo(-cl, 0); ctx.quadraticCurveTo(0, -ct, cl, 0); ctx.quadraticCurveTo(0, ct, -cl, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      };
+      ray(-25, longLen * intensity, 1.55, .88);
+      ray(65, shortLen * intensity, 1.25, .82);
+      ctx.globalAlpha = intensity * .95; ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, 0, 1.45 * intensity + .45, 0, TAU); ctx.fill();
+      ctx.restore();
+    };
+    const drawStar = (x, y, rad, al) => {
+      if (al <= .02 || rad <= .3) return;
+      ctx.save(); ctx.translate(x, y); ctx.globalAlpha = al; ctx.fillStyle = '#e69b00';
+      ctx.beginPath();
+      const inner = rad * .28;
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? rad : inner, a = i * Math.PI / 4;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff3a1'; ctx.beginPath(); ctx.arc(0, 0, inner * 1.05, 0, TAU); ctx.fill();
+      ctx.restore();
+    };
+
+    ctx.save();
+    ctx.clearRect(0, 0, FRAME_SIZE, FRAME_SIZE);
+    ctx.translate(42 + offsetX, 68 + offsetY);
+    ctx.rotate(wristRad);
+    ctx.translate(-42, -68);
+
+    drawCurled(28.0, 35.0, 6.2, 16.0, curlPinky, 10, .25, .60, .82);
+    drawCurled(35.2, 34.0, 6.5, 21.0, curlRing, 6, .24, .56, .80);
+    drawExtended(43.0, 33.2, 6.6, lerp(24.0, 25.2, clamp(spread, 0, 1)), -15.0 * spread * Math.PI / 180, .24, .58, .80);
+    drawExtended(51.2, 32.2, 6.6, lerp(21.4, 23.0, clamp(spread, 0, 1)), 16.5 * spread * Math.PI / 180, .25, .59, .80);
+
+    /* 大拇指（内收贴近掌侧） */
+    ctx.save();
+    ctx.translate(lerp(55.0, 54.0, curlThumb), lerp(49.5, 49.0, curlThumb));
+    ctx.rotate(lerp(.18, -.52, curlThumb));
+    ctx.scale(lerp(1, .92, curlThumb), lerp(1, .74, curlThumb));
+    ctx.fillStyle = GOLD;
+    ctx.beginPath();
+    ctx.moveTo(-2.5, 4.5);
+    ctx.quadraticCurveTo(8.2, 2.8, 10.6, -6.5);
+    ctx.quadraticCurveTo(11.6, -13.5, 7.6, -16.8);
+    ctx.quadraticCurveTo(3.4, -18.2, 1.6, -13.4);
+    ctx.quadraticCurveTo(.2, -9.2, -1.6, -5.5);
+    ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = GOLD_DARK;
+    ctx.beginPath(); ctx.moveTo(-3, 2.2); ctx.lineTo(11.5, -5.0); ctx.lineTo(11.5, -1.2); ctx.lineTo(-3, 6.2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(1.2, -11.5); ctx.lineTo(11.5, -9.0); ctx.lineTo(11.5, -7.4); ctx.lineTo(.6, -10.0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = GOLD_HI; ctx.globalAlpha = .55; ctx.fillRect(8.4, -16.2, 1.3, 12);
+    if (curlThumb > .2) { ctx.globalAlpha = curlThumb * .35; ctx.fillStyle = GOLD_DEEP; ctx.fillRect(-3, -18, 15, 4.5); }
+    ctx.restore(); ctx.restore();
+
+    /* 喇叭袖口与三条标志凹槽 */
+    ctx.fillStyle = GOLD;
+    ctx.beginPath(); ctx.moveTo(30.2, 55.2); ctx.lineTo(52.8, 55.2); ctx.lineTo(57.8, 75.8); ctx.lineTo(25.6, 75.8); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = GOLD_DARK; ctx.lineWidth = 1.9; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    ctx.beginPath();
+    ctx.moveTo(30.4, 56.2); ctx.lineTo(34.2, 59.0); ctx.lineTo(30.4, 76.0);
+    ctx.moveTo(41.6, 61.5); ctx.lineTo(41.6, 76.0);
+    ctx.moveTo(52.6, 56.2); ctx.lineTo(49.4, 59.0); ctx.lineTo(53.4, 76.0);
+    ctx.stroke();
+
+    /* 手背甲片 */
+    ctx.fillStyle = GOLD;
+    ctx.beginPath();
+    ctx.moveTo(25.0, 35.5); ctx.quadraticCurveTo(25.2, 32.0, 29.0, 31.8);
+    ctx.lineTo(52.8, 30.8); ctx.quadraticCurveTo(56.6, 31.2, 56.6, 35.4);
+    ctx.lineTo(56.8, 49.0); ctx.quadraticCurveTo(56.5, 55.8, 51.8, 56.8);
+    ctx.lineTo(31.2, 56.8); ctx.quadraticCurveTo(26.4, 55.5, 25.4, 48.0);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = GOLD_MID; ctx.globalAlpha = .42;
+    ctx.beginPath(); ctx.moveTo(25.2, 36.2); ctx.lineTo(27.0, 36.2); ctx.lineTo(27.5, 50.5); ctx.quadraticCurveTo(28.5, 54.5, 32.0, 55.8); ctx.lineTo(30.6, 56.5); ctx.quadraticCurveTo(26.4, 55.2, 25.4, 48.2); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+
+    /* 六颗无限宝石 */
+    const vBoost = clamp(flare * 1.15, 0, 1), oBoost = clamp(flare * .9, 0, 1);
+    const timeX = lerp(55.2, 54.4, curlThumb), timeY = lerp(50.6, 50.0, curlThumb);
+    drawGem(41.5, 45.6, 4.7, 4.7, PEACE_STONES.mind, vBoost);
+    drawGem(28.0, 35.6, 2.35, 2.45, PEACE_STONES.soul, oBoost);
+    drawGem(35.2, 34.2, 2.45, 2.55, PEACE_STONES.reality, oBoost);
+    drawGem(43.2, 33.0, 2.65, 2.75, PEACE_STONES.space, vBoost);
+    drawGem(51.4, 32.0, 2.75, 2.85, PEACE_STONES.power, vBoost);
+    drawGem(timeX, timeY, 3.0, 3.0, PEACE_STONES.time, oBoost);
+
+    if (flare > .01) {
+      drawFlare(28.0, 35.6, PEACE_STONES.soul.flare, flare * .72, 13, 6);
+      drawFlare(35.2, 34.2, PEACE_STONES.reality.flare, flare * .78, 15, 7);
+      drawFlare(43.2, 33.0, PEACE_STONES.space.flare, flare, 20, 11);
+      drawFlare(51.4, 32.0, PEACE_STONES.power.flare, flare, 21, 12);
+      drawFlare(41.5, 45.6, PEACE_STONES.mind.flare, flare * .96, 19, 13);
+      drawFlare(timeX, timeY, PEACE_STONES.time.flare, flare * .85, 16, 10);
+    }
+    if (tipSpark > .02) {
+      drawStar(27.5, 11.5, 4.2 * tipSpark, tipSpark * .95);
+      const tw2 = Math.sin(clamp((f - 18.5) / 11.5, 0, 1) * Math.PI);
+      drawStar(64.0, 13.5, 3.6 * tw2, tw2 * .92);
+    }
+    ctx.restore();
+  }
+  function stopPeace(restoreIdle = true) {
+    if (peaceRaf) { cancelAnimationFrame(peaceRaf); peaceRaf = 0; }
+    lastPeaceCell = -1;
+    delete root.dataset.peace;
+    if (restoreIdle && !run) still();
+  }
+  function playPeace() {
+    if (run || snapped || motion.matches || !painter || document.hidden) return;
+    stopPeace(false);
+    peaceStart = performance.now();
+    root.dataset.peace = 'active';
+    const step = now => {
+      if (run || snapped || motion.matches || document.hidden || hint.hidden) {
+        stopPeace(!run);
+        return;
+      }
+      const elapsed = now - peaceStart;
+      if (elapsed >= GESTURE) { stopPeace(true); return; }
+      const cell = Math.floor(elapsed / GESTURE * FRAME_COUNT);
+      if (cell !== lastPeaceCell) {
+        renderPeaceFrame(painter, cell);
+        if (lastPeaceCell < 0) {
+          idleArt.setAttribute('visibility', 'hidden');
+          spriteLayer.setAttribute('visibility', 'visible');
+        }
+        lastPeaceCell = cell;
+      }
+      peaceRaf = requestAnimationFrame(step);
+    };
+    peaceRaf = requestAnimationFrame(step);
   }
 
   function unlock() {
@@ -6173,6 +6458,7 @@ SOFTWARE.
     if (run) frame=requestAnimationFrame(tick);
   }
   function begin(kind,tracks,scenes) {
+    stopPeace(false);
     run={kind,tracks,scenes,sceneIndex:0,start:performance.now(),hit:false,voices:new Set()};
     ui(kind==='snap'?'正在打响指。':'时间宝石正在恢复页面。');
     if(motion.matches || !b || !f || !CSS.supports('clip-path',"path('M0 0H1V1Z')")){finish();return;}
@@ -6248,6 +6534,7 @@ SOFTWARE.
   still();
   motion.addEventListener?.('change',()=>{
     if (!motion.matches) return;
+    stopPeace();
     finish();
     revealFinale();
   });
@@ -6258,8 +6545,8 @@ SOFTWARE.
   addEventListener('resize',syncHint,{passive:true});
   addEventListener('scroll',syncHint,{passive:true});
   document.addEventListener('hogrush:paper-change',syncHint);
-  addEventListener('pagehide',()=>{finish(); if(audio){audio.close().catch(()=>{});audio=null;bus=null;}});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();});
+  addEventListener('pagehide',()=>{stopPeace(); finish(); if(audio){audio.close().catch(()=>{});audio=null;bus=null;}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPeace(); finish();}});
   prepareAtlases();dock.hidden=false; ui(); syncHint();
 })();
 
