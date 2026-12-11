@@ -4472,9 +4472,10 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
 .inf-dock-hint {
   position: absolute;
   inset-block-start: calc(var(--inf-size) * .37);
-  inset-inline-end: calc(100% + 6px);
+  /* 手套 80×80 素材左侧约有 30%（24/80）透明留白，扣除此留白使箭头紧邻手套实体边缘 */
+  inset-inline-end: calc(70% + 14px);
   width: max-content;
-  max-width: min(230px, calc(100vw - var(--inf-size) - var(--inf-dock-right) - 24px));
+  max-width: min(230px, calc(100vw - var(--inf-size) * .7 - var(--inf-dock-right) - 30px));
   margin: 0;
   padding: 9px 12px;
   border: 1px solid var(--color-border);
