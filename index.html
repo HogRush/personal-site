@@ -4275,6 +4275,7 @@ html.dark .site-header[data-nav="dual"] {
 [data-infinity] { --inf-base-size: 112px; --inf-size: calc(var(--inf-base-size) * .85); --inf-dock-right: max(18px, env(safe-area-inset-right)); --inf-dock-bottom: max(16px, env(safe-area-inset-bottom)); }
 [data-infinity] [hidden] { display: none !important; }
 .inf-dock { position: fixed; z-index: 153; right: var(--inf-dock-right); bottom: calc(var(--inf-dock-bottom) + var(--inf-lift, 0px)); display: grid; justify-items: center; gap: 1px; pointer-events: none; }
+[data-infinity][data-finale] .inf-dock { bottom: var(--inf-dock-bottom); }
 .inf-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 152; }
 .inf-fx--front { z-index: 154; }
 .inf-dock button { border: 0; color: inherit; background: transparent; padding: 0; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
@@ -4318,11 +4319,6 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   font-size: clamp(29px, 7vw, 60px);
   font-weight: 400;
   line-height: 1.24;
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-finale="ready"] .inf-end { transition: opacity .7s ease-out; }
-  [data-finale="ready"] .inf-dock { animation: inf-finale-dock-in .7s ease-out both; }
-  @keyframes inf-finale-dock-in { from { opacity: 0; } to { opacity: 1; } }
 }
 .inf-a11y { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 767px) { [data-infinity] { --inf-base-size: 72px; --inf-dock-right: max(8px, env(safe-area-inset-right)); --inf-dock-bottom: max(8px, env(safe-area-inset-bottom)); } }
@@ -4424,7 +4420,7 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   }
   [data-finale="ready"] .inf-end-title {
     opacity: 1;
-    transition: opacity 1.65s cubic-bezier(.32, 0, .25, 1);
+    transition: opacity .85s cubic-bezier(.32, 0, .25, 1);
   }
   [data-finale="leaving"] .inf-end {
     visibility: visible;
@@ -5548,6 +5544,7 @@ SOFTWARE.
 
   function keepClear() {
     dockFrame = 0;
+    if (root.hasAttribute('data-finale')) return;
     const r = dock.getBoundingClientRect();
     const obstacles = !hint.hidden && mobileNav.matches
       ? [...protectedLinks.filter(el => !el.matches('.contact-actions')), ...contactLinks]
@@ -5582,7 +5579,7 @@ SOFTWARE.
   }
   const finaleBackground = [...document.querySelectorAll('.skip-link, main, .home-footer')];
   const inertOwned = new Set();
-  let finaleTimer = 0, finaleFocus = false;
+  let finaleTimer = 0;
 
   function suppress(element, hidden) {
     if (!element) return;
@@ -5598,15 +5595,12 @@ SOFTWARE.
     if (root.dataset.finale !== 'blank' || stage !== 2 || run) return;
     root.dataset.finale = 'ready';
     ui('尘归尘，土归土。点击手套恢复首页。');
-    if (finaleFocus) glove.focus({preventScroll:true});
-    finaleFocus = false;
   }
   function beginFinale() {
-    finaleFocus = dock.contains(document.activeElement);
     root.dataset.finale = 'blank';
     ui();
     if (motion.matches || !b || !f) revealFinale();
-    else finaleTimer = setTimeout(revealFinale, 2000);
+    else finaleTimer = setTimeout(revealFinale, 800);
   }
   function ui(message) {
     root.dataset.stage = stage;
@@ -5617,7 +5611,7 @@ SOFTWARE.
     const fresh = !run && !stage;
     const label = stage === 2 ? '逆转时间，恢复首页' : '打响指';
     glove.setAttribute('aria-label', label);
-    glove.setAttribute('aria-disabled', String(!!run));
+    glove.setAttribute('aria-disabled', String(!!run || blank));
     rewind.setAttribute('aria-disabled', String(!!run));
     const rewindFocused = document.activeElement === rewind;
     if (fresh && rewindFocused) glove.focus({preventScroll:true});
@@ -5627,10 +5621,8 @@ SOFTWARE.
     if (endVisible) glove.setAttribute('aria-describedby', 'inf-end-instruction');
     else if (glove.getAttribute('aria-describedby') === 'inf-end-instruction') glove.removeAttribute('aria-describedby');
     if (!endVisible && end.contains(document.activeElement)) glove.focus({preventScroll:true});
-    if (blank && dock.contains(document.activeElement)) document.activeElement.blur();
     suppress(siteHeader, covered);
     for (const element of finaleBackground) suppress(element, covered);
-    dock.hidden = blank;
     end.inert = !endVisible;
     end.setAttribute('aria-hidden', String(!endVisible));
     if (message) announce.textContent = message;
