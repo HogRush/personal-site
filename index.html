@@ -4312,6 +4312,14 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   opacity: 0;
 }
 [data-finale="ready"] .inf-end { visibility: visible; opacity: 1; }
+[data-finale="destroyed"] .inf-curtain {
+  background: #ffffff;
+  transition: background .18s ease;
+}
+.dark [data-finale="destroyed"] .inf-curtain { background: #202124; }
+[data-finale="destroyed"] .inf-dock { opacity: 0; visibility: hidden; pointer-events: none; }
+[data-finale="destroying"] .inf-end { visibility: visible; opacity: 1; }
+[data-infinity][data-shake] .inf-end { transform: translate3d(var(--inf-sx, 0px), var(--inf-sy, 0px), 0); }
 .inf-end > div { padding: 0 16px 30px; }
 .inf-end-title {
   margin: 0 0 27px;
@@ -4319,6 +4327,94 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   font-size: clamp(29px, 7vw, 60px);
   font-weight: 400;
   line-height: 1.24;
+}
+.inf-void {
+  position: fixed;
+  z-index: 153;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(56px, 13vh, 130px) 24px 28px;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #202124;
+}
+.dark .inf-void { color: #e8eaed; }
+[data-finale="destroyed"] .inf-void { visibility: visible; opacity: 1; pointer-events: auto; }
+.inf-err-card { width: min(580px, 100%); text-align: left; }
+.inf-err-icon { width: 48px; height: 48px; margin-bottom: 24px; color: #5f6368; display: block; }
+.dark .inf-err-icon { color: #9aa0a6; }
+.inf-err-title { margin: 0 0 16px; font-size: 24px; font-weight: 500; line-height: 1.3; letter-spacing: 0; }
+.inf-err-desc { margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #5f6368; }
+.dark .inf-err-desc { color: #9aa0a6; }
+.inf-err-desc strong { color: inherit; font-weight: 600; }
+.inf-err-list-head { margin: 14px 0 8px; font-size: 14px; color: #5f6368; }
+.dark .inf-err-list-head { color: #9aa0a6; }
+.inf-err-list { margin: 0 0 22px; padding-left: 20px; font-size: 14px; line-height: 1.85; color: #5f6368; }
+.dark .inf-err-list { color: #9aa0a6; }
+.inf-err-code {
+  margin: 0 0 28px;
+  font: 500 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: .04em;
+  color: #80868b;
+}
+.inf-err-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.inf-err-reload {
+  appearance: none; border: 0; border-radius: 999px;
+  padding: 8px 20px; font: 500 13.5px/1.4 inherit; cursor: pointer;
+  background: #1a73e8; color: #ffffff;
+  transition: background-color .16s ease;
+}
+.inf-err-reload:hover { background: #1765cc; }
+.dark .inf-err-reload { background: #8ab4f8; color: #202124; }
+.dark .inf-err-reload:hover { background: #aecbfa; }
+.inf-err-detail {
+  appearance: none; border: 1px solid #dadce0; border-radius: 999px;
+  padding: 7px 18px; font: 500 13px/1.4 inherit; cursor: pointer;
+  background: transparent; color: #1a73e8;
+}
+.dark .inf-err-detail { border-color: #5f6368; color: #8ab4f8; }
+.inf-err-feedback { margin: 16px 0 0; font-size: 13px; line-height: 1.65; color: #5f6368; min-height: 21px; }
+.dark .inf-err-feedback { color: #9aa0a6; }
+.inf-void-restore {
+  appearance: none;
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(19, 109, 72, .45);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: color .25s ease, background-color .25s ease, text-shadow .25s ease;
+}
+.dark .inf-void-restore { color: rgba(154, 241, 184, .44); }
+.inf-void-restore:hover { color: #136d48; background: rgba(19, 109, 72, .08); }
+.dark .inf-void-restore:hover { color: #6ee7b7; background: rgba(16, 185, 129, .1); text-shadow: 0 0 12px rgba(52, 211, 153, .4); }
+.inf-void-restore:focus-visible { outline: 2px solid #9af1b8; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .inf-void { transition: opacity .24s ease-out; }
+  [data-infinity][data-finale-intent="power"] .inf-glove {
+    animation: inf-power-pulse 1.35s ease-in-out infinite;
+  }
+  @keyframes inf-power-pulse {
+    0%, 100% { filter: drop-shadow(0 4px 5px #26180866) drop-shadow(0 0 7px rgba(192, 64, 255, .62)); }
+    50% { filter: drop-shadow(0 4px 5px #26180866) drop-shadow(0 0 15px rgba(217, 70, 239, .92)) drop-shadow(0 0 26px rgba(147, 51, 234, .55)); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-infinity][data-finale-intent="power"] .inf-glove {
+    filter: drop-shadow(0 4px 5px #26180866) drop-shadow(0 0 10px rgba(192, 64, 255, .78));
+  }
 }
 .inf-a11y { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 767px) { [data-infinity] { --inf-base-size: 72px; --inf-dock-right: max(8px, env(safe-area-inset-right)); --inf-dock-bottom: max(8px, env(safe-area-inset-bottom)); } }
@@ -4448,8 +4544,120 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   font-size: clamp(13px, 3.7vw, 16px);
   font-weight: 600;
   line-height: 1.5;
+  transition: color .35s ease;
 }
 .dark .inf-end-instruction { color: #9af1b8; }
+[data-finale="ready"][data-finale-intent="power"] .inf-end-instruction { color: rgba(28, 25, 23, .45); }
+.dark [data-finale="ready"][data-finale-intent="power"] .inf-end-instruction { color: #474441; }
+.inf-end-instruction-btn {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 4px 2px;
+  cursor: default;
+  pointer-events: none;
+  transition: color .35s ease, opacity .35s ease;
+}
+.inf-end-instruction-btn::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 52%;
+  height: 1.6px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .38s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+[data-finale="ready"][data-finale-intent="power"] .inf-end-instruction-btn::after { transform: scaleX(1); }
+.inf-end-instruction-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.inf-end-destroy-wrap {
+  margin: 14px 0 0;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity .45s ease-out, transform .45s ease-out;
+}
+[data-finale="ready"] .inf-end-destroy-wrap.is-shown {
+  opacity: 1;
+  transform: none;
+}
+[data-finale="leaving"] .inf-end-destroy-wrap { opacity: 0; }
+.inf-end-destroy {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(126, 34, 206, .28);
+  background: rgba(126, 34, 206, .06);
+  color: #7e22ce;
+  font-family: inherit;
+  font-size: clamp(12.5px, 3.4vw, 14.5px);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  pointer-events: none;
+  transition: border-color .22s ease, background-color .22s ease, box-shadow .22s ease, color .22s ease, transform .15s ease;
+}
+[data-finale="ready"] .inf-end-destroy-wrap.is-shown .inf-end-destroy { pointer-events: auto; }
+.dark .inf-end-destroy {
+  border-color: rgba(216, 180, 254, .28);
+  background: rgba(168, 85, 247, .1);
+  color: #d8b4fe;
+}
+.inf-end-destroy:hover {
+  border-color: rgba(147, 51, 234, .65);
+  background: rgba(147, 51, 234, .12);
+  box-shadow: 0 0 18px rgba(147, 51, 234, .2);
+}
+.dark .inf-end-destroy:hover {
+  border-color: rgba(232, 121, 249, .7);
+  background: rgba(168, 85, 247, .2);
+  box-shadow: 0 0 22px rgba(192, 64, 255, .3);
+}
+.inf-end-destroy:focus-visible { outline: 2px solid #a855f7; outline-offset: 3px; }
+[data-finale-intent="power"] .inf-end-destroy {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px 2px;
+  border-radius: 0;
+  cursor: default;
+  pointer-events: none !important;
+  font-size: clamp(13px, 3.7vw, 16px);
+  color: #9333ea;
+}
+.dark [data-finale-intent="power"] .inf-end-destroy {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: #c084fc;
+  text-shadow: 0 0 16px rgba(168, 85, 247, .42);
+}
+[data-finale-intent="power"] .inf-power-gem { display: none; }
+.inf-power-gem {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #f5d0fe 0%, #c026d3 55%, #7e22ce 100%);
+  box-shadow: 0 0 8px rgba(192, 38, 211, .7);
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .inf-end-destroy-wrap { transition: none; transform: none; }
+}
 
 /* 打字机：ghost 撑住最终宽度，live 从同一左边界逐字生长，居中不抖动。 */
 .inf-end-type { display: grid; justify-items: center; }
@@ -5477,13 +5685,51 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
     <div>
       <h2 id="inf-end-title" class="inf-end-title">尘归尘，土归土</h2>
       <p class="inf-end-instruction" id="inf-end-instruction">
-        <span class="inf-end-type">
-          <span class="inf-end-ghost" aria-hidden="true">但时间仍掌握在你手中，点击手套吧</span>
-          <span class="inf-end-live" aria-hidden="true"></span>
-          <span class="visually-hidden">但时间仍掌握在你手中，点击手套吧</span>
-        </span>
+        <button class="inf-end-instruction-btn" type="button" data-infinity-pick-time>
+          <span class="inf-end-type">
+            <span class="inf-end-ghost" aria-hidden="true">但时间仍掌握在你手中，点击手套吧</span>
+            <span class="inf-end-live" aria-hidden="true"></span>
+            <span class="visually-hidden">但时间仍掌握在你手中，点击手套吧</span>
+          </span>
+        </button>
       </p>
+      <div class="inf-end-destroy-wrap" data-infinity-destroy-wrap>
+        <button class="inf-end-destroy" type="button" data-infinity-pick-power aria-pressed="false">
+          <span class="inf-power-gem" aria-hidden="true"></span>
+          <span data-infinity-power-label>算了，还是毁灭吧</span>
+        </button>
+      </div>
     </div>
+  </section>
+  <section class="inf-void" aria-labelledby="inf-void-title" aria-hidden="true" inert>
+    <div class="inf-err-card" role="alert">
+      <svg class="inf-err-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M10 6h19l9 9v27a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M29 6v9h9" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="17.5" cy="23" r="1.9" fill="currentColor"/>
+        <circle cx="28.5" cy="23" r="1.9" fill="currentColor"/>
+        <path d="M17 34c2.4-3.2 9.6-3.2 12 0" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M31 15l-4 5 3 2-3.5 4.5" stroke="#c084fc" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+      </svg>
+      <h2 id="inf-void-title" class="inf-err-title">无法访问此网站</h2>
+      <p class="inf-err-desc"><strong data-infinity-err-host>hogrush.pages.dev</strong> 已被紫色力量宝石彻底摧毁。</p>
+      <p class="inf-err-list-head">请试试以下办法：</p>
+      <ul class="inf-err-list">
+        <li>检查当前宇宙时间线是否仍然存在</li>
+        <li>检查无限手套上的力量宝石连接</li>
+        <li>联系奇异博士重新商讨交易条件</li>
+      </ul>
+      <p class="inf-err-code">ERR_POWER_STONE_OBLITERATED</p>
+      <div class="inf-err-actions">
+        <button class="inf-err-reload" type="button" data-infinity-err-reload>重新加载</button>
+        <button class="inf-err-detail" type="button" data-infinity-err-detail>详细信息</button>
+      </div>
+      <p class="inf-err-feedback" data-infinity-err-feedback aria-live="polite"></p>
+    </div>
+    <button class="inf-void-restore" type="button" data-infinity-void-restore>
+      <span aria-hidden="true">↺</span>
+      <span>偷偷发动时间宝石，假装刚才什么都没发生</span>
+    </button>
   </section>
   <canvas class="inf-fx" hidden aria-hidden="true" width="1" height="1"></canvas>
   <div class="inf-dock" hidden>
@@ -5538,6 +5784,12 @@ SOFTWARE.
   const dock = $$('.inf-dock'), end = $$('.inf-end'), announce = $$('.inf-a11y');
   const hint = $$('[data-infinity-hint]');
   const instruction = $$('.inf-end-instruction'), instructionGhost = $$('.inf-end-ghost'), instructionLive = $$('.inf-end-live');
+  const destroyWrap = $$('[data-infinity-destroy-wrap]'), pickPowerBtn = $$('[data-infinity-pick-power]');
+  const powerLabel = $$('[data-infinity-power-label]'), pickTimeBtn = $$('[data-infinity-pick-time]');
+  const voidSection = $$('.inf-void'), voidRestoreBtn = $$('[data-infinity-void-restore]');
+  const errHostEl = $$('[data-infinity-err-host]'), errReloadBtn = $$('[data-infinity-err-reload]');
+  const errDetailBtn = $$('[data-infinity-err-detail]'), errFeedbackEl = $$('[data-infinity-err-feedback]');
+  let savedTitleBeforeDestroy = '';
   const back = $$('.inf-fx'), front = $$('.inf-fx--front');
   const b = back.getContext('2d'), f = front.getContext('2d');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -5600,8 +5852,17 @@ SOFTWARE.
   }
   const finaleBackground = [...document.querySelectorAll('.skip-link, main, .home-footer')];
   const inertOwned = new Set();
-  let finaleTimer = 0;
+  let finaleTimer = 0, finaleIntent = 'time', destroying = false, destroyRaf = 0, voidRaf = 0;
 
+  function setFinaleIntent(next) {
+    finaleIntent = next === 'power' ? 'power' : 'time';
+    if (finaleIntent === 'power') root.dataset.finaleIntent = 'power';
+    else delete root.dataset.finaleIntent;
+    if (pickPowerBtn) pickPowerBtn.setAttribute('aria-pressed', String(finaleIntent === 'power'));
+    if (pickTimeBtn) pickTimeBtn.setAttribute('aria-disabled', String(finaleIntent === 'power'));
+    if (powerLabel) powerLabel.textContent = finaleIntent === 'power' ? '力量宝石已唤醒，点击手套吧' : '算了，还是毁灭吧';
+    ui(finaleIntent === 'power' ? '紫色力量宝石已唤醒，点击手套吧。' : '已切换回时间宝石，点击手套恢复首页。');
+  }
   function suppress(element, hidden) {
     if (!element) return;
     element.toggleAttribute('data-inf-suppressed', hidden);
@@ -5610,6 +5871,75 @@ SOFTWARE.
       inertOwned.add(element);
     } else if (!hidden && inertOwned.delete(element)) element.inert = false;
   }
+  function playTimeWhisper() {
+    if (!audio || !bus || audio.state !== 'running') return;
+    try {
+      const ac = audio, now = ac.currentTime + .005;
+      const out = ac.createGain();
+      out.gain.value = .11;
+      out.connect(bus);
+      const revSend = ac.createGain(); revSend.gain.value = .52;
+      const conv = ac.createConvolver(); conv.buffer = getPowerReverb(ac);
+      const revLP = ac.createBiquadFilter(); revLP.type = 'lowpass'; revLP.frequency.value = 2400;
+      revSend.connect(conv).connect(revLP).connect(out);
+
+      /* 翡翠时间宝石空灵玻璃琴泛音（D5 / A5 / D6 微失谐，丝滑起音、1.9s 悠长余韵） */
+      const notes = [
+        [587.33, .46, 0, 1.95],
+        [880.00, .24, .035, 1.75],
+        [1176.2, .14, .07, 1.55],
+      ];
+      for (const [freq, amp, delay, dur] of notes) {
+        const t0 = now + delay;
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(.0008, t0);
+        g.gain.exponentialRampToValueAtTime(amp, t0 + .09);
+        g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
+        osc.connect(g);
+        g.connect(out);
+        g.connect(revSend);
+        osc.start(t0); osc.stop(t0 + dur + .04);
+      }
+    } catch { /* Audio is optional. */ }
+  }
+  let inkNoiseBuf = null;
+  function playInkTick(chIndex) {
+    if (!audio || !bus || audio.state !== 'running') return;
+    try {
+      const ac = audio, sr = ac.sampleRate, now = ac.currentTime;
+      if (!inkNoiseBuf || inkNoiseBuf.sampleRate !== sr) {
+        const len = Math.floor(sr * .014);
+        const buf = ac.createBuffer(1, len, sr), d = buf.getChannelData(0);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const u = i / len, w = Math.random() * 2 - 1;
+          lp += (w - lp) * .35;
+          d[i] = lp * Math.sin(Math.PI * Math.pow(u, .45)) * Math.exp(-u * 4.5);
+        }
+        inkNoiseBuf = buf;
+      }
+      /* 极轻柔的怀表擒纵 / 暖纸落墨微声，随字符微调音色防机械重复 */
+      const src = ac.createBufferSource(); src.buffer = inkNoiseBuf;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = 1150 + ((chIndex * 173) % 360);
+      bp.Q.value = 2.6;
+      const g = ac.createGain();
+      g.gain.value = .07 + ((chIndex * 29) % 10) * .0025;
+      src.connect(bp).connect(g).connect(bus);
+      src.start(now);
+
+      const tap = ac.createOscillator(), tg = ac.createGain();
+      tap.type = 'sine';
+      tap.frequency.setValueAtTime(310 + ((chIndex * 53) % 45), now);
+      tap.frequency.exponentialRampToValueAtTime(145, now + .018);
+      tg.gain.setValueAtTime(.026, now);
+      tg.gain.exponentialRampToValueAtTime(.0008, now + .022);
+      tap.connect(tg).connect(bus);
+      tap.start(now); tap.stop(now + .025);
+    } catch { /* Audio is optional. */ }
+  }
   function stopTypewriter() {
     for (const t of typeTimers) clearTimeout(t);
     typeTimers = [];
@@ -5617,9 +5947,12 @@ SOFTWARE.
   function typeInstruction() {
     if (!instruction || !instructionLive || !instructionGhost) return;
     stopTypewriter();
+    if (destroyWrap) destroyWrap.classList.remove('is-shown');
     if (motion.matches) {
       instruction.classList.remove('is-typing');
       instructionLive.textContent = '';
+      playTimeWhisper();
+      if (destroyWrap) destroyWrap.classList.add('is-shown');
       return;
     }
     // ghost 保留最终宽度，live 从左侧逐字打字，标题与整块布局都不会跳。
@@ -5628,12 +5961,17 @@ SOFTWARE.
     const chars = [...instructionGhost.textContent];
     let i = 0;
     const step = () => {
-      if (i >= chars.length) return;
+      if (i >= chars.length) {
+        if (destroyWrap) typeTimers.push(setTimeout(() => destroyWrap.classList.add('is-shown'), 260));
+        return;
+      }
+      if (i === 0) playTimeWhisper();
       const ch = chars[i++];
       const span = document.createElement('span');
       span.className = 'tw-ch';
       span.textContent = ch;
       instructionLive.appendChild(span);
+      if (!'，。、！？ '.includes(ch)) playInkTick(i);
       typeTimers.push(setTimeout(step, 56 + ('，。、！？'.includes(ch) ? 120 : 0)));
     };
     typeTimers.push(setTimeout(step, 1500));
@@ -5642,14 +5980,22 @@ SOFTWARE.
     clearTimeout(finaleTimer);
     finaleTimer = 0;
     if (root.dataset.finale !== 'blank' || stage !== 2 || run) return;
+    finaleIntent = 'time';
+    delete root.dataset.finaleIntent;
+    if (pickPowerBtn) pickPowerBtn.setAttribute('aria-pressed', 'false');
+    if (pickTimeBtn) pickTimeBtn.setAttribute('aria-disabled', 'false');
+    if (powerLabel) powerLabel.textContent = '算了，还是毁灭吧';
     typeInstruction();
     root.dataset.finale = 'ready';
-    ui('尘归尘，土归土。点击手套恢复首页。');
+    ui('尘归尘，土归土。点击手套恢复首页，或选择毁灭吧唤醒紫色力量宝石。');
   }
   function beginFinale() {
     stopTypewriter();
     if (instruction) instruction.classList.remove('is-typing');
     if (instructionLive) instructionLive.textContent = '';
+    if (destroyWrap) destroyWrap.classList.remove('is-shown');
+    finaleIntent = 'time';
+    delete root.dataset.finaleIntent;
     root.dataset.finale = 'blank';
     ui();
     if (motion.matches || !b || !f) revealFinale();
@@ -5657,27 +6003,36 @@ SOFTWARE.
   }
   function ui(message) {
     root.dataset.stage = stage;
-    const blank = root.dataset.finale === 'blank';
-    const covered = blank || root.dataset.finale === 'ready';
-    root.dataset.mode = run?.kind || (blank ? 'blank' : 'idle');
+    const finale = root.dataset.finale || '';
+    const blank = finale === 'blank';
+    const covered = blank || finale === 'ready' || finale === 'destroying' || finale === 'destroyed';
+    root.dataset.mode = destroying ? 'power' : (run?.kind || (blank ? 'blank' : 'idle'));
     document.documentElement.toggleAttribute('data-infinity-finale', covered);
-    const fresh = !run && !stage;
-    const label = stage === 2 ? '逆转时间，恢复首页' : '打响指';
+    const fresh = !run && !destroying && !stage;
+    const label = stage === 2
+      ? (finale === 'ready' && finaleIntent === 'power' ? '发动力量宝石，摧毁网站' : '逆转时间，恢复首页')
+      : '打响指';
     glove.setAttribute('aria-label', label);
-    glove.setAttribute('aria-disabled', String(!!run || blank));
-    rewind.setAttribute('aria-disabled', String(!!run));
+    glove.setAttribute('aria-disabled', String(!!run || destroying || blank));
+    rewind.setAttribute('aria-disabled', String(!!run || destroying));
     const rewindFocused = document.activeElement === rewind;
     if (fresh && rewindFocused) glove.focus({preventScroll:true});
     rewind.hidden = stage !== 1;
     if (rewindFocused && rewind.hidden) glove.focus({preventScroll:true});
-    const endVisible = !run && root.dataset.finale === 'ready';
+    const endVisible = !run && !destroying && finale === 'ready';
+    const voidVisible = !run && !destroying && finale === 'destroyed';
     if (endVisible) glove.setAttribute('aria-describedby', 'inf-end-instruction');
     else if (glove.getAttribute('aria-describedby') === 'inf-end-instruction') glove.removeAttribute('aria-describedby');
     if (!endVisible && end.contains(document.activeElement)) glove.focus({preventScroll:true});
+    if (!voidVisible && voidSection && voidSection.contains(document.activeElement)) glove.focus({preventScroll:true});
     suppress(siteHeader, covered);
     for (const element of finaleBackground) suppress(element, covered);
     end.inert = !endVisible;
     end.setAttribute('aria-hidden', String(!endVisible));
+    if (voidSection) {
+      voidSection.inert = !voidVisible;
+      voidSection.setAttribute('aria-hidden', String(!voidVisible));
+    }
     if (message) announce.textContent = message;
     dockSoon();
   }
@@ -5892,73 +6247,43 @@ SOFTWARE.
   const atlases = {};
   let loadStarted = false;
   let lastPose = -1;
-  function cleanRewindAtlas(image) {
-    try {
-      const w = FRAME_SIZE * FRAME_COUNT, h = FRAME_SIZE;
-      const cv = document.createElement('canvas');
-      cv.width = w; cv.height = h;
-      const ctx = cv.getContext('2d');
-      if (!ctx) return image;
-      ctx.drawImage(image, 0, 0);
-      const img = ctx.getImageData(0, 0, w, h);
-      const d = img.data;
-      for (let f = 0; f < FRAME_COUNT; f++) {
-        const x0 = f * FRAME_SIZE;
-        for (let y = 0; y < FRAME_SIZE; y++) {
-          const dy = y - 41, ey = Math.min(y, 79 - y);
-          for (let x = 0; x < FRAME_SIZE; x++) {
-            const idx = (y * w + x0 + x) * 4;
-            const a = d[idx + 3];
-            if (!a) continue;
-            const r = d[idx], g = d[idx + 1], b = d[idx + 2];
-            /* 保留金色手套本体与袖口，只羽化外溢至 80×80 四边的低透明绿色泛光 */
-            if (r > 110 && r > g * .9 && b < 80 && a > 60) continue;
-            const edge = Math.min(x, 79 - x, ey);
-            const edgeMask = smooth(edge / 8);
-            if (a < 64) {
-              const dist = Math.hypot(x - 41, dy);
-              const mask = smooth((39 - dist) / 10) * edgeMask;
-              const hw = smooth((64 - a) / 36);
-              const cleaned = Math.max(0, (a - 6) / 249 * 255) * mask;
-              d[idx + 3] = Math.round(a * (1 - hw) + cleaned * hw);
-            } else {
-              d[idx + 3] = Math.round(a * edgeMask);
-            }
-          }
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-      return cv;
-    } catch { return image; }
-  }
   function prepareAtlases() {
     if (loadStarted || motion.matches || !painter) return;
     loadStarted = true;
-    for (const kind of ['snap', 'rewind']) {
-      const image = new Image();
-      image.onload = () => {
-        if (image.naturalWidth === FRAME_SIZE * FRAME_COUNT && image.naturalHeight === FRAME_SIZE) {
-          atlases[kind] = kind === 'rewind' ? cleanRewindAtlas(image) : image;
-        }
-      };
-      image.src = media[kind].image;
-    }
+    const image = new Image();
+    image.onload = () => {
+      if (image.naturalWidth === FRAME_SIZE * FRAME_COUNT && image.naturalHeight === FRAME_SIZE) {
+        atlases.snap = image;
+      }
+    };
+    image.src = media.snap.image;
   }
   function still() {
-    idleArt.removeAttribute('visibility');
-    spriteLayer.setAttribute('visibility', 'hidden');
+    if (painter) {
+      renderRewindFrame(painter, 0);
+      idleArt.setAttribute('visibility', 'hidden');
+      spriteLayer.setAttribute('visibility', 'visible');
+    } else {
+      idleArt.removeAttribute('visibility');
+      spriteLayer.setAttribute('visibility', 'hidden');
+    }
     lastPose = -1;
   }
   function pose(e) {
-    const image = atlases[run.kind];
-    if (!image || e >= GESTURE) {
+    if (e >= GESTURE) {
       if (lastPose >= 0) still();
       return;
     }
     const cell = Math.floor(e / GESTURE * FRAME_COUNT);
     if (cell === lastPose) return;
-    painter.clearRect(0, 0, FRAME_SIZE, FRAME_SIZE);
-    painter.drawImage(image, cell * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE, 0, 0, FRAME_SIZE, FRAME_SIZE);
+    if (run.kind === 'rewind') {
+      renderRewindFrame(painter, cell);
+    } else {
+      const image = atlases[run.kind];
+      if (!image) { if (lastPose >= 0) still(); return; }
+      painter.clearRect(0, 0, FRAME_SIZE, FRAME_SIZE);
+      painter.drawImage(image, cell * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE, 0, 0, FRAME_SIZE, FRAME_SIZE);
+    }
     if (lastPose < 0) {
       idleArt.setAttribute('visibility', 'hidden');
       spriteLayer.setAttribute('visibility', 'visible');
@@ -5971,6 +6296,124 @@ SOFTWARE.
     sprites.clear();
     for (const canvas of [back,front]) canvas.width=canvas.height=1;
     width=height=0;
+  }
+
+  /* 整体统一光源的轻锻金金属材质（圆柱体手指 + 弧面锻金手背 + 立体护腕 + 宝石金属包边） */
+  function metalFingerFill(ctx, x, fw) {
+    const g = ctx.createLinearGradient(x, 0, x + fw, 0);
+    g.addColorStop(0, '#b58200');
+    g.addColorStop(.26, '#f0ca4c');
+    g.addColorStop(.54, '#cf9c06');
+    g.addColorStop(.84, '#8d5b00');
+    g.addColorStop(1, '#ba880a');
+    return g;
+  }
+  function drawCuffArmor(ctx, x0, x1, x2, x3, yTop, yBot) {
+    const cuffG = ctx.createLinearGradient(x3, yTop, x2, yTop);
+    cuffG.addColorStop(0, '#a87400');
+    cuffG.addColorStop(.22, '#edc748');
+    cuffG.addColorStop(.46, '#d3a00a');
+    cuffG.addColorStop(.78, '#8a5800');
+    cuffG.addColorStop(.94, '#b38008');
+    cuffG.addColorStop(1, '#855300');
+    ctx.fillStyle = cuffG;
+    ctx.beginPath(); ctx.moveTo(x0, yTop); ctx.lineTo(x1, yTop); ctx.lineTo(x2, yBot); ctx.lineTo(x3, yBot); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.clip();
+    const topShade = ctx.createLinearGradient(0, yTop, 0, yTop + 4.5);
+    topShade.addColorStop(0, 'rgba(84, 46, 0, .42)');
+    topShade.addColorStop(1, 'rgba(84, 46, 0, 0)');
+    ctx.fillStyle = topShade; ctx.fillRect(x3 - 2, yTop, x2 - x3 + 4, 5);
+    ctx.fillStyle = 'rgba(72, 38, 0, .34)'; ctx.fillRect(x3 - 2, yBot - 1.5, x2 - x3 + 4, 2);
+    ctx.restore();
+    ctx.strokeStyle = '#7c4c00'; ctx.lineWidth = 1.9; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    ctx.beginPath();
+    ctx.moveTo(30.4, 56.2); ctx.lineTo(34.2, 59.0); ctx.lineTo(30.4, yBot);
+    ctx.moveTo(41.6, 61.5); ctx.lineTo(41.6, yBot);
+    ctx.moveTo(52.6, 56.2); ctx.lineTo(49.4, 59.0); ctx.lineTo(53.4, yBot);
+    ctx.stroke();
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 236, 158, .50)'; ctx.lineWidth = .85;
+    ctx.beginPath();
+    ctx.moveTo(35.3, 59.4); ctx.lineTo(31.6, yBot - .8);
+    ctx.moveTo(42.8, 61.8); ctx.lineTo(42.8, yBot - .8);
+    ctx.moveTo(50.6, 59.2); ctx.lineTo(54.5, yBot - .8);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawPalmArmor(ctx, shift = 0) {
+    ctx.beginPath();
+    ctx.moveTo(24.9, 35.4); ctx.quadraticCurveTo(25.1, 31.9, 29.0, 31.7);
+    ctx.lineTo(52.8, 30.7); ctx.quadraticCurveTo(56.6, 31.1, 56.6, 35.4);
+    ctx.lineTo(56.6, 49.0); ctx.quadraticCurveTo(56.4, 55.9, 51.8, 56.8);
+    ctx.lineTo(31.2, 56.8); ctx.quadraticCurveTo(26.3, 55.5, 25.3, 48.0);
+    ctx.closePath();
+    const baseG = ctx.createLinearGradient(25, 34, 57, 46);
+    baseG.addColorStop(0, '#b58100');
+    baseG.addColorStop(.24, '#ecc648');
+    baseG.addColorStop(.52, '#d29f08');
+    baseG.addColorStop(.86, '#966300');
+    baseG.addColorStop(1, '#b88508');
+    ctx.fillStyle = baseG;
+    ctx.fill();
+    ctx.save(); ctx.clip();
+    const dome = ctx.createRadialGradient(36.5 + shift * .35, 39.5, 2, 40.5, 44.5, 21);
+    dome.addColorStop(0, 'rgba(255, 241, 178, .28)');
+    dome.addColorStop(.55, 'rgba(255, 232, 140, .06)');
+    dome.addColorStop(1, 'rgba(84, 46, 0, .24)');
+    ctx.fillStyle = dome; ctx.fillRect(24, 30, 34, 28);
+    const botShade = ctx.createLinearGradient(0, 51, 0, 57.5);
+    botShade.addColorStop(0, 'rgba(84, 46, 0, 0)');
+    botShade.addColorStop(1, 'rgba(84, 46, 0, .32)');
+    ctx.fillStyle = botShade; ctx.fillRect(24, 50, 34, 8);
+    ctx.strokeStyle = 'rgba(255, 242, 182, .52)'; ctx.lineWidth = 1.0;
+    ctx.beginPath(); ctx.moveTo(27.2, 32.3); ctx.lineTo(52.8, 31.4); ctx.stroke();
+    ctx.restore();
+  }
+  function drawMetalGem(ctx, cx, cy, rx, ry, c, gVal) {
+    const lerp = (a, bv, t) => a + (bv - a) * t;
+    ctx.fillStyle = '#7f5100';
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx + 1.35, ry + 1.35, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 236, 160, .48)'; ctx.lineWidth = .7;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx + 1.25, ry + 1.25, 0, Math.PI * .95, Math.PI * 1.85); ctx.stroke();
+    const grad = ctx.createRadialGradient(cx - rx * .28, cy - ry * .3, rx * .12, cx, cy, Math.max(rx, ry) * 1.15);
+    grad.addColorStop(0, gVal > .3 ? c.hot : c.hi);
+    grad.addColorStop(.55, c.mid);
+    grad.addColorStop(1, c.deep);
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = gVal > .2 ? '#ffffff' : c.spec;
+    ctx.globalAlpha = lerp(.72, 1, gVal);
+    ctx.beginPath(); ctx.ellipse(cx - rx * .3, cy - ry * .28, Math.max(.8, rx * .34), Math.max(.8, ry * .3), -.4, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  /* 精确复刻 thanos_idle.png 的大拇指轮廓与两道 "\" 斜向暗金甲片（统一锻金受光） */
+  function drawGauntletThumb(ctx, curl) {
+    const lerp = (a, b, t) => a + (b - a) * t;
+    ctx.save();
+    ctx.translate(lerp(57.2, 54.4, curl), lerp(47.2, 46.6, curl));
+    ctx.rotate(lerp(0, -0.54, curl));
+    ctx.scale(lerp(1, 0.88, curl), lerp(1, 0.74, curl));
+    const tg = ctx.createLinearGradient(-1, -15, 10, 4);
+    tg.addColorStop(0, '#c69204');
+    tg.addColorStop(.38, '#e8c142');
+    tg.addColorStop(.72, '#bf8c00');
+    tg.addColorStop(1, '#8c5a00');
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.moveTo(-0.8, 5.2);
+    ctx.quadraticCurveTo(4.2, 3.6, 8.6, -2.2);
+    ctx.quadraticCurveTo(10.0, -7.8, 8.6, -13.2);
+    ctx.quadraticCurveTo(6.8, -16.8, 3.8, -16.2);
+    ctx.quadraticCurveTo(1.2, -14.4, 0.6, -9.2);
+    ctx.quadraticCurveTo(0.2, -5.6, -1.0, -3.6);
+    ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = '#855300';
+    ctx.beginPath(); ctx.moveTo(0.2, -12.8); ctx.lineTo(10.2, -8.2); ctx.lineTo(10.2, -6.5); ctx.lineTo(0.2, -11.1); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-1.4, -6.4); ctx.lineTo(9.4, -1.0); ctx.lineTo(7.4, 3.4); ctx.lineTo(-2.0, -1.4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f5da78'; ctx.globalAlpha = .56; ctx.fillRect(7.8, -14.8, 1.1, 8.2);
+    ctx.restore(); ctx.restore();
   }
 
   /* 提示框弹出时的比耶（✌️）手势：沿用原版 80×80 配色与 48 帧节奏，直接绘制到 [data-inf-sprite] */
@@ -6025,10 +6468,9 @@ SOFTWARE.
     const drawExtended = (px, py, w, len, ang, topR, lowA, lowB) => {
       ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
       const x = -w / 2, y = -len, r = w * .46;
-      ctx.fillStyle = GOLD; roundPath(x, y, w, len + 2.2, r); ctx.fill();
+      ctx.fillStyle = metalFingerFill(ctx, x, w); roundPath(x, y, w, len + 2.2, r); ctx.fill();
       ctx.save(); roundPath(x, y, w, len + 2, r); ctx.clip();
-      ctx.fillStyle = GOLD_HI; ctx.fillRect(x + w - 1.15, y, 1.15, len);
-      ctx.fillStyle = GOLD_DARK; ctx.fillRect(x - .5, y + len * topR, w + 1, 1.45);
+      ctx.fillStyle = '#7e4e00'; ctx.fillRect(x - .5, y + len * topR, w + 1, 1.45);
       const ly = y + len * lowA, lh = len * (lowB - lowA);
       ctx.fillRect(x - .5, ly, w + 1, lh);
       ctx.fillStyle = GOLD_MID; ctx.fillRect(x - .5, ly + lh, w + 1, .8);
@@ -6038,31 +6480,18 @@ SOFTWARE.
       const len = lerp(fullLen, 5.2, curl);
       ctx.save(); ctx.translate(px, py); ctx.rotate(leanDeg * curl * Math.PI / 180);
       const x = -w / 2, y = -len, r = w * .48;
-      ctx.fillStyle = GOLD; roundPath(x, y, w, len + 2.2, r); ctx.fill();
+      ctx.fillStyle = metalFingerFill(ctx, x, w); roundPath(x, y, w, len + 2.2, r); ctx.fill();
       ctx.save(); roundPath(x, y, w, len + 2, r); ctx.clip();
-      if (curl < .72) { ctx.fillStyle = GOLD_DARK; ctx.fillRect(x - .5, y + len * topR, w + 1, 1.4); }
+      if (curl < .72) { ctx.fillStyle = '#7e4e00'; ctx.fillRect(x - .5, y + len * topR, w + 1, 1.4); }
       const la = lerp(lowA, .36, curl), lb = lerp(lowB, .92, curl);
-      ctx.fillStyle = GOLD_DARK; ctx.fillRect(x - .5, y + len * la, w + 1, len * (lb - la));
+      ctx.fillStyle = '#7e4e00'; ctx.fillRect(x - .5, y + len * la, w + 1, len * (lb - la));
       if (curl > .25) {
-        ctx.fillStyle = GOLD_HI; ctx.globalAlpha = clamp((curl - .25) / .6, 0, .85);
+        ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = clamp((curl - .25) / .6, 0, .85);
         ctx.fillRect(x + .8, y + .4, w - 1.6, 1.2);
       }
       ctx.restore(); ctx.restore();
     };
-    const drawGem = (cx, cy, rx, ry, c, gVal) => {
-      ctx.fillStyle = GOLD_DARK;
-      ctx.beginPath(); ctx.ellipse(cx, cy, rx + 1.35, ry + 1.35, 0, 0, TAU); ctx.fill();
-      const grad = ctx.createRadialGradient(cx - rx * .28, cy - ry * .3, rx * .12, cx, cy, Math.max(rx, ry) * 1.15);
-      grad.addColorStop(0, gVal > .35 ? c.hot : c.hi);
-      grad.addColorStop(.55, c.mid);
-      grad.addColorStop(1, c.deep);
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = gVal > .2 ? '#ffffff' : c.spec;
-      ctx.globalAlpha = lerp(.72, 1, gVal);
-      ctx.beginPath(); ctx.ellipse(cx - rx * .3, cy - ry * .28, Math.max(.8, rx * .32), Math.max(.8, ry * .28), -.4, 0, TAU); ctx.fill();
-      ctx.globalAlpha = 1;
-    };
+    const drawGem = (cx, cy, rx, ry, c, gVal) => drawMetalGem(ctx, cx, cy, rx, ry, c, gVal);
     const drawFlare = (cx, cy, color, intensity, longLen, shortLen) => {
       if (intensity <= .01) return;
       ctx.save(); ctx.translate(cx, cy);
@@ -6115,48 +6544,12 @@ SOFTWARE.
     drawExtended(43.0, 33.2, 6.6, lerp(24.0, 25.2, clamp(spread, 0, 1)), -15.0 * spread * Math.PI / 180, .24, .58, .80);
     drawExtended(51.2, 32.2, 6.6, lerp(21.4, 23.0, clamp(spread, 0, 1)), 16.5 * spread * Math.PI / 180, .25, .59, .80);
 
-    /* 大拇指（内收贴近掌侧） */
-    ctx.save();
-    ctx.translate(lerp(55.0, 54.0, curlThumb), lerp(49.5, 49.0, curlThumb));
-    ctx.rotate(lerp(.18, -.52, curlThumb));
-    ctx.scale(lerp(1, .92, curlThumb), lerp(1, .74, curlThumb));
-    ctx.fillStyle = GOLD;
-    ctx.beginPath();
-    ctx.moveTo(-2.5, 4.5);
-    ctx.quadraticCurveTo(8.2, 2.8, 10.6, -6.5);
-    ctx.quadraticCurveTo(11.6, -13.5, 7.6, -16.8);
-    ctx.quadraticCurveTo(3.4, -18.2, 1.6, -13.4);
-    ctx.quadraticCurveTo(.2, -9.2, -1.6, -5.5);
-    ctx.closePath(); ctx.fill();
-    ctx.save(); ctx.clip();
-    ctx.fillStyle = GOLD_DARK;
-    ctx.beginPath(); ctx.moveTo(-3, 2.2); ctx.lineTo(11.5, -5.0); ctx.lineTo(11.5, -1.2); ctx.lineTo(-3, 6.2); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(1.2, -11.5); ctx.lineTo(11.5, -9.0); ctx.lineTo(11.5, -7.4); ctx.lineTo(.6, -10.0); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = GOLD_HI; ctx.globalAlpha = .55; ctx.fillRect(8.4, -16.2, 1.3, 12);
-    if (curlThumb > .2) { ctx.globalAlpha = curlThumb * .35; ctx.fillStyle = GOLD_DEEP; ctx.fillRect(-3, -18, 15, 4.5); }
-    ctx.restore(); ctx.restore();
+    /* 喇叭袖口与手背甲片（统一轻锻金金属质感） */
+    drawCuffArmor(ctx, 30.2, 52.8, 57.8, 25.6, 55.2, 75.8);
+    drawPalmArmor(ctx, clamp(peace, 0, 1) * 2.5);
 
-    /* 喇叭袖口与三条标志凹槽 */
-    ctx.fillStyle = GOLD;
-    ctx.beginPath(); ctx.moveTo(30.2, 55.2); ctx.lineTo(52.8, 55.2); ctx.lineTo(57.8, 75.8); ctx.lineTo(25.6, 75.8); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = GOLD_DARK; ctx.lineWidth = 1.9; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
-    ctx.beginPath();
-    ctx.moveTo(30.4, 56.2); ctx.lineTo(34.2, 59.0); ctx.lineTo(30.4, 76.0);
-    ctx.moveTo(41.6, 61.5); ctx.lineTo(41.6, 76.0);
-    ctx.moveTo(52.6, 56.2); ctx.lineTo(49.4, 59.0); ctx.lineTo(53.4, 76.0);
-    ctx.stroke();
-
-    /* 手背甲片 */
-    ctx.fillStyle = GOLD;
-    ctx.beginPath();
-    ctx.moveTo(25.0, 35.5); ctx.quadraticCurveTo(25.2, 32.0, 29.0, 31.8);
-    ctx.lineTo(52.8, 30.8); ctx.quadraticCurveTo(56.6, 31.2, 56.6, 35.4);
-    ctx.lineTo(56.8, 49.0); ctx.quadraticCurveTo(56.5, 55.8, 51.8, 56.8);
-    ctx.lineTo(31.2, 56.8); ctx.quadraticCurveTo(26.4, 55.5, 25.4, 48.0);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = GOLD_MID; ctx.globalAlpha = .42;
-    ctx.beginPath(); ctx.moveTo(25.2, 36.2); ctx.lineTo(27.0, 36.2); ctx.lineTo(27.5, 50.5); ctx.quadraticCurveTo(28.5, 54.5, 32.0, 55.8); ctx.lineTo(30.6, 56.5); ctx.quadraticCurveTo(26.4, 55.2, 25.4, 48.2); ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 1;
+    /* 大拇指（精确还原虎口与两道 "\" 暗金甲片） */
+    drawGauntletThumb(ctx, curlThumb);
 
     /* 六颗无限宝石 */
     const vBoost = clamp(flare * 1.15, 0, 1), oBoost = clamp(flare * .9, 0, 1);
@@ -6213,6 +6606,1004 @@ SOFTWARE.
       peaceRaf = requestAnimationFrame(step);
     };
     peaceRaf = requestAnimationFrame(step);
+  }
+
+  /* 电影级还原：时间宝石 3D 护腕法阵（重拳定桩稳态不晃，更大更立体的环腕法阵 + 握拳翡翠冲击波） */
+  function renderRewindFrame(ctx, frameIdx) {
+    const f = clamp(frameIdx, 0, FRAME_COUNT - 1);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const rangeT = (v, a, b) => clamp((v - a) / (b - a));
+    const easeOutExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeOutBack = (t, s) => { const x = t - 1; return 1 + (s + 1) * x * x * x + s * x * x; };
+
+    /* 1. 重拳握紧节奏：0..4 蓄力微提 → 4..9 爆发式狠握锁死 → 10..37 纹丝不动 → 37..46 舒展还原 */
+    const clench = clamp(f < 37 ? easeOutExpo(rangeT(f, 3.5, 9.5)) : 1 - easeInOutCubic(rangeT(f, 37, 46)), 0, 1);
+    const brace = f <= 5 ? Math.sin(rangeT(f, 0, 5) * Math.PI) : 0;
+    const slam = (f >= 6 && f <= 13) ? Math.sin(rangeT(f, 6, 13) * Math.PI) : 0;
+    /* 手套稳态：仅在握拳砸实那一瞬有沉重下压与极轻微压缩，法阵运转期间零晃动 */
+    const liftY = (-1.4 * brace) + (1.7 * slam);
+    const scaleX = 1 + .042 * slam;
+    const scaleY = 1 - .038 * slam;
+
+    /* 2. 护腕法阵稳态展开与原地消散（紧贴手腕，退场不往里缩，而是微幅外散渐隐消散） */
+    const exitT = rangeT(f, 35, 44.5);
+    const ringScale = f < 35
+      ? clamp(easeOutBack(rangeT(f, 7, 14.5), 1.05), 0, 1.04)
+      : lerp(1.0, 1.07, easeOutCubic(exitT));
+    const ringAlpha = clamp(f < 35 ? easeOutCubic(rangeT(f, 6.5, 11.5)) : 1 - smooth(exitT), 0, 1);
+    const spin = -(rangeT(f, 7, 45) * TAU * 2.25); /* 逆时针稳定运转 */
+
+    const GOLD = '#cc9900', GOLD_HI = '#e3b11c', GOLD_MID = '#b48000', GOLD_DARK = '#996600', GOLD_DEEP = '#7a4f00';
+    const CX = 41.2, CY = 58.2, TILT = -0.055, PY = 0.36;
+
+    const proj = (ang, rad) => {
+      const lx = Math.cos(ang) * rad;
+      const ly = Math.sin(ang) * rad * PY;
+      const ct = Math.cos(TILT), st = Math.sin(TILT);
+      return [CX + lx * ct - ly * st, CY + lx * st + ly * ct, Math.sin(ang)];
+    };
+
+    const drawMandalaHalf = (isFront) => {
+      if (ringAlpha <= .01 || ringScale <= .02) return;
+      /* 最内环 R3=14.5 紧贴护腕边缘（护腕半宽约 12.5），中/外环由腕部紧凑向外延展 */
+      const R1 = 27.6 * ringScale, R2 = 21.0 * ringScale, R3 = 14.6 * ringScale;
+      const startA = isFront ? 0 : Math.PI;
+      const endA = isFront ? Math.PI : TAU;
+      const steps = 44;
+
+      ctx.save();
+      const traceArc = (rad, col, lw, al) => {
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = ringAlpha * al;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const a = startA + (endA - startA) * (i / steps);
+          const [px, py] = proj(a, rad);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      };
+
+      /* 贴腕三重翡翠魔法环（背面压暗、正面耀亮，强化紧扣护腕的立体层次） */
+      const outerGlow = isFront ? '#22ff55' : '#00b532';
+      const mainCol = isFront ? '#3eff6b' : '#00cc3c';
+      const coreCol = isFront ? '#e4ffd4' : '#7aff99';
+      traceArc(R1, outerGlow, isFront ? 3.2 : 2.5, isFront ? .40 : .26);
+      traceArc(R1, mainCol, isFront ? 1.45 : 1.15, isFront ? .96 : .72);
+      traceArc(R1, coreCol, isFront ? .60 : .40, isFront ? .88 : .45);
+      traceArc(R2, outerGlow, isFront ? 2.4 : 1.9, isFront ? .32 : .20);
+      traceArc(R2, mainCol, isFront ? 1.15 : .95, isFront ? .88 : .64);
+      /* 紧贴手腕的内环：直接贴合在金色护腕表面 */
+      traceArc(R3, outerGlow, isFront ? 2.2 : 1.6, isFront ? .34 : .20);
+      traceArc(R3, mainCol, isFront ? 1.05 : .85, isFront ? .82 : .54);
+
+      /* 两重交错逆时针旋转的神秘学方阵（紧扣内环至外环铺满腕周） */
+      for (let sq = 0; sq < 2; sq++) {
+        const baseRot = spin * (sq === 0 ? 1 : -0.78) + (sq * Math.PI / 4);
+        const rad = sq === 0 ? R1 * .96 : R2 * .98;
+        for (let k = 0; k < 4; k++) {
+          const a1 = baseRot + k * Math.PI / 2;
+          const a2 = baseRot + (k + 1) * Math.PI / 2;
+          const midSin = Math.sin((a1 + a2) / 2);
+          if ((isFront && midSin < 0) || (!isFront && midSin >= 0)) continue;
+          const [x1, y1] = proj(a1, rad), [x2, y2] = proj(a2, rad);
+          ctx.strokeStyle = outerGlow; ctx.lineWidth = isFront ? 2.0 : 1.5; ctx.globalAlpha = ringAlpha * (isFront ? .34 : .20);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.strokeStyle = mainCol; ctx.lineWidth = isFront ? 1.05 : .85; ctx.globalAlpha = ringAlpha * (isFront ? .90 : .62);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+      }
+
+      /* 16 处环状符文刻度（衔接中环与外环，并在内环外缘点缀符文） */
+      const tickCount = 16;
+      for (let i = 0; i < tickCount; i++) {
+        const a = spin * 1.15 + (i / tickCount) * TAU;
+        const [x1, y1, sgn] = proj(a, R2);
+        if ((isFront && sgn < 0) || (!isFront && sgn >= 0)) continue;
+        const [x2, y2] = proj(a, R1);
+        ctx.strokeStyle = coreCol; ctx.lineWidth = .85; ctx.globalAlpha = ringAlpha * (isFront ? .80 : .46);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    const roundPath = (x, y, w, h, r) => {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    };
+    const drawGem = (cx, cy, rx, ry, c, gVal) => drawMetalGem(ctx, cx, cy, rx, ry, c, gVal);
+
+    ctx.save();
+    ctx.clearRect(0, 0, FRAME_SIZE, FRAME_SIZE);
+
+    /* Pass 1: 护腕法阵后半圈（稳固围绕在护腕坐标，不随握拳晃动） */
+    drawMandalaHalf(false);
+
+    /* Pass 2: 金手套本体（仅在握拳锁死瞬间做沉重下压微压缩，之后纹丝不动） */
+    ctx.save();
+    ctx.translate(41.5, 74 + liftY);
+    ctx.scale(scaleX, scaleY);
+    ctx.translate(-41.5, -74);
+
+    /* 饱满厚重的重拳指节（统一圆柱体锻金受光） */
+    const fingers = [
+      [28.0, 35.0, 6.4, 16.0, 6.4],
+      [35.2, 34.0, 6.8, 21.0, 7.2],
+      [43.0, 33.2, 7.0, 24.0, 7.6],
+      [51.2, 32.2, 6.9, 21.4, 7.2],
+    ];
+    for (const [fx, fy, fw, fl, fistH] of fingers) {
+      const len = lerp(fl, fistH, clench);
+      const x = fx - fw / 2, y = fy - len;
+      ctx.fillStyle = metalFingerFill(ctx, x, fw);
+      roundPath(x, y, fw, len + 2.8, fw * .46); ctx.fill();
+      ctx.save(); roundPath(x, y, fw, len + 2.8, fw * .46); ctx.clip();
+      ctx.fillStyle = '#7e4e00';
+      if (clench < .65) ctx.fillRect(x - .5, y + len * .25, fw + 1, 1.4);
+      ctx.fillStyle = clench > .5 ? GOLD_DEEP : '#7e4e00';
+      ctx.fillRect(x - .5, y + len * lerp(.58, .44, clench), fw + 1, len * lerp(.24, .52, clench));
+      if (clench > .2) {
+        ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = clench * .88;
+        ctx.fillRect(x + .8, y + .3, fw - 1.6, 1.5);
+        ctx.fillStyle = GOLD_DEEP; ctx.globalAlpha = clench * .45;
+        ctx.fillRect(x, y, 1.0, len);
+      }
+      ctx.restore();
+    }
+
+    /* 喇叭形护腕袖口 + 翡翠缘光 + 弧面锻金手背甲片 */
+    drawCuffArmor(ctx, 30.0, 53.0, 58.0, 25.4, 55.0, 76.0);
+    if (ringAlpha > .05) {
+      ctx.save();
+      ctx.strokeStyle = '#7dff9a'; ctx.lineWidth = 1.6; ctx.globalAlpha = ringAlpha * .68;
+      ctx.beginPath();
+      ctx.moveTo(29.8, 56.8); ctx.lineTo(27.2, 68.0);
+      ctx.moveTo(53.2, 56.8); ctx.lineTo(56.0, 68.0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    drawPalmArmor(ctx, slam * 2.5);
+
+    /* 绘于手背甲片之后，保证清晰虎口与两道 "\" 暗金关节甲片完整露出 */
+    drawGauntletThumb(ctx, clench);
+
+    /* 六颗宝石（时间宝石克制高亮） */
+    const tGlow = ringAlpha;
+    const timeX = lerp(55.2, 53.2, clench), timeY = lerp(50.6, 48.6, clench);
+    drawGem(41.5, 45.6, 4.7, 4.7, PEACE_STONES.mind, tGlow * .2);
+    drawGem(28.0, 35.6, 2.35, 2.45, PEACE_STONES.soul, 0);
+    drawGem(35.2, 34.2, 2.45, 2.55, PEACE_STONES.reality, 0);
+    drawGem(43.2, 33.0, 2.65, 2.75, PEACE_STONES.space, 0);
+    drawGem(51.4, 32.0, 2.75, 2.85, PEACE_STONES.power, 0);
+    drawGem(timeX, timeY, 3.15, 3.15, PEACE_STONES.time, tGlow);
+    ctx.restore();
+
+    /* Pass 3: 护腕法阵前半圈（宽阔耀眼地横扫过护腕前方） */
+    drawMandalaHalf(true);
+
+    /* Pass 4: 时间宝石本体克制的翡翠辉光 + 细腻能量微粒（还原电影，不加夸张长星芒） */
+    if (ringAlpha > .02) {
+      const tx0 = timeX, ty0 = timeY + liftY;
+      ctx.save();
+      const gRad = 7.5 * ringAlpha;
+      const gHalo = ctx.createRadialGradient(tx0, ty0, 0, tx0, ty0, gRad);
+      gHalo.addColorStop(0, 'rgba(220, 255, 205, .82)');
+      gHalo.addColorStop(.45, 'rgba(56, 255, 98, .42)');
+      gHalo.addColorStop(1, 'rgba(0, 200, 60, 0)');
+      ctx.fillStyle = gHalo; ctx.globalAlpha = ringAlpha;
+      ctx.beginPath(); ctx.arc(tx0, ty0, gRad, 0, TAU); ctx.fill();
+
+      /* 细微的翡翠能量丝线衔接时间宝石与紧贴护腕的法阵 */
+      const [mx1, my1] = proj(0.55, 22 * ringScale);
+      ctx.strokeStyle = '#7dff9a'; ctx.lineWidth = 1.05; ctx.globalAlpha = ringAlpha * .55;
+      ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.quadraticCurveTo(tx0 + 3.2, (ty0 + my1) * .5, mx1, my1); ctx.stroke();
+      ctx.restore();
+
+      /* 护腕法阵边缘缓缓升腾的细碎翡翠时间微粒（退场时伴随原位消散飘起） */
+      for (let i = 0; i < 8; i++) {
+        const a = spin * 1.3 + i * (TAU / 8);
+        const phase = ((f * .09 + i * .33) % 1);
+        const [sx, sy] = proj(a, (20 + (i % 3) * 3.5) * ringScale);
+        const sparkAlpha = ringAlpha * Math.sin(phase * Math.PI) * .78;
+        if (sparkAlpha <= .04) continue;
+        ctx.save();
+        ctx.fillStyle = i % 2 === 0 ? '#dcffc8' : '#3eff6b';
+        ctx.globalAlpha = sparkAlpha;
+        ctx.beginPath(); ctx.arc(sx, sy - phase * 7.5 - exitT * 3.5, 1.0, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* 紫色力量宝石重拳 48 帧动画（用于终幕「毁灭吧」摧毁网站） */
+  function renderPowerFrame(ctx, frameIdx) {
+    const f = clamp(frameIdx, 0, FRAME_COUNT - 1);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const rangeT = (v, a, b) => clamp((v - a) / (b - a));
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const clench = clamp(f < 36 ? easeOutCubic(rangeT(f, 0, 7)) : 1 - easeInOutCubic(rangeT(f, 36, 46)), 0, 1);
+    const surge = clamp(f < 26 ? easeOutCubic(rangeT(f, 3, 13)) : 1 - smooth(rangeT(f, 26, 44)), 0, 1);
+    const recoil = f >= 9 && f <= 20 ? Math.sin(rangeT(f, 9, 20) * Math.PI) : 0;
+    const jitterX = surge > .25 ? Math.sin(f * 3.7) * 1.1 * surge : 0;
+    const jitterY = surge > .25 ? Math.cos(f * 4.3) * 1.1 * surge : 0;
+
+    const GOLD = '#cc9900', GOLD_HI = '#dba814', GOLD_MID = '#b68300', GOLD_DARK = '#996600';
+    const roundPath = (x, y, w, h, r) => {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    };
+    const drawGem = (cx, cy, rx, ry, c, gVal) => drawMetalGem(ctx, cx, cy, rx, ry, c, gVal);
+
+    ctx.save();
+    ctx.clearRect(0, 0, FRAME_SIZE, FRAME_SIZE);
+    ctx.translate(42 + jitterX - recoil * 1.2, 66 + jitterY - recoil * 2.8);
+    ctx.rotate((-3.5 * clench + recoil * 6) * Math.PI / 180);
+    ctx.translate(-42, -66);
+
+    /* 背景紫色力量气场 */
+    if (surge > .04) {
+      const aura = ctx.createRadialGradient(50, 34, 2, 46, 42, 34 * surge);
+      aura.addColorStop(0, 'rgba(240, 171, 252, .75)');
+      aura.addColorStop(.45, 'rgba(168, 85, 247, .35)');
+      aura.addColorStop(1, 'rgba(126, 34, 206, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(46, 42, 34 * surge, 0, TAU); ctx.fill();
+    }
+
+    /* 握紧的力量重拳（统一锻金金属质感） */
+    for (const [fx, fy, fw, fl] of [[28.0, 35.0, 6.2, 16.0], [35.2, 34.0, 6.5, 21.0], [43.0, 33.2, 6.6, 24.0], [51.2, 32.2, 6.6, 21.4]]) {
+      const len = lerp(fl, 5.2, clench), x = fx - fw / 2, y = fy - len;
+      ctx.fillStyle = metalFingerFill(ctx, x, fw); roundPath(x, y, fw, len + 2.4, fw * .48); ctx.fill();
+      ctx.save(); roundPath(x, y, fw, len + 2.4, fw * .48); ctx.clip();
+      ctx.fillStyle = '#7e4e00'; ctx.fillRect(x - .5, y + len * lerp(.58, .36, clench), fw + 1, len * .55);
+      ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = .72 * clench; ctx.fillRect(x + .7, y + .4, fw - 1.4, 1.2);
+      ctx.restore();
+    }
+    drawCuffArmor(ctx, 30.2, 52.8, 57.8, 25.6, 55.2, 75.8);
+    drawPalmArmor(ctx, recoil * 3.0);
+
+    drawGauntletThumb(ctx, clench);
+
+    /* 六颗宝石（食指根紫色力量宝石全力爆发） */
+    drawGem(41.5, 45.6, 4.7, 4.7, PEACE_STONES.mind, surge * .35);
+    drawGem(28.0, 35.6, 2.35, 2.45, PEACE_STONES.soul, surge * .2);
+    drawGem(35.2, 34.2, 2.45, 2.55, PEACE_STONES.reality, surge * .3);
+    drawGem(43.2, 33.0, 2.65, 2.75, PEACE_STONES.space, surge * .45);
+    drawGem(51.4, 32.0, 3.05, 3.15, PEACE_STONES.power, surge);
+    drawGem(lerp(55.2, 53.6, clench), lerp(50.6, 49.0, clench), 3.0, 3.0, PEACE_STONES.time, surge * .2);
+
+    /* 力量宝石爆裂紫芒 + 缠绕护腕与拳面的紫色电弧 */
+    if (surge > .04) {
+      ctx.save();
+      ctx.translate(51.4, 32.0);
+      const drawRay = (deg, len, th) => {
+        ctx.save(); ctx.rotate(deg * Math.PI / 180);
+        const g = ctx.createLinearGradient(-len, 0, len, 0);
+        g.addColorStop(0, '#c026d300'); g.addColorStop(.25, '#d946efee'); g.addColorStop(.5, '#ffffff');
+        g.addColorStop(.75, '#d946efee'); g.addColorStop(1, '#c026d300');
+        ctx.globalAlpha = surge; ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(-len, 0); ctx.quadraticCurveTo(0, -th, len, 0); ctx.quadraticCurveTo(0, th, -len, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      };
+      drawRay(-25, 25 * surge, 2.1);
+      drawRay(65, 18 * surge, 1.7);
+      drawRay(20, 14 * surge, 1.2);
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 2.6 * surge, 0, TAU); ctx.fill();
+      ctx.restore();
+
+      /* 缠绕拳头的紫色闪电折线 */
+      const arcs = [
+        [[51, 32], [44, 38], [38, 46], [30, 58]],
+        [[51, 32], [58, 40], [54, 52], [56, 65]],
+        [[51, 32], [42, 26], [31, 32], [23, 41]],
+      ];
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let aIdx = 0; aIdx < arcs.length; aIdx++) {
+        const pts = arcs[aIdx];
+        const j = (k) => Math.sin(f * 2.9 + aIdx * 4.1 + k * 2.3) * 3.2 * surge;
+        ctx.beginPath();
+        pts.forEach(([px, py], k) => {
+          const x = k === 0 ? px : px + j(k);
+          const y = k === 0 ? py : py + j(k + 5);
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#c026d3'; ctx.lineWidth = 2.6; ctx.globalAlpha = surge * .55; ctx.stroke();
+        ctx.strokeStyle = '#fae8ff'; ctx.lineWidth = 1.0; ctx.globalAlpha = surge * .95; ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* 电影级力量宝石合成音效（立体声粉噪倒吸内爆 → 0.08s 真空窒息 → 胸腔炮击重锤 + 翻涌黑火雷鸣 + 暗沉铜管 BRAAAM + 奇点回吸，彻底去除噼里啪啦） */
+  const sstep = (a, bv, x) => { const t = clamp((x - a) / (bv - a)); return t * t * (3 - 2 * t); };
+  function powerRng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; }; }
+  let powerReverb = null, powerSatCurve = null, powerMasterGain = null;
+  function getPowerSatCurve() {
+    if (powerSatCurve) return powerSatCurve;
+    const n = 1024, c = new Float32Array(n), norm = Math.tanh(2.8);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      c[i] = Math.tanh(x * 2.8) / norm;
+    }
+    powerSatCurve = c;
+    return c;
+  }
+  function getPowerReverb(ac) {
+    if (powerReverb && powerReverb.sampleRate === ac.sampleRate) return powerReverb;
+    const sr = ac.sampleRate, dur = 2.8, len = Math.floor(sr * dur);
+    const buf = ac.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let lp1 = 0, lp2 = 0;
+      for (let i = 0; i < len; i++) {
+        const u = i / len;
+        const wn = Math.random() * 2 - 1;
+        lp1 += (wn - lp1) * (.22 - u * .14);
+        lp2 += (lp1 - lp2) * (.18 - u * .10);
+        d[i] = lp2 * Math.pow(1 - u, 2.5) * 1.5;
+      }
+      for (const [ms, amp] of [[22, .36], [47, .24], [79, .15]]) {
+        const idx = Math.floor((ms + ch * 6) * sr / 1000);
+        if (idx < len) d[idx] += (ch ? -.45 : .45) * amp;
+      }
+    }
+    powerReverb = buf;
+    return buf;
+  }
+  /* 点击「算了，还是毁灭吧」激活力量宝石音效（1.15s：丝滑划线暗风 + 暖饱和低频沉脉 + 暗沉小三度宇宙铜管，零噼里啪啦） */
+  function playPowerAwakenAudio() {
+    if (!audio || !bus) return;
+    const trigger = () => {
+      try {
+        const ac = audio, sr = ac.sampleRate, now = ac.currentTime + .008;
+        const comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -14; comp.knee.value = 14; comp.ratio.value = 4.5;
+        const master = ac.createGain(); master.gain.value = .62;
+        comp.connect(master).connect(bus);
+
+        const revSend = ac.createGain(); revSend.gain.value = .55;
+        const conv = ac.createConvolver(); conv.buffer = getPowerReverb(ac);
+        const revLP = ac.createBiquadFilter(); revLP.type = 'lowpass'; revLP.frequency.value = 1050;
+        revSend.connect(conv).connect(revLP).connect(comp);
+
+        const swDur = .30, swLen = Math.floor(sr * swDur);
+        const swBuf = ac.createBuffer(2, swLen, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = swBuf.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < swLen; i++) {
+            const u = i / swLen, w = Math.random() * 2 - 1;
+            lp += (w - lp) * .16;
+            d[i] = lp * Math.sin(Math.PI * Math.pow(u, .65)) * .75;
+          }
+        }
+        const swSrc = ac.createBufferSource(); swSrc.buffer = swBuf;
+        const swLP = ac.createBiquadFilter(); swLP.type = 'lowpass';
+        swLP.frequency.setValueAtTime(520, now);
+        swLP.frequency.exponentialRampToValueAtTime(140, now + .28);
+        const swG = ac.createGain(); swG.gain.value = .55;
+        swSrc.connect(swLP).connect(swG);
+        swG.connect(comp); swG.connect(revSend);
+        swSrc.start(now);
+
+        const sub = ac.createOscillator(), subSat = ac.createWaveShaper(), subLP = ac.createBiquadFilter(), subG = ac.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(58, now);
+        sub.frequency.exponentialRampToValueAtTime(43, now + .95);
+        subSat.curve = getPowerSatCurve();
+        subLP.type = 'lowpass'; subLP.frequency.value = 180;
+        subG.gain.setValueAtTime(.001, now);
+        subG.gain.linearRampToValueAtTime(.55, now + .07);
+        subG.gain.exponentialRampToValueAtTime(.001, now + 1.15);
+        sub.connect(subSat).connect(subLP).connect(subG).connect(comp);
+        sub.start(now); sub.stop(now + 1.2);
+
+        const bSat = ac.createWaveShaper(); bSat.curve = getPowerSatCurve();
+        const bLP = ac.createBiquadFilter(); bLP.type = 'lowpass'; bLP.Q.value = 1.15;
+        bLP.frequency.setValueAtTime(360, now + .02);
+        bLP.frequency.exponentialRampToValueAtTime(105, now + 1.1);
+        const bG = ac.createGain();
+        bG.gain.setValueAtTime(.001, now + .01);
+        bG.gain.linearRampToValueAtTime(.34, now + .11);
+        bG.gain.exponentialRampToValueAtTime(.001, now + 1.18);
+        bSat.connect(bLP).connect(bG);
+        bG.connect(comp); bG.connect(revSend);
+        for (const [freq, type, amp] of [[36.71, 'triangle', .36], [73.42, 'sawtooth', .26], [87.31, 'triangle', .22]]) {
+          const osc = ac.createOscillator(), og = ac.createGain();
+          osc.type = type; osc.frequency.setValueAtTime(freq, now + .01);
+          og.gain.value = amp;
+          osc.connect(og).connect(bSat);
+          osc.start(now + .01); osc.stop(now + 1.22);
+        }
+      } catch { /* Audio is optional. */ }
+    };
+    if (audio.state === 'suspended') audio.resume().then(trigger).catch(() => {});
+    else trigger();
+  }
+  function stopPowerAudio() {
+    if (powerMasterGain && audio) {
+      try {
+        const t = audio.currentTime;
+        powerMasterGain.gain.cancelScheduledValues(t);
+        powerMasterGain.gain.setTargetAtTime(0, t, .04);
+      } catch { /* Audio is optional. */ }
+    }
+    powerMasterGain = null;
+  }
+  function playPowerAudio() {
+    stopPowerAudio();
+    if (!audio || !bus) return;
+    const trigger = () => {
+      try {
+        const ac = audio, sr = ac.sampleRate, now = ac.currentTime + .01;
+        const comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -13; comp.knee.value = 16; comp.ratio.value = 5.5;
+        comp.attack.value = .005; comp.release.value = .28;
+        const master = ac.createGain();
+        master.gain.value = .92;
+        comp.connect(master).connect(bus);
+        powerMasterGain = master;
+
+        const revSend = ac.createGain(); revSend.gain.value = .62;
+        const conv = ac.createConvolver(); conv.buffer = getPowerReverb(ac);
+        const revLP = ac.createBiquadFilter(); revLP.type = 'lowpass'; revLP.frequency.value = 1100;
+        revSend.connect(conv).connect(revLP).connect(comp);
+
+        /* 1. 0..1.04s 黑洞重力倒吸蓄能（纯滑顺低频暗流 + 粉噪倒吸，零噼里啪啦） */
+        const sucDur = 1.05, sucLen = Math.floor(sr * sucDur);
+        const sucBuf = ac.createBuffer(2, sucLen, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = sucBuf.getChannelData(ch);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0;
+          for (let i = 0; i < sucLen; i++) {
+            const u = i / sucLen, w = Math.random() * 2 - 1;
+            b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759;
+            b2 = .96900 * b2 + w * .1538520; b3 = .86650 * b3 + w * .3104856;
+            b4 = .55000 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .0168980;
+            const pink = (b0 + b1 + b2 + b3 + b4 + b5 + w * .5362) * .11;
+            const env = Math.pow(u, 2.3) * (u > .96 ? (1 - u) / .04 : 1);
+            d[i] = pink * env;
+          }
+        }
+        const sucSrc = ac.createBufferSource(); sucSrc.buffer = sucBuf;
+        const sucLP = ac.createBiquadFilter(); sucLP.type = 'lowpass'; sucLP.Q.value = 1.1;
+        sucLP.frequency.setValueAtTime(110, now);
+        sucLP.frequency.exponentialRampToValueAtTime(640, now + 1.0);
+        const sucG = ac.createGain(); sucG.gain.value = 1.05;
+        sucSrc.connect(sucLP).connect(sucG);
+        sucG.connect(comp);
+        const sucRev = ac.createGain(); sucRev.gain.value = .32;
+        sucG.connect(sucRev).connect(revSend);
+        sucSrc.start(now);
+
+        const humOsc = ac.createOscillator(); humOsc.type = 'sine';
+        humOsc.frequency.setValueAtTime(42, now);
+        humOsc.frequency.exponentialRampToValueAtTime(66, now + 1.02);
+        const humG = ac.createGain();
+        humG.gain.setValueAtTime(.001, now);
+        humG.gain.exponentialRampToValueAtTime(.28, now + .96);
+        humG.gain.exponentialRampToValueAtTime(.001, now + 1.05);
+        humOsc.connect(humG).connect(comp);
+        humOsc.start(now); humOsc.stop(now + 1.08);
+
+        /* 2. 1.04..1.12s 0.08s 真空窒息空拍 → 1.12s 黑火爆发 */
+        const boomT = now + 1.12;
+
+        /* 3A. 胸腔炮击重锤 + 3.8 秒次声波宇宙地震 */
+        const subOsc = ac.createOscillator(); subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(112, boomT);
+        subOsc.frequency.exponentialRampToValueAtTime(40, boomT + .06);
+        subOsc.frequency.exponentialRampToValueAtTime(25, boomT + 3.6);
+        const subSat = ac.createWaveShaper(); subSat.curve = getPowerSatCurve(); subSat.oversample = '2x';
+        const subLP = ac.createBiquadFilter(); subLP.type = 'lowpass'; subLP.frequency.value = 210;
+        const subG = ac.createGain();
+        subG.gain.setValueAtTime(.001, boomT - .005);
+        subG.gain.linearRampToValueAtTime(.92, boomT + .012);
+        subG.gain.exponentialRampToValueAtTime(.48, boomT + .55);
+        subG.gain.exponentialRampToValueAtTime(.22, boomT + 2.6);
+        subG.gain.exponentialRampToValueAtTime(.001, boomT + 4.1);
+        subOsc.connect(subSat).connect(subLP).connect(subG).connect(comp);
+        subOsc.start(boomT - .005); subOsc.stop(boomT + 4.2);
+
+        /* 3B. 厚重翻涌黑火等离子浪潮（柔化立体声粉噪，无爆裂杂音） */
+        const roarDur = 4.4, roarLen = Math.floor(sr * roarDur);
+        const roarBuf = ac.createBuffer(2, roarLen, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = roarBuf.getChannelData(ch);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0;
+          const ph = ch * 1.9;
+          for (let i = 0; i < roarLen; i++) {
+            const t = i / sr, w = Math.random() * 2 - 1;
+            b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759;
+            b2 = .96900 * b2 + w * .1538520; b3 = .86650 * b3 + w * .3104856;
+            b4 = .55000 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .0168980;
+            const pink = (b0 + b1 + b2 + b3 + b4 + b5 + w * .5362) * .125;
+            const attack = 1 - Math.exp(-t * 28);
+            const tail = 1 - sstep(2.8, 4.35, t);
+            const billow = .72 + .28 * Math.sin(TAU * (2.2 - t * .32) * t + ph);
+            d[i] = pink * attack * tail * billow * 1.35;
+          }
+        }
+        const roarSrc = ac.createBufferSource(); roarSrc.buffer = roarBuf;
+        const roarLP = ac.createBiquadFilter(); roarLP.type = 'lowpass'; roarLP.Q.value = .85;
+        roarLP.frequency.setValueAtTime(1750, boomT);
+        roarLP.frequency.exponentialRampToValueAtTime(520, boomT + .45);
+        roarLP.frequency.exponentialRampToValueAtTime(160, boomT + 4.1);
+        const roarG = ac.createGain(); roarG.gain.value = .84;
+        roarSrc.connect(roarLP).connect(roarG);
+        roarG.connect(comp);
+        roarG.connect(revSend);
+        roarSrc.start(boomT);
+
+        /* 3C. 电影级暗沉宇宙铜管 "BRAAAM" 压迫和声 */
+        const braamBus = ac.createGain();
+        braamBus.gain.setValueAtTime(.001, boomT);
+        braamBus.gain.linearRampToValueAtTime(.52, boomT + .14);
+        braamBus.gain.exponentialRampToValueAtTime(.34, boomT + 1.8);
+        braamBus.gain.exponentialRampToValueAtTime(.001, boomT + 4.1);
+        const braamSat = ac.createWaveShaper(); braamSat.curve = getPowerSatCurve();
+        const braamLP = ac.createBiquadFilter(); braamLP.type = 'lowpass'; braamLP.Q.value = 1.25;
+        braamLP.frequency.setValueAtTime(460, boomT);
+        braamLP.frequency.exponentialRampToValueAtTime(220, boomT + 1.4);
+        braamLP.frequency.exponentialRampToValueAtTime(92, boomT + 3.9);
+        braamSat.connect(braamLP).connect(braamBus);
+        braamBus.connect(comp);
+        braamBus.connect(revSend);
+        for (const [freq, type, gainVal] of [[36.71, 'sawtooth', .36], [36.96, 'sawtooth', .36], [55.0, 'triangle', .30], [73.42, 'sawtooth', .22]]) {
+          const osc = ac.createOscillator(), og = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq * 1.025, boomT);
+          osc.frequency.exponentialRampToValueAtTime(freq, boomT + .22);
+          og.gain.value = gainVal;
+          osc.connect(og).connect(braamSat);
+          osc.start(boomT); osc.stop(boomT + 4.2);
+        }
+
+        /* 4. 5.25..7.05s 终末奇点坍缩回吸 */
+        const colT = now + 5.25, colDur = 1.75, colLen = Math.floor(sr * colDur);
+        const colBuf = ac.createBuffer(2, colLen, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = colBuf.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < colLen; i++) {
+            const u = i / colLen, w = Math.random() * 2 - 1;
+            lp += (w - lp) * .045;
+            d[i] = lp * Math.sin(Math.PI * u) * 1.1;
+          }
+        }
+        const colSrc = ac.createBufferSource(); colSrc.buffer = colBuf;
+        const colLP = ac.createBiquadFilter(); colLP.type = 'lowpass';
+        colLP.frequency.setValueAtTime(420, colT);
+        colLP.frequency.exponentialRampToValueAtTime(110, colT + colDur);
+        const colG = ac.createGain(); colG.gain.value = .62;
+        colSrc.connect(colLP).connect(colG);
+        colG.connect(comp);
+        colG.connect(revSend);
+        colSrc.start(colT);
+      } catch { /* Audio is optional. */ }
+    };
+    if (audio.state === 'suspended') audio.resume().then(trigger).catch(() => {});
+    else trigger();
+  }
+
+  /* BLACK FIRE 域扭曲黑紫等离子场引擎（源自 v2.7，锚定到无限手套紫色力量宝石） */
+  function powerNoise(n, x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y), u = x - ix, v = y - iy;
+    const a = u * u * (3 - 2 * u), bv = v * v * (3 - 2 * v);
+    const y0 = (iy & 255) * 256, y1 = ((iy + 1) & 255) * 256;
+    const x0 = ix & 255, x1 = (ix + 1) & 255;
+    return (n[y0 + x0] * (1 - a) + n[y0 + x1] * a) * (1 - bv)
+         + (n[y1 + x0] * (1 - a) + n[y1 + x1] * a) * bv;
+  }
+  function powerFbm(n, x, y, t) {
+    const a = powerNoise(n, x, y);
+    const bv = powerNoise(n, x * 2.13 + 19.2 + t * .24, y * 2.13 + 6.7);
+    const c = powerNoise(n, x * 4.41 - 11.1, y * 4.41 + 13.4 - t * .25);
+    return .55 * a + .29 * bv + .16 * c;
+  }
+  function powerFieldRadius(e) { return .035 + 1.22 * Math.pow(sstep(1.04, 4.48, e), .86); }
+  function makeBlackFireGeometry(w, h, origin, random) {
+    const fw = Math.round(Math.min(360, Math.max(220, w * .28)));
+    const fh = Math.round(fw * h / w);
+    const field = document.createElement('canvas'); field.width = fw; field.height = fh;
+    const fc = field.getContext('2d'), image = fc.createImageData(fw, fh);
+    const lut = new Float32Array(256 * 256);
+    for (let i = 0; i < lut.length; i++) lut[i] = random();
+    const maxDist = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(q => Math.hypot(q[0] - origin[0], q[1] - origin[1])));
+    const X = new Float32Array(fw * fh), Y = new Float32Array(X.length), R = new Float32Array(X.length), angles = new Float32Array(X.length);
+    for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
+      const k = j * fw + i, x = (i + .5) * w / fw, y = (j + .5) * h / fh;
+      X[k] = (x - origin[0]) / maxDist;
+      Y[k] = (y - origin[1]) / maxDist;
+      R[k] = Math.hypot(X[k], Y[k]);
+      angles[k] = Math.atan2(Y[k], X[k]);
+    }
+    const embers = [];
+    for (let i = 0; i < Math.min(1450, Math.round(w * h / 520)); i++) {
+      const x = random() * w, y = random() * h, dx = x - origin[0], dy = y - origin[1], r = Math.hypot(dx, dy) / maxDist;
+      const theta = Math.atan2(dy, dx) + (random() - .5) * 1.7;
+      embers.push({
+        x, y, r, theta, speed: 45 + random() * 240, life: .7 + random() * 2.05,
+        size: .65 + Math.pow(random(), 3) * 5.6, turn: (random() - .5) * 3,
+        phase: random() * TAU, depth: random(), lift: 24 + random() * 100,
+        seed: random(), jitter: (random() - .5) * .10,
+      });
+    }
+    const streams = [];
+    for (let i = 0; i < 21; i++) streams.push({
+      angle: i / 21 * TAU + (random() - .5) * .40, spin: (random() - .5) * 1.65,
+      phase: random() * TAU, len: .28 + random() * .82, width: .7 + random() * 2.3,
+      seed: random(), fork: .31 + random() * .39, tangle: .12 + random() * .29,
+    });
+    const wisps = [];
+    for (let i = 0; i < 48; i++) wisps.push({ a: random() * TAU, r: .18 + random() * .82, w: random() * 1.5 + .3, phase: random() * TAU });
+    return { w, h, origin, field, fc, image, lut, fw, fh, X, Y, R, angles, maxDist, embers, streams, wisps };
+  }
+  function renderBlackFireField(p, e) {
+    const { X, Y, R, angles, lut: n, fc, image } = p, rgba = image.data;
+    const radius = powerFieldRadius(e), activation = sstep(.16, 1.12, e);
+    const fade = 1 - sstep(5.20, 6.62, e), surge = sstep(1.15, 2.05, e) * (1 - sstep(3.3, 5.25, e));
+    const ch = sstep(0, 1.05, e), dark = sstep(0, 1.3, e) * .42, inv = 1 - sstep(5.65, 6.72, e);
+    for (let i = 0, j = 0; i < R.length; i++, j += 4) {
+      const x = X[i], y = Y[i], r = R[i], theta = angles[i];
+      const tw = powerNoise(n, x * 5.8 + e * .30 + 40, y * 5.8 - e * .15 + 8) - .5;
+      const tx = x * 8.0 + tw * 1.85 - e * .43, ty = y * 8.0 + tw * 1.5 - e * .72;
+      const m = powerFbm(n, tx, ty, e);
+      const cloud = powerFbm(n, tx * 1.52 + 4.8 + m * 2.55, ty * 1.52 - 7.1 + m * 2.25, e);
+      const ridge = 1 - Math.abs(2 * cloud - 1);
+      const small = powerNoise(n, x * 45 + cloud * 3.4 - e * .72, y * 45 + m * 4.0 + e * .35);
+      const rough = (m - .5) * .22 + (small - .5) * .020 + .026 * Math.sin(theta * 8 + r * 11 - e * .83);
+      const delta = radius - r + rough;
+      const consumed = sstep(-.033, .024, delta) * sstep(.98, 1.55, e);
+      const wall = Math.exp(-Math.pow(delta / .048, 2)) * activation;
+      const corona = Math.exp(-Math.pow(delta / .119, 2)) * activation;
+      const heat = Math.max(0, 1 - Math.max(0, delta) / .51);
+      const hot = Math.pow(ridge, 7) * sstep(.38, .72, m);
+      const smoke = sstep(.29, .76, cloud);
+      const curl = Math.pow(Math.max(0, .5 + .5 * Math.sin((cloud * 3.8 + m * 1.7) * TAU)), 8);
+      const vein = hot * (.44 + .56 * small) + curl * .19;
+      const chargeCloud = Math.exp(-r * r / (.012 + ch * .046)) * (.25 + .75 * smoke) * ch * (1 - sstep(1.32, 2.4, e));
+      const fire = (wall * (.65 + .8 * vein) + corona * smoke * .42) * fade;
+      const interior = consumed * (.25 + heat * .74) * (.32 + .86 * smoke) * fade;
+      const filament = consumed * vein * (.43 + .85 * heat) * fade;
+      const arc = wall * Math.pow(ridge, 9) * sstep(.42, .72, small) * fade;
+      const rolling = consumed * Math.pow(ridge, 6) * sstep(.40, .67, m) * (.23 + .18 * surge) * fade;
+      const f0 = fire * .69 + filament * .71 + rolling + chargeCloud * .85;
+      const deep = interior * .55 + corona * .11 * fade + chargeCloud * .20;
+      const exposure = 1 + surge * .16;
+      const red = (7 + deep * 66 + f0 * 148 + arc * 94) * exposure;
+      const green = (3 + deep * 13 + f0 * 27 + arc * 117) * exposure;
+      const blue = (13 + deep * 111 + f0 * 238 + arc * 82) * exposure;
+      const haze = clamp(dark + corona * .23 * fade + chargeCloud * .48 + fire * .65);
+      const alpha = clamp(consumed + (1 - consumed) * haze);
+      rgba[j] = Math.min(255, red * inv);
+      rgba[j + 1] = Math.min(255, green * inv);
+      rgba[j + 2] = Math.min(255, blue * inv);
+      rgba[j + 3] = Math.round(alpha * 255);
+    }
+    fc.putImageData(image, 0, 0);
+  }
+  function powerGlow(ctx, x, y, r, alpha, color = '160,64,255') {
+    if (r <= 0 || alpha <= 0) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${color},${alpha})`);
+    g.addColorStop(.16, `rgba(${color},${alpha * .76})`);
+    g.addColorStop(.43, `rgba(${color},${alpha * .20})`);
+    g.addColorStop(1, `rgba(${color},0)`);
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  function sampleBlackFireArc(p, stream, e, reach, origin, spin = 0, branch = false) {
+    const [x, y] = origin, pts = [], N = branch ? 20 : 44, n = p.lut;
+    const phase = stream.phase, ang = stream.angle + spin, len = p.maxDist * reach * stream.len;
+    const sx = Math.cos(ang), sy = Math.sin(ang);
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const wav = (powerNoise(n, stream.seed * 173 + u * 5.6, e * 1.3 + phase * 4) - .5) * 2;
+      const jag = (powerNoise(n, stream.seed * 211 + u * 23.1 + 7, e * 2.0 + phase) - .5) * 2;
+      const offset = (Math.sin(u * 8.7 + phase + e * 1.65) - Math.sin(phase + e * 1.65)) * len * .092
+        + wav * len * stream.tangle * Math.sin(u * Math.PI)
+        + jag * len * .045 * Math.sin(u * Math.PI * .88);
+      const curl = ang + stream.spin * u * .65, rad = len * u;
+      pts.push([x + Math.cos(curl) * rad - sy * offset, y + Math.sin(curl) * rad + sx * offset]);
+    }
+    return pts;
+  }
+  function drawBlackFireFilament(ctx, points, opacity, width) {
+    if (opacity < .002) return;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    ctx.strokeStyle = `rgba(102,24,240,${opacity * .16})`; ctx.lineWidth = width * 10; ctx.stroke();
+    ctx.strokeStyle = `rgba(159,56,255,${opacity * .34})`; ctx.lineWidth = width * 4.3; ctx.stroke();
+    ctx.strokeStyle = `rgba(202,113,255,${opacity * .65})`; ctx.lineWidth = width * 1.6; ctx.stroke();
+    ctx.strokeStyle = `rgba(242,205,255,${opacity * .85})`; ctx.lineWidth = Math.max(.55, width * .42); ctx.stroke();
+  }
+  function drawBlackFireStreams(ctx, p, e) {
+    const [x, y] = p.origin;
+    const gather = sstep(.08, .95, e), burst = sstep(1.02, 1.75, e), disappear = 1 - sstep(3.8, 5.55, e);
+    const reach = (.045 + .82 * Math.pow(powerFieldRadius(e), .83)) * gather;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    powerGlow(ctx, x, y, 65 + gather * 145 + burst * 70, gather * (1 - sstep(1.7, 3.15, e)) * .58, '141,32,255');
+    powerGlow(ctx, x, y, 15 + gather * 35, gather * (1 - sstep(2.15, 3.70, e)) * .83, '222,147,255');
+    for (const s of p.streams) {
+      const on = sstep(.20 + s.seed * .46, .66 + s.seed * .56, e);
+      const alpha = on * disappear * (.35 + .31 * burst) * (.90 + .1 * Math.sin(e * 3.2 + s.phase));
+      if (alpha <= .002) continue;
+      const pts = sampleBlackFireArc(p, s, e, reach, p.origin, e * .09 * s.spin);
+      drawBlackFireFilament(ctx, pts, alpha, s.width * (.62 + burst * .55));
+      const idx = Math.min(pts.length - 2, Math.round(s.fork * (pts.length - 1)));
+      if (burst > .12) {
+        const br = { ...s, angle: s.angle + (s.seed > .5 ? 1 : -1) * (.58 + s.seed * .8), len: s.len * .40, spin: -s.spin };
+        drawBlackFireFilament(ctx, sampleBlackFireArc(p, br, e + .47, reach * .60, pts[idx], 0, true), alpha * .48, s.width * .57);
+      }
+    }
+    if (e > 1.10 && e < 4.95) {
+      const rad = powerFieldRadius(e) * p.maxDist, opacity = sstep(1.10, 1.60, e) * (1 - sstep(3.65, 4.95, e));
+      const contour = [];
+      for (let i = 0; i <= 170; i++) {
+        const th = i / 170 * TAU, ux = Math.cos(th), uy = Math.sin(th);
+        const jitter = (powerNoise(p.lut, ux * 4.8 + 17 + e * .35, uy * 4.8 + 45) - .5) * p.maxDist * .084;
+        const rr = rad + jitter + Math.sin(th * 11 + e * 3) * p.maxDist * .009;
+        contour.push([x + ux * rr, y + uy * rr]);
+      }
+      drawBlackFireFilament(ctx, contour, opacity * .44, 2.5);
+      for (const s of p.wisps) {
+        const th = s.a + e * .10;
+        const rr = rad + (powerNoise(p.lut, Math.cos(th) * 4.8 + 17 + e * .35, Math.sin(th) * 4.8 + 45) - .5) * p.maxDist * .084;
+        const xx = x + Math.cos(th) * rr, yy = y + Math.sin(th) * rr;
+        if (xx < -60 || xx > p.w + 60 || yy < -60 || yy > p.h + 60) continue;
+        powerGlow(ctx, xx, yy, 18 + s.r * 43, opacity * .085 * s.w, '187,65,255');
+      }
+    }
+    ctx.restore();
+  }
+  function drawBlackFireEmbers(ctx, p, e) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const s of p.embers) {
+      const startT = 1.22 + 2.8 * Math.pow(clamp(s.r + s.jitter), .68), age = e - startT;
+      if (age < 0 || age >= s.life) continue;
+      const a = age / s.life, travel = (1 - Math.exp(-age * 1.9)) * s.speed, theta = s.theta + s.turn * age * .30;
+      const depth = 1 / (1 - Math.min(.82, s.depth * s.depth * a * .79));
+      const x = s.x + Math.cos(theta) * travel + Math.sin(age * 4 + s.phase) * 18 * a;
+      const y = s.y + Math.sin(theta) * travel - s.lift * age + Math.cos(age * 3 + s.phase) * 14 * a;
+      const sz = s.size * depth * (1 - .47 * a);
+      const opacity = sstep(0, .11, age) * (1 - sstep(.40, 1, a)) * (1 - sstep(5.4, 6.5, e));
+      if (x < -12 || x > p.w + 12 || y < -12 || y > p.h + 12 || opacity < .006) continue;
+      ctx.globalAlpha = opacity * .74;
+      const col = a < .31 ? (s.seed < .16 ? '#f0c6ff' : '#ce85ff') : '#8443d5';
+      if (sz > 2.3) {
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(.8, sz * .5);
+        ctx.beginPath(); ctx.moveTo(x - Math.cos(theta) * sz * 2.4, y - Math.sin(theta) * sz * 2.4); ctx.lineTo(x, y); ctx.stroke();
+        ctx.globalAlpha = opacity * .16; ctx.strokeStyle = '#9f4aff'; ctx.lineWidth = sz * 1.9;
+        ctx.beginPath(); ctx.moveTo(x - Math.cos(theta) * sz * 2.4, y - Math.sin(theta) * sz * 2.4); ctx.lineTo(x, y); ctx.stroke();
+      } else {
+        ctx.fillStyle = col; ctx.fillRect(x, y, sz, sz * .65);
+      }
+    }
+    ctx.globalAlpha = 1; ctx.restore();
+  }
+  function drawBlackFireCollapse(bgCtx, fgCtx, p, e) {
+    if (e < 5.25) return;
+    const [x, y] = p.origin;
+    const a = sstep(5.25, 6.65, e), dark = sstep(5.22, 6.35, e);
+    bgCtx.fillStyle = `rgba(3,1,7,${dark * .96})`; bgCtx.fillRect(0, 0, p.w, p.h);
+    const strength = Math.sin(Math.PI * clamp((e - 5.25) / 1.82));
+    if (strength > .002) {
+      fgCtx.save(); fgCtx.globalCompositeOperation = 'lighter';
+      for (const s of p.streams) {
+        const rad = p.maxDist * (1 - a) * (.25 + s.len * .75), pts = [];
+        for (let i = 0; i <= 20; i++) {
+          const u = i / 20, th = s.angle + u * (1.4 + s.seed * 2.1) * (1 - a) + e * .64;
+          const wobble = (powerNoise(p.lut, s.seed * 221 + u * 7, e * 1.6) - .5) * rad * .22 * Math.sin(Math.PI * u);
+          pts.push([x + Math.cos(th) * rad * u + Math.sin(th) * wobble, y + Math.sin(th) * rad * u * .85 - Math.cos(th) * wobble]);
+        }
+        drawBlackFireFilament(fgCtx, pts, strength * .30, 1.3 + s.seed);
+      }
+      powerGlow(fgCtx, x, y, 48 + (1 - a) * 145, strength * .44, '119,31,255');
+      powerGlow(fgCtx, x, y, 7 + (1 - a) * 19, strength * .75, '227,168,255');
+      fgCtx.restore();
+    }
+    if (e > 6.55) {
+      bgCtx.fillStyle = `rgba(5,4,8,${sstep(6.55, 7.05, e)})`;
+      bgCtx.fillRect(0, 0, p.w, p.h);
+    }
+  }
+
+  function stopVoid() {
+    if (voidRaf) { cancelAnimationFrame(voidRaf); voidRaf = 0; }
+    if (!run && !destroying) {
+      back.hidden = true;
+      back.width = back.height = 1;
+      width = height = 0;
+    }
+  }
+  function stopDestroy(resetPose = true) {
+    if (destroyRaf) { cancelAnimationFrame(destroyRaf); destroyRaf = 0; }
+    stopPowerAudio();
+    destroying = false;
+    delete root.dataset.shake;
+    root.style.removeProperty('--inf-sx');
+    root.style.removeProperty('--inf-sy');
+    front.hidden = true;
+    if (resetPose && !run) still();
+  }
+  function startVoidAmbient() {
+    stopVoid();
+    if (motion.matches || !b || document.hidden || root.dataset.finale !== 'destroyed') return;
+    back.hidden = false;
+    canvasSize();
+    const motes = Array.from({ length: 42 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: .7 + Math.random() * 2.0,
+      vx: (Math.random() - .5) * 8,
+      vy: -4 - Math.random() * 10,
+      phase: Math.random() * TAU,
+      col: Math.random() > .3 ? '#c084fc' : '#e9d5ff',
+    }));
+    let last = performance.now();
+    const loop = now => {
+      if (root.dataset.finale !== 'destroyed' || run || destroying || motion.matches || document.hidden) {
+        stopVoid();
+        return;
+      }
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      canvasSize();
+      b.clearRect(0, 0, width, height);
+      const neb = b.createRadialGradient(width * .5, height * .46, 0, width * .5, height * .46, Math.max(width, height) * .48);
+      neb.addColorStop(0, 'rgba(126, 34, 206, .14)');
+      neb.addColorStop(.55, 'rgba(59, 7, 100, .05)');
+      neb.addColorStop(1, 'rgba(5, 4, 8, 0)');
+      b.fillStyle = neb;
+      b.fillRect(0, 0, width, height);
+      for (const m of motes) {
+        m.x = (m.x + m.vx * dt + width) % width;
+        m.y = (m.y + m.vy * dt + height) % height;
+        b.globalAlpha = .18 + .62 * (.5 + .5 * Math.sin(now * .0018 + m.phase));
+        b.fillStyle = m.col;
+        b.beginPath(); b.arc(m.x, m.y, m.r, 0, TAU); b.fill();
+      }
+      b.globalAlpha = 1;
+      voidRaf = requestAnimationFrame(loop);
+    };
+    voidRaf = requestAnimationFrame(loop);
+  }
+  function enterVoid() {
+    stopDestroy(true);
+    stopVoid();
+    finaleIntent = 'time';
+    delete root.dataset.finaleIntent;
+    if (errHostEl) errHostEl.textContent = location.host || 'hogrush.pages.dev';
+    if (errFeedbackEl) errFeedbackEl.textContent = '';
+    if (!savedTitleBeforeDestroy) savedTitleBeforeDestroy = document.title;
+    document.title = location.host || 'hogrush.pages.dev';
+    root.dataset.finale = 'destroyed';
+    ui('无法访问此网站。已被紫色力量宝石摧毁，页面底部藏有时间宝石恢复入口。');
+  }
+  /* 精确计算第 frameIdx 帧（80×80 空间）紫色力量宝石实时中心，与 renderPowerFrame 变换完全一致 */
+  function powerStoneCoords(frameIdx) {
+    const f = clamp(frameIdx, 0, FRAME_COUNT - 1);
+    const rt = (v, a, bv) => clamp((v - a) / (bv - a));
+    const eoc = t => 1 - Math.pow(1 - t, 3);
+    const eioc = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const clench = clamp(f < 36 ? eoc(rt(f, 0, 7)) : 1 - eioc(rt(f, 36, 46)), 0, 1);
+    const surge = clamp(f < 26 ? eoc(rt(f, 3, 13)) : 1 - smooth(rt(f, 26, 44)), 0, 1);
+    const recoil = f >= 9 && f <= 20 ? Math.sin(rt(f, 9, 20) * Math.PI) : 0;
+    const jitterX = surge > .25 ? Math.sin(f * 3.7) * 1.1 * surge : 0;
+    const jitterY = surge > .25 ? Math.cos(f * 4.3) * 1.1 * surge : 0;
+    const rad = (-3.5 * clench + recoil * 6) * Math.PI / 180;
+    const dx = 51.4 - 42, dy = 32.0 - 66;
+    const c = Math.cos(rad), s = Math.sin(rad);
+    return [
+      42 + jitterX - recoil * 1.2 + dx * c - dy * s,
+      66 + jitterY - recoil * 2.8 + dx * s + dy * c,
+    ];
+  }
+  function destroy() {
+    if (run || destroying || stage !== 2 || root.dataset.finale !== 'ready') return;
+    stopPeace(false);
+    stopTypewriter();
+    stopVoid();
+    destroying = true;
+    delete root.dataset.finaleIntent;
+    root.dataset.finale = 'destroying';
+    ui('紫色力量宝石正在摧毁一切。');
+    if (motion.matches || !b || !f) { enterVoid(); return; }
+
+    unlock();
+    playPowerAudio();
+    back.hidden = front.hidden = false;
+    canvasSize();
+
+    /* 精准映射 <svg viewBox="0 0 80 80" preserveAspectRatio="xMidYMax meet"> 内紫色力量宝石的真实屏幕坐标 */
+    const cRect = front.getBoundingClientRect();
+    const gRect = glove.getBoundingClientRect();
+    const svgS = Math.min(gRect.width, gRect.height);
+    const svgLeft = gRect.left + (gRect.width - svgS) * .5 - cRect.left;
+    const svgTop = gRect.bottom - svgS - cRect.top;
+    const gemAt = (frameIdx) => {
+      const [gx, gy] = powerStoneCoords(frameIdx);
+      return [svgLeft + svgS * (gx / FRAME_SIZE), svgTop + svgS * (gy / FRAME_SIZE)];
+    };
+    const geom = makeBlackFireGeometry(width, height, gemAt(0), powerRng((Math.random() * 4294967296) >>> 0));
+    const start = performance.now();
+    const POWER_END = 7.15;
+
+    let lastPowerCell = -1;
+    const tickDestroy = now => {
+      if (!destroying) return;
+      const e = (now - start) / 1000;
+      if (e >= POWER_END) { enterVoid(); return; }
+
+      canvasSize();
+      b.clearRect(0, 0, width, height);
+      f.clearRect(0, 0, width, height);
+
+      /* 手套 48 帧力量重拳咬合黑火爆发与终末坍缩节奏 */
+      let cell;
+      if (e < 1.04) cell = Math.floor((e / 1.04) * 14);
+      else if (e < 5.25) cell = 14 + Math.floor(((e - 1.04) / 4.21) * 24);
+      else cell = 38 + Math.floor(((e - 5.25) / (POWER_END - 5.25)) * 9);
+      cell = Math.min(FRAME_COUNT - 1, Math.max(0, cell));
+      geom.origin = gemAt(cell);
+      if (cell !== lastPowerCell) {
+        renderPowerFrame(painter, cell);
+        if (lastPowerCell < 0) {
+          idleArt.setAttribute('visibility', 'hidden');
+          spriteLayer.setAttribute('visibility', 'visible');
+        }
+        lastPowerCell = cell;
+      }
+
+      /* 压力震颤作用于尘归尘文案（不露边） */
+      const kick = sstep(1.02, 1.22, e) * (1 - sstep(1.28, 2.75, e));
+      if (kick > .005) {
+        root.dataset.shake = '';
+        root.style.setProperty('--inf-sx', `${(Math.sin(e * 51) * kick * 5.2).toFixed(1)}px`);
+        root.style.setProperty('--inf-sy', `${(Math.sin(e * 39 + .7) * kick * 3.4).toFixed(1)}px`);
+      } else if (root.hasAttribute('data-shake')) {
+        delete root.dataset.shake;
+        root.style.removeProperty('--inf-sx');
+        root.style.removeProperty('--inf-sy');
+      }
+
+      /* 底层画布：实时域扭曲黑火等离子场 */
+      if (e < 6.65) {
+        renderBlackFireField(geom, e);
+        b.imageSmoothingEnabled = true;
+        b.drawImage(geom.field, 0, 0, width, height);
+      } else {
+        b.fillStyle = '#050408';
+        b.fillRect(0, 0, width, height);
+      }
+
+      /* 前景画布：21 道分叉紫焰丝线 + 滚涌压迫前沿 + 1450 枚纵深余烬 + 终末奇点回吸 */
+      drawBlackFireStreams(f, geom, e);
+      drawBlackFireEmbers(f, geom, e);
+      drawBlackFireCollapse(b, f, geom, e);
+
+      destroyRaf = requestAnimationFrame(tickDestroy);
+    };
+    destroyRaf = requestAnimationFrame(tickDestroy);
   }
 
   function unlock() {
@@ -6492,8 +7883,15 @@ SOFTWARE.
     return REWIND_DURATION;
   }
   function restore() {
-    if(run || !stage || root.dataset.finale === 'blank')return;
+    if(run || destroying || !stage || root.dataset.finale === 'blank')return;
     stopTypewriter();
+    stopVoid();
+    if (savedTitleBeforeDestroy) {
+      document.title = savedTitleBeforeDestroy;
+      savedTitleBeforeDestroy = '';
+    }
+    finaleIntent = 'time';
+    delete root.dataset.finaleIntent;
     if (root.dataset.finale === 'ready' && !motion.matches) root.dataset.finale = 'leaving';
     else delete root.dataset.finale;
     const tracks=history.flat();
@@ -6511,8 +7909,12 @@ SOFTWARE.
     begin('rewind',tracks,scenes);
   }
   function snap() {
-    if(run)return;
-    if(stage===2){restore();return;}
+    if(run || destroying)return;
+    if(stage===2){
+      if (root.dataset.finale === 'ready' && finaleIntent === 'power') { destroy(); return; }
+      restore();
+      return;
+    }
     if (stage === 0) {
       snapped = true;
       syncHint();
@@ -6530,11 +7932,26 @@ SOFTWARE.
   }
   glove.addEventListener('click',snap);
   rewind.addEventListener('click',restore);
+  pickPowerBtn?.addEventListener('click', () => {
+    if (run || destroying || root.dataset.finale !== 'ready' || finaleIntent === 'power') return;
+    unlock();
+    playPowerAwakenAudio();
+    setFinaleIntent('power');
+  });
+  errReloadBtn?.addEventListener('click', () => {
+    if (errFeedbackEl) errFeedbackEl.textContent = '重新加载失败：该站点在本次时间线中已彻底化为虚无……或许可以看看页面最底下？';
+  });
+  errDetailBtn?.addEventListener('click', () => {
+    if (errFeedbackEl) errFeedbackEl.textContent = 'HTTP 410 Gone · 目标页面已在紫色力量宝石黑火冲击下坍缩，常规刷新无法逆转，仅时间宝石可恢复。';
+  });
+  voidRestoreBtn?.addEventListener('click', restore);
 
   still();
   motion.addEventListener?.('change',()=>{
     if (!motion.matches) return;
     stopPeace();
+    if (destroying) enterVoid();
+    stopVoid();
     finish();
     revealFinale();
   });
@@ -6545,8 +7962,8 @@ SOFTWARE.
   addEventListener('resize',syncHint,{passive:true});
   addEventListener('scroll',syncHint,{passive:true});
   document.addEventListener('hogrush:paper-change',syncHint);
-  addEventListener('pagehide',()=>{stopPeace(); finish(); if(audio){audio.close().catch(()=>{});audio=null;bus=null;}});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPeace(); finish();}});
+  addEventListener('pagehide',()=>{stopPeace(); stopDestroy(); stopVoid(); finish(); if(audio){audio.close().catch(()=>{});audio=null;bus=null;}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPeace(); if(destroying) enterVoid(); stopVoid(); finish();} else if(root.dataset.finale === 'destroyed'){startVoidAmbient();}});
   prepareAtlases();dock.hidden=false; ui(); syncHint();
 })();
 
