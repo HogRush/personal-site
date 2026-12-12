@@ -6610,27 +6610,95 @@ SOFTWARE.
     ctx.rotate(wristRad);
     ctx.translate(-42, -68);
 
-    drawCurled(28.0, 34.5, 5.0, 15.5, curlPinky, 10, .25, .60, .86);
-    drawCurled(35.0, 33.5, 6.2, 20.5, curlRing, 6, .24, .58, .86);
-    drawExtended(42.5, 32.5, 5.8, lerp(23.5, 24.8, clamp(spread, 0, 1)), -15.0 * spread * Math.PI / 180, .25, .59, .84);
-    drawExtended(51.0, 31.5, 6.4, lerp(20.5, 22.2, clamp(spread, 0, 1)), 16.5 * spread * Math.PI / 180, .28, .62, .83);
+    const timeX = idleReady ? 55.0 : lerp(55.0, 54.2, curlThumb);
+    const timeY = idleReady ? 50.5 : lerp(50.5, 49.8, curlThumb);
+    if (idleReady) {
+      if (peace <= .005 && Math.abs(antic) <= .005 && curlPinky <= .005 && curlRing <= .005 && curlThumb <= .005 && spread <= .005) {
+        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
+      } else {
+        /* 1. 小指与无名指：直接裁切常态真实像素向掌内卷曲 */
+        ctx.save();
+        ctx.translate(27.5, 33.5);
+        ctx.rotate(10 * curlPinky * Math.PI / 180);
+        const pH = lerp(15.5, 5.8, curlPinky);
+        ctx.drawImage(idleBitmap, 24, 18, 7, 16, -3.5, -pH, 7, pH + 1.2);
+        if (curlPinky > .22) { ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = curlPinky * .28; ctx.fillRect(-2.3, -pH + .5, 4.6, 1.0); }
+        ctx.restore();
 
-    /* 喇叭袖口与手背甲片（对齐常态轮廓，统一轻锻金金属质感） */
-    drawCuffArmor(ctx, 30.0, 54.0, 57.6, 26.0, 56.5, 75.5);
-    drawPalmArmor(ctx, clamp(peace, 0, 1) * 2.5);
+        ctx.save();
+        ctx.translate(35.0, 32.5);
+        ctx.rotate(6 * curlRing * Math.PI / 180);
+        const rH = lerp(20.5, 6.4, curlRing);
+        ctx.drawImage(idleBitmap, 31, 12, 8, 21, -4.0, -rH, 8, rH + 1.2);
+        if (curlRing > .22) { ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = curlRing * .28; ctx.fillRect(-2.8, -rH + .5, 5.6, 1.0); }
+        ctx.restore();
 
-    /* 大拇指（精确还原虎口与两道 "\" 暗金甲片） */
-    drawGauntletThumb(ctx, curlThumb);
+        /* 2. 中指与食指：直接裁切常态真实像素张开成 V 字比耶 */
+        ctx.save();
+        ctx.translate(43.0, 31.5);
+        ctx.rotate(-15.0 * spread * Math.PI / 180);
+        const mH = lerp(23.5, 24.8, clamp(spread, 0, 1));
+        ctx.drawImage(idleBitmap, 39, 8, 8, 24, -4.0, -mH, 8, mH + 2.0);
+        ctx.restore();
 
-    /* 六颗无限宝石（坐标与尺寸精确对齐常态手套） */
-    const vBoost = clamp(flare * 1.15, 0, 1), oBoost = clamp(flare * .9, 0, 1);
-    const timeX = lerp(55.0, 54.2, curlThumb), timeY = lerp(50.5, 49.8, curlThumb);
-    drawGem(40.5, 45.5, 4.65, 4.65, PEACE_STONES.mind, vBoost);
-    drawGem(27.6, 35.0, 2.1, 2.3, PEACE_STONES.soul, oBoost);
-    drawGem(34.6, 34.0, 2.15, 2.25, PEACE_STONES.reality, oBoost);
-    drawGem(43.0, 33.0, 2.35, 2.45, PEACE_STONES.space, vBoost);
-    drawGem(51.4, 32.0, 2.35, 2.45, PEACE_STONES.power, vBoost);
-    drawGem(timeX, timeY, 2.65, 2.95, PEACE_STONES.time, oBoost);
+        ctx.save();
+        ctx.translate(51.5, 30.5);
+        ctx.rotate(16.5 * spread * Math.PI / 180);
+        const iH = lerp(20.5, 22.0, clamp(spread, 0, 1));
+        ctx.drawImage(idleBitmap, 47, 10, 9, 21, -4.5, -iH, 9, iH + 2.0);
+        ctx.restore();
+
+        /* 3. 真实常态手背 + 心灵宝石 + 四指节宝石 + 细腰护腕 + 绿宝石底盘（100% 像素同源） */
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(22.0, 33.2);
+        ctx.lineTo(31.2, 32.4);
+        ctx.lineTo(39.2, 31.4);
+        ctx.lineTo(47.2, 30.4);
+        ctx.lineTo(56.5, 29.4);
+        ctx.lineTo(56.5, 42.0);
+        ctx.lineTo(58.2, 48.0);
+        ctx.lineTo(59.4, 54.0);
+        ctx.lineTo(60.0, 79.0);
+        ctx.lineTo(22.0, 79.0);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
+        ctx.restore();
+
+        /* 4. 真实常态大拇指向内微扣 */
+        ctx.save();
+        ctx.translate(lerp(56.4, 54.6, curlThumb), lerp(46.5, 45.8, curlThumb));
+        ctx.rotate(-0.56 * curlThumb);
+        ctx.scale(lerp(1, 0.86, curlThumb), lerp(1, 0.72, curlThumb));
+        ctx.translate(-56.4, -46.5);
+        ctx.beginPath();
+        ctx.moveTo(55.8, 30.0);
+        ctx.lineTo(70.0, 30.0);
+        ctx.lineTo(70.0, 48.4);
+        ctx.lineTo(57.2, 48.0);
+        ctx.lineTo(55.6, 42.5);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
+        ctx.restore();
+      }
+    } else {
+      drawCurled(28.0, 34.5, 5.0, 15.5, curlPinky, 10, .25, .60, .86);
+      drawCurled(35.0, 33.5, 6.2, 20.5, curlRing, 6, .24, .58, .86);
+      drawExtended(42.5, 32.5, 5.8, lerp(23.5, 24.8, clamp(spread, 0, 1)), -15.0 * spread * Math.PI / 180, .25, .59, .84);
+      drawExtended(51.0, 31.5, 6.4, lerp(20.5, 22.2, clamp(spread, 0, 1)), 16.5 * spread * Math.PI / 180, .28, .62, .83);
+      drawCuffArmor(ctx, 30.0, 54.0, 57.6, 26.0, 56.5, 75.5);
+      drawPalmArmor(ctx, clamp(peace, 0, 1) * 2.5);
+      drawGauntletThumb(ctx, curlThumb);
+      const vBoost = clamp(flare * 1.15, 0, 1), oBoost = clamp(flare * .9, 0, 1);
+      drawGem(40.5, 45.5, 4.65, 4.65, PEACE_STONES.mind, vBoost);
+      drawGem(27.6, 35.0, 2.1, 2.3, PEACE_STONES.soul, oBoost);
+      drawGem(34.6, 34.0, 2.15, 2.25, PEACE_STONES.reality, oBoost);
+      drawGem(43.0, 33.0, 2.35, 2.45, PEACE_STONES.space, vBoost);
+      drawGem(51.4, 32.0, 2.35, 2.45, PEACE_STONES.power, vBoost);
+      drawGem(timeX, timeY, 2.65, 2.95, PEACE_STONES.time, oBoost);
+    }
 
     if (flare > .01) {
       drawFlare(27.6, 35.0, PEACE_STONES.soul.flare, flare * .72, 13, 6);
@@ -6667,8 +6735,11 @@ SOFTWARE.
       if (elapsed >= GESTURE) { stopPeace(true); return; }
       const cell = Math.floor(elapsed / GESTURE * FRAME_COUNT);
       if (cell !== lastPeaceCell) {
-        renderPeaceFrame(painter, cell);
-        if (lastPeaceCell < 0) {
+        if (cell === 0 || cell === FRAME_COUNT - 1) {
+          idleArt.removeAttribute('visibility');
+          spriteLayer.setAttribute('visibility', 'hidden');
+        } else {
+          renderPeaceFrame(painter, cell);
           idleArt.setAttribute('visibility', 'hidden');
           spriteLayer.setAttribute('visibility', 'visible');
         }
@@ -7014,29 +7085,86 @@ SOFTWARE.
       ctx.beginPath(); ctx.arc(46, 42, 34 * surge, 0, TAU); ctx.fill();
     }
 
-    /* 握紧的力量重拳（对齐常态比例，统一锻金金属质感） */
-    for (const [fx, fy, fw, fl] of [[28.0, 34.5, 5.0, 15.5], [35.0, 33.5, 6.2, 20.5], [42.5, 32.5, 5.8, 23.5], [51.0, 31.5, 6.4, 20.5]]) {
-      const len = lerp(fl, 5.2, clench), x = fx - fw / 2, y = fy - len;
-      ctx.fillStyle = metalFingerFill(ctx, x, fw); roundPath(x, y, fw, len + 2.4, fw * .48); ctx.fill();
-      ctx.save(); roundPath(x, y, fw, len + 2.4, fw * .48); ctx.clip();
-      ctx.fillStyle = '#7e4e00';
-      if (clench < .65) ctx.fillRect(x - .5, y + len * .25, fw + 1, 1.35);
-      ctx.fillRect(x - .5, y + len * lerp(.59, .36, clench), fw + 1, len * .55);
-      ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = .72 * clench; ctx.fillRect(x + .7, y + .4, fw - 1.4, 1.2);
-      ctx.restore();
+    /* 握紧的力量重拳（优先直接复用常态真实贴图，全程与常态像素级同源零跳变） */
+    if (idleReady) {
+      if (clench <= .005) {
+        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
+      } else {
+        const fingerSlices = [
+          [24, 18, 7, 16, 33.5, 15.5, 5.8],
+          [31, 12, 8, 21, 32.5, 20.5, 6.4],
+          [39,  8, 8, 24, 31.5, 23.5, 6.6],
+          [47, 10, 9, 21, 30.5, 20.5, 6.4],
+        ];
+        for (const [sx, sy, sw, sh, yBase, fullH, fistH] of fingerSlices) {
+          const dh = lerp(fullH, fistH, clench);
+          const dy = yBase - dh;
+          ctx.drawImage(idleBitmap, sx, sy, sw, sh, sx, dy, sw, dh + 1.2);
+          if (clench > .18) {
+            ctx.save();
+            ctx.fillStyle = '#f6d86c';
+            ctx.globalAlpha = clench * .30;
+            ctx.fillRect(sx + 1.2, dy + .5, sw - 2.4, 1.0);
+            ctx.restore();
+          }
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(22.0, 33.2);
+        ctx.lineTo(31.2, 32.4);
+        ctx.lineTo(39.2, 31.4);
+        ctx.lineTo(47.2, 30.4);
+        ctx.lineTo(56.5, 29.4);
+        ctx.lineTo(56.5, 42.0);
+        ctx.lineTo(58.2, 48.0);
+        ctx.lineTo(59.4, 54.0);
+        ctx.lineTo(60.0, 79.0);
+        ctx.lineTo(22.0, 79.0);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(lerp(56.4, 54.6, clench), lerp(46.5, 45.8, clench));
+        ctx.rotate(-0.56 * clench);
+        ctx.scale(lerp(1, 0.86, clench), lerp(1, 0.72, clench));
+        ctx.translate(-56.4, -46.5);
+        ctx.beginPath();
+        ctx.moveTo(55.8, 30.0);
+        ctx.lineTo(70.0, 30.0);
+        ctx.lineTo(70.0, 48.4);
+        ctx.lineTo(57.2, 48.0);
+        ctx.lineTo(55.6, 42.5);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
+        ctx.restore();
+      }
+      if (surge > .05) {
+        drawGem(51.4, 32.0, 2.55, 2.65, PEACE_STONES.power, surge);
+      }
+    } else {
+      for (const [fx, fy, fw, fl] of [[28.0, 34.5, 5.0, 15.5], [35.0, 33.5, 6.2, 20.5], [42.5, 32.5, 5.8, 23.5], [51.0, 31.5, 6.4, 20.5]]) {
+        const len = lerp(fl, 5.2, clench), x = fx - fw / 2, y = fy - len;
+        ctx.fillStyle = metalFingerFill(ctx, x, fw); roundPath(x, y, fw, len + 2.4, fw * .48); ctx.fill();
+        ctx.save(); roundPath(x, y, fw, len + 2.4, fw * .48); ctx.clip();
+        ctx.fillStyle = '#7e4e00';
+        if (clench < .65) ctx.fillRect(x - .5, y + len * .25, fw + 1, 1.35);
+        ctx.fillRect(x - .5, y + len * lerp(.59, .36, clench), fw + 1, len * .55);
+        ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = .72 * clench; ctx.fillRect(x + .7, y + .4, fw - 1.4, 1.2);
+        ctx.restore();
+      }
+      drawCuffArmor(ctx, 30.0, 54.0, 57.6, 26.0, 56.5, 75.5);
+      drawPalmArmor(ctx, recoil * 3.0);
+      drawGauntletThumb(ctx, clench);
+      drawGem(40.5, 45.5, 4.65, 4.65, PEACE_STONES.mind, surge * .35);
+      drawGem(27.6, 35.0, 2.1, 2.3, PEACE_STONES.soul, surge * .2);
+      drawGem(34.6, 34.0, 2.15, 2.25, PEACE_STONES.reality, surge * .3);
+      drawGem(43.0, 33.0, 2.35, 2.45, PEACE_STONES.space, surge * .45);
+      drawGem(51.4, 32.0, 2.65, 2.75, PEACE_STONES.power, surge);
+      drawGem(lerp(55.0, 53.4, clench), lerp(50.5, 49.0, clench), 2.65, 2.95, PEACE_STONES.time, surge * .2);
     }
-    drawCuffArmor(ctx, 30.0, 54.0, 57.6, 26.0, 56.5, 75.5);
-    drawPalmArmor(ctx, recoil * 3.0);
-
-    drawGauntletThumb(ctx, clench);
-
-    /* 六颗宝石（位置与常态对齐，食指根紫色力量宝石全力爆发） */
-    drawGem(40.5, 45.5, 4.65, 4.65, PEACE_STONES.mind, surge * .35);
-    drawGem(27.6, 35.0, 2.1, 2.3, PEACE_STONES.soul, surge * .2);
-    drawGem(34.6, 34.0, 2.15, 2.25, PEACE_STONES.reality, surge * .3);
-    drawGem(43.0, 33.0, 2.35, 2.45, PEACE_STONES.space, surge * .45);
-    drawGem(51.4, 32.0, 2.65, 2.75, PEACE_STONES.power, surge);
-    drawGem(lerp(55.0, 53.4, clench), lerp(50.5, 49.0, clench), 2.65, 2.95, PEACE_STONES.time, surge * .2);
 
     /* 力量宝石爆裂紫芒 + 缠绕护腕与拳面的紫色电弧 */
     if (surge > .04) {
