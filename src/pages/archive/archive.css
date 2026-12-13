@@ -417,7 +417,7 @@ html { scrollbar-gutter: stable; }
 
 .result-button {
   display: grid;
-  grid-template-columns: 74px minmax(0, 1fr) auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
   width: 100%;
@@ -434,8 +434,9 @@ html { scrollbar-gutter: stable; }
 .result-button:hover .result-name { color: var(--arc-accent-ink); }
 
 .result-id {
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
   color: var(--arc-ink-3);
   white-space: nowrap;
 }
@@ -495,13 +496,6 @@ html { scrollbar-gutter: stable; }
   letter-spacing: -0.02em;
   color: var(--arc-ink);
   font-synthesis: none;
-}
-
-.shelf-desc {
-  margin: 12px 0 0;
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--arc-ink-2);
 }
 
 .shelf-switch {
@@ -704,7 +698,7 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
 
 .resource-button {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 32px minmax(0, 1fr);
   align-items: center;
   gap: 18px;
   width: 100%;
@@ -721,8 +715,9 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
 .resource-button:hover .resource-name { color: var(--arc-accent-ink); }
 
 .resource-id {
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
   color: var(--arc-ink-3);
 }
 
@@ -1577,8 +1572,8 @@ html.dark .packet-bottom { background: repeating-linear-gradient(0deg, #332c24 0
   .shelf-board { height: 16px; }
 
   .result-button { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
-  .result-id, .resource-id { display: none; }
-  .resource-button { grid-template-columns: minmax(0, 1fr); min-height: 78px; }
+  .result-id { display: none; }
+  .resource-button { grid-template-columns: 22px minmax(0, 1fr); gap: 10px; min-height: 78px; }
 
   .resource-sheet { padding: 30px 22px 24px; }
 }
@@ -1615,27 +1610,4 @@ body:has([data-shelf="reading"][aria-current="page"]) .reading-flow h3 {
 /* Leave room for the longer shelf back link while retaining the linked logo. */
 @media (max-width: 360px) {
   #archive-header.article-topbar .brand-name { display: none; }
-}
-
-@media (max-width: 420px) {
-  .mini-book--a { margin-left: 0; }
-  .mini-slip { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .book-spine,
-  .hall-card,
-  .archive-random,
-  .hall-arrow,
-  .result-name,
-  .resource-name,
-  .shelf-switch a {
-    transition: none !important;
-  }
-  .book-spine:hover,
-  .book-spine:focus-visible,
-  .hall-card:hover,
-  .hall-card:focus-visible,
-  .archive-random:hover { transform: none; }
 }
