@@ -4670,8 +4670,8 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 16px;
+  justify-content: center;
+  padding: 8px 20px;
   border-radius: 999px;
   border: 1px solid rgba(126, 34, 206, .28);
   background: rgba(126, 34, 206, .06);
@@ -4679,6 +4679,7 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   font-family: inherit;
   font-size: clamp(12.5px, 3.4vw, 14.5px);
   font-weight: 600;
+  letter-spacing: 0.02em;
   line-height: 1.4;
   cursor: pointer;
   pointer-events: none;
@@ -4724,7 +4725,7 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
 @keyframes inf-destroy-morph-light {
   0% {
     border-radius: 999px;
-    padding: 7px 16px;
+    padding: 8px 20px;
     border-color: rgba(126, 34, 206, .76);
     background: rgba(147, 51, 234, .12);
     box-shadow: 0 0 0 1px rgba(126, 34, 206, .20), 0 0 12px rgba(147, 51, 234, .16);
@@ -4754,7 +4755,7 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
 @keyframes inf-destroy-morph-dark {
   0% {
     border-radius: 999px;
-    padding: 7px 16px;
+    padding: 8px 20px;
     border-color: rgba(216, 180, 254, .76);
     background: rgba(168, 85, 247, .18);
     box-shadow: 0 0 0 1px rgba(216, 180, 254, .22), 0 0 16px rgba(192, 64, 255, .28);
@@ -4780,16 +4781,6 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
     background: transparent;
     box-shadow: none;
   }
-}
-[data-finale-intent="power"] .inf-power-gem { display: none; }
-.inf-power-gem {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, #f5d0fe 0%, #c026d3 55%, #7e22ce 100%);
-  box-shadow: 0 0 8px rgba(192, 38, 211, .7);
-  flex: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .inf-end-destroy-wrap { transition: none; transform: none; }
@@ -4869,7 +4860,7 @@ html[data-zero] .inf-dock,html[data-zero] .inf-fx{pointer-events:none}
 #zero-guide{border-radius:50%;isolation:isolate}
 #zero-guide:disabled{pointer-events:none;cursor:default;opacity:1}
 #zero-guide:not(:disabled){pointer-events:auto;cursor:pointer;touch-action:manipulation}
-#zero-guide:not(:disabled) #zero-tip{border-color:#ba8b39a6}
+#zero-guide:not(:disabled) #zero-tip,#zero-guide[data-state="after"] #zero-tip{border-color:#ba8b39a6}
 #zero-guide:focus-visible{outline:2px solid #ba8b39;outline-offset:3px}
 #zero-guide::before,#zero-guide::after{content:"";position:absolute;inset:9%;border-radius:50%;opacity:0;pointer-events:none;z-index:-1}
 #zero-guide::before{border:1px solid #fbc554;box-shadow:0 0 7px #d98b3770,inset 0 0 6px #ffce4f80}
@@ -6011,7 +6002,6 @@ html[data-zero] .inf-dock,html[data-zero] .inf-fx{pointer-events:none}
       </p>
       <div class="inf-end-destroy-wrap" data-infinity-destroy-wrap>
         <button class="inf-end-destroy" type="button" data-infinity-pick-power aria-pressed="false">
-          <span class="inf-power-gem" aria-hidden="true"></span>
           <span data-infinity-power-label>算了，还是毁灭吧</span>
         </button>
       </div>
@@ -8457,7 +8447,7 @@ SOFTWARE.
   const shield=document.querySelector('#zero-shield');
   let engine,freeze=null,clip,bytes,clearGuide;
   function loadZeroClip(){
-    if(!bytes)bytes=fetch('/assets/zero-minute-v1/zero-5s.wav').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+    if(!bytes)bytes=fetch('/assets/zero-minute-v1/zero-5s.wav?v=20261213-clean').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
     if(audio&&!clip)clip=bytes.then(b=>b?audio.decodeAudioData(b.slice(0)):null).catch(()=>null);
     return clip;
   }
