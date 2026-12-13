@@ -368,12 +368,6 @@ html { scrollbar-gutter: stable; }
 
 .hall-card--feature .hall-title { font-size: 26px; }
 
-.hall-desc {
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--arc-ink-2);
-}
-
 .hall-count {
   position: relative;
   z-index: 2;
