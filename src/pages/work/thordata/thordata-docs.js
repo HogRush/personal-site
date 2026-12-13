@@ -479,3 +479,65 @@
 
       Array.prototype.forEach.call(document.querySelectorAll('[data-doc-card]'), initCard);
     })();
+
+// Preview-only documents. Subsequent clicks shake the sealed button without replaying the chain.
+const buttons = document.querySelectorAll('.cs-doc-dl');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = x => Math.min(1, Math.max(0, x));
+
+function artwork(i) {
+  // Both sides share the same chain so each pair of links arrives together.
+  const links = Array.from({length:8},()=>`<g class="cs-dl-link">
+    <rect x="-2.85" y="-1.4" width="5.7" height="2.8" rx="1.4"/>
+    <path d="M1.65 0h3.4"/>
+  </g>`).join('');
+  return `<svg viewBox="0 1.5 96 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+    <g stroke-width=".95">
+      <g id="cs-dl-strand-${i}">${links}</g>
+      <use href="#cs-dl-strand-${i}" transform="translate(96 0) scale(-1 1)"/>
+    </g>
+    <g class="cs-dl-lock" transform="translate(8 0)" stroke-width="1.35">
+      <path class="cs-dl-loop" d="M37 13v-2a3 3 0 0 1 6 0v2"/>
+      <rect x="34.6" y="13" width="10.8" height="8.2" rx="2.1" fill="var(--color-surface)"/>
+      <path d="M40 16.5v1.4"/>
+    </g></svg>`;
+}
+
+function wrap(links) {
+  const start = performance.now();
+  function draw(now) {
+    const ms = reduced.matches ? 500 : now-start;
+    const t = clamp((ms-55)/310);
+    const travel = 1-Math.pow(1-t,1.65);
+    const slack = 2.1*Math.sin(Math.PI*travel) + 1.25*Math.sin(Math.PI*clamp((ms-245)/175));
+    links.forEach((link,n)=>{
+      // Distance along the chain. A half-turn around the rim foreshortens
+      // each link before it passes over the face of the button.
+      const d = 39.8 - 6.88*n - 53*(1-travel);
+      const a = clamp(-d/10)*Math.PI;
+      const depth = (1+Math.cos(a))/2;
+      const x = d>=0 ? d : -3.45*Math.sin(a);
+      const u = clamp(d/42);
+      const y = 11 + 4.5*u*(2-u) + slack*Math.sin(Math.PI*u) - 1.6*(1-depth);
+      const angle = d<0 ? 0 : Math.atan((9*(1-u)+slack*Math.PI*Math.cos(Math.PI*u))/42)*180/Math.PI;
+      const scale = d>=0 ? 1 : .29+.71*Math.abs(Math.cos(a));
+      link.setAttribute('transform',`translate(${x} ${y}) rotate(${angle}) scale(${scale} ${.75+.25*depth})`);
+      link.setAttribute('opacity',.54*clamp((d+9)/5)*(.65+.35*depth));
+    });
+    if (ms < 420) requestAnimationFrame(draw);
+  }
+  draw(start);
+}
+buttons.forEach((button,i)=>{
+  button.querySelector('.cs-dl-chains').innerHTML=artwork(i);
+  const links=button.querySelectorAll('.cs-dl-link');
+  button.addEventListener('click',()=>{
+    button.classList.remove('is-shaking');
+    void button.offsetWidth;
+    button.classList.add('is-shaking');
+    if (button.classList.contains('is-locked')) return;
+    button.classList.add('is-locked');
+    wrap(links);
+    button.setAttribute('aria-label','下载文件已锁定');
+  });
+});
