@@ -475,21 +475,6 @@ html { scrollbar-gutter: stable; }
 /* ---------------- 书架 ---------------- */
 .archive-wrap--shelf { padding-top: 40px; }
 
-.shelf-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--arc-ink-2);
-  text-decoration: none;
-  transition: color 0.15s ease-out;
-}
-
-.shelf-back svg { width: 17px; height: 17px; }
-.shelf-back:hover { color: var(--arc-ink); }
-
 .shelf-head {
   display: flex;
   align-items: flex-end;
@@ -708,27 +693,6 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
 }
 
 /* ---------------- 分类列表 ---------------- */
-.cat-head { padding: 20px 0 30px; max-width: 700px; }
-
-.cat-h1 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(36px, 5vw, 58px);
-  line-height: 1.14;
-  letter-spacing: -0.02em;
-  color: var(--arc-ink);
-  font-synthesis: none;
-}
-
-.cat-desc {
-  margin: 12px 0 0;
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--arc-ink-2);
-}
-
 .resource-list {
   list-style: none;
   margin: 0;
