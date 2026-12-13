@@ -84,3 +84,15 @@ test('case studies publish rendered pages without editable source documents', ()
     }
   }
 });
+
+test('Thordata preview cards offer a lock interaction only, without badge labels or file links', () => {
+  const html = read('work/thordata.html');
+  const actions = [...html.matchAll(/<div class="cs-doc-actions">([\s\S]*?)<\/div>/g)];
+  expect(actions).toHaveLength(2);
+  for (const [, controls] of actions) {
+    expect(controls).toContain('class="cs-doc-primary"');
+    expect(controls).toContain('<button type="button" class="cs-doc-dl"');
+    expect(controls).not.toMatch(/<a\b|\bhref=|\bdownload\b/);
+  }
+  expect(html).not.toContain('cs-doc-badge');
+});

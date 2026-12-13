@@ -1219,30 +1219,12 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
 }
 .cs-doc-sum[hidden] { display: none; }
 
-.cs-doc-badge {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  z-index: 3;
-  padding: 2px 9px;
-  font-size: 11px;
-  line-height: 1.6;
-  letter-spacing: 0.02em;
-  color: var(--hero-ink);
-  background-color: transparent;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
 .cs-doc-body { position: relative; z-index: 2; min-width: 0; }
 .cs-doc-t {
   display: flex;
   align-items: center;
   gap: 9px;
   margin: 0;
-  padding-right: 96px;       /* 给右上角状态徽标留位 */
   font-size: 17px;
   font-weight: 500;
   line-height: 1.4;
@@ -1286,21 +1268,19 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 10px;
   margin: 12px 0 0;
 }
-/* 收起态操作区 = 方案 C 双描边按钮对（2026-11-05 业主拍板）：
-   「查看预览」accent 描边 + accent 文字（--hero-ink，两主题对卡面对比度 ≥ 4.5:1），
-   「下载 PDF」中性描边（--color-border）+ 次要文字色；均透明底、hover 低透明度微填充。
-   统一 36px 高 / 胶囊圆角 / 14px·500 / tabular-nums / 14px 内联 SVG 图标。 */
 .cs-doc-primary {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 16px;
+  gap: 5px;
+  height: 28px;
+  width: 98px;
+  justify-content: center;
+  padding: 0 9px;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -1308,11 +1288,11 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   color: var(--hero-ink);
   background-color: transparent;
   border: 1px solid var(--hero-ink);
-  border-radius: var(--radius-full);
+  border-radius: 10px;
   cursor: pointer;
   transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out, transform 0.12s ease-out;
 }
-.cs-doc-primary svg { width: 14px; height: 14px; transition: transform 0.18s ease-out; }
+.cs-doc-primary svg { width: 13px; height: 13px; transition: transform 0.18s ease-out; }
 .cs-doc-primary[aria-expanded="true"] svg { transform: rotate(180deg); }
 .cs-doc-primary:hover {
   color: var(--hero-ink-hover);
@@ -1324,10 +1304,12 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
 .cs-doc-dl {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 16px;
-  font-size: 14px;
+  gap: 5px;
+  height: 28px;
+  width: 98px;
+  justify-content: center;
+  padding: 0 9px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -1335,12 +1317,12 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   color: var(--color-text-secondary);
   background-color: transparent;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: 10px;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out, transform 0.12s ease-out;
 }
-.cs-doc-dl svg { width: 14px; height: 14px; }
+.cs-doc-dl svg { width: 13px; height: 13px; }
 .cs-doc-dl:hover {
   color: var(--color-text);
   background-color: var(--color-primary-soft);
@@ -1348,6 +1330,31 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
 }
 .cs-doc-dl:active { transform: translateY(1px); }
 .cs-doc-dl:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
+
+.cs-doc-dl { position:relative; justify-content:center; overflow:visible; font-family:inherit; isolation:isolate; -webkit-tap-highlight-color:transparent }
+.cs-dl-caption { display:inline-flex; gap:5px; align-items:center }
+.cs-dl-chains { position:absolute; inset:0; pointer-events:none; visibility:hidden }
+.cs-doc-dl .cs-dl-chains svg { width:100%; height:100%; display:block; overflow:visible }
+.cs-doc-dl.is-locked {
+  background:color-mix(in srgb,var(--hero-ink) 3%,var(--color-surface));
+  color:color-mix(in srgb,var(--color-text-secondary) 65%,var(--hero-ink));
+  border-color:color-mix(in srgb,var(--hero-ink) 15%,var(--color-border));
+}
+.cs-doc-dl.is-shaking {animation:cs-dl-tug 180ms ease-in-out}
+.cs-doc-dl.is-locked:focus-visible {outline:1px solid var(--hero-ink);outline-offset:2px}
+.cs-doc-dl.is-locked .cs-dl-caption {opacity:0;transition:opacity 75ms 100ms}
+.cs-doc-dl.is-locked .cs-dl-chains {visibility:visible}
+.cs-doc-dl.is-locked .cs-dl-lock {animation:cs-dl-seat 110ms 320ms ease-out both}
+.cs-doc-dl.is-locked .cs-dl-loop {animation:cs-dl-latch 85ms 405ms ease-in both}
+@keyframes cs-dl-tug {
+  0%,100% {transform:none}
+  23% {transform:translateX(-1.65px)}
+  49% {transform:translateX(1.35px)}
+  74% {transform:translateX(-.65px)}
+}
+@keyframes cs-dl-seat {from{opacity:0;transform:translate(8px,-1.5px)}to{opacity:1;transform:translateX(8px)}}
+@keyframes cs-dl-latch {from{transform:translateY(-1.35px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.cs-doc-dl.is-locked,.cs-doc-dl.is-locked * {animation:none!important;transition:none!important}}
 
 /* ---------- 展开态 ---------- */
 .cs-doc-exp { display: flex; flex-direction: column; min-width: 0; }
@@ -2150,9 +2157,7 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
 
 @media (max-width: 640px) {
   .cs-doc-sum { padding: 16px; }
-  .cs-doc-t { padding-right: 88px; flex-wrap: wrap; row-gap: 4px; font-size: 16px; }
-  .cs-doc-badge { top: 12px; right: 14px; }
-  .cs-doc-actions { gap: 10px 14px; }
+  .cs-doc-t { flex-wrap: wrap; row-gap: 4px; font-size: 16px; }
   .cs-doc-head { height: 76px; gap: 12px; padding: 0 16px; }
   .cs-doc-ic { width: 34px; height: 34px; border-radius: 9px; }
   .cs-doc-ic svg { width: 16px; height: 16px; }
