@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>为什么我创建了 HogRush · HogRush</title>
   <meta name="description" content="把想法做出来，把过程留下来。关于 HogRush 的由来，以及我想在这里记录什么。" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#f5f5f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
   <meta property="og:title" content="为什么我创建了 HogRush" />
@@ -36,6 +37,8 @@
       var dark = pref === 'dark' ||
         (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       var root = document.documentElement;
+      var csMeta = document.querySelector('meta[name="color-scheme"]');
+      if (csMeta) csMeta.content = pref === 'system' ? 'light dark' : pref;
       if (dark) root.classList.add('dark');
       root.setAttribute('data-theme', pref);
       /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
@@ -48,12 +51,12 @@
       if (isReload) root.classList.add('is-reload');
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261203-article-footer" />
+  <link rel="stylesheet" href="/styles.css?v=20261213-perf2" />
+  <script type="speculationrules">
+    {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
+  </script>
 </head>
 <body id="top" data-no-paper>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -191,6 +194,6 @@
     </div>
   </footer>
 
-  <script src="/script.js?v=20261122" defer></script>
+  <script src="/script.js?v=20261213-perf2" defer></script>
 </body>
 </html>

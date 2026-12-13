@@ -72,8 +72,8 @@ test('blog articles end without the mail invitation card', () => {
   }
 });
 
-test('shared CSS and JavaScript have bounded browser freshness', () => {
+test('shared CSS and JavaScript have immutable versioned caching', () => {
   expect(existsSync(new URL('../_headers', import.meta.url))).toBe(true);
-  expect(headers()).toMatch(/\/styles\.css\s+Cache-Control:\s*public,\s*max-age=60/);
-  expect(headers()).toMatch(/\/script\.js\s+Cache-Control:\s*public,\s*max-age=60/);
+  expect(headers()).toMatch(/\/styles\.css\s+Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/);
+  expect(headers()).toMatch(/\/script\.js\s+Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/);
 });

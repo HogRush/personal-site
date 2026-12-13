@@ -5,8 +5,7 @@
 #   这里显式声明，避免依赖平台默认值。
 # - CSP 里的 'unsafe-inline' 是必需的：每个页面 <head> 都有防主题闪烁的内联
 #   脚本，页面内也有内联 style；去掉会导致暗色闪烁甚至首屏白屏。
-# - 站内没有第三方脚本 / iframe；视频走同源 /assets（media-src 未单独声明，回落到 default-src 'self'）；
-#   第三方来源只有 Google Fonts 的 Inter / Playfair（中文衬线已自托管子集）。
+# - 站内没有第三方脚本 / iframe / 外部字体；所有字体、图片、音频、视频全部同源 /assets 自托管。
 # ---------------------------------------------------------------------------
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -14,37 +13,45 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'
 
 /blog/*
   Cache-Control: public, max-age=60
 
-# 前置条件：styles.css / script.js 的文件名不带版本号，只能给 60 秒浏览器缓存，
-# 过期后必须回源校验。若要把它们改成更长的 max-age 或 immutable，
-# 必须先在各个 HTML 的引用上加 ?v=YYYYMMDD 版本参数（包括 404.html）。
+# 全站 16 个 HTML 均已对共享及页面专属 CSS/JS 统一附加 ?v= 版本参数（含 404.html），
+# 因此可以安全启用一年不可变强缓存；每次修改下列文件时，必须同步更新全站 HTML 的 ?v= 值。
 /styles.css
-  Cache-Control: public, max-age=60
+  Cache-Control: public, max-age=31536000, immutable
 
 /script.js
-  Cache-Control: public, max-age=60
+  Cache-Control: public, max-age=31536000, immutable
 
 /project.css
-  Cache-Control: public, max-age=60
+  Cache-Control: public, max-age=31536000, immutable
 
 /project.js
-  Cache-Control: public, max-age=60
+  Cache-Control: public, max-age=31536000, immutable
 
 /product.css
-  Cache-Control: public, max-age=60
+  Cache-Control: public, max-age=31536000, immutable
 
 /archive.css
-  Cache-Control: public, max-age=60
+  Cache-Control: public, max-age=31536000, immutable
 
 /archive.js
-  Cache-Control: public, max-age=60
+  Cache-Control: public, max-age=31536000, immutable
 
 /archive-data.js
-  Cache-Control: public, max-age=60
+  Cache-Control: public, max-age=31536000, immutable
+
+/work/case.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/work/thordata.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/work/thordata-docs.js
+  Cache-Control: public, max-age=31536000, immutable
 
 # 前置条件：/assets/* 的一年强缓存依赖「文件名即版本」。
 # 如果原地替换同名文件（例如更新案例截图、文档页图），

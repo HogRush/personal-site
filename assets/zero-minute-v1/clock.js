@@ -5,7 +5,7 @@ const clockBank=(()=>{
  function load(ctx,n=2){
    if(!cache.has(ctx))cache.set(ctx,new Map());
    const sounds=cache.get(ctx);
-   if(!sounds.has(n))sounds.set(n,fetch(new URL('clock-'+n+'.wav',root)).then(r=>{
+   if(!sounds.has(n))sounds.set(n,fetch(new URL('clock-'+n+'.mp3',root)).then(r=>{
      if(!r.ok)throw Error('Clock sample unavailable');return r.arrayBuffer();
    }).then(b=>ctx.decodeAudioData(b)).catch(e=>{sounds.delete(n);throw e}));
    return sounds.get(n);

@@ -30,12 +30,28 @@
       '，点击切换为' + NEXT_LABELS[preference];
     toggle.setAttribute('data-mode', preference);
     toggle.setAttribute('aria-label', label);
-    toggle.setAttribute('title', label);
+    if (toggle.dataset.charge === '3') {
+      toggle.setAttribute('aria-label', '时间线正在崩塌，点击穿越宇宙');
+      toggle.removeAttribute('title');
+    } else if (!toggle.hasAttribute('data-whisper')) {
+      toggle.setAttribute('title', label);
+    }
+  }
+
+  function syncColorSchemeMeta(pref) {
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'color-scheme';
+      document.head.appendChild(meta);
+    }
+    meta.content = pref === 'system' ? 'light dark' : pref;
   }
 
   function applyTheme(pref, persist) {
     preference = pref;
     var dark = pref === 'dark' || (pref === 'system' && mq.matches);
+    syncColorSchemeMeta(pref);
     root.classList.toggle('dark', dark);
     root.setAttribute('data-theme', pref);
     if (persist) {
@@ -45,6 +61,7 @@
   }
 
   if (toggle) {
+    toggle.addEventListener('rift:sync', syncToggle);
     toggle.addEventListener('click', function () {
       applyTheme(ORDER[(ORDER.indexOf(preference) + 1) % ORDER.length], true);
     });
@@ -71,6 +88,8 @@
   /* ---------- 移动端导航 ---------- */
   var navToggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('site-nav');
+
+  document.addEventListener('hogrush:infinity-close-nav', closeNav);
 
   function closeNav() {
     if (!nav || !navToggle) return;
@@ -434,6 +453,34 @@
 
   initProjectMotion();
 
+  /* ---------- 首屏野猪头像微交互 ---------- */
+  (function initHeroHog() {
+    var btn = document.getElementById('hero-hog-btn');
+    var note = document.getElementById('hero-hog-note');
+    if (!btn || !note) return;
+    var lines = [
+      '正在把想法变成产品…',
+      '右下角手套可以点点看 ↘',
+      '保持好奇，持续折腾'
+    ];
+    var idx = 0;
+    var hideTimer = 0;
+    btn.addEventListener('click', function () {
+      if (!reduceMotion) {
+        btn.classList.remove('is-nodding');
+        void btn.offsetWidth;
+        btn.classList.add('is-nodding');
+      }
+      note.textContent = lines[idx % lines.length];
+      idx += 1;
+      note.classList.add('is-show');
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(function () {
+        note.classList.remove('is-show');
+      }, 2400);
+    });
+  })();
+
   /* ---------- 页脚纸屑：滚入视口时飘落一次 ---------- */
   var PAPER_KEY = 'footerPaperPlayed';
   /* 只用站点色板：柔色 / 边框 / accent / 弱化 / 主色 */
@@ -568,6 +615,7 @@
     paperCanvas = null;
     paperCtx = null;
     paperBits = [];
+    document.dispatchEvent(new Event('hogrush:paper-change'));
   }
 
   function playPaper(footer) {
@@ -590,7 +638,9 @@
     document.body.appendChild(paperCanvas);
 
     paperCtx = paperCanvas.getContext('2d');
+    if (!paperCtx) { stopPaper(); return; }
     paperCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    document.dispatchEvent(new Event('hogrush:paper-change'));
 
     buildPaper(originY);
     paperLast = performance.now();
@@ -624,6 +674,11 @@
       });
     }, { threshold: 0.5 });
     observer.observe(footer);
+    document.addEventListener('hogrush:infinity-start', function () {
+      played = true;
+      observer.disconnect();
+      stopPaper();
+    }, { once: true });
 
     function onMotionChange() {
       if (motion.matches) stopPaper();
