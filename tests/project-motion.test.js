@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 
-const home = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const home = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 const projects = home.match(/<section id="projects"[\s\S]*?<\/section>/)?.[0] ?? '';
 const cards = [...projects.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]);
 

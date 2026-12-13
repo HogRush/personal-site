@@ -1,11 +1,11 @@
 import { test, expect } from 'bun:test';
 import { readFileSync, existsSync } from 'node:fs';
 
-const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
-const headers = () => readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
-const blog = readFileSync(new URL('../public/blog.html', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8');
+const headers = () => readFileSync(new URL('../dist/_headers', import.meta.url), 'utf8');
+const blog = readFileSync(new URL('../dist/blog.html', import.meta.url), 'utf8');
 const articles = [...blog.matchAll(/<link rel="prefetch" href="(\/blog\/[^"#]+)"/g)]
-  .map(match => readFileSync(new URL(`../public${match[1]}.html`, import.meta.url), 'utf8'));
+  .map(match => readFileSync(new URL(`../dist${match[1]}.html`, import.meta.url), 'utf8'));
 
 test('blog list uses the compact header with a native home link', () => {
   const header = blog.match(/<header class="site-header article-topbar">([\s\S]*?)<\/header>/)?.[1] || '';
@@ -58,7 +58,7 @@ test('blog listing and published articles share a compact footer with a native r
 });
 
 test('homepage footer places the copyright and motto beside the existing social links, without footer navigation', () => {
-  const homepage = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const homepage = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
   const footer = homepage.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
   expect(footer).toMatch(/© <span id="year">\d{4}<\/span> HogRush<\/p>\s*<p[^>]+>保持好奇，把想法做出来<\/p>/);
   expect(footer).not.toMatch(/footer-nav|footer-bottom|brand-name/);
@@ -73,7 +73,7 @@ test('blog articles end without the mail invitation card', () => {
 });
 
 test('shared CSS and JavaScript have immutable versioned caching', () => {
-  expect(existsSync(new URL('../public/_headers', import.meta.url))).toBe(true);
+  expect(existsSync(new URL('../dist/_headers', import.meta.url))).toBe(true);
   expect(headers()).toMatch(/\/styles\.css\s+Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/);
   expect(headers()).toMatch(/\/script\.js\s+Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/);
 });
