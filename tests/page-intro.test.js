@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 
-const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+const read = file => readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8');
 
 test.each([
   ['work.html', '工作项目'],

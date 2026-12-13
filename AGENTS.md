@@ -5,7 +5,7 @@
 
 ## 结构
 
-纯静态、无构建步骤、无依赖：
+纯静态，无构建步骤。下列路径以 public/ 为站点根目录。测试在仓库根目录运行 bun test。
 
 - 根目录 `index.html` + `styles.css` + `script.js` + `assets/`
 - `/project` → `project.html` + `project.css` + `project.js`（`.po-*` 族）
@@ -22,10 +22,10 @@ set -a; . "$HERMES_HOME/.env"; set +a
 cd ~/personal-site
 git add <按文件名逐个添加>          # 不要 git add -A，.wrangler/ 必须保持未跟踪
 git commit -m "..."
-bunx wrangler pages deploy . --project-name=hogrush
+bunx wrangler pages deploy public --project-name=hogrush --branch=main
 ```
 
-- 部署上传的是**工作树**，不是提交内容：未提交的改动也会上线，`git status` 干净也不代表部署成功。
+- 只发布 public/，不要发布仓库根目录。部署上传的是 **public/ 工作树**，不是提交内容：未提交的改动也会上线，`git status` 干净也不代表部署成功。
 - 部署后两层都验：`git log --oneline -1` 对提交，再对线上抓取新标记字符串。
 - 线上核验用 python `urllib` 并带浏览器 UA（默认 UA 会被 403）；`*.pages.dev` 的带哈希预览域名在本机 TLS 会失败，只验规范域名。
 - 默认本地提交 + 部署，不自动 `git push`，除非明确要求。

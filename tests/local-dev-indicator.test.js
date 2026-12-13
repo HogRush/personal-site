@@ -2,9 +2,9 @@ import { test, expect } from 'bun:test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOT = new URL('../', import.meta.url).pathname;
-const scriptJs = readFileSync(new URL('../script.js', import.meta.url), 'utf8');
-const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const ROOT = new URL('../public/', import.meta.url).pathname;
+const scriptJs = readFileSync(new URL('../public/script.js', import.meta.url), 'utf8');
+const indexHtml = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 
 function listHtmlFiles(dir, prefix = '') {
   const out = [];
