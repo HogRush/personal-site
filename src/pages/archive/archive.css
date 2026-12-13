@@ -471,12 +471,6 @@ html { scrollbar-gutter: stable; }
   color: var(--arc-ink-2);
 }
 
-.archive-foot-note {
-  margin: 46px 0 30px;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--arc-ink-3);
-}
 
 /* ---------------- 书架 ---------------- */
 .archive-wrap--shelf { padding-top: 40px; }
@@ -746,7 +740,7 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
 
 .resource-button {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) auto;
+  grid-template-columns: 76px minmax(0, 1fr);
   align-items: center;
   gap: 18px;
   width: 100%;
@@ -783,16 +777,6 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
   color: var(--arc-ink-2);
 }
 
-.resource-tag {
-  justify-self: end;
-  padding: 5px 10px;
-  border: 1px solid var(--arc-line);
-  border-radius: var(--radius-full);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--arc-ink-2);
-  white-space: nowrap;
-}
 
 /* ---------------- 资源详情 ---------------- */
 .resource-dialog {
@@ -841,13 +825,6 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
 .resource-close:hover { background: var(--arc-accent-soft); color: var(--arc-ink); }
 .resource-close svg { width: 18px; height: 18px; }
 
-.resource-kicker {
-  margin: 0 0 12px;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--arc-accent-ink);
-}
 
 .resource-sheet h2 {
   margin: 0 0 14px;
@@ -877,14 +854,6 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
   color: var(--arc-ink-2);
 }
 
-.resource-sample {
-  margin: 22px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--arc-line);
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  color: var(--arc-ink-3);
-}
 
 /* ============================================================
    阅读器（原生 dialog + 全屏透明舞台）
@@ -1643,11 +1612,40 @@ html.dark .packet-bottom { background: repeating-linear-gradient(0deg, #332c24 0
   .spine-author.is-long { font-size: 8.5px; }
   .shelf-board { height: 16px; }
 
-  .result-button, .resource-button { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .result-button { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
   .result-id, .resource-id { display: none; }
-  .resource-button { min-height: 78px; }
+  .resource-button { grid-template-columns: minmax(0, 1fr); min-height: 78px; }
 
   .resource-sheet { padding: 30px 22px 24px; }
+}
+
+@media (max-width: 420px) {
+  .mini-book--a { margin-left: 0; }
+  .mini-slip { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .book-spine,
+  .hall-card,
+  .archive-random,
+  .hall-arrow,
+  .result-name,
+  .resource-name,
+  .shelf-switch a {
+    transition: none !important;
+  }
+  .book-spine:hover,
+  .book-spine:focus-visible,
+  .hall-card:hover,
+  .hall-card:focus-visible,
+  .archive-random:hover { transform: none; }
+}
+
+/* 读书笔记的小标题与正文共用字体，分页测量与实际书页同步。 */
+body:has([data-shelf="reading"][aria-current="page"]) .reading-flow h3 {
+  font: 700 17px/1.6 var(--font-sans);
+  letter-spacing: normal;
 }
 
 /* Leave room for the longer shelf back link while retaining the linked logo. */

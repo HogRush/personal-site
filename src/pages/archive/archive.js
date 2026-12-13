@@ -46,7 +46,6 @@
     shelfDesc: $('#shelf-desc'),
     shelfCount: $('#shelf-count'),
     shelves: $('#shelves'),
-    catKicker: $('#cat-kicker'),
     catTitle: $('#cat-title'),
     catDesc: $('#cat-desc'),
     resourceList: $('#resource-list'),
@@ -64,7 +63,6 @@
     status: $('#reader-status'),
     resourceDialog: $('#resource-dialog'),
     resourceClose: $('#resource-close'),
-    resourceKicker: $('#resource-kicker'),
     resourceTitle: $('#resource-title'),
     resourceIntro: $('#resource-intro'),
     resourceNotes: $('#resource-notes')
@@ -74,7 +72,7 @@
     reading: {
       title: '私人书房',
       desc: '那些值得反复阅读的书，以及阅读之后留下的想法。',
-      unit: '本示例笔记',
+      unit: '本读书笔记',
       docTitle: '私人书房 · 知识藏馆 · HogRush'
     },
     thought: {
@@ -84,13 +82,11 @@
       docTitle: '思考书架 · 知识藏馆 · HogRush'
     },
     ai: {
-      kicker: '02 / WORKFLOW',
       title: 'AI与工作流',
       desc: '整理 AI、自动化与工作流方法。',
       docTitle: 'AI与工作流 · 知识藏馆 · HogRush'
     },
     tools: {
-      kicker: '03 / RESOURCE',
       title: '工作与资源',
       desc: '沉淀工作方法、工具与可复用资源。',
       docTitle: '工作与资源 · 知识藏馆 · HogRush'
@@ -309,7 +305,7 @@
       a.style.setProperty('--cloth', b.cloth);
       a.style.setProperty('--spine-w', b.w + 'px');
       a.style.setProperty('--spine-h', b.h + 'px');
-      a.setAttribute('aria-description', b.status + '，示例笔记');
+      a.setAttribute('aria-description', b.status + '，读书笔记');
 
       var t = document.createElement('span');
       t.className = 'spine-title';
@@ -333,7 +329,6 @@
 
   function renderCategory(group) {
     var meta = VIEW_META[group];
-    els.catKicker.textContent = meta.kicker;
     els.catTitle.textContent = meta.title;
     els.catDesc.textContent = meta.desc;
     els.resourceList.replaceChildren();
@@ -360,11 +355,7 @@
       intro.textContent = r.intro;
       body.append(name, intro);
 
-      var tag = document.createElement('span');
-      tag.className = 'resource-tag';
-      tag.textContent = r.tag + ' · 示例馆藏';
-
-      btn.append(id, body, tag);
+      btn.append(id, body);
       li.append(btn);
       els.resourceList.append(li);
     });
@@ -378,14 +369,14 @@
       return {
         kind: 'book', book: b, id: b.id, title: b.title, author: b.author,
         tag: b.tag, status: b.status, intro: b.intro,
-        typeLabel: b.group === 'thought' ? '示例专题' : '示例笔记',
+        typeLabel: b.group === 'thought' ? '示例专题' : '读书笔记',
         meta: b.author + ' · ' + b.status + ' · ' + (b.group === 'thought' ? '个人思考' : '读书笔记')
       };
     });
     DATA.resources.forEach(function (r) {
       items.push({
         kind: 'resource', resource: r, id: r.id, title: r.title, author: '',
-        tag: r.tag, status: '', intro: r.intro, typeLabel: '示例馆藏', meta: r.tag + ' · 示例馆藏'
+        tag: r.tag, status: '', intro: r.intro, typeLabel: r.tag, meta: VIEW_META[r.group].title
       });
     });
     return items;
@@ -523,7 +514,7 @@
 
     var label = document.createElement('div');
     label.className = 'page-label';
-    label.textContent = 'CHAPTER ' + num(chapter + 1) + ' / 示例笔记';
+    label.textContent = 'CHAPTER ' + num(chapter + 1) + ' / 读书笔记';
     pad.append(label);
 
     if (isMobile()) {
@@ -693,7 +684,7 @@
      渲染纸页
      --------------------------------------------------------- */
   function pageLabel(chapter) {
-    return 'CHAPTER ' + num(chapter + 1) + ' / 示例笔记';
+    return 'CHAPTER ' + num(chapter + 1) + ' / 读书笔记';
   }
 
   function buildFooter(page, side) {
@@ -789,7 +780,7 @@
 
     var author = document.createElement('p');
     author.className = 'toc-author';
-    author.textContent = currentBook.author + ' · ' + currentBook.status + ' · 示例笔记';
+    author.textContent = currentBook.author + ' · ' + currentBook.status + ' · 读书笔记';
     pad.append(author);
 
     var intro = document.createElement('p');
@@ -895,7 +886,7 @@
     var chapter = page ? page.chapter : 0;
     els.status.textContent = currentBook.title + '，第 ' + (mobileToc ? 1 : nav.cursor + 1) + ' 页，共 ' +
       (mobileToc ? pages.length + 1 : pages.length) + ' 页。';
-    els.readerTitle.textContent = '《' + currentBook.title + '》示例笔记';
+    els.readerTitle.textContent = '《' + currentBook.title + '》读书笔记';
 
     var sel = els.rightPaper.querySelector('.mobile-bar select');
     if (sel) sel.value = String(chapter);
@@ -1164,7 +1155,7 @@
     var a = document.createElement('span');
     a.textContent = book.status;
     var b = document.createElement('span');
-    b.textContent = '示例笔记';
+    b.textContent = '读书笔记';
     foot.append(a, b);
 
     els.cover.append(kicker, middle, foot);
@@ -1711,7 +1702,6 @@
   function openResource(id) {
     var r = DATA.resources.filter(function (x) { return x.id === id; })[0];
     if (!r) return;
-    els.resourceKicker.textContent = 'COLLECTION / ' + r.id + ' · ' + r.tag;
     els.resourceTitle.textContent = r.title;
     els.resourceIntro.textContent = r.intro;
     els.resourceNotes.replaceChildren();
@@ -1968,9 +1958,9 @@
      --------------------------------------------------------- */
   function initCounts() {
     var counts = {
-      reading: DATA.books.length + ' 本示例笔记',
-      ai: DATA.resources.filter(function (r) { return r.group === 'ai'; }).length + ' 件示例馆藏',
-      tools: DATA.resources.filter(function (r) { return r.group === 'tools'; }).length + ' 件示例馆藏'
+      reading: DATA.books.length + ' 本读书笔记',
+      ai: DATA.resources.filter(function (r) { return r.group === 'ai'; }).length + ' 件',
+      tools: DATA.resources.filter(function (r) { return r.group === 'tools'; }).length + ' 件'
     };
     Object.keys(counts).forEach(function (k) {
       $$('[data-hall-count="' + k + '"]').forEach(function (el) { el.textContent = counts[k]; });
