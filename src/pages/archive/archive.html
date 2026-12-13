@@ -53,7 +53,7 @@
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/styles.css?v=20261213-perf2" />
-  <link rel="stylesheet" href="/archive.css?v=20261213-notes1" />
+  <link rel="stylesheet" href="/archive.css?v=20261213-nav2" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -64,9 +64,9 @@
 
   <header class="site-header" id="archive-header" data-nav="dual">
     <div class="header-inner">
-      <a class="article-back" id="archive-back" href="/" hidden>
+      <a class="article-back" id="archive-back" href="/archive" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
-        <span>返回首页</span>
+        <span>返回展馆总览</span>
       </a>
       <a class="brand" href="/" aria-label="HogRush · 返回首页">
         <img class="brand-mark" src="/assets/hogrush-logo-116.webp"
@@ -225,15 +225,12 @@
 
     <!-- ================= 分类列表 ================= -->
     <section class="archive-view" id="view-category" hidden>
-      <div class="archive-wrap">
-        <a class="shelf-back" href="/archive">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
-          返回展馆总览
-        </a>
-
-        <header class="cat-head">
-          <h1 class="cat-h1" id="cat-title">AI与工作流</h1>
-          <p class="cat-desc" id="cat-desc">整理 AI、自动化与工作流方法。</p>
+      <div class="archive-wrap archive-wrap--shelf">
+        <header class="shelf-head">
+          <div class="shelf-head-main">
+            <h1 class="shelf-h1" id="cat-title">AI与工作流</h1>
+            <p class="shelf-desc" id="cat-desc">整理 AI、自动化与工作流方法。</p>
+          </div>
         </header>
 
         <ul class="resource-list" id="resource-list"></ul>
@@ -295,6 +292,6 @@
 
   <script src="/script.js?v=20261213-audit1" defer></script>
   <script src="/archive-data.js?v=20261213-notes1" defer></script>
-  <script src="/archive.js?v=20261213-notes1" defer></script>
+  <script src="/archive.js?v=20261213-nav2" defer></script>
 </body>
 </html>
