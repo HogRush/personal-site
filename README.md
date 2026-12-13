@@ -2,34 +2,29 @@
 
 The personal website of **Stephen Lee (HogRush)** — a warm-paper editorial design:
 off-white paper texture, serif italic display type, caramel accent, and generous
-whitespace. Plain static HTML/CSS/JS with no build step, deployed to Cloudflare Pages.
+whitespace. Plain static HTML/CSS/JS with a copy-only packaging step, deployed to Cloudflare Pages.
 
 **Live:** <https://hogrush.pages.dev/>
 
 ## Stack
 
-- Hand-written HTML, CSS, and vanilla JavaScript — no framework, no bundler, no build step
+- Hand-written HTML, CSS, and vanilla JavaScript — no framework, no bundler
 - Self-hosted fonts (Playfair Display and Inter)
 - Inline SVG icons (Lucide-style, `stroke: currentColor`)
 - Hosted on Cloudflare Pages
 
 ## Structure
 
-[public/](public/) is the Cloudflare Pages document root. Its contents map directly to website URLs.
+Edit [src/](src/). The packaging script copies files to their original URLs in
+`dist/` without changing their contents. Each build replaces `dist/`.
 
 ```text
-.
-├── public/
-│   ├── index.html, styles.css, script.js   # Homepage and shared resources
-│   ├── assets/                             # Fonts, images, audio and effects
-│   ├── blog/                               # Articles
-│   ├── work/                               # Case studies
-│   ├── *.html, *.css, *.js                 # Other pages and their resources
-│   └── _headers, _redirects                # Cloudflare Pages rules
-├── tests/                                  # Bun test suite
-├── .gitignore
-├── AGENTS.md                               # Maintenance instructions
-└── README.md
+src/
+├── pages/     # Page templates, page styles, scripts and articles
+├── shared/    # Site-wide CSS and JavaScript
+├── effects/   # Home, Infinity, Rift and Zero Minute
+├── assets/    # Branding, icons, images, fonts, documents and downloads
+└── config/    # Cloudflare Pages and SEO
 ```
 
 ## Local preview and tests
@@ -38,8 +33,8 @@ Run these commands from the repository root. Open <http://localhost:8000/> for
 a static preview. Cloudflare handles extensionless routes and redirects in production.
 
 ```bash
-bun test
-python3 -m http.server 8000 --directory public
+bun test  # Rebuilds dist/ before testing
+python3 -m http.server 8000 --directory dist
 ```
 
 ## Deploy
@@ -47,7 +42,7 @@ python3 -m http.server 8000 --directory public
 Publish only the website directory from the repository root.
 
 ```bash
-bunx wrangler pages deploy public --project-name=hogrush --branch=main
+bun scripts/build.mjs && bunx wrangler pages deploy dist --project-name=hogrush --branch=main
 ```
 
 ## Theme
