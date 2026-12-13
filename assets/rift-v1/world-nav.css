@@ -1,0 +1,200 @@
+/* Leave the normal homepage's glass and snap layers untouched. */
+html[data-world] .site-header[data-nav] {
+  --nav-face:var(--paper);
+  --nav-type:var(--ink);
+  --nav-accent:var(--hot);
+  --nav-edge:color-mix(in srgb,var(--nav-type) 35%,transparent);
+  --nav-rule:1px solid var(--nav-edge);
+  --nav-shadow:none;
+  --nav-font:ui-monospace,Menlo,monospace;
+  --nav-hover:color-mix(in srgb,var(--nav-type) 10%,transparent);
+  --nav-art:var(--nav-face);
+  --nav-focus:var(--nav-accent);
+  --nav-mark:none;
+  --nav-radius:0px;
+  --nav-corner:0px;
+  --nav-brand:var(--nav-type);
+  --nav-tone:var(--nav-face);
+  background:transparent;
+  color:var(--nav-type);
+}
+html[data-world] .site-header[data-nav] .header-inner[data-inf-split-nav] {
+  background:none;
+  border-color:transparent;
+  border-radius:var(--nav-radius);
+  box-shadow:none;
+  transition:width .36s var(--nav-ease),height .36s var(--nav-ease),padding .36s var(--nav-ease);
+}
+html[data-world] .site-header[data-nav] [data-inf-nav-part=surface] {
+  background:var(--nav-art);
+  border:none;
+  border-bottom:var(--nav-rule);
+  box-shadow:var(--nav-shadow);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  transition:none;
+}
+html[data-world] .site-header[data-nav][data-compact=true] [data-inf-nav-part=surface] {
+  border:var(--nav-rule);
+}
+html[data-world] .site-header :is(.brand,.icon-btn,.nav-link) {
+  color:var(--nav-type);
+  font-family:var(--nav-font);
+}
+html[data-world] .site-header .brand-name {
+  font:700 21px/1.2 var(--nav-font);
+  letter-spacing:-.035em;
+  color:var(--nav-brand);
+}
+html[data-world] .brand-mark {filter:var(--nav-mark)}
+html[data-world] .site-header .icon-btn {
+  border-radius:var(--nav-corner);
+  background:none;
+}
+html[data-world] .site-header .icon-btn:hover {background:var(--nav-hover)}
+html[data-world] .site-header .site-nav .nav-link {
+  border-radius:var(--nav-corner);
+  font-weight:600;
+  font-size:14px;
+  letter-spacing:.06em;
+}
+html[data-world] .site-header .site-nav .nav-link:is(:hover,:focus-visible,[aria-current]) {color:var(--nav-accent)}
+html[data-world] .site-header :focus-visible {outline-color:var(--nav-focus)}
+html[data-world] .site-header .nav-indicator {background:var(--nav-accent);border-radius:0}
+@media(min-width:769px){
+  html[data-world] .site-header .site-nav {gap:10px;padding:7px 0}
+  html[data-world] .site-header .site-nav .nav-link {padding:7px 14px}
+  html[data-world] .site-header .nav-indicator {bottom:5px}
+}
+@media(max-width:768px){
+  html[data-world] .site-header .site-nav {
+    background:var(--nav-tone);border:var(--nav-rule);border-radius:var(--nav-radius);
+    box-shadow:var(--nav-shadow);padding:8px;
+    left:0;right:0;top:calc(100% + 7px);
+  }
+  html[data-world] .site-header .site-nav .nav-link:is(:hover,:focus-visible,[aria-current]){background:var(--nav-hover)}
+  html[data-world] .site-header .brand {gap:6px}
+  html[data-world] .site-header .brand-name {font-size:18px}
+  html[data-world] .header-actions {gap:5px}
+}
+/* 2199 — phosphor display */
+html[data-world=crt] .site-header[data-nav] {
+  --nav-face:#01130e;
+  --nav-art:repeating-linear-gradient(transparent 0 3px,#0aff8011 3px 4px),#01130ef5;
+  --nav-edge:#248958;
+  --nav-mark:grayscale(1) sepia(1) hue-rotate(85deg) saturate(5);
+  --nav-shadow:inset 0 -3px 18px #00ff7709,0 2px 9px #0df77d1c;
+  text-shadow:0 0 9px #19ff8077;
+}
+[data-world=crt] .brand-name::after{content:'_';color:#49ff8b;margin-left:2px}
+[data-world=crt] .nav-link::before{content:'> ';color:#34b170}
+html[data-world=crt] .site-header .site-nav .nav-link:is(:hover,:focus-visible,[aria-current]){
+  background:#68ffab;color:#00190d;text-shadow:none
+}
+html:is([data-world=crt],[data-world=win],[data-world=bit],[data-world=manga]) .site-header .nav-indicator{display:none}
+/* 1998 — desktop toolbar, inset channels and raised buttons */
+html[data-world=win] .site-header[data-nav] {
+  --nav-face:#c0c0c0;--nav-type:#101020;--nav-accent:#000080;
+  --nav-rule:1px solid #eee;
+  --nav-font:Tahoma,'PingFang SC',sans-serif;
+  --nav-shadow:inset 1px 1px #fff,inset -1px -1px #444,0 2px #111;
+  --nav-hover:#d5d5d5;
+}
+html[data-world=win] .site-header .brand{
+  background:linear-gradient(95deg,#000080,#1084d0);
+  color:white;padding:2px 19px 2px 8px;gap:7px;
+}
+html[data-world=win] .site-header .brand-name{color:#fff;font-size:17px;letter-spacing:.015em}
+[data-world=win] .brand-name::after{content:'.exe';font-size:.84em}
+html[data-world=win] .site-header :is(.icon-btn,.site-nav .nav-link){
+  box-shadow:inset 1px 1px white,inset -1px -1px gray,1px 1px #111;
+  border:none;background:silver;
+}
+html[data-world=win] .site-header .site-nav .nav-link:is(:hover,:focus-visible,[aria-current]),
+html[data-world=win] .site-header .icon-btn:active {
+  box-shadow:inset 1px 1px #111,inset -1px -1px white;
+  background:repeating-conic-gradient(#ddd 0 25%,#eee 0 50%) 0 0/3px 3px;color:#000080
+}
+@media(min-width:769px){
+  html[data-world=win] .site-header .site-nav .nav-link{padding-inline:22px}
+}
+/* 2077 — two-tone cut corners. Clip only the backing, never the menu. */
+html[data-world=neo] .site-header[data-nav] {
+  --nav-face:#0b0827;--nav-brand:#edffff;--nav-type:#b2ebff;
+  --nav-art:linear-gradient(90deg,#23e5ff 0 18%,#674cfe 44%,#fd349c 90%) bottom/100% 2px no-repeat,
+    repeating-linear-gradient(-58deg,#fb349a99 0 3px,transparent 3px 7px) calc(100% - 95px) 50%/35px 14px no-repeat,
+    linear-gradient(105deg,#101538,#08071e 48%,#1b0d35);
+  --nav-rule:none;--nav-shadow:inset 0 -6px 22px #3847ff27;
+}
+html[data-world=neo] .site-header [data-inf-nav-part=surface]{
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)
+}
+html[data-world=neo] .site-header .brand-name{
+  text-transform:uppercase;font:italic 950 22px/1 system-ui;letter-spacing:.005em;
+  text-shadow:-2px 1px #fb148a,2px 0 #184dff,0 0 16px #1acfff88
+}
+[data-world=neo] .brand-mark{filter:drop-shadow(-2px 1px #fe128a) drop-shadow(2px 0 #28eaff)}
+[data-world=neo] .site-nav .nav-link::before{content:'//';font:italic bold 12px monospace;color:#ff3598;margin-right:7px}
+[data-world=neo] .nav-indicator{box-shadow:0 0 9px #00faff}
+@media(max-width:768px){
+  html[data-world=neo] .site-header[data-nav] [data-inf-nav-part=surface]{background-size:100% 2px,0 0,100% 100%}
+  html[data-world=neo] .site-header .site-nav{border:1px solid #5143ae;border-bottom:2px solid #f63098}
+  html[data-world=neo] .site-header .brand-name{font-size:18px}
+}
+/* 008 — stepped pixel borders */
+html[data-world=bit] .site-header[data-nav] {
+  --nav-face:#302065;--nav-brand:#ffde53;--nav-rule:3px solid #19133a;
+  --nav-shadow:inset 0 3px #9763eb,inset 0 -3px #503499,0 4px #19133a;
+  --nav-art:linear-gradient(90deg,#43247a,#302065 50%,#43247a);
+}
+html[data-world=bit] .site-header .brand-name{font-weight:900;letter-spacing:.03em;text-shadow:2px 2px #130f28,3px 3px #8856ca}
+[data-world=bit] .brand-mark{image-rendering:pixelated}
+html[data-world=bit] .site-header .site-nav .nav-link{border:2px solid #19133a;background:#573899;box-shadow:2px 2px #19133a,inset 0 2px #8960cb}
+html[data-world=bit] .site-header .site-nav .nav-link:is(:hover,:focus-visible,[aria-current]){color:#20163d;background:#ffde53;box-shadow:2px 2px #19133a,inset 0 2px #fff6ba}
+html[data-world=bit] .site-header .icon-btn{color:#ffde53}
+/* 404 — damaged signal, no flashing */
+html[data-world=void] .site-header[data-nav] {
+  --nav-face:#130e13;--nav-rule:1px dashed #a14b41;
+  --nav-art:repeating-linear-gradient(transparent 0 3px,#ff755008 3px 4px),linear-gradient(95deg,#0f0c11,#221014 65%,#0f0b0e);
+  --nav-mark:grayscale(1) invert(.86);
+}
+html[data-world=void] .site-header .brand-name{text-shadow:0 0 12px #f64a1a99}
+[data-world=void] .brand-name::after{content:' / 404';font:12px monospace;color:#fe8169;text-shadow:none}
+[data-world=void] .nav-link:hover{text-shadow:0 0 9px #ff6322}
+html[data-world=void] .site-header .nav-indicator{background:repeating-linear-gradient(90deg,#ff6444 0 5px,transparent 5px 7px)}
+/* Ink on paper */
+html[data-world=ink] .site-header[data-nav] {
+  --nav-face:#f1eddf;--nav-art:radial-gradient(ellipse at 10% 120%,#404e5024,transparent 33%),linear-gradient(105deg,#f1eddf,#faf7ed,#eee9da);
+  --nav-rule:1px solid #50443250;
+  --nav-font:STKaiti,'Kaiti SC','Songti SC',serif;
+  --nav-mark:grayscale(1) contrast(1.15);
+  --nav-shadow:0 3px 8px #60462210;
+}
+html[data-world=ink] .site-header .brand-name{font:italic 500 23px Georgia,serif}
+[data-world=ink] .brand-name::after{content:'閒';font:14px/1 STKaiti,serif;display:inline-block;margin-left:10px;padding:3px;vertical-align:3px;color:#f5eddc;background:#9f3126;transform:rotate(-5deg)}
+html[data-world=ink] .site-header .site-nav .nav-link{font:500 17px var(--nav-font);letter-spacing:.2em}
+html[data-world=ink] .site-header .nav-indicator{height:3px;clip-path:polygon(0 65%,20% 22%,90% 0,100% 45%,55% 82%,0 100%)}
+/* Monochrome comic strip */
+html[data-world=manga] .site-header[data-nav] {
+  --nav-face:white;--nav-type:#080808;--nav-rule:3px solid black;
+  --nav-font:system-ui,sans-serif;--nav-shadow:4px 4px #000;
+  --nav-art:linear-gradient(105deg,#fff 19%,transparent 36% 63%,#fff 86%),radial-gradient(#aaa 1px,transparent 1.3px) 0 0/5px 5px,#fff;
+  --nav-mark:grayscale(1) contrast(1.7);
+}
+html[data-world=manga] .site-header .brand-name{font-weight:1000;font-size:21px;text-transform:uppercase;transform:skew(-13deg);text-shadow:1px 1px white,3px 3px #aaa}
+html[data-world=manga] .site-header .site-nav .nav-link{font-weight:900;border:2px solid black;box-shadow:2px 2px black;background:white;transform:skewX(-9deg)}
+html[data-world=manga] .site-header .site-nav .nav-link:is(:hover,:focus-visible,[aria-current]){background:black;color:white}
+html[data-world=manga] .site-header .icon-btn:not(.charged){border:2px solid black;background:white;border-radius:50%}
+@media(max-width:768px){
+  html[data-world=manga] .site-header .site-nav{gap:6px;padding:10px 16px}
+  html[data-world=win] .site-header .site-nav{gap:5px}
+  html[data-world=bit] .site-header .site-nav{gap:6px}
+  html[data-world] .site-header[data-nav][data-compact=true] .header-inner{padding-inline:12px}
+}
+@media(max-width:385px){
+  html[data-world] .site-header .brand-name{font-size:16px}
+  html[data-world=void] .brand-name::after,html[data-world=win] .brand-name::after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-world] .site-header[data-nav] .header-inner[data-inf-split-nav]{transition:none}
+}

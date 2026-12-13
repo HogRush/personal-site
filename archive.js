@@ -1840,12 +1840,19 @@
   });
 
   els.resourceClose.addEventListener('click', function () { els.resourceDialog.close(); });
-  els.resourceDialog.addEventListener('click', function (e) {
-    if (e.target !== els.resourceDialog) return;
-    var r = els.resourceDialog.getBoundingClientRect();
-    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
-    els.resourceDialog.close();
-  });
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    var outside = function (e) {
+      var r = els.resourceDialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    var pressedOutside = false;
+    els.resourceDialog.addEventListener('pointerdown', function (e) {
+      pressedOutside = outside(e);
+    });
+    els.resourceDialog.addEventListener('pointerup', function (e) {
+      if (pressedOutside && outside(e)) els.resourceDialog.close();
+    });
+  }
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && els.readerDialog.open) {

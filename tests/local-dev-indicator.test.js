@@ -182,12 +182,10 @@ test('all static HTML pages preserve clean production SEO metadata and cover the
     expect(markupWithoutScripts).not.toContain('LOCAL DEV');
     expect(html).toContain('favicon-32x32.png');
 
-    if (rel !== 'index.html') {
-      expect(html).toMatch(/<script\s+src="[^"]*script\.js/);
-    }
+    expect(html).toMatch(/<script\s+src="[^"]*script\.js/);
   }
 
-  expect(extractLocalDevBlock(indexHtml)).toBe(extractLocalDevBlock(scriptJs));
+  expect(extractLocalDevBlock(scriptJs)).toContain('initLocalDevIndicator');
 });
 
 test('production hostnames produce zero dev mutations (title, favicon, DOM, observer)', () => {
