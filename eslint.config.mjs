@@ -1,0 +1,24 @@
+import js from '@eslint/js';
+import globals from 'globals';
+
+export default [
+  js.configs.recommended,
+  {
+    files: ['src/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: globals.browser },
+    rules: { 'no-empty': ['error', { allowEmptyCatch: true }] },
+  },
+  {
+    files: ['src/effects/rift/*.js'],
+    languageOptions: { sourceType: 'module' },
+  },
+  {
+    // Classic scripts loaded in order by index.html, checked by site-integrity.test.js.
+    files: ['src/effects/infinity/infinity-v1.js'],
+    languageOptions: { globals: { clockBank: 'readonly', makeZero: 'readonly', frozenPlate: 'readonly' } },
+  },
+  {
+    files: ['scripts/*.mjs', 'tests/*.js'],
+    languageOptions: { globals: { ...globals.node, Bun: 'readonly', HTMLRewriter: 'readonly' } },
+  },
+];

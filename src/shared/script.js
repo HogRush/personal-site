@@ -17,7 +17,7 @@
     try {
       var saved = localStorage.getItem('theme');
       if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
-    } catch (e) {}
+    } catch {}
     return 'system';
   }
 
@@ -55,7 +55,7 @@
     root.classList.toggle('dark', dark);
     root.setAttribute('data-theme', pref);
     if (persist) {
-      try { localStorage.setItem('theme', pref); } catch (e) {}
+      try { localStorage.setItem('theme', pref); } catch {}
     }
     syncToggle();
   }
@@ -108,7 +108,10 @@
       if (e.target.closest('a')) closeNav();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeNav();
+      if (e.key !== 'Escape' || !nav.classList.contains('is-open')) return;
+      var restoreFocus = nav.contains(document.activeElement);
+      closeNav();
+      if (restoreFocus) navToggle.focus();
     });
   }
 
@@ -137,7 +140,7 @@
        /blog 是独立路由，继续由浏览器自己处理，不伪造同页锚点 */
     links.forEach(function (link, index) {
       var url;
-      try { url = new URL(link.getAttribute('href'), here.href); } catch (e) { return; }
+      try { url = new URL(link.getAttribute('href'), here.href); } catch { return; }
       if (url.origin !== here.origin || url.pathname !== here.pathname ||
           url.search !== here.search) return;
       if (!url.hash || url.hash === '#') return;
@@ -173,7 +176,7 @@
       var focusIndex = -1;
       if (focused >= 0) {
         try { focusIndex = links[focused].matches(':focus-visible') ? focused : -1; }
-        catch (e) { focusIndex = focused; }
+        catch { focusIndex = focused; }
       }
       /* 悬停 > 键盘焦点 > 同页滚动栏目；静止时（没有悬停、没有键盘焦点、
          也不是同页栏目）不画线，当前页只靠文字色区分，不再常驻一条固定横线
@@ -661,7 +664,7 @@
 
     try {
       if (sessionStorage.getItem(PAPER_KEY)) return;
-    } catch (e) {}
+    } catch {}
 
     var played = false;
     var observer = new IntersectionObserver(function (entries) {
@@ -669,7 +672,7 @@
         if (!entry.isIntersecting || played || motion.matches) return;
         played = true;
         observer.disconnect();
-        try { sessionStorage.setItem(PAPER_KEY, '1'); } catch (e) {}
+        try { sessionStorage.setItem(PAPER_KEY, '1'); } catch {}
         playPaper(footer);
       });
     }, { threshold: 0.5 });
@@ -755,8 +758,8 @@
       field.style.top = '-1000px';
       document.body.appendChild(field);
       field.select();
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      var ok;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
       document.body.removeChild(field);
       return ok;
     };
@@ -852,7 +855,7 @@
           }
           ctx.putImageData(imgData, 0, 0);
           applyFavicon(canvas.toDataURL('image/png'), 'image/png');
-        } catch (e) {}
+        } catch {}
       };
       img.src = sourceIconHref;
     }
