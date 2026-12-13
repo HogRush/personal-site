@@ -366,10 +366,33 @@ function makeZero(canvas){
 async function frozenPlate(back,front){
  const w=innerWidth,h=document.documentElement.scrollHeight,y=scrollY,vh=innerHeight,k=Math.min(2,devicePixelRatio,4096/Math.max(w,h));
  const copy=document.documentElement.cloneNode(true);
+ // SVG images cannot load external CSS. Keep the cascade in the snapshot
+ // before removing links, including icon sizes and snap visibility rules.
+ const links=document.querySelectorAll('link[rel~="stylesheet"]');
+ copy.querySelectorAll('link[rel~="stylesheet"]').forEach((link,i)=>{
+  const sheet=links[i].sheet;
+  if(!sheet)throw Error('Snapshot stylesheet unavailable');
+  if(sheet.disabled)return;
+  const inline=document.createElement('style');
+  inline.media=links[i].media;
+  inline.textContent=Array.from(sheet.cssRules,rule=>rule.cssText).join('\n');
+  link.replaceWith(inline);
+ });
+ // Embed the decoded branding without fetching assets during the effect.
+ for(const selector of ['.brand-mark','.hero-logo']){
+  const logo=copy.querySelector(selector),source=document.querySelector(selector);
+  if(!logo)continue;
+  logo.removeAttribute('srcset');
+  if(!source.naturalWidth){logo.style.visibility='hidden';continue}
+  const canvas=document.createElement('canvas');
+  canvas.width=source.naturalWidth;canvas.height=source.naturalHeight;
+  canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+  logo.src=canvas.toDataURL();
+ }
  copy.querySelectorAll('script,link,meta,title,[data-infinity],#zero-layer,#zero-shield,noscript').forEach(n=>n.remove());
  const header=copy.querySelector('.site-header');
  const style=document.createElement('style');
- style.textContent='* {animation:none!important;transition:none!important} .reveal {opacity:1!important;transform:none!important} html,body {margin:0!important}';
+ style.textContent='* {animation:none!important;transition:none!important} .reveal,.project-entry.is-pending {opacity:1!important;transform:none!important} html,body {margin:0!important}';
  copy.querySelector('head').append(style);
  copy.style.cssText+=`;display:block;width:${w}px;height:${h}px;overflow:hidden;`;
  copy.querySelector('.hero').style.cssText+=';height:'+document.querySelector('.hero').offsetHeight+'px;min-height:0';
