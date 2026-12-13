@@ -30,6 +30,9 @@ src/
 Only rendered WebP pages belong in `src/assets/docs/pages/`. Keep original
 documents outside `src/` in the ignored `private-originals/` directory.
 Removing an HTML download link alone leaves the underlying file public.
+Deploy `_routes.json` and `_worker.js` together. Only the two retired Office
+URLs run the handler, which returns an empty HTTP 410 with `Cache-Control: no-store`.
+After deployment, verify both original paths without cache-busting parameters.
 
 ## Local preview and tests
 

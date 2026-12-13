@@ -9,7 +9,7 @@ export default [
     rules: { 'no-empty': ['error', { allowEmptyCatch: true }] },
   },
   {
-    files: ['src/effects/rift/*.js'],
+    files: ['src/effects/rift/*.js', 'src/config/cloudflare/_worker.js'],
     languageOptions: { sourceType: 'module' },
   },
   {
