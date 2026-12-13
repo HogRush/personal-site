@@ -29,6 +29,7 @@ src/
 
 Only rendered WebP pages belong in `src/assets/docs/pages/`. Keep original
 documents outside `src/` in the ignored `private-originals/` directory.
+The approved Word handbook is published separately as `src/assets/downloads/blog-questions-v1.docx`.
 Removing an HTML download link alone leaves the underlying file public.
 
 ## Local preview and tests

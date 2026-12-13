@@ -70,8 +70,10 @@ test('homepage loads time-stop dependencies before the Infinity effect', () => {
   expect(scripts.filter(src => order.includes(src))).toEqual(order);
 });
 
-test('case studies publish rendered pages without editable source documents', () => {
-  expect([...files].filter(file => /\.(docx?|xlsx?|pptx?)$/i.test(file))).toEqual([]);
+test('only the approved handbook is downloadable alongside rendered case pages', () => {
+  const handbook = 'assets/downloads/blog-questions-v1.docx';
+  expect([...files].filter(file => /\.(docx?|xlsx?|pptx?)$/i.test(file))).toEqual([handbook]);
+  expect(read('work/thordata.html')).toContain('href="/' + handbook + '" download="博文问题手册.docx"');
   const html = read('work/thordata.html');
   const cards = [...html.matchAll(/<[^>]+\bdata-doc-card\b[^>]*>/g)];
   expect(cards.length).toBeGreaterThan(0);
