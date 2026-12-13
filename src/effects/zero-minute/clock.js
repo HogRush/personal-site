@@ -1,3 +1,4 @@
+/* exported clockBank */
 // CC0 field recordings: Marble Toast / File:Tick2.ogg and Saaabaaato / File:Clock_(tic_tac).ogg (Wikimedia Commons).
 // Each file packs five separate half-second samples, with room tails baked in.
 const clockBank=(()=>{

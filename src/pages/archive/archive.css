@@ -1650,6 +1650,11 @@ html.dark .packet-bottom { background: repeating-linear-gradient(0deg, #332c24 0
   .resource-sheet { padding: 30px 22px 24px; }
 }
 
+/* Leave room for the longer shelf back link while retaining the linked logo. */
+@media (max-width: 360px) {
+  #archive-header.article-topbar .brand-name { display: none; }
+}
+
 @media (max-width: 420px) {
   .mini-book--a { margin-left: 0; }
   .mini-slip { display: none; }

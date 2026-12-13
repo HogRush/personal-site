@@ -9,7 +9,7 @@ whitespace. Plain static HTML/CSS/JS with a copy-only packaging step, deployed t
 ## Stack
 
 - Hand-written HTML, CSS, and vanilla JavaScript — no framework, no bundler
-- Self-hosted fonts (Playfair Display and Inter)
+- Self-hosted fonts (Playfair Display, Inter and Noto Serif SC)
 - Inline SVG icons (Lucide-style, `stroke: currentColor`)
 - Hosted on Cloudflare Pages
 
@@ -23,19 +23,31 @@ src/
 ├── pages/     # Page templates, page styles, scripts and articles
 ├── shared/    # Site-wide CSS and JavaScript
 ├── effects/   # Home, Infinity, Rift and Zero Minute
-├── assets/    # Branding, icons, images, fonts, documents and downloads
+├── assets/    # Branding, icons, images, fonts, rendered document pages and downloads
 └── config/    # Cloudflare Pages and SEO
 ```
 
+Only rendered WebP pages belong in `src/assets/docs/pages/`. Keep original
+documents outside `src/` in the ignored `private-originals/` directory.
+Removing an HTML download link alone leaves the underlying file public.
+
 ## Local preview and tests
 
-Run these commands from the repository root. Open <http://localhost:8000/> for
-a static preview. Cloudflare handles extensionless routes and redirects in production.
+Use Bun 1.4.3 (the CI version) from the repository root. Open <http://127.0.0.1:8000/>.
+The preview supports extensionless pages, archive routes and the custom 404.
+Set `PORT` to change the port. Restart after source edits to rebuild.
+Verify CDN caching and response headers separately on Cloudflare Pages.
 
 ```bash
-bun test  # Rebuilds dist/ before testing
-python3 -m http.server 8000 --directory dist
+bun install --frozen-lockfile --ignore-scripts  # Development tools only
+bun run check  # ESLint, then bun test (rebuilds dist/)
+bun scripts/preview.mjs
 ```
+
+The site has no runtime package dependencies. GitHub Actions runs the same checks
+on pushes and pull requests. For changes to immutable CSS and JS, update the
+corresponding `?v=` references before deployment. Keep the time-stop scripts
+ahead of Infinity on the homepage.
 
 ## Deploy
 

@@ -309,7 +309,7 @@
       a.style.setProperty('--cloth', b.cloth);
       a.style.setProperty('--spine-w', b.w + 'px');
       a.style.setProperty('--spine-h', b.h + 'px');
-      a.setAttribute('aria-label', '打开《' + b.title + '》，' + b.author + '，' + b.status + '，示例笔记');
+      a.setAttribute('aria-description', b.status + '，示例笔记');
 
       var t = document.createElement('span');
       t.className = 'spine-title';
@@ -346,7 +346,6 @@
       btn.type = 'button';
       btn.className = 'resource-button';
       btn.dataset.resource = r.id;
-      btn.setAttribute('aria-label', '查看藏品：' + r.title + '，' + r.tag + '，示例馆藏');
 
       var id = document.createElement('span');
       id.className = 'resource-id';
@@ -454,7 +453,6 @@
   var chapterStarts = [];
   var nav = { cursor: 0, anchor: 0 };
   var mobileToc = false;
-  var turning = false;
   var queuedNav = null;
   var turnState = null;
 
@@ -735,7 +733,7 @@
       } else if (nav.cursor < pages.length - 1) {
         var p = pages[nav.cursor];
         var multi = p && p.total > 1 && p.part < p.total - 1;
-        var btn = control(multi ? '多页 →' : '翻页 →', multi ? '翻到本章下一页' : '翻到下一页', 'next');
+        var btn = control(multi ? '多页 →' : '翻页 →', multi ? '多页 → 翻到本章下一页' : '翻页 → 下一页', 'next');
         if (multi) {
           var count = document.createElement('span');
           count.className = 'page-count';
@@ -813,7 +811,7 @@
       b.type = 'button';
       b.className = 'toc-item';
       if (i === active) b.setAttribute('aria-current', 'true');
-      b.setAttribute('aria-label', '跳到第 ' + num(i + 1) + ' 章 ' + c.title);
+      b.setAttribute('aria-description', '跳到本章');
 
       var name = document.createElement('span');
       name.className = 'toc-name';
@@ -830,6 +828,7 @@
       }
       var arrow = document.createElement('span');
       arrow.className = 'toc-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
       arrow.textContent = '↗';
       meta.append(arrow);
 
@@ -1018,7 +1017,6 @@
     var oldRight = snapshotPage(els.rightPaper);
     var oldLeft = snapshotPage(els.leftPaper);
     var oldCursor = nav.cursor;
-    var oldNav = { cursor: nav.cursor, anchor: nav.anchor };
 
     nav = { cursor: target.cursor, anchor: target.anchor };
     renderSpread(nav);
@@ -1077,7 +1075,6 @@
     cast.setAttribute('aria-hidden', 'true');
 
     els.reader.append(cast, sheet);
-    turning = true;
     turnState = { sheet: sheet, cast: cast, forward: forward, mobile: mobile, duration: duration, depth: depth, final: target, raf: 0 };
 
     var start = performance.now();
@@ -1112,7 +1109,6 @@
     turnState.sheet.remove();
     turnState.cast.remove();
     turnState = null;
-    turning = false;
     if (currentBook) renderSpread(nav);
     restoreLeafFaces();
     if (allowQueue && queuedNav !== null) {
@@ -1620,8 +1616,7 @@
   /* ---------------------------------------------------------
      路由
      --------------------------------------------------------- */
-  function applyRoute(route, opts) {
-    opts = opts || {};
+  function applyRoute(route) {
     if (route.book) {
       if (motion.phase !== PHASE.IDLE || preparing) return;
       var book = BY_ID[route.book];
@@ -1767,7 +1762,7 @@
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     if (a.target && a.target !== '_self') return;
     var url;
-    try { url = new URL(a.href, location.href); } catch (err) { return; }
+    try { url = new URL(a.href, location.href); } catch { return; }
     if (url.origin !== location.origin) return;
     if (!isArchivePath(url.pathname)) return;
     if (url.hash) return;
@@ -1887,7 +1882,7 @@
       openReader(book, spine, false);
       return;
     }
-    applyRoute(route, { pop: true });
+    applyRoute(route);
   });
 
   /* ---------------------------------------------------------
@@ -1904,7 +1899,7 @@
     }, 160);
   }
 
-  var ro = new ResizeObserver(function (entries) {
+  var ro = new ResizeObserver(function () {
     if (currentBook) {
       if (motion.phase === PHASE.OPENING || motion.phase === PHASE.CLOSING) {
         pendingMeasure = true;

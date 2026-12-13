@@ -669,7 +669,7 @@
     const flare = clamp(flareRaw > 0 ? flareRaw * (.86 + .14 * Math.sin((f - 15) * .9)) : 0, 0, 1);
     const tipSpark = (f >= 17 && f <= 30) ? Math.sin(rangeT(f, 17, 30) * Math.PI) : 0;
 
-    const GOLD = '#cc9900', GOLD_HI = '#dba814', GOLD_MID = '#b68300', GOLD_DARK = '#996600', GOLD_DEEP = '#7e5200';
+    const GOLD_MID = '#b68300';
     const roundPath = (x, y, w, h, r) => {
       const rr = Math.min(r, w / 2, h / 2);
       ctx.beginPath();
@@ -921,7 +921,7 @@
     const ringAlpha = clamp(f < 35 ? easeOutCubic(rangeT(f, 6.5, 11.5)) : 1 - smooth(exitT), 0, 1);
     const spin = -(rangeT(f, 7, 45) * TAU * 2.25); /* 逆时针稳定运转 */
 
-    const GOLD = '#cc9900', GOLD_HI = '#e3b11c', GOLD_MID = '#b48000', GOLD_DARK = '#996600', GOLD_DEEP = '#7a4f00';
+    const GOLD_DEEP = '#7a4f00';
     const CX = 41.2, CY = 58.2, TILT = -0.055, PY = 0.36;
 
     const proj = (ang, rad) => {
@@ -1200,7 +1200,6 @@
     const jitterX = surge > .25 ? Math.sin(f * 3.7) * 1.1 * surge : 0;
     const jitterY = surge > .25 ? Math.cos(f * 4.3) * 1.1 * surge : 0;
 
-    const GOLD = '#cc9900', GOLD_HI = '#dba814', GOLD_MID = '#b68300', GOLD_DARK = '#996600';
     const roundPath = (x, y, w, h, r) => {
       const rr = Math.min(r, w / 2, h / 2);
       ctx.beginPath();

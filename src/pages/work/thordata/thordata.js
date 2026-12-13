@@ -66,7 +66,6 @@
           var imgs = Array.prototype.slice.call(btn.querySelectorAll('img'));
           var cap = fig ? fig.querySelector('.cs-feature-cap .cs-cap') : null;
           var range = fig ? fig.querySelector('.cs-feature-cap .cs-range') : null;
-          var pt = btn.querySelector('.cs-ph-t');
           var ps = btn.querySelector('.cs-ph-s');
           var capHTML = cap ? cap.innerHTML : '';
           if (range) capHTML += '　·　' + range.innerHTML;

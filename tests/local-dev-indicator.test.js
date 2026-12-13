@@ -1,10 +1,10 @@
 import { test, expect } from 'bun:test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../dist/', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../dist/', import.meta.url));
 const scriptJs = readFileSync(new URL('../dist/script.js', import.meta.url), 'utf8');
-const indexHtml = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 
 function listHtmlFiles(dir, prefix = '') {
   const out = [];

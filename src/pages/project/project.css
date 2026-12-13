@@ -69,6 +69,8 @@
   margin-block-start: 26px;
 }
 
+.po-hero-actions .btn-ghost { background: transparent; }
+
 .po-hub {
   margin-block-start: 40px;
   display: grid;

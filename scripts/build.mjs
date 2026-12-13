@@ -1,5 +1,5 @@
 import { copyFileSync, lstatSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
-import { dirname, join, posix } from 'node:path';
+import { dirname, join, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -29,11 +29,16 @@ function destination(path) {
 }
 
 const files = new Map();
-for (const path of readdirSync(source, {recursive: true})) {
+for (const entry of readdirSync(source, { recursive: true })) {
+  const path = entry.split(sep).join('/');
   if (path.split('/').some(part => part.startsWith('.'))) continue;
   const urlPath = join(source, path);
   const stat = lstatSync(urlPath);
   if (!stat.isFile()) continue;
+  // Publish rendered case pages only. Removing a link does not remove a file.
+  if (path.startsWith('assets/docs/') && !/^assets\/docs\/pages\/[^/]+\/p\d+\.webp$/.test(path)) {
+    throw new Error('Unexpected case-study document: ' + path);
+  }
   const target = destination(path);
   if (files.has(target)) throw new Error('Duplicate output path: ' + target);
   files.set(target, urlPath);
