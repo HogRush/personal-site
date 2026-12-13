@@ -8447,7 +8447,7 @@ SOFTWARE.
   const shield=document.querySelector('#zero-shield');
   let engine,freeze=null,clip,bytes,clearGuide;
   function loadZeroClip(){
-    if(!bytes)bytes=fetch('/assets/zero-minute-v1/zero-5s.wav?v=20261213-clean').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+    if(!bytes)bytes=fetch('/assets/zero-minute-v1/zero-5s.wav?v=20261213-smooth').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
     if(audio&&!clip)clip=bytes.then(b=>b?audio.decodeAudioData(b.slice(0)):null).catch(()=>null);
     return clip;
   }
@@ -8540,7 +8540,7 @@ SOFTWARE.
           const src=audio.createBufferSource();src.buffer=buffer;src.connect(audio.destination);
           src.start(base,1.35);z.sources.push(src);
         }
-        if(clock)clockBank.play(audio,clock,base+charge+.06,z.sources);
+        if(clock)clockBank.play(audio,clock,base+charge+.50,z.sources);
       }
       function animate(){
         if(freeze!==z)return;
