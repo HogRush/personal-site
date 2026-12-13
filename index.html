@@ -4272,7 +4272,7 @@ html.dark .site-header[data-nav="dual"] {
 /* Home-only; no changes to the shared stylesheet. */
 [data-snap-target][data-snap-gone] { visibility: hidden !important; }
 [data-snap-target][data-snap-clipping] { clip-path: var(--inf-cut); }
-[data-infinity] { --inf-base-size: 112px; --inf-size: calc(var(--inf-base-size) * .85); --inf-dock-right: max(18px, env(safe-area-inset-right)); --inf-dock-bottom: max(16px, env(safe-area-inset-bottom)); }
+[data-infinity] { --inf-base-size: 112px; --inf-size: calc(var(--inf-base-size) * .765); --inf-dock-right: max(18px, env(safe-area-inset-right)); --inf-dock-bottom: max(16px, env(safe-area-inset-bottom)); }
 [data-infinity] [hidden] { display: none !important; }
 html:not(.js) .inf-dock { display: none !important; }
 .inf-dock { position: fixed; z-index: 153; right: var(--inf-dock-right); bottom: calc(var(--inf-dock-bottom) + var(--inf-lift, 0px)); display: grid; justify-items: center; gap: 1px; pointer-events: none; }
@@ -4747,7 +4747,7 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   /* 手套 80×80 素材左侧约有 30%（24/80）透明留白，扣除此留白使箭头紧邻手套实体边缘 */
   inset-inline-end: calc(70% + 14px);
   width: max-content;
-  max-width: min(230px, calc(100vw - var(--inf-size) * .7 - var(--inf-dock-right) - 30px));
+  max-width: min(296px, calc(100vw - var(--inf-size) * .7 - var(--inf-dock-right) - 30px));
   margin: 0;
   padding: 9px 12px;
   border: 1px solid var(--color-border);
@@ -4782,9 +4782,54 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   .inf-end-instruction { transition: opacity .3s ease-out; }
   [data-finale="leaving"] .inf-end-instruction { opacity: 0; }
 }
+#zero-layer,#zero-shield{position:fixed;inset:0;width:100%;height:100%;z-index:155;pointer-events:none}
+#zero-shield{z-index:160;pointer-events:auto;touch-action:pan-y pinch-zoom}
+html[data-zero] .inf-dock{z-index:156}
+html[data-zero] .inf-trigger{filter:drop-shadow(0 0 10px #f9cd6975)}
+html[data-zero] #zero-layer[data-fallback]{backdrop-filter:grayscale(.9) sepia(.12);background:radial-gradient(ellipse at 50% 38%,transparent 28%,#29223755)}
+html[data-zero] .inf-dock,html[data-zero] .inf-fx{pointer-events:none}
+#zero-guide{position:absolute;bottom:calc(100% + var(--inf-size)*.58);left:53.5%;transform:translateX(-50%);width:calc(var(--inf-size)*.76);aspect-ratio:1;pointer-events:none}
+#zero-guide img{width:100%;display:block;filter:drop-shadow(0 3px 4px #48260040);user-select:none}
+#zero-guide[data-state=ready] img{filter:drop-shadow(0 1px 6px #efb32aa8)}
+#zero-tip{position:absolute;bottom:calc(100% + 9px);right:0;width:max-content;max-width:calc(100vw - var(--inf-dock-right) - 24px);padding:7px 11px;font:500 clamp(11.5px,.9vw,12.5px)/1.55 system-ui;white-space:pre-line;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border);border-radius:10px;box-shadow:var(--shadow-sm);text-align:left}
+#zero-tip::after{content:'';position:absolute;bottom:0;right:calc(var(--inf-size) * .38);height:8px;width:8px;background:inherit;border:inherit;border-width:0 1px 1px 0;transform:translate(50%,55%) rotate(45deg)}
+#zero-guide{border-radius:50%;isolation:isolate}
+#zero-guide:disabled{pointer-events:none;cursor:default;opacity:1}
+#zero-guide:not(:disabled){pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#zero-guide:not(:disabled) #zero-tip{border-color:#ba8b39a6}
+#zero-guide:focus-visible{outline:2px solid #ba8b39;outline-offset:3px}
+#zero-guide::before,#zero-guide::after{content:"";position:absolute;inset:9%;border-radius:50%;opacity:0;pointer-events:none;z-index:-1}
+#zero-guide::before{border:1px solid #fbc554;box-shadow:0 0 7px #d98b3770,inset 0 0 6px #ffce4f80}
+#zero-guide::after{background:radial-gradient(circle,#fff7ac 0%,#ffc34066 42%,transparent 72%)}
+@media(prefers-reduced-motion:no-preference){
+ #zero-guide.world-in img{animation:world-rise .48s cubic-bezier(.2,.76,.28,1) both}
+ #zero-guide.world-in::before{animation:world-ring .52s ease-out both}
+ #zero-guide.world-in::after{animation:world-light .5s ease-out both}
+ #zero-guide.world-out img{animation:world-fall .42s cubic-bezier(.55,.06,.68,.19) both}
+ #zero-guide.world-out::before{animation:world-ring-out .44s ease-in both}
+ #zero-guide.world-out::after{animation:world-light-out .42s ease-in-out both}
+ #zero-guide.world-out #zero-tip{animation:world-hide .18s ease-out both}
+ @keyframes world-rise{
+  0%{opacity:0;transform:translateY(38%) scale(.32);filter:brightness(2.2) blur(3px)}
+  68%{opacity:1;transform:translateY(-4%) scale(1.07);filter:brightness(1.2) drop-shadow(0 0 7px #ffc23d)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 2px 3px #48260040)}
+ }
+ @keyframes world-fall{
+  0%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 2px 3px #48260040)}
+  32%{opacity:1;transform:translateY(-4%) scale(1.07);filter:brightness(1.25) drop-shadow(0 0 7px #ffc23d)}
+  100%{opacity:0;transform:translateY(38%) scale(.32);filter:brightness(2.2) blur(3px)}
+ }
+ @keyframes world-ring{0%{opacity:0;transform:scale(.25)}32%{opacity:.9}100%{opacity:0;transform:scale(1.45)}}
+ @keyframes world-ring-out{0%{opacity:0;transform:scale(1.45)}68%{opacity:.9}100%{opacity:0;transform:scale(.25)}}
+ @keyframes world-light{0%,100%{opacity:0;transform:scale(.42)}45%{opacity:1;transform:scale(1.55)}}
+ @keyframes world-light-out{0%,100%{opacity:0;transform:scale(.42)}55%{opacity:1;transform:scale(1.55)}}
+ @keyframes world-hide{to{opacity:0;translate:0 6px}}
+}
 </style>
 </head>
 <body id="top">
+<canvas id="zero-layer" hidden aria-hidden="true"></canvas>
+<div id="zero-shield" aria-hidden="true" hidden></div>
   <a data-snap-ignore class="skip-link" href="#main">跳到主要内容</a>
   <div class="paper-texture" aria-hidden="true"></div>
 
@@ -5898,7 +5943,7 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   </section>
   <canvas class="inf-fx" hidden aria-hidden="true" width="1" height="1"></canvas>
   <div class="inf-dock">
-    <p class="inf-dock-hint" id="inf-dock-hint" data-infinity-hint hidden>觉得网站做的垃圾？点击手套吧</p>
+    <p class="inf-dock-hint" id="inf-dock-hint" data-infinity-hint hidden>觉得这网站做的什么垃圾？点击手套吧！</p>
     <button class="inf-trigger" data-infinity-glove type="button" aria-label="打响指"><!-- vue-thanos-snap asset source
 MIT License
 
@@ -5939,6 +5984,8 @@ SOFTWARE.
   <canvas class="inf-fx inf-fx--front" hidden aria-hidden="true" width="1" height="1"></canvas>
   <span class="inf-a11y" role="status" aria-live="polite"></span>
 </div>
+<script src="/assets/zero-minute-v1/clock.js"></script>
+<script src="/assets/zero-minute-v1/fx.js"></script>
 <script>
 (() => {
   'use strict';
@@ -5974,18 +6021,14 @@ SOFTWARE.
   const TAU = Math.PI * 2;
   let stage = 0, run = null, frame = 0, history = [], audio = null, bus = null;
   let width = 0, height = 0, scale = 1, lastLift = -1, dockFrame = 0;
-  let hintTimer = 0, snapped = false;
   let typeTimers = [];
   const protectedLinks = [...document.querySelectorAll('main .hero-actions, main .contact-actions, .home-footer .footer-social, main .card-link:not([aria-disabled])')];
-  const contactLinks = [...document.querySelectorAll('main .contact-actions a')];
 
   function keepClear() {
     dockFrame = 0;
     if (root.hasAttribute('data-finale')) return;
     const r = dock.getBoundingClientRect();
-    const obstacles = !hint.hidden && mobileNav.matches
-      ? [...protectedLinks.filter(el => !el.matches('.contact-actions')), ...contactLinks]
-      : protectedLinks;
+    const obstacles = protectedLinks;
     const hit = obstacles.map(el => el.getBoundingClientRect()).filter(x => x.width && x.height && x.right > r.left && x.left < r.right && x.bottom < innerHeight + 2 && x.top > 98).sort((a, b) => b.top - a.top);
     let lift = 0, top = r.top + Math.max(0, lastLift), bottom = r.bottom + Math.max(0, lastLift);
     for (const x of hit) if (x.top - 8 < bottom - lift && x.bottom + 8 > top - lift) lift = Math.max(lift, bottom - x.top + 8);
@@ -5993,28 +6036,17 @@ SOFTWARE.
     if (lift !== lastLift) { lastLift = lift; dock.style.setProperty('--inf-lift', `${lift}px`); }
   }
   function dockSoon() { if (!dockFrame) dockFrame = requestAnimationFrame(keepClear); }
-  function syncHint() {
-    const eligible = () => !snapped && scrollLimit() - scrollY <= 3 && !document.querySelector('.paper-fx');
-    if (!eligible()) {
-      clearTimeout(hintTimer);
-      hintTimer = 0;
-      if (!hint.hidden) {
-        hint.hidden = true;
-        stopPeace();
-        dockSoon();
-      }
-      if (glove.getAttribute('aria-describedby') === hint.id) glove.removeAttribute('aria-describedby');
-    } else if (hint.hidden && !hintTimer) {
-      hintTimer = setTimeout(() => {
-        hintTimer = 0;
-        if (!eligible()) return;
-        hint.hidden = false;
-        dockSoon();
-        glove.setAttribute('aria-describedby', hint.id);
-        announce.textContent = hint.textContent;
-        playPeace();
-      }, 160);
-    }
+  function hidePeaceHint(){
+    if(hint.hidden)return;
+    hint.hidden=true;
+    if(glove.getAttribute('aria-describedby')===hint.id)glove.removeAttribute('aria-describedby');
+    stopPeace();
+  }
+  function hoverGlove(event){
+    if(event.pointerType!=='mouse'||event.buttons||run||destroying||stage===2||document.hidden)return;
+    hint.hidden=false;
+    glove.setAttribute('aria-describedby',hint.id);
+    playPeace();
   }
   const finaleBackground = [...document.querySelectorAll('.skip-link, main, .home-footer')];
   const inertOwned = new Set();
@@ -6823,12 +6855,12 @@ SOFTWARE.
     if (restoreIdle && !run) still();
   }
   function playPeace() {
-    if (run || snapped || motion.matches || !painter || document.hidden) return;
+    if (run || motion.matches || !painter || document.hidden) return;
     stopPeace(false);
     peaceStart = performance.now();
     root.dataset.peace = 'active';
     const step = now => {
-      if (run || snapped || motion.matches || document.hidden || hint.hidden) {
+      if (run || motion.matches || document.hidden || hint.hidden) {
         stopPeace(!run);
         return;
       }
@@ -8080,6 +8112,7 @@ SOFTWARE.
   }
   function finish() {
     if (!run) return;
+    endStop(false);
     const active=run;
     cancelAnimationFrame(frame); frame=0;
     for(const t of active.tracks)cut(t,active.kind==='snap'?DUST:0,false);
@@ -8185,6 +8218,7 @@ SOFTWARE.
       active.phaseStart = now;
       if (!active.hit) {
         active.hit = true;
+        active.ashStart = now;
         playGesture('snap',.24);
       }
       playAsh();
@@ -8233,7 +8267,7 @@ SOFTWARE.
   }
   function tick(now) {
     frame=0;
-    if(!run) return;
+    if(!run || freeze) return;
     const e=Math.max(0,now-run.start);
     if(motion.matches) {finish();return;}
     canvasSize(); b.clearRect(0,0,width,height);f.clearRect(0,0,width,height);
@@ -8246,15 +8280,20 @@ SOFTWARE.
         rewindScene(run,now);
       }
     }
+    story(now);
     if (run) frame=requestAnimationFrame(tick);
   }
   function begin(kind,tracks,scenes) {
+    hidePeaceHint();
+    showGuide('');
     stopPeace(false);
     run={kind,tracks,scenes,sceneIndex:0,start:performance.now(),hit:false,voices:new Set()};
     ui(kind==='snap'?'正在打响指。':'时间宝石正在恢复页面。');
     if(motion.matches || !b || !f || !CSS.supports('clip-path',"path('M0 0H1V1Z')")){finish();return;}
     if (kind === 'snap') enterScene(run, run.start);
     prepareAtlases();unlock();back.hidden=front.hidden=false;
+    if(kind==='snap'&&audio)clockBank.load(audio).catch(()=>{});
+    if(kind==='snap'&&audio&&!clip)loadZeroClip();
     frame=requestAnimationFrame(tick);
   }
   function rewindHandoff(tracks) {
@@ -8308,6 +8347,127 @@ SOFTWARE.
     if (scenes.at(-1).to !== 0) scenes.push({to:0,tracks:[]});
     begin('rewind',tracks,scenes);
   }
+  const layer=document.querySelector('#zero-layer');
+  const shield=document.querySelector('#zero-shield');
+  let engine,freeze=null,clip,bytes,clearGuide;
+  function loadZeroClip(){
+    if(!bytes)bytes=fetch('/assets/zero-minute-v1/zero-5s.wav').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+    if(audio&&!clip)clip=bytes.then(b=>b?audio.decodeAudioData(b.slice(0)):null).catch(()=>null);
+    return clip;
+  }
+  try{engine=makeZero(layer)}catch{layer.dataset.fallback=''}
+  const guide=document.createElement('button');
+  guide.type='button';guide.id='zero-guide';guide.hidden=true;guide.disabled=true;
+  guide.setAttribute('aria-label','世界 · 暂停时间');
+  guide.innerHTML='<img src="/assets/zero-minute-v1/world.png" alt="" draggable="false"><span id="zero-tip" role="status"></span>';
+  const note=guide.lastElementChild;
+  dock.append(guide);
+  guide.onclick=()=>{
+    if(run?.kind==='snap'&&!run.usedStop&&!freeze&&!guide.disabled)stopTime();
+  };
+  const lines={warn:'烁灭已经开始，还能挽回吗？',ready:'点我试试！',after:'时间只能暂停，无法挽回，\n需要更高阶的力量'};
+  let exitTimer,tipAnim;
+  function hideTip(){
+    if(note.hidden)return;
+    tipAnim?.cancel();
+    if(motion.matches||document.hidden){
+      note.hidden=true;note.textContent='';
+      return;
+    }
+    const anim=tipAnim=note.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -5px'}],
+      {duration:180,easing:'ease-out',fill:'forwards'});
+    anim.onfinish=()=>{
+      if(tipAnim!==anim)return;
+      tipAnim=null;
+      note.hidden=true;note.textContent='';
+      anim.cancel();
+    };
+  }
+  function showGuide(state){
+    if(guide.dataset.state===state)return;
+    clearTimeout(clearGuide);clearTimeout(exitTimer);tipAnim?.cancel();tipAnim=null;
+    guide.dataset.state=state;
+    guide.disabled=state!=='warn'&&state!=='ready';
+    if(!state){
+      guide.className='world-out';
+      if(motion.matches||document.hidden)guide.hidden=true;
+      else exitTimer=setTimeout(()=>{guide.hidden=true},460);
+      return;
+    }
+    const entering=guide.hidden||guide.classList.contains('world-out');
+    guide.hidden=false;
+    if(entering)guide.className='world-in';
+    note.hidden=!lines[state];
+    note.textContent=lines[state]||'';
+    if(lines[state]&&!motion.matches)tipAnim=note.animate([{opacity:0,translate:'0 5px'},{opacity:1,translate:'0 0'}],
+      {duration:240,delay:entering?240:0,fill:'backwards'});
+    if(state==='ready')clearGuide=setTimeout(hideTip,2600);
+  }
+  function story(now){
+    if(run?.kind!=='snap'||run.usedStop||run.ashStart==null)return;
+    const elapsed=now-run.ashStart;
+    if(elapsed>=2500)showGuide(elapsed<5250?'warn':'ready');
+  }
+  function endStop(resume){
+    if(!resume)showGuide('');
+    const z=freeze;if(!z)return;
+    freeze=null;cancelAnimationFrame(z.raf);
+    // Allow the release tail to ring beyond the visual transition.
+    if(!resume)for(const source of z.sources)try{source.stop()}catch{}
+    layer.hidden=shield.hidden=true;
+    document.documentElement.removeAttribute('data-zero');
+    if(bus)bus.gain.value=1;
+    if(resume&&run){
+      const dt=performance.now()-z.start;
+      run.start+=dt;run.phaseStart+=dt;
+      if(run.settledAt!=null)run.settledAt+=dt;
+      showGuide('after');clearGuide=setTimeout(()=>showGuide(''),4700);
+      frame=requestAnimationFrame(tick);
+    }
+  }
+  async function stopTime(){
+    const z=freeze={start:performance.now(),sources:[],y:scrollY};
+    cancelAnimationFrame(frame);run.usedStop=true;showGuide('hold');
+    if(bus)bus.gain.value=0;
+    document.documentElement.dataset.zero='charge';shield.hidden=false;
+    try{
+      const [plate,buffer,clock]=await Promise.all([engine?frozenPlate(back,front).catch(()=>null):null,loadZeroClip(),audio?clockBank.load(audio).catch(()=>null):null]);
+      if(freeze!==z)return;
+      if(plate){engine.load(plate);engine.draw(1.35);delete layer.dataset.fallback}
+      else layer.dataset.fallback='';
+      layer.hidden=false;
+      const sound=audio?.state==='running',start=performance.now();
+      const charge=3.52-1.35,hold=5;
+      if(sound){
+        const base=audio.currentTime;
+        if(buffer){
+          const src=audio.createBufferSource();src.buffer=buffer;src.connect(audio.destination);
+          src.start(base,1.35);z.sources.push(src);
+        }
+        if(clock)clockBank.play(audio,clock,base+charge+.06,z.sources);
+      }
+      function animate(){
+        if(freeze!==z)return;
+        const e=(performance.now()-start)/1000,elapsed=e-charge;
+        if(elapsed>=hold+.45){endStop(true);return}
+        const state=elapsed<0?'charge':elapsed<hold?'hold':'release';
+        if(document.documentElement.dataset.zero!==state)document.documentElement.dataset.zero=state;
+        if(plate&&(state!=='hold'||!z.held||scrollY!==z.lastY)){
+          engine.draw(elapsed<0?1.35+e:elapsed<hold?3.55:6+elapsed-hold);
+          z.lastY=scrollY;z.held=state==='hold';
+        }
+        z.raf=requestAnimationFrame(animate);
+      }
+      animate();
+    }catch(err){console.error(err);if(freeze===z)endStop(true)}
+  }
+  function blockActivation(e){
+    if(!freeze)return;
+    if(e.type==='keydown'&&!['Enter',' ','Tab'].includes(e.key))return;
+    e.preventDefault();e.stopImmediatePropagation();
+  }
+  for(const event of ['click','auxclick','dblclick','contextmenu','keydown'])addEventListener(event,blockActivation,true);
+
   function snap() {
     if(run || destroying)return;
     if(stage===2){
@@ -8316,8 +8476,7 @@ SOFTWARE.
       return;
     }
     if (stage === 0) {
-      snapped = true;
-      syncHint();
+      hidePeaceHint();
       document.dispatchEvent(new Event('hogrush:infinity-start'));
     }
     const pool=targets.filter(el=>!history.some(group=>group.some(t=>t.el===el)));
@@ -8350,6 +8509,7 @@ SOFTWARE.
   still();
   motion.addEventListener?.('change',()=>{
     if (!motion.matches) return;
+    showGuide('');
     stopPeace();
     if (destroying) enterVoid();
     stopVoid();
@@ -8360,14 +8520,14 @@ SOFTWARE.
   addEventListener('touchmove',stopTour,{passive:true});
   addEventListener('keydown',stopTour);
   addEventListener('resize',dockSoon,{passive:true});addEventListener('scroll',dockSoon,{passive:true});
-  addEventListener('resize',syncHint,{passive:true});
-  addEventListener('scroll',syncHint,{passive:true});
-  document.addEventListener('hogrush:paper-change',syncHint);
+  glove.addEventListener('pointerenter',hoverGlove);
+  for(const event of ['pointerleave','pointercancel','pointerdown'])glove.addEventListener(event,hidePeaceHint);
+  addEventListener('blur',hidePeaceHint);
   addEventListener('pagehide',()=>{stopPeace(); stopDestroy(); stopVoid(); finish(); if(audio){audio.close().catch(()=>{});audio=null;bus=null;}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPeace(); if(destroying) enterVoid(); stopVoid(); finish();} else if(root.dataset.finale === 'destroyed'){startVoidAmbient();}});
   glove.addEventListener('pointerenter', loadAudioMedia, { once: true, passive: true });
   glove.addEventListener('focus', loadAudioMedia, { once: true });
-  prepareAtlases();dock.hidden=false; ui(); syncHint();
+  prepareAtlases();dock.hidden=false; ui();
   if ('requestIdleCallback' in window) requestIdleCallback(() => loadAudioMedia(), { timeout: 1500 });
   else setTimeout(loadAudioMedia, 200);
 })();
