@@ -43,7 +43,7 @@ for (const entry of readdirSync(source, { recursive: true })) {
   if (files.has(target)) throw new Error('Duplicate output path: ' + target);
   files.set(target, urlPath);
 }
-for (const required of ['index.html', '404.html', '_headers', '_redirects']) {
+for (const required of ['index.html', '404.html', '_headers', '_redirects', '_routes.json', '_worker.js']) {
   if (!files.has(required)) throw new Error('Missing ' + required);
 }
 rmSync(output, {recursive: true, force: true});

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "include": [
+    "/assets/docs/seo-social-tools.xlsx",
+    "/assets/docs/thordata-blog-handbook.docx"
+  ],
+  "exclude": []
+}
