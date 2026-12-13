@@ -43,11 +43,9 @@
     search: $('#archive-search-input'),
     random: $('#archive-random'),
     shelfTitle: $('#shelf-title'),
-    shelfDesc: $('#shelf-desc'),
     shelfCount: $('#shelf-count'),
     shelves: $('#shelves'),
     catTitle: $('#cat-title'),
-    catDesc: $('#cat-desc'),
     resourceList: $('#resource-list'),
     reader: $('#reader'),
     readerDialog: $('#reader-dialog'),
@@ -71,24 +69,20 @@
   var VIEW_META = {
     reading: {
       title: '私人书房',
-      desc: '那些值得反复阅读的书，以及阅读之后留下的想法。',
       unit: '本读书笔记',
       docTitle: '私人书房 · 知识藏馆 · HogRush'
     },
     thought: {
       title: '思考书架',
-      desc: '把零散的思考，装订成一本本不断生长的札记。',
       unit: '个示例专题',
       docTitle: '思考书架 · 知识藏馆 · HogRush'
     },
     ai: {
       title: 'AI与工作流',
-      desc: '整理 AI、自动化与工作流方法。',
       docTitle: 'AI与工作流 · 知识藏馆 · HogRush'
     },
     tools: {
       title: '工作与资源',
-      desc: '沉淀工作方法、工具与可复用资源。',
       docTitle: '工作与资源 · 知识藏馆 · HogRush'
     }
   };
@@ -247,10 +241,14 @@
     }
   }
 
+  function bookNumber(book) {
+    var shelf = book.group === 'reading' ? DATA.books : DATA.thoughts;
+    return num(shelf.indexOf(book) + 1);
+  }
+
   function renderShelf() {
     var meta = VIEW_META[shelfGroup];
     els.shelfTitle.textContent = meta.title;
-    els.shelfDesc.textContent = meta.desc;
     $$('.shelf-switch a').forEach(function (a) {
       if (a.dataset.shelf === shelfGroup) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -325,10 +323,9 @@
   function renderCategory(group) {
     var meta = VIEW_META[group];
     els.catTitle.textContent = meta.title;
-    els.catDesc.textContent = meta.desc;
     els.resourceList.replaceChildren();
 
-    DATA.resources.filter(function (r) { return r.group === group; }).forEach(function (r) {
+    DATA.resources.filter(function (r) { return r.group === group; }).forEach(function (r, index) {
       var li = document.createElement('li');
       li.className = 'resource-row';
 
@@ -339,7 +336,7 @@
 
       var id = document.createElement('span');
       id.className = 'resource-id';
-      id.textContent = 'No. ' + r.id;
+      id.textContent = num(index + 1);
 
       var body = document.createElement('span');
       var name = document.createElement('span');
@@ -362,7 +359,7 @@
   function allSearchable() {
     var items = BOOKS.map(function (b) {
       return {
-        kind: 'book', book: b, id: b.id, title: b.title, author: b.author,
+        kind: 'book', book: b, title: b.title, author: b.author,
         tag: b.tag, status: b.status, intro: b.intro,
         typeLabel: b.group === 'thought' ? '示例专题' : '读书笔记',
         meta: b.author + ' · ' + b.status + ' · ' + (b.group === 'thought' ? '个人思考' : '读书笔记')
@@ -370,7 +367,7 @@
     });
     DATA.resources.forEach(function (r) {
       items.push({
-        kind: 'resource', resource: r, id: r.id, title: r.title, author: '',
+        kind: 'resource', resource: r, title: r.title, author: '',
         tag: r.tag, status: '', intro: r.intro, typeLabel: r.tag, meta: VIEW_META[r.group].title
       });
     });
@@ -396,7 +393,7 @@
     els.resultsCount.textContent = matches.length + ' 件结果';
     els.resultList.replaceChildren();
 
-    matches.forEach(function (it) {
+    matches.forEach(function (it, index) {
       var li = document.createElement('li');
       li.className = 'result-row';
 
@@ -409,7 +406,7 @@
 
       var id = document.createElement('span');
       id.className = 'result-id';
-      id.textContent = 'No. ' + it.id;
+      id.textContent = num(index + 1);
 
       var body = document.createElement('span');
       var name = document.createElement('span');
@@ -763,7 +760,7 @@
 
     var label = document.createElement('div');
     label.className = 'page-label';
-    label.textContent = 'PRIVATE COLLECTION / ' + currentBook.id;
+    label.textContent = 'PRIVATE COLLECTION / ' + bookNumber(currentBook);
     pad.append(label);
 
     if (isMobile()) pad.append(mobileBar(pages[nav.cursor] ? pages[nav.cursor].chapter : 0));
@@ -1127,7 +1124,7 @@
 
     var kicker = document.createElement('div');
     kicker.className = 'cover-kicker';
-    kicker.textContent = 'HOGRUSH ARCHIVE / ' + book.id;
+    kicker.textContent = 'HOGRUSH ARCHIVE / ' + bookNumber(book);
 
     var middle = document.createElement('div');
     middle.className = 'cover-middle';
