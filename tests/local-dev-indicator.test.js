@@ -19,11 +19,32 @@ function listHtmlFiles(dir, prefix = '') {
 }
 
 function extractLocalDevBlock(source) {
-  const start = source.indexOf('(function initLocalDevIndicator() {');
-  expect(start).toBeGreaterThan(-1);
-  const end = source.indexOf('\n  })();', start);
-  expect(end).toBeGreaterThan(start);
-  return source.slice(start, end + '\n  })();'.length);
+  const match = /\(function initLocalDevIndicator\(\)\s*\{/.exec(source);
+  expect(match).not.toBeNull();
+  const start = match.index;
+  let depth = 0;
+  let i = start;
+  for (; i < source.length; i += 1) {
+    const ch = source[i];
+    if (ch === '\'' || ch === '"' || ch === '`') {
+      const q = ch;
+      i += 1;
+      while (i < source.length) {
+        if (source[i] === '\\') { i += 2; continue; }
+        if (source[i] === q) break;
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === '{') depth += 1;
+    else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) break;
+    }
+  }
+  const tail = source.slice(i + 1).match(/^\)\(\);?/);
+  expect(tail).not.toBeNull();
+  return source.slice(start, i + 1 + tail[0].length);
 }
 
 function runLocalDevIndicator(hostname, initialTitle = 'HogRush · 个人主页') {
