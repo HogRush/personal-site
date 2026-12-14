@@ -316,7 +316,6 @@ function onChange() {
 }
 function restoreTitle() {
   const active = root.matches('[data-world],[data-jumping]') ? 0 : choice;
-  if (!blocked()) accent.setAttribute('aria-label', lines[active] + '，点击换一句');
   lead.textContent = lines[active] === lazy ? '' : original[0];
   accent.textContent = lines[active];
   h.style.fontSize = '';
@@ -620,7 +619,7 @@ function sync() {
     reset();
     accent.removeAttribute('role');
     accent.removeAttribute('tabindex');
-    accent.removeAttribute('aria-label');
+    accent.removeAttribute('aria-description');
     return;
   }
   if (away) mem.push('另一个世界的我还好吗？');
@@ -628,6 +627,7 @@ function sync() {
   away = ashed = false;
   accent.tabIndex = 0;
   accent.setAttribute('role', 'button');
+  accent.setAttribute('aria-description', '点击换一句');
   restoreTitle();
 }
 const obs = new MutationObserver(sync);
