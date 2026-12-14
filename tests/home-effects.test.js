@@ -54,7 +54,11 @@ test('cold intro fetches both assets before styles and uses one shared charge mo
   const head = html.slice(0, html.indexOf('href="/styles.css'));
   expect(head).toContain("sessionStorage.getItem('hog.flight')");
   expect(head).toContain('/assets/hog-v1/boar.webp');
-  expect(head).toContain('/assets/hog-v1/flight.js?v=');
+  const flight = head.match(/assets\/hog-v1\/flight-[a-f0-9]+\.js/)[0];
+  expect(read(flight)).toBe(read('assets/hog-v1/flight.js'));
+  const play = html.match(/assets\/hog-v1\/play-[a-f0-9]+\.js/)[0];
+  expect(read(play)).not.toMatch(/\bfrom\s*['"]\.\//);
+  expect(read(play)).toContain('charge-coat.webp');
   expect(html).toContain('script.src = flight.href');
   const gait = file => read('assets/hog-v1/' + file).match(/gait\.js\?v=[\w-]+/)?.[0];
   expect(gait('play.js')).toBeTruthy();
