@@ -35,3 +35,28 @@ test('all module and artwork dependencies ship under the versioned effect direct
     }
   }
 });
+
+test('home keeps compiled effect styles in cascade order without extra blocking links', () => {
+  const html = read('index.html');
+  const main = html.indexOf('href="/styles.css');
+  const fx = html.indexOf('<style>' + read('assets/home-fx-v1.css') + '</style>');
+  const worlds = html.indexOf('href="/assets/rift-v1/rift.css');
+  const hog = html.indexOf('<style>' + read('assets/hog-v1/home.css') + '</style>');
+  expect(main).toBeGreaterThan(0);
+  expect(fx).toBeGreaterThan(main);
+  expect(worlds).toBeGreaterThan(fx);
+  expect(hog).toBeGreaterThan(worlds);
+  expect(html).not.toContain('data-inline');
+});
+
+test('cold intro fetches both assets before styles and uses one shared charge module', () => {
+  const html = read('index.html');
+  const head = html.slice(0, html.indexOf('href="/styles.css'));
+  expect(head).toContain("sessionStorage.getItem('hog.flight')");
+  expect(head).toContain('/assets/hog-v1/boar.webp');
+  expect(head).toContain('/assets/hog-v1/flight.js?v=');
+  expect(html).toContain('script.src = flight.href');
+  const gait = file => read('assets/hog-v1/' + file).match(/gait\.js\?v=[\w-]+/)?.[0];
+  expect(gait('play.js')).toBeTruthy();
+  expect(gait('play.js')).toBe(gait('gallop.js'));
+});

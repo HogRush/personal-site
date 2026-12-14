@@ -72,6 +72,7 @@
     field.dots = dots;
     burn(0);
     cover.classList.add('ready');
+    cover.dispatchEvent(new Event('flightready'));
   }
   function burn(u) {
     const r = mix(lo - 38, hi + 5, u),

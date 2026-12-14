@@ -1,5 +1,5 @@
 import { burrows } from './soil.js?v=20261215';
-import { hogRig } from './gait.js?v=20261215';
+import { hogRig } from './gait.js?v=20261215-fast1';
 import { orbitPainter } from './orbit.js';
 // Coordinates in the artist's 960 × 640 layout. Separate limbs overlap the belly.
 export const hogArt = new Image();
