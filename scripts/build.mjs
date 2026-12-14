@@ -1,6 +1,63 @@
-import { copyFileSync, lstatSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+const jsTranspiler = new Bun.Transpiler({
+  loader: 'js',
+  minifyWhitespace: true,
+  deadCodeElimination: false,
+});
+
+/**
+ * 安全压缩 CSS：保留引号字符串与 calc() 运算空格，仅去除注释与冗余空白。
+ */
+function minifyCss(source) {
+  let out = '';
+  let i = 0;
+  const len = source.length;
+  while (i < len) {
+    const ch = source[i];
+    // 跳过引号字符串
+    if (ch === '"' || ch === '\'') {
+      const quote = ch;
+      out += ch;
+      i += 1;
+      while (i < len) {
+        const c = source[i];
+        out += c;
+        i += 1;
+        if (c === '\\' && i < len) {
+          out += source[i];
+          i += 1;
+          continue;
+        }
+        if (c === quote) break;
+      }
+      continue;
+    }
+    // 剥离块注释 /* ... */
+    if (ch === '/' && source[i + 1] === '*') {
+      i += 2;
+      while (i < len && !(source[i] === '*' && source[i + 1] === '/')) i += 1;
+      i += 2;
+      continue;
+    }
+    // 合并连续空白为单空格
+    if (/\s/.test(ch)) {
+      while (i < len && /\s/.test(source[i])) i += 1;
+      out += ' ';
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out
+    .replace(/\s*([{}:;,])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    // 恢复 @media / @supports / and(...) 等关键字后必需空格（防止 and( 被拼在一起）
+    .replace(/\b(and|or|not)\(/g, '$1 (')
+    .trim();
+}
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = join(root, 'src');
@@ -47,9 +104,28 @@ for (const required of ['index.html', '404.html', '_headers', '_redirects', '_ro
   if (!files.has(required)) throw new Error('Missing ' + required);
 }
 rmSync(output, {recursive: true, force: true});
+let rawBytes = 0;
+let minBytes = 0;
 for (const [path, input] of files) {
   const target = join(output, path);
   mkdirSync(dirname(target), {recursive: true});
-  copyFileSync(input, target);
+  if (path.endsWith('.css')) {
+    const src = readFileSync(input, 'utf8');
+    const min = minifyCss(src);
+    rawBytes += Buffer.byteLength(src);
+    minBytes += Buffer.byteLength(min);
+    writeFileSync(target, min, 'utf8');
+  } else if (path.endsWith('.js') && path !== '_worker.js') {
+    const src = readFileSync(input, 'utf8');
+    const min = jsTranspiler.transformSync(src);
+    rawBytes += Buffer.byteLength(src);
+    minBytes += Buffer.byteLength(min);
+    writeFileSync(target, min, 'utf8');
+  } else {
+    copyFileSync(input, target);
+  }
 }
-console.log('Built ' + files.size + ' files in dist/');
+const savedPct = rawBytes ? Math.round((1 - minBytes / rawBytes) * 100) : 0;
+console.log(
+  `Built ${files.size} files in dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`
+);
