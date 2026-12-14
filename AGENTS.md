@@ -5,7 +5,7 @@
 
 ## 结构
 
-编辑 src/ 下的 pages/、shared/、effects/、assets/、config/。scripts/build.mjs 按原网址复制到 dist/，每次重新生成该目录。新增路径时检查映射。在仓库根目录运行 bun test 会先生成 dist/ 再测试。
+编辑 src/ 下的 pages/、shared/、effects/、assets/、config/。scripts/build.mjs 按原网址复制到 dist/，每次重新生成该目录。新增路径时检查映射。在仓库根目录运行 bun run test 或 bun run check 会先生成 dist/ 再测试。
 
 子页面有自己的样式表：改样式前先 grep 该页的 CSS，不要假设规则都在 `styles.css`。
 

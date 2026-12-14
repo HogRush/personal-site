@@ -6,7 +6,8 @@
     "build": "bun scripts/build.mjs",
     "preview": "bun scripts/preview.mjs",
     "lint": "bun --bun eslint src scripts tests eslint.config.mjs",
-    "check": "bun run lint && bun test"
+    "test": "bun run build && bun test",
+    "check": "bun run lint && bun run test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
