@@ -92,12 +92,16 @@ html[data-hog-ready] #hero-hog-btn:hover img {
   transform: none;
 }
 .hog-face {
+  display: none;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
   overflow: visible;
+}
+html[data-hog-ready] .hog-face {
+  display: block;
 }
 .hog-face g {
   transform-box: fill-box;
@@ -106,18 +110,15 @@ html[data-hog-ready] #hero-hog-btn:hover img {
 .hog-face [data-part] {
   display: none;
 }
+.hog-face [data-part][data-on] {
+  display: inline;
+}
+.hog-hidden {
+  visibility: hidden;
+}
 #hero-hog-note {
   pointer-events: none;
   z-index: 3;
-}
-html[data-hog-ready] .hero-title-accent {
-  cursor: pointer;
-}
-.hog-face {
-  display: none;
-}
-html[data-hog-ready] .hog-face {
-  display: block;
 }
 #hog-stage {
   position: fixed;
@@ -132,9 +133,36 @@ html[data-hog-ready] .hog-face {
   margin: 0;
   will-change: transform;
 }
+#hog-stage .hog-soil {
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+}
+#hog-stage .hog-shadow {
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #804b2870, transparent 69%);
+}
 #hog-stage i {
   border-radius: 100%;
   background: #c89050;
+}
+#hog-stage .hog-clod {
+  border-radius: 42% 60% 33% 51%;
+}
+#hog-stage .hog-clod-0 {
+  background: #ad7645;
+}
+#hog-stage .hog-clod-1 {
+  background: #ba895d;
+}
+#hog-stage .hog-clod-2 {
+  background: #cc9c66;
+}
+#hog-stage .hog-clod-3 {
+  background: #935e37;
 }
 .listening-ear {
   position: absolute;
@@ -213,14 +241,11 @@ html[data-hog-ready] #hero-hog-note.is-show::after {
     transform: rotate(64deg);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  html[data-hog-ready] #hero-hog-note,
-  html[data-hog-ready] #hero-hog-note::after {
-    transition: none !important;
-  }
-}
 html[data-hog-ready] .hero-title-accent {
   position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  cursor: pointer;
   touch-action: manipulation;
 }
 html[data-hog-ready] .hero-title-accent::after {
@@ -312,19 +337,6 @@ html[data-hog-ready] .hero-title-accent.turn-arrow::before {
 .hero-title-accent .tile {
   display: inline-block;
   transform-origin: center bottom;
-}
-@media (prefers-reduced-motion: reduce) {
-  html[data-hog-ready] .hero-title-accent:is(.cue-a, .turn-arrow)::before,
-  html[data-hog-ready] .hero-title-accent::after {
-    transition: none;
-    animation: none;
-  }
-}
-html[data-hog-ready] .hero-title-accent {
-  display: inline-block;
-  vertical-align: baseline;
-}
-.hero-title-accent .tile {
   pointer-events: none;
 }
 @media (max-width: 600px) and (max-height: 640px) {
@@ -472,6 +484,9 @@ html[data-hog-ready] #hero-hog-btn.napping:hover {
   opacity: 0;
   pointer-events: none;
 }
+.pen-pig.is-visible {
+  opacity: 1;
+}
 .pen-travel {
   transform: translate(207px, 100px);
 }
@@ -508,6 +523,9 @@ html[data-hog-ready] #hero-hog-btn.napping:hover {
 
 @media (prefers-reduced-motion: reduce) {
   #hero-hog-btn,
+  html[data-hog-ready] #hero-hog-note,
+  html[data-hog-ready] #hero-hog-note::after,
+  html[data-hog-ready] .hero-title-accent:is(.cue-a, .turn-arrow)::before,
   .hero-title-accent::before,
   .hero-title-accent::after {
     transition: none !important;

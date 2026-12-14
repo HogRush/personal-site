@@ -85,7 +85,7 @@ btn.insertAdjacentHTML(
 );
 const face = $('.hog-face'),
   part = (n) => face.querySelector('[data-part="' + n + '"]'),
-  show = (n, on = true) => (part(n).style.display = on ? 'inline' : 'none');
+  show = (n, on = true) => part(n).toggleAttribute('data-on', on);
 const anim = (el, frames, ms, opts = {}) =>
   reduce.matches ? null : el.animate(frames, { duration: ms, easing: 'ease-in-out', ...opts });
 let eraseNote;
@@ -123,7 +123,7 @@ function clearFace() {
   clearTimeout(clean);
   asleep = false;
   btn.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-  face.querySelectorAll('[data-part]').forEach((e) => (e.style.display = ''));
+  face.querySelectorAll('[data-part]').forEach((e) => e.removeAttribute('data-on'));
   show('hat', night);
 }
 function feel(type) {
@@ -333,7 +333,7 @@ function flip(s, delay = 0) {
   s.textContent = '';
   words.forEach((ch, i) => {
     const a = document.createElement('span');
-    a.style.display = 'inline-block';
+    a.className = 'tile';
     a.textContent = ch;
     s.append(a);
     anim(
@@ -404,8 +404,8 @@ function reset() {
   drag = null;
   stage.replaceChildren();
   btn.style.transform = '';
-  btn.style.visibility = '';
-  h.style.visibility = '';
+  btn.classList.remove('hog-hidden');
+  h.classList.remove('hog-hidden');
   if (restoreFocus && document.activeElement === document.body && !blocked())
     btn.focus({ preventScroll: true });
   restoreFocus = false;
@@ -471,8 +471,8 @@ function rush(power = 1, rate = 1, held = false) {
     }
   }
   restoreFocus = document.activeElement === btn && btn.matches(':focus-visible');
-  btn.style.visibility = 'hidden';
-  h.style.visibility = 'hidden';
+  btn.classList.add('hog-hidden');
+  h.classList.add('hog-hidden');
   const path = gallop({
     layer: stage,
     logo: img,
@@ -490,8 +490,7 @@ function rush(power = 1, rate = 1, held = false) {
     for (let j = 0; j < n; j++) {
       let el = pin(document.createElement('i'), x, y),
         d = (wall ? 3 : 1.6) + Math.random() * (wall ? 4 : 2.75);
-      el.style.background = ['#ad7645', '#ba895d', '#cc9c66', '#935e37'][j % 4];
-      el.style.borderRadius = '42% 60% 33% 51%';
+      el.className = 'hog-clod hog-clod-' + (j % 4);
       el.style.width = d + 'px';
       el.style.height = (wall ? d * 0.4 : d) + 'px';
       let dx = -(6 + Math.random() * w * 0.43),
