@@ -1,15 +1,11 @@
 // Local coordinates are in the supplied 960 x 640 drawing.
 // Limb contacts are phased in travel distance, not in seconds.
+export const charge = new Image();
+charge.src = new URL('./charge-coat.webp', import.meta.url);
 export function hogRig(c, art) {
   const pi = Math.PI,
     sin = Math.sin,
     cos = Math.cos;
-  const torso = new Path2D(
-    'M148 460 Q90 297 268 219 L242 209 L306 190 L283 176 L363 159 L342 143 L414 131 L403 120 Q456 93 537 110 L537 137 Q595 149 640 323 L592 461 Q532 533 420 535 Q213 539 148 460Z',
-  );
-  const head = new Path2D(
-    'M448 109 Q493 99 535 106 Q539 47 587 11 L626 71 Q705 79 764 153 L816 200 Q912 231 903 285 Q899 322 844 322 Q798 395 743 414 L667 475 Q582 475 538 380 Q444 314 448 109Z',
-  );
   const tail = new Path2D(
     'M152 334 Q102 375 116 323 C169 294 127 265 154 239 Q117 235 99 257 L106 238 Q53 280 94 336 Q99 376 149 377Z',
   );
@@ -77,18 +73,30 @@ export function hogRig(c, art) {
     const stumble = Math.max(0, stagger) ** 2 * p.dizzy;
     y -= stumble * 43;
     x += stumble * (front ? 24 : -24) - p.shiftBody;
+    // Curl the hooves toward the belly as the boar tucks up above the burrow.
+    x += ((front ? 534 : 270) - x) * p.fold;
+    y += (392 - y) * p.fold;
+    c.save();
+    c.translate(X, Y);
+    c.scale(1 - 0.74 * p.fold, 1 - 0.74 * p.fold);
+    c.translate(-X, -Y);
     const q = x - 484,
       z = y - 320 - bob;
     x = 484 + q * cos(pitch) + z * sin(pitch);
     y = 320 + z * cos(pitch) - q * sin(pitch);
     const fold =
-      0.52 * stumble + drive * air + land * 0.45 + brace * 0.38 + (front ? reach : tuck) * 0.68;
+      0.76 * p.fold +
+      0.52 * stumble +
+      drive * air +
+      land * 0.45 +
+      brace * 0.38 +
+      (front ? reach : tuck) * 0.68;
     const direction = front ? 1 : -1;
     const jointX = X + (x - X) * 0.57 + direction * (20 + fold * 53);
     const jointY = Y + (y - Y) * 0.53 - (front ? 0 : 10);
     const ankleX = x - 9 + direction * fold * 15,
       ankleY = y - 42;
-    const top = far ? '#9a5d40' : '#ce9064',
+    const top = far ? '#9a5d40' : '#c79165',
       bottom = far ? '#9e6241' : '#c58358';
     limb(X, Y, jointX, jointY, far ? 50 : front ? 59 : 71, front ? 37 : 42, top);
     limb(jointX, jointY, ankleX, ankleY, front ? 37 : 42, 27, bottom);
@@ -100,8 +108,8 @@ export function hogRig(c, art) {
       c.rotate(Math.atan2(Y - jointY, X - jointX) + pi / 2);
       const width = (front ? 58 : 70) + 7 * tension;
       const tint = c.createRadialGradient(-14, -12, 2, 0, 0, width);
-      tint.addColorStop(0, '#e2a876');
-      tint.addColorStop(1, '#d6986800');
+      tint.addColorStop(0, '#d9a774');
+      tint.addColorStop(1, '#c8926600');
       oval(0, 0, width, 74 + tension * 10, tint);
       const edge = width * 0.85;
       paint(
@@ -117,61 +125,87 @@ export function hogRig(c, art) {
     paint(far ? '#442820' : '#563329', 'M-23 26Q-4 3 21 14Q35 19 40 42L-19 42Z');
     paint('#321e18', 'M14 17Q27 26 29 42L24 42Z');
     c.restore();
+    c.restore();
   }
   return (p) => {
+    c.save();
+    c.globalAlpha = 1 - p.fold;
     foot(false, true, p);
     foot(true, true, p);
+    c.restore();
     c.save();
-    c.translate(143, 350);
+    c.globalAlpha = 1 - p.fold;
+    c.translate(143 + 135 * p.fold, 350);
+    c.scale(1 - 0.95 * p.fold, 1 - 0.95 * p.fold);
     c.rotate(-0.42 * p.drive + 0.1 * sin(p.phase * pi * 2));
     c.translate(-143, -350);
     patch(tail);
     c.restore();
-    oval(
-      409,
-      364 + 6 * p.load + 4 * p.sway,
-      252 - 6 * p.flex,
-      170 + 8 * p.flex - 5 * p.load,
-      '#93563c',
-    );
-    oval(479, 278, 169, 157, '#cc8e63');
-    // Rib cage and pelvis roll in opposite phases, keeping the waist continuous.
+    // Six columns, eight rows. Every frame includes the entire shoulder and jaw.
+    const index = Math.max(0, Math.min(47, Math.round(p.neck / 0.018) + 15));
+    c.drawImage(charge, (index % 6) * 600, Math.floor(index / 6) * 440, 600, 440, 0, -64, 960, 704);
     c.save();
-    c.translate(354, 320);
-    c.transform(
-      1 - 0.023 * p.load + 0.017 * p.flex,
-      (p.shoulder - p.hip) / 402,
-      0,
-      1 + 0.018 * p.load - 0.012 * p.flex,
-      0,
-      (p.shoulder + p.hip) * 0.36,
-    );
-    c.translate(-354, -320);
-    patch(torso);
-    c.restore();
-    // The collar sits behind the moving jaw, with no second muzzle underneath.
-    oval(551, 290 + p.shoulder * 0.42, 107 + 6 * p.load, 153, '#cd9062');
+    c.globalAlpha = (1 - p.fold) ** 2;
     foot(false, false, p);
     foot(true, false, p);
+    c.restore();
     c.save();
     c.translate(509, 266);
     c.rotate(p.neck);
     c.translate(-509, -266);
-    patch(head);
-    if (p.dizzy > 0) {
-      c.globalAlpha = p.dizzy;
+    // Brow, lid and pupil follow different beats of the stride.
+    const effort = Math.min(1, p.brace * 0.8 + p.drive * 0.83 + 0.12 * p.flex);
+    const surprise = p.alert;
+    const lid = (1 - p.blink) * (1 - 0.48 * effort + 0.12 * p.flex + 1.02 * surprise);
+    const brow = 164 + 9 * p.relax + effort * 10 - 16 * surprise + 6 * p.blink;
+    c.strokeStyle = '#73412c';
+    c.lineWidth = 8;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(682, brow + 4 - 10 * effort);
+    c.quadraticCurveTo(712, brow - 12, 748, brow + 5 + 12 * effort - 3 * surprise);
+    c.stroke();
+    c.save();
+    c.translate(713 - 4 * p.relax, 191 + 2 * p.relax);
+    c.rotate(0.12 * effort - 0.08 * p.relax);
+    c.beginPath();
+    c.moveTo(-31, 0);
+    c.quadraticCurveTo(1, -23 * lid, 31, 0);
+    c.quadraticCurveTo(0, 27 * lid, -31, 0);
+    c.closePath();
+    c.fillStyle = '#fff0ce';
+    c.fill();
+    c.clip();
+    oval(3 + 7 * p.drive - 10 * surprise, 0, 25 - 7 * surprise, 24, '#1d2923');
+    oval(10 + 7 * p.drive - 10 * surprise, -3, 3.6, 3.6, '#fff7db');
+    c.restore();
+    c.beginPath();
+    c.moveTo(682, 191 - 4 * effort);
+    c.quadraticCurveTo(714, 192 - 24 * lid + 10 * p.blink, 744, 191 + 4 * effort);
+    c.strokeStyle = '#382820';
+    c.lineWidth = 5;
+    c.stroke();
+    const flare = p.brace * 0.8 + p.drive * (0.65 + 0.35 * p.flex) + p.blink * 0.5;
+    c.save();
+    c.translate(866, 270);
+    c.rotate(0.34);
+    oval(0, 0, 14 + 4 * flare, 20 + 4 * flare, '#16231f');
+    c.restore();
+    if (p.spin > 0) {
+      c.globalAlpha = p.spin;
       oval(714, 194, 40, 17, '#d9a074');
       oval(714, 192, 31, 23, '#fff1cd');
       c.save();
       c.translate(714, 192);
-      c.rotate(p.age * 0.008);
-      c.lineWidth = 6;
+      // Fast first turn, easing into a dazed roll without resetting phase.
+      c.rotate(p.sinceHit * 0.011 + 2.6 * (1 - Math.exp(-p.sinceHit / 155)));
+      c.lineWidth = 6.8;
       c.strokeStyle = '#522d24';
       c.lineCap = 'round';
       c.beginPath();
       for (let i = 0; i < 70; i++) {
         const q = i * 0.184,
-          r = 1 + i * 0.31;
+          r = 1 + i * 0.32;
         c.lineTo(r * cos(q), r * sin(q));
       }
       c.stroke();

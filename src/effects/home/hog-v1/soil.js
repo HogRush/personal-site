@@ -5,7 +5,7 @@ export function burrows(layer, w, scale) {
     d = Math.min(2, devicePixelRatio);
   canvas.width = innerWidth * d;
   canvas.height = innerHeight * d;
-  canvas.style.cssText = 'left:0;top:0;width:100vw;height:100vh;pointer-events:none';
+  canvas.className = 'hog-soil';
   layer.append(canvas);
   c.scale(d, d);
   const ochre = ['#93552f', '#b0764a', '#c38b5d', '#825033', '#d6a26e'];
@@ -141,9 +141,9 @@ export function burrows(layer, w, scale) {
     hole(sx, lip, w * 0.55, ease(-670, -500) * (1 - ease(-215, 40)), ms + 432, 13);
     tunnel(sx, lip, rx, foot, (ms + 332) / 473);
     hole(rx, foot, R, ease(-64, 195) * (1 - ease(742, 1120)), ms - 124, 39);
-    hole(arrival, foot, R, ease(2160, 2360) * (1 - ease(2670, 2890)), ms - 2390, 101);
-    tunnel(arrival, foot, hx, rest, (ms - 2600) / 428);
-    hole(hx, rest, w * 0.55, ease(2830, 3000) * (1 - ease(3100, 3370)), ms - 2820, 72);
+    hole(arrival, foot, R, ease(2160, 2360) * (1 - ease(2720, 2970)), ms - 2470, 101);
+    tunnel(arrival, foot, hx, rest, (ms - 2650) / 458);
+    hole(hx, rest, w * 0.55, ease(2890, 3110) * (1 - ease(3640, 4140)), ms - 2960, 72);
     if (ms < 0) {
       const sink = ease(-528, -151);
       return {
@@ -173,24 +173,37 @@ export function burrows(layer, w, scale) {
         grip: ease(223, 346) * (1 - ease(497, 623)),
       };
     }
-    if (ms >= 2200 && ms < 2830) {
-      const dip = ease(2310, 2640);
+    if (ms >= 2160 && ms < 2900) {
+      // A shallow anticipatory crouch, then let the snout lead the dive.
+      const gather = arch(2160, 2420) ** 2;
+      const dip = ease(2330, 2790);
       return {
-        x: arrival + R * 0.11 * dip,
-        y: ground + R * (2.1 * dip - 0.08 * arch(2200, 2340)),
-        tilt: 0.53 * dip - 0.06 * arch(2200, 2340),
-        neck: 0.37 * ease(2220, 2420),
-        lip: foot,
+        x: arrival + R * (0.19 * dip - 0.05 * gather),
+        y: ground + R * (2.38 * dip - 0.115 * gather),
+        tilt: 0.62 * dip - 0.075 * gather,
+        neck: 0.42 * ease(2200, 2510),
+        tuck: ease(2320, 2580),
+        lip: foot + R * 0.08 * (1 - ease(2160, 2340)),
       };
     }
-    if (ms >= 2830) {
-      const emerge = ease(2805, 3175);
+    if (ms >= 2900) {
+      // Clear the lip with all four feet, fold in the air, and settle on the mark.
+      const rise = ease(2900, 3430);
+      const tuck = ease(3400, 3950);
+      const form = ease(3470, 4150);
+      const settle = arch(3960, 4320) ** 2;
       return {
-        head: true,
-        x: hx - w * 0.055 * (1 - emerge),
-        y: hy + w * (0.95 * (1 - emerge) - 0.065 * arch(3020, 3260) + 0.022 * arch(3260, 3370)),
-        tilt: -0.23 * (1 - emerge) + 0.04 * arch(3170, 3320),
-        lip: rest + w * 0.28 * ease(3110, 3320),
+        head: form === 1,
+        form,
+        fold: tuck,
+        x: hx + w * (-0.09 * (1 - rise) + 0.035 * arch(3160, 3980) ** 2),
+        y: hy + w * (1.01 * (1 - rise) - 0.19 * arch(3070, 3970) ** 2 + 0.023 * settle),
+        tilt: -0.28 * (1 - ease(3010, 3670)) + 0.082 * arch(3500, 4090) ** 2,
+        neck: -0.12 * arch(2920, 3510) ** 2,
+        reach: 0.65 * arch(2950, 3380) ** 2,
+        tuck: 0.46 * arch(3070, 3510) ** 2,
+        spring: 0.036 * arch(3040, 3560) ** 2 - 0.035 * settle,
+        lip: rest + w * 0.24 * ease(3280, 3750),
       };
     }
   };
