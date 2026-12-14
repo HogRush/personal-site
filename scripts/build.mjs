@@ -54,8 +54,8 @@ function minifyCss(source) {
   return out
     .replace(/\s*([{}:;,])\s*/g, '$1')
     .replace(/;}/g, '}')
-    // 恢复 @media / @supports / and(...) 等关键字后必需空格（防止 and( 被拼在一起）
-    .replace(/\b(and|or|not)\(/g, '$1 (')
+    // 恢复 @media / @supports / and(...) 等关键字后必需空格（保留 :not() 伪类）
+    .replace(/(?<!:)\b(and|or|not)\(/g, '$1 (')
     .trim();
 }
 

@@ -52,21 +52,123 @@
   </script>
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261214-min" />
-  <link rel="stylesheet" href="/assets/home-fx-v1.css?v=20261214-min" />
-  <link rel="preload" href="/assets/rift-v1/rift.css?v=20261214-min" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <link rel="preload" href="/assets/rift-v1/world-nav.css?v=20261214-min" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <link rel="preload" href="/assets/rift-v1/world-content.css?v=20261214-min" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <link rel="stylesheet" href="/styles.css?v=20261214-hog1" />
+  <link rel="stylesheet" href="/assets/home-fx-v1.css?v=20261214-hog1" />
+  <link rel="preload" href="/assets/rift-v1/rift.css?v=20261214-hog1" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <link rel="preload" href="/assets/rift-v1/world-nav.css?v=20261214-hog1" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <link rel="preload" href="/assets/rift-v1/world-content.css?v=20261214-hog1" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript>
-    <link rel="stylesheet" href="/assets/rift-v1/rift.css?v=20261214-min" />
-    <link rel="stylesheet" href="/assets/rift-v1/world-nav.css?v=20261214-min" />
-    <link rel="stylesheet" href="/assets/rift-v1/world-content.css?v=20261214-min" />
+    <link rel="stylesheet" href="/assets/rift-v1/rift.css?v=20261214-hog1" />
+    <link rel="stylesheet" href="/assets/rift-v1/world-nav.css?v=20261214-hog1" />
+    <link rel="stylesheet" href="/assets/rift-v1/world-content.css?v=20261214-hog1" />
   </noscript>
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
+  <link rel="stylesheet" href="/assets/hog-v1/home.css?v=1">
 </head>
 <body id="top">
+<dialog id="takeoff" aria-label="HogRush 骑扫帚开场" data-snap-ignore>
+  <button id="flightControl" type="button" autofocus>跳过开场 ↗</button>
+  <template>
+    <canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas>
+    <div id="rider" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-640 -230 2580 1400">
+<defs>
+ <linearGradient id="straw" x2=".2" y2="1"><stop stop-color="#ffda70"/><stop offset=".55" stop-color="#eb9637"/><stop offset="1" stop-color="#a44121"/></linearGradient>
+ <linearGradient id="gold"><stop stop-color="#d47719"/><stop offset=".42" stop-color="#fff490"/><stop offset="1" stop-color="#e59020"/></linearGradient>
+ <path id="stick" d="M-28 841Q567 854 1087 764T1696 699Q1768 704 1810 649"/>
+ <clipPath id="barrel"><path d="M0 0H1536V660L1190 669Q920 774 662 781Q355 770 160 677H0Z"/></clipPath>
+ <linearGradient id="ham" x1=".4" y1=".2" x2=".7" y2="1"><stop stop-color="#ce9169"/><stop offset=".58" stop-color="#c88860"/><stop offset="1" stop-color="#a05f45"/></linearGradient>
+ <linearGradient id="pastern" x2=".3" y2="1"><stop stop-color="#c88a64"/><stop offset="1" stop-color="#995539"/></linearGradient>
+ <g id="trotter" stroke="none">
+  <path fill="#89503c" d="M-62-57Q-22-99 22-72L50-34 -45-17Z"/>
+  <path fill="#492b25" d="M-54-7Q-49-57-5-57Q42-57 56-7Q53 4-46 1Z"/>
+  <path fill="#654035" d="M-50-10Q-38-56 0-53Q12-49 13-9Z"/>
+  <path fill="#291914" d="M3-54Q28-36 28-3H14Q16-33 3-54Z"/>
+  <path fill="#ad7763" d="M-39-28Q-34-45-13-45Z"/>
+ </g>
+</defs>
+<g stroke="#321f1b" stroke-linecap="round" stroke-linejoin="round">
+<g id="brush">
+<path fill="url(#straw)" stroke-width="17" d="M30 786C-128 773-212 639-528 669L-446 724 -557 735 -467 789 -590 821 -498 862 -561 939 -456 935 -504 1012Q-290 1040-156 959Q-90 909 32 899Z"/>
+<path fill="#ffda6b" d="M-475 683Q-304 671-113 798Q-304 705-422 725Z"/>
+<path stroke="#8b411c" stroke-width="11" fill="none" d="M-495 861Q-262 883-50 849M-461 935Q-242 920-140 874M-455 790Q-308 770-85 826M-432 974L-321 953M-377 750Q-256 764-193 794"/>
+<path stroke="#ffdf86" stroke-width="14" fill="none" d="M-488 826Q-342 803-263 830M-443 898L-340 888"/>
+</g>
+<g stroke="none">
+ <g id="offLegs" fill="#844a35">
+  <path d="M350 536Q524 482 602 602Q631 649 549 691Q495 729 502 758L445 769Q399 732 426 684L387 654Z"/>
+  <path d="M893 481Q1029 463 1100 558Q1133 605 1195 611Q1191 648 1206 667L1142 684 1054 646Q936 661 893 481Z"/>
+ </g>
+ <g id="mass">
+  <path fill="#945539" d="M237 493Q191 648 409 687Q738 770 1091 565L871 409Z"/>
+  <image href="/assets/hog-v1/boar.webp" y="0" width="1536" height="1024" clip-path="url(#barrel)" transform="translate(0 -97)"/>
+ </g>
+</g>
+<g fill="none">
+<use href="#stick" stroke-width="88"/><use href="#stick" stroke="#8b4526" stroke-width="66"/>
+<use href="#stick" stroke="#cb773e" stroke-width="38" transform="translate(0 -12)"/>
+<use href="#stick" stroke="#ffd384" stroke-width="9" transform="translate(0 -22)"/>
+</g>
+<g fill="url(#gold)" stroke-width="12">
+<rect x="-110" y="747" width="55" height="185" rx="18"/><rect x="-55" y="760" width="83" height="159" rx="15"/>
+<rect x="28" y="770" width="42" height="139" rx="13"/>
+<path d="M1505 671l18 75 40-7-18-74zM1570 663l18 75 28-4-17-74z"/>
+</g>
+<path fill="#e53c21" stroke-width="9" d="M-15 790L18 840 -15 892 -48 840Z"/>
+<g stroke="none">
+ <g fill="#35170e" opacity=".67">
+  <ellipse cx="320" cy="815" rx="85" ry="14"/>
+  <ellipse cx="488" cy="797" rx="66" ry="11"/>
+  <ellipse cx="1024" cy="750" rx="83" ry="13" transform="rotate(-9 1024 750)"/>
+  <ellipse cx="1190" cy="715" rx="65" ry="10" transform="rotate(-9 1190 715)"/>
+ </g>
+ <use href="#trotter" transform="translate(488 795) rotate(-5) scale(.91)" filter="brightness(.77)"/>
+ <use href="#trotter" transform="translate(1190 714) rotate(-10) scale(.91)" filter="brightness(.77)"/>
+ <g id="hindShin">
+  <path fill="url(#pastern)" d="M342 560Q370 627 292 660Q255 673 342 755L269 788Q186 717 178 682Q166 648 241 580Z"/>
+  <path fill="#8c503a" d="M332 601Q304 655 236 672Q269 709 287 747L339 758Q264 686 304 653Z"/>
+ </g>
+ <g id="foreShin">
+  <path fill="url(#pastern)" d="M857 506Q910 491 971 546Q1023 571 1016 603Q1009 657 1051 690L964 719Q928 688 911 644Q843 656 794 619Z"/>
+  <path fill="#9b593d" d="M818 599Q925 617 974 578Q959 614 925 627L960 711 908 652Q829 648 803 619Z"/>
+ </g>
+ <g id="muscles">
+  <path fill="url(#ham)" d="M225 470C241 391 403 350 474 456C548 569 435 645 343 667L251 696Q217 664 180 666Q182 638 227 600Q205 547 225 470Z"/>
+  <path fill="#ae6949" d="M481 471Q532 606 254 655Q234 658 225 679Q337 660 406 632Q531 570 481 471Z"/>
+  <path fill="#d4976d" d="M227 523Q266 390 412 422Q266 470 245 556Z"/>
+  <path fill="url(#ham)" d="M747 461C797 382 913 423 937 511Q950 539 986 558Q946 614 868 628Q712 614 747 461Z"/>
+  <path fill="#ac6749" d="M744 518Q798 611 948 572Q914 620 858 624Q759 607 744 518Z"/>
+ </g>
+ <use href="#trotter" transform="translate(320 816) rotate(-2)"/>
+ <use href="#trotter" transform="translate(1024 751) rotate(-9)"/>
+</g>
+</g></svg><span id="rush">RUSH!</span></div>
+  </template>
+</dialog>
+<script>
+  (() => {
+    const dialog = document.getElementById('takeoff');
+    if (!dialog.showModal || location.hash || document.hidden ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+    try {
+      if (sessionStorage.getItem('hog.flight')) return;
+      sessionStorage.setItem('hog.flight', 'seen');
+    } catch { return; }
+    dialog.showModal();
+    dialog.querySelector('button').onclick = () => dialog.close();
+    const timeout = setTimeout(() => dialog.close(), 5000);
+    dialog.addEventListener('close', () => {
+      clearTimeout(timeout);
+      dialog.remove();
+    }, {once:true});
+    const script = document.createElement('script');
+    script.src = '/assets/hog-v1/flight.js?v=1';
+    script.onerror = () => dialog.close();
+    document.head.append(script);
+  })();
+</script>
 <canvas id="zero-layer" hidden aria-hidden="true"></canvas>
 <div id="zero-shield" aria-hidden="true" hidden></div>
   <a data-snap-ignore class="skip-link" href="#main">跳到主要内容</a>
@@ -398,5 +500,61 @@ SOFTWARE.
 <button id="rift-return" hidden type="button">返回原宇宙</button>
 </div>
 <script type="module" src="/assets/rift-v1/rift.js?v=20261214-min"></script>
+<template id="ink-sheet">
+  <div class="ink-leaf">
+    <div class="ink-front">
+      <button class="ink-name ink-personal" type="button" aria-label="—— HogRush，翻到非正式版" aria-controls="ink-story">
+        <svg viewBox="0 0 248 76" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <g class="ink-script" data-hand="B">
+            <path stroke-width="1.2" d="M3 41 Q13 40 25 40"/>
+            <g transform="translate(34 -3) scale(.63) translate(-495 -416)" stroke-width="3.9">
+              <path d="M502 435 Q499 434 499 446 C498 461 496 486 496 505 Q496 509 498 509"/>
+              <path stroke-width="3.5" d="M528 418 C531 419 534 443 534 459 L535 505 Q536 513 531 510"/>
+              <path stroke-width="3.2" d="M503 484 C510 479 531 465 543 469"/>
+              <path stroke-width="4.3" d="M561 470 C556 473 555 482 558 492 Q560 501 565 500 C572 498 574 472 567 469 Q563 466 559 473"/>
+              <path stroke-width="4.4" d="M590 469 Q584 463 583 474 C581 486 593 484 599 471"/>
+              <path d="M600 461 C599 483 600 503 596 518 C592 532 585 542 574 542"/>
+              <path stroke-width="2.9" d="M574 542 Q550 540 548 532"/>
+              <path d="M620 449 C623 466 625 504 625 524"/>
+              <path stroke-width="3.6" d="M626 442 C634 440 649 441 647 450 C645 461 634 469 623 474 Q639 486 655 502"/>
+              <path stroke-width="2.6" d="M655 502 L660 506"/>
+              <path stroke-width="3.8" d="M661 475 C662 482 663 506 671 506 Q680 507 685 468"/>
+              <path stroke-width="4.4" d="M685 468 Q681 501 682 503"/>
+              <path d="M707 464 C702 462 698 475 702 479 C707 485 720 488 715 495 Q702 512 693 502"/>
+              <path stroke-width="4.2" d="M725 435 C733 435 728 480 725 501"/>
+              <path stroke-width="3.5" d="M725 501 C728 466 741 454 748 488 L749 493"/>
+            </g>
+          </g>
+          <g class="pen-pig" stroke-width="1.65">
+            <path class="pen-link" stroke-width="1.15" d="M194 45.5 C198 63 246 54 232 81"/>
+            <path class="pen-ground" stroke-width="1.1" d="M220 100 C154 100 90 123 15 111"/>
+            <g class="pen-travel">
+              <g class="pen-body">
+                <path class="pen-tail" stroke-width="1.45" d="M25 -19 C21 -13 17 -21 21 -21 C25 -21 22 -14 15 -15"/>
+                <path d="M15 -15 C13 -23 3 -26 -6 -22 Q-12 -22 -15 -15 L-19 -15 Q-21 -14 -20 -10 Q-20 -8 -16 -8 C-11 -3 -3 -3 4 -4 Q18 -4 15 -15"/>
+                <path class="pen-ear" fill="var(--color-bg)" d="M-8 -19 Q-11 -22 -10 -27 Q-4 -26 -2 -21"/>
+                <path class="pen-eye" stroke-width="2.7" d="M-11 -15 l.1 0"/>
+                <path stroke-width="1.25" d="M-18 -12.8 l.1 1.3"/>
+                <path class="pen-leg" d="M-10 -5 Q-10 1 -7 0 L-5 -4"/>
+                <path class="pen-leg" d="M6 -4 L8 0 Q11 1 11 -6"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </button>
+    </div>
+    <div class="ink-back" id="ink-story" inert>
+      <h3>关于我，非正式版本</h3>
+      <p>喜欢把简单的问题复杂化，再花三天把它重新变简单。</p>
+      <p>能花几个小时研究一个可能没人发现的动画。</p>
+      <p>经常在准备干正事之前，先给自己开发一个效率工具。</p>
+      <p>目前仍在尝试证明这些时间没有白花。</p>
+      <button type="button" class="ink-return">好吧，还是看正式版　↩</button>
+    </div>
+  </div>
+</template>
+
+<script type="module" src="/assets/hog-v1/play.js?v=1"></script>
+<script type="module" src="/assets/hog-v1/signature.js?v=1"></script>
 </body>
 </html>
