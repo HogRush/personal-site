@@ -1,7 +1,12 @@
 // Local coordinates are in the supplied 960 x 640 drawing.
 // Limb contacts are phased in travel distance, not in seconds.
 export const charge = new Image();
-charge.src = new URL('./charge-coat.webp', import.meta.url);
+export function loadCharge(priority = 'low') {
+  if (priority === 'high' || !charge.src) charge.fetchPriority = priority;
+  if (!charge.src || (charge.complete && !charge.naturalWidth && priority === 'high')) {
+    charge.src = new URL('./charge-coat.webp', import.meta.url);
+  }
+}
 export function hogRig(c, art) {
   const pi = Math.PI,
     sin = Math.sin,
