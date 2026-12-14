@@ -1915,7 +1915,7 @@
     if (errHostEl) errHostEl.textContent = 'hogrush';
     if (errFeedbackEl) errFeedbackEl.textContent = '';
     if (!savedTitleBeforeDestroy) savedTitleBeforeDestroy = document.title;
-    document.title = location.host || 'hogrush.pages.dev';
+    document.title = location.host || 'hogrush.cc';
     root.dataset.finale = 'destroyed';
     ui('无法访问此网站。已被紫色力量宝石摧毁，页面底部藏有时间宝石恢复入口。');
   }

@@ -1,6 +1,6 @@
 # AGENTS.md — HogRush 个人站
 
-仓库 `HogRush/personal-site`（分支 `main`），Cloudflare Pages 项目名 **`hogrush`**，线上 https://hogrush.pages.dev 。
+仓库 `HogRush/personal-site`（分支 `main`），Cloudflare Pages 项目名 **`hogrush`**，线上 https://hogrush.cc 。
 旧的 `personal-site` Pages 项目已删除，**不要重建、不要把部署指回它**。
 
 ## 结构

@@ -4,7 +4,7 @@ The personal website of **Stephen Lee (HogRush)** — a warm-paper editorial des
 off-white paper texture, serif italic display type, caramel accent, and generous
 whitespace. Plain static HTML/CSS/JS with a copy-only packaging step, deployed to Cloudflare Pages.
 
-**Live:** <https://hogrush.pages.dev/>
+**Live:** <https://hogrush.cc/>
 
 ## Stack
 
