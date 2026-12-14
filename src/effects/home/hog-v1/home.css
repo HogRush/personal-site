@@ -532,3 +532,43 @@ html[data-hog-ready] #hero-hog-btn.napping:hover {
     animation: none !important;
   }
 }
+
+/* Keep dialogue at the right temple, including on narrow touch screens. */
+html[data-hog-ready] .hero-mark-wrap #hero-hog-note {
+  --gap:32px;
+  left:calc(100% + var(--gap));
+  top:13px;
+  bottom:auto;
+  transform:none;
+  width:max-content;
+  max-width:calc(50vw - 50% - var(--gap) - 16px);
+  white-space:normal;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  line-break:strict;
+}
+@media(max-width:640px){
+  html[data-hog-ready] .hero-mark-wrap #hero-hog-note {
+    --gap:19px;
+    top:5%;
+    font-size:13px;
+    line-height:1.48;
+    letter-spacing:.015em;
+  }
+  html[data-hog-ready] .hero-mark-wrap #hero-hog-note::before {
+    display:block;
+    width:15px;
+    right:calc(100% + 4px);
+    top:16px;
+    transform:rotate(-18deg);
+  }
+}
+/* Leave the caption clear while retaining a visible keyboard focus cue. */
+html[data-hog-ready] #hero-hog-btn:focus-visible {outline:none}
+html[data-hog-ready] #hero-hog-btn:focus-visible:not([data-pointer-focus])::before,
+html[data-hog-ready] #hero-hog-btn:focus-visible:not([data-pointer-focus])::after {
+  content:"";position:absolute;top:calc(50% - 11px);width:5px;height:18px;
+  border:2px solid var(--hero-ink);pointer-events:none
+}
+html[data-hog-ready] #hero-hog-btn:focus-visible::before {left:-8px;border-right:0!important;border-radius:6px 0 0 6px}
+html[data-hog-ready] #hero-hog-btn:focus-visible::after {right:-8px;border-left:0!important;border-radius:0 6px 6px 0}

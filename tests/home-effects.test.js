@@ -27,9 +27,11 @@ test('all module and artwork dependencies ship under the versioned effect direct
   const dir = 'assets/hog-v1/';
   const entries = files.filter((file) => file.startsWith(dir));
   expect(entries).toContain(dir + 'boar.webp');
+  expect(entries).toContain(dir + 'charge-coat.webp');
+  expect(read(dir + 'play.js')).not.toMatch(/cue-bar|rush-preview|rush-cue|0\.4× 慢放/);
   for (const file of entries.filter((file) => file.endsWith('.js'))) {
     for (const [, dependency] of read(file).matchAll(/from\s*['"]\.\/([^'"]+)['"]/g)) {
-      expect(entries).toContain(dir + dependency);
+      expect(entries).toContain(dir + dependency.split('?')[0]);
     }
   }
 });
