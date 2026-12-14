@@ -125,6 +125,33 @@ for (const [path, input] of files) {
     copyFileSync(input, target);
   }
 }
+// A single content-addressed entry prevents mixed module versions while
+// different edges are still serving the previous deployment.
+const hogDir = 'assets/hog-v1/';
+const bundle = await Bun.build({
+  entrypoints: [files.get(hogDir + 'play.js')],
+  plugins: [{
+    name: 'local-versioned-imports',
+    setup(build) {
+      build.onResolve({ filter: /^\.\/[^/]+\.js\?v=/ }, ({ path, resolveDir }) => ({
+        path: join(resolveDir, path.split('?')[0]),
+      }));
+    },
+  }],
+  target: 'browser',
+  format: 'esm',
+  minify: { whitespace: true },
+});
+if (!bundle.success || bundle.outputs.length !== 1) throw new AggregateError(bundle.logs, 'HogRush bundle failed');
+function versionedScript(name, code) {
+  const hash = Bun.SHA256.hash(code, 'hex').slice(0, 12);
+  const file = hogDir + name + '-' + hash + '.js';
+  writeFileSync(join(output, file), code);
+  return '/' + file + '?v=' + hash;
+}
+const play = versionedScript('play', await bundle.outputs[0].text());
+const flight = versionedScript('flight', readFileSync(join(output, hogDir + 'flight.js'), 'utf8'));
+
 // Preserve cascade order while removing two homepage-only render blockers.
 // Read the compiled files so inline and external styles always match.
 const home = join(output, 'index.html');
@@ -139,8 +166,10 @@ const html = readFileSync(home, 'utf8').replace(
     return '<style>' + css + '</style>';
   },
 );
-writeFileSync(home, html);
+writeFileSync(home, html
+  .replace(/\/assets\/hog-v1\/play\.js\?v=[\w-]+/, play)
+  .replace(/\/assets\/hog-v1\/flight\.js\?v=[\w-]+/, flight));
 const savedPct = rawBytes ? Math.round((1 - minBytes / rawBytes) * 100) : 0;
 console.log(
-  `Built ${files.size} files in dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`
+  `Built ${files.size + 2} files in dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`
 );
