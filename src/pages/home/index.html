@@ -50,10 +50,30 @@
       if (isReload) root.classList.add('is-reload');
     })();
   </script>
+  <script>
+  // Fetch both dependencies alongside CSS only on visits that play the intro.
+  (() => {
+    if (!window.HTMLDialogElement?.prototype.showModal || location.hash || document.hidden ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+    try {
+      if (sessionStorage.getItem('hog.flight')) return;
+    } catch { return; }
+    for (const [as, href] of [
+      ['image', '/assets/hog-v1/boar.webp'],
+      ['script', '/assets/hog-v1/flight.js?v=2'],
+    ]) {
+      const link = document.createElement('link');
+      if (as === 'script') link.id = 'flight-preload';
+      Object.assign(link, { rel: 'preload', as, href, fetchPriority: 'high' });
+      document.head.append(link);
+    }
+  })();
+  </script>
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/styles.css?v=20261214-hog1" />
-  <link rel="stylesheet" href="/assets/home-fx-v1.css?v=20261214-hog3" />
+  <link rel="stylesheet" data-inline href="/assets/home-fx-v1.css?v=20261214-hog3" />
   <link rel="preload" href="/assets/rift-v1/rift.css?v=20261214-hog1" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <link rel="preload" href="/assets/rift-v1/world-nav.css?v=20261214-hog1" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <link rel="preload" href="/assets/rift-v1/world-content.css?v=20261214-hog2" as="style" onload="this.onload=null;this.rel='stylesheet'" />
@@ -65,7 +85,7 @@
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
-  <link rel="stylesheet" href="/assets/hog-v1/home.css?v=20261215">
+  <link rel="stylesheet" data-inline href="/assets/hog-v1/home.css?v=20261215">
 </head>
 <body id="top">
 <dialog id="takeoff" aria-label="HogRush 骑扫帚开场" data-snap-ignore>
@@ -149,24 +169,27 @@
 <script>
   (() => {
     const dialog = document.getElementById('takeoff');
-    if (!dialog.showModal || location.hash || document.hidden ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
-    try {
-      if (sessionStorage.getItem('hog.flight')) return;
-      sessionStorage.setItem('hog.flight', 'seen');
-    } catch { return; }
+    const flight = document.getElementById('flight-preload');
+    if (!flight || document.hidden || location.hash ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try { sessionStorage.setItem('hog.flight', 'seen'); } catch { return; }
     dialog.showModal();
     if (!('commandForElement' in HTMLButtonElement.prototype)) {
       dialog.querySelector('button').onclick = () => dialog.close();
     }
-    const timeout = setTimeout(() => dialog.close(), 5000);
+    // Keep the startup watchdog separate from the full playback window.
+    const expire = () => dialog.close();
+    let timeout = setTimeout(expire, 5000);
+    dialog.addEventListener('flightready', () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(expire, 5000);
+    }, {once:true});
     dialog.addEventListener('close', () => {
       clearTimeout(timeout);
       dialog.remove();
     }, {once:true});
     const script = document.createElement('script');
-    script.src = '/assets/hog-v1/flight.js?v=1';
+    script.src = flight.href;
     script.onerror = () => dialog.close();
     document.head.append(script);
   })();
@@ -556,7 +579,7 @@ SOFTWARE.
   </div>
 </template>
 
-<script type="module" src="/assets/hog-v1/play.js?v=20261215"></script>
+<script type="module" src="/assets/hog-v1/play.js?v=20261215-fast1"></script>
 <script type="module" src="/assets/hog-v1/signature.js?v=2"></script>
 </body>
 </html>

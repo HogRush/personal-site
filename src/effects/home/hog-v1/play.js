@@ -1,7 +1,7 @@
 import { mountHogEar } from './ear.js?v=20261215';
 import { mountNap } from './nap.js';
-import { hogArt, gallop } from './gallop.js?v=20261215';
-import { charge } from './gait.js?v=20261215';
+import { hogArt, gallop } from './gallop.js?v=20261215-fast1';
+import { charge, loadCharge } from './gait.js?v=20261215-fast1';
 const $ = (s) => document.querySelector(s),
   btn = $('#hero-hog-btn'),
   img = btn.querySelector('img'),
@@ -436,8 +436,31 @@ let finish,
   restoreFocus = false;
 const tr = (x, y, a = 0, s = 1, v = s) =>
   'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'deg) scale(' + s + ',' + v + ')';
+// The sprite sheet is only needed for the interactive charge. Reserve the
+// initial connection for the intro, then warm the sheet during playback.
+function warmCharge() {
+  if (!reduce.matches) loadCharge();
+}
+const opening = document.querySelector('#takeoff[open]');
+if (opening && !opening.classList.contains('ready')) {
+  opening.addEventListener('flightready', warmCharge, { once: true });
+  opening.addEventListener('close', warmCharge, { once: true });
+} else if (opening || document.readyState === 'complete') warmCharge();
+else window.addEventListener('load', warmCharge, { once: true });
+for (const event of ['pointerenter', 'focus', 'pointerdown']) {
+  btn.addEventListener(event, () => {
+    if (!reduce.matches && !blocked()) loadCharge('high');
+  });
+}
+
 function rush(power = 1, rate = 1, held = false) {
   if (blocked() || run || nap.active) return;
+  if (reduce.matches) {
+    reset();
+    guide.done();
+    return;
+  }
+  loadCharge('high');
   if (!hogArt.naturalWidth || !charge.naturalWidth || (night && !cap.naturalWidth)) {
     btn.style.transform = '';
     say('正在准备冲锋…');
@@ -452,10 +475,6 @@ function rush(power = 1, rate = 1, held = false) {
   reset();
   const fx = (el, frames, duration, opts = {}) =>
     anim(el, frames, duration * rate, { ...opts, delay: (opts.delay || 0) * rate });
-  if (reduce.matches) {
-    guide.done();
-    return;
-  }
   run = true;
   let b = btn.parentElement.getBoundingClientRect(),
     t = h.getBoundingClientRect(),
