@@ -125,6 +125,21 @@ for (const [path, input] of files) {
     copyFileSync(input, target);
   }
 }
+// Preserve cascade order while removing two homepage-only render blockers.
+// Read the compiled files so inline and external styles always match.
+const home = join(output, 'index.html');
+const html = readFileSync(home, 'utf8').replace(
+  /<link rel="stylesheet" data-inline href="\/([^"?]+\.css)(?:\?[^"]*)?"\s*\/?>/g,
+  (_, path) => {
+    if (!files.has(path)) throw new Error('Missing inline style: ' + path);
+    const css = readFileSync(join(output, path), 'utf8');
+    if (/<\/style|@import|url\((?!['"]?(?:data:|\/|https?:|#))/i.test(css)) {
+      throw new Error('Unsafe or relative reference in inline style: ' + path);
+    }
+    return '<style>' + css + '</style>';
+  },
+);
+writeFileSync(home, html);
 const savedPct = rawBytes ? Math.round((1 - minBytes / rawBytes) * 100) : 0;
 console.log(
   `Built ${files.size} files in dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`
