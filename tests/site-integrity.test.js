@@ -8,9 +8,20 @@ const files = new Set(readdirSync(dist, { recursive: true })
   .filter(path => statSync(dist + path).isFile())
   .map(path => path.split(sep).join('/')));
 const pages = [...files].filter(file => file.endsWith('.html'));
-const origin = 'https://hogrush.pages.dev';
+const origin = 'https://hogrush.cc';
 const read = file => readFileSync(dist + file, 'utf8');
 const route = file => file === 'index.html' ? '/' : '/' + file.slice(0, -5);
+
+test('crawler and sharing metadata use the public domain', () => {
+  expect(read('robots.txt')).toContain('Sitemap: ' + origin + '/sitemap.xml');
+  for (const file of pages) {
+    const html = read(file);
+    expect(html).not.toContain('hogrush.pages.dev');
+    if (file !== '404.html') {
+      expect(html).toContain('property="og:url" content="' + origin + route(file) + '"');
+    }
+  }
+});
 
 test('sitemap contains each public page exactly once and excludes 404', () => {
   const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);

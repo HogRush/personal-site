@@ -189,7 +189,7 @@ test('all static HTML pages preserve clean production SEO metadata and cover the
 });
 
 test('production hostnames produce zero dev mutations (title, favicon, DOM, observer)', () => {
-  for (const host of ['hogrush.pages.dev', 'abc123.hogrush.pages.dev', 'example.com', '']) {
+  for (const host of ['hogrush.cc', 'www.hogrush.cc', 'hogrush.pages.dev', 'abc123.hogrush.pages.dev', 'example.com', '']) {
     const env = runLocalDevIndicator(host, 'HogRush · 个人主页');
     expect(env.document.title).toBe('HogRush · 个人主页');
     expect(env.observers.length).toBe(0);
