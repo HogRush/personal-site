@@ -8,10 +8,10 @@ export function mountHogEar(btn, face, enabled) {
   canvas.hidden = true;
   btn.insertBefore(canvas, face);
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  const left = 77,
+  const left = 5,
     top = 24,
-    width = 86,
-    height = 53;
+    width = 158,
+    height = 114;
   const keys = [
     [0, 0],
     [80, -0.14],
@@ -45,7 +45,7 @@ export function mountHogEar(btn, face, enabled) {
     canvas.hidden = true;
     btn.classList.remove('ear-active');
   }
-  function twitch() {
+  function twitch(mane = false, durationScale = 1) {
     if (raf || !enabled() || !img.naturalWidth) return;
     ctx.clearRect(0, 0, 266, 266);
     ctx.drawImage(img, 0, 0, 266, 266);
@@ -54,7 +54,7 @@ export function mountHogEar(btn, face, enabled) {
       out = frame.data;
     const start = performance.now();
     function paint(now) {
-      const ms = now - start;
+      const ms = (now - start) / durationScale;
       if (ms >= 830 || !enabled()) return stop();
       const bend = flex(ms),
         tip = flex(ms - 18);
@@ -64,9 +64,18 @@ export function mountHogEar(btn, face, enabled) {
         for (let x = 0; x < width; x++) {
           const i = (y * width + x) * 4;
           // Pin the right side to the brow, and let the tip fold down as it turns.
-          const weight = smooth((149 - left - x) / 27) * smooth(x / 12) * smooth(y / 10);
-          const u = Math.min(width - 1, x + shift * weight),
-            v = y - 7 * f * weight * Math.max(0, tip);
+          const weight =
+            smooth((149 - left - x) / 27) * smooth((x + left - 77) / 12) * smooth(y / 10);
+          const ripple = mane
+            ? smooth((85 - x) / 28) *
+              smooth(x / 15) *
+              smooth((y - 49) / 21) *
+              smooth((110 - y) / 25) *
+              Math.sin(ms / 32 + x / 13) *
+              Math.sin((Math.PI * ms) / 830)
+            : 0;
+          const u = Math.min(width - 1, x + shift * weight + ripple * 3),
+            v = y + ripple * 6 - 7 * f * weight * Math.max(0, tip);
           const ix = Math.floor(u),
             iy = Math.floor(v),
             dx = u - ix,

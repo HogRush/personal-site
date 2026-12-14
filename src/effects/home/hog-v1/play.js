@@ -1,6 +1,7 @@
-import { mountHogEar } from './ear.js';
+import { mountHogEar } from './ear.js?v=20261215';
 import { mountNap } from './nap.js';
-import { hogArt, gallop } from './gallop.js';
+import { hogArt, gallop } from './gallop.js?v=20261215';
+import { charge } from './gait.js?v=20261215';
 const $ = (s) => document.querySelector(s),
   btn = $('#hero-hog-btn'),
   img = btn.querySelector('img'),
@@ -12,6 +13,10 @@ const $ = (s) => document.querySelector(s),
   root = document.documentElement,
   reduce = matchMedia('(prefers-reduced-motion:reduce)');
 btn.setAttribute('aria-keyshortcuts', 'ArrowLeft');
+// A pointer press on an already focused button can retain :focus-visible.
+btn.addEventListener('pointerdown', () => btn.toggleAttribute('data-pointer-focus', true));
+for (const event of ['blur', 'keydown'])
+  btn.addEventListener(event, () => btn.removeAttribute('data-pointer-focus'));
 const stage = document.createElement('div');
 stage.id = 'hog-stage';
 stage.setAttribute('aria-hidden', 'true');
@@ -88,6 +93,15 @@ const face = $('.hog-face'),
   show = (n, on = true) => part(n).toggleAttribute('data-on', on);
 const anim = (el, frames, ms, opts = {}) =>
   reduce.matches ? null : el.animate(frames, { duration: ms, easing: 'ease-in-out', ...opts });
+const cap = new Image();
+cap.src =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="798" height="798" viewBox="0 0 266 266">' +
+      face.querySelector('defs').outerHTML +
+      part('hat').outerHTML +
+      '</svg>',
+  );
 let eraseNote;
 function say(t, ms = 2600) {
   clearTimeout(timer);
@@ -97,6 +111,7 @@ function say(t, ms = 2600) {
     eraseNote = setTimeout(() => (note.textContent = ''), reduce.matches ? 0 : 190);
     return;
   }
+  if (!drag) note.style.transform = '';
   if (note.textContent !== t) {
     note.textContent = t;
     note.classList.add('is-show');
@@ -203,6 +218,7 @@ btn.addEventListener(
       return;
     }
     feel('nod');
+    if (guide.tap()) return;
     if (mem.length) {
       say(mem.shift(), 3200);
       return;
@@ -395,6 +411,7 @@ reduce.addEventListener('change', () => {
   }
 });
 function reset() {
+  guide.stop();
   if (nap.active) choice = 0;
   clearCues();
   stopRig?.();
@@ -421,11 +438,10 @@ const tr = (x, y, a = 0, s = 1, v = s) =>
   'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'deg) scale(' + s + ',' + v + ')';
 function rush(power = 1, rate = 1, held = false) {
   if (blocked() || run || nap.active) return;
-  if (!hogArt.naturalWidth) {
+  if (!hogArt.naturalWidth || !charge.naturalWidth || (night && !cap.naturalWidth)) {
     btn.style.transform = '';
     say('正在准备冲锋…');
-    hogArt
-      .decode()
+    Promise.all([hogArt.decode(), charge.decode(), night && cap.decode()])
       .then(() => rush(power, rate, false))
       .catch(() => say('整猪图片未加载，请刷新'));
     return;
@@ -437,11 +453,11 @@ function rush(power = 1, rate = 1, held = false) {
   const fx = (el, frames, duration, opts = {}) =>
     anim(el, frames, duration * rate, { ...opts, delay: (opts.delay || 0) * rate });
   if (reduce.matches) {
-    say('这才叫 HogRush。');
+    guide.done();
     return;
   }
   run = true;
-  let b = btn.getBoundingClientRect(),
+  let b = btn.parentElement.getBoundingClientRect(),
     t = h.getBoundingClientRect(),
     w = b.width,
     size = parseFloat(getComputedStyle(h).fontSize),
@@ -476,6 +492,7 @@ function rush(power = 1, rate = 1, held = false) {
   const path = gallop({
     layer: stage,
     logo: img,
+    cap: night ? cap : null,
     start,
     home: b,
     title: t,
@@ -545,11 +562,12 @@ function rush(power = 1, rate = 1, held = false) {
   burst(innerWidth - 7, path.ground, path.impact, 22, true);
   finish = setTimeout(() => {
     reset();
-    say('这才叫 HogRush。');
+    guide.done();
   }, path.duration * rate);
 }
 btn.onpointerdown = (e) => {
   if (e.button || !e.isPrimary || run || blocked() || nap.active) return;
+  guide.stop();
   clearCues();
   const slept = asleep;
   clearFace();
@@ -570,18 +588,15 @@ btn.onpointermove = (e) => {
     return;
   }
   let p = (drag.p = Math.min(1, Math.max(0, dx / Math.min(125, innerWidth * 0.28))));
-  btn.style.transform = tr(
-    -p * Math.min(innerWidth * 0.26, 118),
-    p * 17,
-    11 * p,
-    1 + 0.1 * p,
-    1 - 0.2 * p,
-  );
+  const shift = -p * Math.min(innerWidth * 0.26, 118);
+  note.style.transform = 'translate(' + (shift + p * 10) + 'px,' + p * 16 + 'px)';
+  btn.style.transform = tr(shift, p * 17, 11 * p, 1 + 0.1 * p, 1 - 0.2 * p);
   if (p > 0.1) asleep = false;
-  if (p > 0.1) say(p > 0.95 ? '蓄力完成！' : p > 0.29 ? '松手冲锋！' : '继续向左拉…');
+  guide.pull(p);
 };
 btn.onpointerup = (e) => {
   if (!drag || e.pointerId != drag.id) return;
+  guide.release();
   let p = drag.p;
   drag = null;
   if (p > 0.29) {
@@ -589,11 +604,15 @@ btn.onpointerup = (e) => {
     rush(p, 1, true);
   } else {
     btn.style.transform = '';
-    say('');
+    if (p > 0.1) {
+      skip = performance.now() + 400;
+      say('再往左拉一点点…');
+    } else say('');
   }
 };
 btn.onpointercancel = btn.onlostpointercapture = () => {
   if (drag) {
+    guide.release();
     drag = null;
     btn.style.transform = '';
     say('');
@@ -629,8 +648,12 @@ function sync() {
   accent.setAttribute('aria-description', '点击换一句');
   restoreTitle();
 }
+const guide = installGuide();
 const obs = new MutationObserver(sync);
-obs.observe(root, { attributes: true, attributeFilter: ['data-world', 'data-zero', 'data-jumping'] });
+obs.observe(root, {
+  attributes: true,
+  attributeFilter: ['data-world', 'data-zero', 'data-jumping'],
+});
 obs.observe(inf, { attributes: true, attributeFilter: ['data-stage', 'data-mode'] });
 sync();
 addEventListener('resize', () => {
@@ -647,3 +670,159 @@ addEventListener(
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !blocked()) reset();
 });
+
+function installGuide() {
+  const key = 'hogRushCompleted';
+  let count = 0,
+    demo,
+    held,
+    auto,
+    offered = false;
+  try {
+    count = Number(localStorage.getItem(key)) || 0;
+  } catch {}
+  let teach = !count;
+  btn.setAttribute('aria-description', '向左拖动，松手冲锋。键盘按左方向键。');
+  face.insertAdjacentHTML(
+    'beforeend',
+    '<circle id="hog-glint" cx="181" cy="106" r="2.2" fill="#fff4da" opacity="0"/>',
+  );
+  const eye = $('#hog-glint');
+  function release() {
+    clearTimeout(held);
+    held = null;
+  }
+  function stop() {
+    clearTimeout(auto);
+    release();
+    demo?.cancel();
+    demo = null;
+    eye.style.opacity = 0;
+  }
+  function invite() {
+    if (!teach || !ready() || asleep) return;
+    offered = true;
+    clearTimeout(auto);
+    say('往左拽我试试。', 3400);
+  }
+  function ready() {
+    return (
+      !blocked() &&
+      !run &&
+      !drag &&
+      !nap.active &&
+      !document.hidden &&
+      !document.querySelector('#takeoff[open]')
+    );
+  }
+  function play() {
+    if (!ready()) return;
+    stop();
+    clearFace();
+    say('');
+    activity();
+    if (reduce.matches) {
+      say('往左拽我试试。', 4000);
+      return;
+    }
+
+    say('你确定我只有一个头？', 4100);
+    const timing = [0, 0.14, 0.4, 0.55, 0.61, 0.67, 0.72, 0.83, 0.92, 1];
+    const poses = [
+      [0, 0],
+      [2, -1, -2],
+      [-12, 2, 3],
+      [-18, 6, 7, 1.055, 0.89],
+      [-17, 5, 5, 1.06, 0.88],
+      [-18, 6, 7, 1.06, 0.88],
+      [-18, 5, 6, 1.06, 0.89],
+      [5, -2, -4, 0.97, 1.045],
+      [-2, 1, 1],
+      [0, 0],
+    ];
+    demo = anim(
+      btn,
+      poses.map((p, i) => ({ offset: timing[i], transform: tr(...p), easing: 'ease-in-out' })),
+      1200,
+      { easing: 'linear' },
+    );
+    ear.twitch(true);
+    demo.onfinish = () => {
+      demo = null;
+      if (btn.matches(':hover') && matchMedia('(hover:hover)').matches) invite();
+    };
+  }
+  btn.addEventListener('focus', () => {
+    if (btn.matches(':focus-visible') && ready() && !restoreFocus) say('按 ← 键，陪我冲一次。');
+  });
+  addEventListener(
+    'pointermove',
+    (e) => {
+      if (!teach || e.pointerType === 'touch' || e.buttons || !ready()) return;
+      const r = btn.getBoundingClientRect(),
+        x = e.clientX - r.left,
+        y = e.clientY - r.top;
+      const near = Math.hypot(x - r.width / 2, y - r.height / 2) < r.width * 0.85;
+
+      eye.style.opacity = near && !asleep && !night ? 1 : 0;
+      if (!near) {
+        offered = false;
+        return;
+      }
+      const a = Math.atan2(y - r.height * 0.4, x - r.width * 0.68);
+      eye.setAttribute('transform', 'translate(' + 3 * Math.cos(a) + ' ' + 2 * Math.sin(a) + ')');
+      if (!offered && !demo) invite();
+    },
+    { passive: true },
+  );
+  function schedule() {
+    clearTimeout(auto);
+    if (document.hidden || offered) return;
+    auto = setTimeout(() => {
+      if (!ready() || btn.getBoundingClientRect().bottom < 30 || asleep) return;
+      if (teach) play();
+      else say('今天还冲吗？');
+    }, 5000);
+  }
+  const opening = document.querySelector('#takeoff[open]');
+  if (opening) opening.addEventListener('close', schedule, { once: true });
+  else schedule();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else if (teach) schedule();
+  });
+  return {
+    stop,
+    release,
+    tap() {
+      if (!teach) return false;
+      invite();
+      return true;
+    },
+    pull(p) {
+      if (p < 0.95) release();
+      if (p <= 0.1) {
+        say('');
+        return;
+      }
+      if (!held)
+        say(p >= 0.95 ? '好了好了，松手！' : p > 0.29 ? '再来点，再来点……' : '再往左一点…', 5000);
+      if (p >= 0.95 && !held) held = setTimeout(() => say('兄弟，你倒是松手啊！'), 1800);
+    },
+    done() {
+      const first = teach;
+      teach = false;
+      count++;
+      try {
+        localStorage.setItem(key, String(count));
+      } catch {}
+      say(
+        first
+          ? '这才叫 HogRush。'
+          : ['上瘾了？', '你是真拿我当弹弓啊。', '再来一圈？', '等等，让我喘口气……'][
+              (count - 2) % 4
+            ],
+      );
+    },
+  };
+}
