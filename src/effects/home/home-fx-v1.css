@@ -15,6 +15,7 @@ html:not(.js) .inf-dock { display: none !important; }
 .inf-dock button:focus-visible { outline: 2px solid var(--hero-ink, #8d5d25); outline-offset: 3px; }
 .inf-dock .inf-trigger { width: var(--inf-size); aspect-ratio: 160 / 211; border-radius: 18px; }
 .inf-glove { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 4px 4px #26180843); }
+[data-inf-sprite] { display: block; width: 100%; height: 100%; }
 .inf-dock .inf-trigger { cursor: pointer; }
 .inf-actions { display: flex; min-height: 44px; position: relative; left: calc(var(--inf-size) * .06875); }
 .inf-actions button { min-width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; position: relative; isolation: isolate; color: #554638; }

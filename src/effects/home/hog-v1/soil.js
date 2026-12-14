@@ -5,7 +5,7 @@ export function burrows(layer, w, scale) {
     d = Math.min(2, devicePixelRatio);
   canvas.width = innerWidth * d;
   canvas.height = innerHeight * d;
-  canvas.style.cssText = 'left:0;top:0;width:100vw;height:100vh;pointer-events:none';
+  canvas.className = 'hog-soil';
   layer.append(canvas);
   c.scale(d, d);
   const ochre = ['#93552f', '#b0764a', '#c38b5d', '#825033', '#d6a26e'];

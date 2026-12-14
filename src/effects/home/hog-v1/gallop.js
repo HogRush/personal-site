@@ -53,8 +53,7 @@ export function gallop({ layer, logo, start, home, title, first, last, rate, pow
   }
   const strike = contact(first + (last - first) * 0.41);
   const shadow = document.createElement('div');
-  shadow.style.cssText =
-    'width:1px;height:1px;border-radius:50%;background:radial-gradient(ellipse,#804b2870,transparent 69%);pointer-events:none';
+  shadow.className = 'hog-shadow';
   layer.prepend(shadow);
   const terrain = burrows(layer, w, scale),
     extra = 670;

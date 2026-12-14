@@ -22,7 +22,7 @@
     for (const animation of animations) animation.cancel();
     animations.clear();
     writing = running = queued = false;
-    pen.style.opacity = '';
+    pen.classList.remove('is-visible');
   }
   function animate(el, frames, duration, delay = 0, options = {}) {
     const animation = el.animate(frames, { duration, delay, fill: 'backwards', ...options });
@@ -72,7 +72,7 @@
     }
 
     if (reduced.matches) {
-      pen.style.opacity = '1';
+      pen.classList.add('is-visible');
       return;
     }
     stop();
