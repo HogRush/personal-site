@@ -3,11 +3,13 @@
   if (!cover?.open) return;
   cover.append(cover.querySelector('template').content);
   const rider = cover.querySelector('#rider'),
-    pop = cover.querySelector('#rush');
+    pop = cover.querySelector('#rush'),
+    skip = cover.querySelector('#flightControl');
   const [paper, trail] = cover.querySelectorAll('canvas'),
     g = paper.getContext('2d'),
     c = trail.getContext('2d');
   let W, H, B, w, h, frame, start, field, pixels, ink, lo, hi;
+  let curtainProgress = 0, trailCleared = false;
   const clamp = (t) => Math.max(0, Math.min(1, t)),
     smooth = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t)),
     mix = (a, b, t) => a + (b - a) * t;
@@ -112,7 +114,7 @@
       ty: y + B * k * (-0.456 * Math.sin(angle) + 0.145 * Math.cos(angle)),
     };
   }
-  function sparks(t) {
+  function sparks(t, opacity) {
     c.clearRect(0, 0, W, H);
     const n = Math.floor(t * 58);
     for (let i = Math.max(0, n - 57); i <= n; i++) {
@@ -126,7 +128,7 @@
         p.ty + B * (age * (0.24 + 0.36 * Math.cos(i * 9)) + 0.046 * seed),
       );
       c.rotate(seed + age * 4);
-      c.globalAlpha = clamp((1 - age) * 3);
+      c.globalAlpha = opacity * clamp((1 - age) * 3);
       c.lineJoin = 'round';
       c.lineWidth = s * 0.14;
       c.strokeStyle = '#251913';
@@ -136,10 +138,14 @@
         c.roundRect(-s, -s, 2 * s, 2 * s, s * 0.45);
         c.fill();
         c.stroke();
-        c.fillStyle = '#251913';
-        c.font = 'bold ' + s * 1.45 + 'px system-ui';
-        c.textAlign = 'center';
-        c.fillText(['✦', 'H', '↗', '♥', '✎'][(i / 5) % 5], 0, s * 0.5);
+        const index = (i / 5) % 5;
+        if (!drawGlyph(c, index, s * 1.45, s * 0.5)) {
+          // 离屏画布不可用时退回逐帧排版，效果一致只是更慢。
+          c.fillStyle = '#251913';
+          c.font = 'bold ' + s * 1.45 + 'px system-ui';
+          c.textAlign = 'center';
+          c.fillText(GLYPHS[index], 0, s * 0.5);
+        }
       } else {
         const count = i % 3 ? 4 : 5;
         for (let j = 0; j < count * 2; j++) {
@@ -153,13 +159,55 @@
       c.restore();
     }
   }
-  // Keep the 1.08–1.79s hover at natural speed in the original timeline.
-  const arrival = 1.08 / 1.1,
-    departure = arrival + 0.71;
+  // 星火贴纸里的图标字符只排版一次：预渲染到离屏画布，逐帧 drawImage。
+  const GLYPHS = ['✦', 'H', '↗', '♥', '✎'];
+  const glyphSprites = (() => {
+    try {
+      return GLYPHS.map((text) => {
+        const glyph = document.createElement('canvas');
+        glyph.width = glyph.height = 128;
+        const x = glyph.getContext('2d');
+        x.font = 'bold 64px system-ui';
+        x.textAlign = 'center';
+        x.fillStyle = '#251913';
+        // 基线落在 (64, 96)，与原先 fillText(text, 0, s * 0.5) 的落点一致。
+        x.fillText(text, 64, 96);
+        return glyph;
+      });
+    } catch {
+      return null;
+    }
+  })();
+  function drawGlyph(ctx, index, size, baseline) {
+    const sprite = glyphSprites?.[index];
+    if (!sprite) return false;
+    const scale = size / 64;
+    ctx.drawImage(sprite, -64 * scale, baseline - 96 * scale, 128 * scale, 128 * scale);
+    return true;
+  }
+  // 时间线：场景秒 ↔ 墙钟毫秒。入场与离场按 travelSpeed 加速，
+  // 1.08–1.79 的悬停保持原速（原设计约束），总长固定 2400ms。
+  const hoverFrom = 1.08,
+    hoverTo = 1.79,
+    sceneEnd = 3.55,
+    durationMs = 2400,
+    hoverWallMs = (hoverTo - hoverFrom) * 1000,
+    travelSpeed = (hoverFrom + sceneEnd - hoverTo) / ((durationMs - hoverWallMs) / 1000),
+    entryMs = (hoverFrom / travelSpeed) * 1000,
+    exitStartMs = entryMs + hoverWallMs,
+    curtainStartMs = wallAtScene(1.24),
+    curtainEndMs = durationMs - 350,
+    trailFadeMs = curtainEndMs - 65,
+    trailEndMs = durationMs - 120;
+  function wallAtScene(t) {
+    if (t <= hoverFrom) return (t / travelSpeed) * 1000;
+    if (t <= hoverTo) return entryMs + (t - hoverFrom) * 1000;
+    return exitStartMs + ((t - hoverTo) / travelSpeed) * 1000;
+  }
   function sceneTime(elapsed) {
-    if (elapsed < arrival) return elapsed * 1.1;
-    if (elapsed < departure) return 1.08 + (elapsed - arrival);
-    return 1.79 + (elapsed - departure) * 1.1;
+    if (elapsed < entryMs) return (elapsed / 1000) * travelSpeed;
+    if (elapsed < exitStartMs) return hoverFrom + (elapsed - entryMs) / 1000;
+    return hoverTo + ((elapsed - exitStartMs) / 1000) * travelSpeed;
   }
   const bones = ['mass', 'muscles', 'hindShin', 'foreShin', 'offLegs'].map((id) =>
     rider.querySelector('#' + id),
@@ -194,33 +242,53 @@
     bend(bones[4], 696, 155, load, lean);
   }
   function draw(now) {
-    start ??= now;
-    const t = sceneTime((now - start) / 1000);
-    brace(t);
-    if (t > 3.55) return end();
-    const { x, y, angle, k } = pose(t);
-    rider.style.opacity = 1;
-    rider.style.transform =
-      'translate(' +
-      x +
-      'px,' +
-      y +
-      'px) translate(-50%,-50%) rotate(' +
-      angle +
-      'rad) scale(' +
-      k +
-      ')';
-    const u = clamp((t - 0.78) / 0.26);
-    pop.style.transform =
-      'rotate(11deg) scale(' +
-      (1 - Math.pow(1 - u, 3) * Math.cos(6 * u)) * (1 - smooth((t - 1.63) / 0.19)) +
-      ')';
-    sparks(t);
-    if (t > 1.24) burn(Math.pow(clamp((t - 1.24) / 2.31), 1.36));
-    frame = requestAnimationFrame(draw);
+    try {
+      if (!cover.open) return;
+      start ??= now;
+      const elapsed = now - start;
+      const finished = elapsed >= durationMs;
+      const t = finished ? sceneEnd : sceneTime(elapsed);
+      brace(t);
+      const { x, y, angle, k } = pose(t);
+      rider.style.opacity = 1;
+      rider.style.transform =
+        'translate(' +
+        x +
+        'px,' +
+        y +
+        'px) translate(-50%,-50%) rotate(' +
+        angle +
+        'rad) scale(' +
+        k +
+        ')';
+      const u = clamp((t - 0.78) / 0.26);
+      pop.style.transform =
+        'rotate(11deg) scale(' +
+        (1 - Math.pow(1 - u, 3) * Math.cos(6 * u)) * (1 - smooth((t - 1.63) / 0.19)) +
+        ')';
+      const opacity = 1 - smooth((elapsed - trailFadeMs) / (trailEndMs - trailFadeMs));
+      if (opacity > 0) {
+        sparks(t, opacity);
+      } else if (!trailCleared) {
+        c.clearRect(0, 0, W, H);
+        trailCleared = true;
+      }
+      if (elapsed >= curtainStartMs && curtainProgress < 1) {
+        // Keep the same paper edge and sweep curve but paint the last pixels earlier.
+        curtainProgress = clamp((elapsed - curtainStartMs) / (curtainEndMs - curtainStartMs)) ** 1.36;
+        burn(curtainProgress);
+      }
+      // 纸面揭完后按钮先退场，别让它继续浮在已经可读的页面上。
+      if (elapsed >= curtainEndMs) skip?.classList.add('is-gone');
+      // Let the browser present the completed frame before releasing the overlay.
+      frame = requestAnimationFrame(finished ? end : draw);
+    } catch {
+      // 任何绘制异常只降级为「关掉开场」，不影响首页其他功能。
+      end();
+    }
   }
   function end() {
-    cover.close();
+    if (cover.open) cover.close();
   }
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const scope = new AbortController();

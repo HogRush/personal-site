@@ -74,6 +74,11 @@
   color: #35231b;
   padding: 9px 16px;
   box-shadow: 0 2px 5px #32160010;
+  transition: opacity 0.22s ease-out;
+}
+#flightControl.is-gone {
+  opacity: 0;
+  pointer-events: none;
 }
 #flightControl:hover {
   background: #ffd552;
