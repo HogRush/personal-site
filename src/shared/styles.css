@@ -95,6 +95,8 @@
   /* 仅 About → Projects 这一处边界额外加的一点空气（单侧值，两块各加一次，
      合计 +40px）；其余区块间距保持 --space-section 不变。 */
   --space-about-projects: 20px;
+  /* 文章末尾到页脚的留白：独立 token，改它不影响区块节奏 */
+  --space-article-end: 120px;
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -1398,7 +1400,7 @@ dialog::backdrop {
    720 容器 / 672 正文、16px·1.75 正文、22px h2、上游 64 下游 80；
    颜色与字体走本站三态主题变量）
    ============================================================ */
-.article-page { padding: 48px 0 40px; min-height: calc(100vh - var(--header-h)); }
+.article-page { padding: 48px 0 var(--space-article-end); min-height: calc(100vh - var(--header-h)); }
 
 .article { display: block; }
 
@@ -1601,7 +1603,8 @@ html.dark .article-body .article-quote {
 }
 
 @media (max-width: 768px) {
-  .article-page { padding-block: 32px; }
+  .article-page { padding-block: 32px var(--space-article-end); }
+  .article-page { --space-article-end: 88px; }
   .article-back { margin-bottom: 28px; }
   .article-title { font-size: 26px; margin-bottom: 32px; }
   .article-deck { font-size: 17px; margin-bottom: 32px; }
@@ -1617,6 +1620,7 @@ html.dark .article-body .article-quote {
 
 @media (max-width: 480px) {
   .article-shell { padding: 0 20px; }
+  .article-page { --space-article-end: 72px; }
   .article-title { font-size: 26px; }
 }
 
