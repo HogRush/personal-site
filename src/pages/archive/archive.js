@@ -192,6 +192,7 @@
      视图
      --------------------------------------------------------- */
   function setView(next) {
+    if (next !== 'reading') document.querySelector('#rest[open]')?.close();
     var prev = view;
     var keepScroll = (prev === 'reading' || prev === 'thought') &&
       (next === 'reading' || next === 'thought');
@@ -256,6 +257,26 @@
     renderShelfBooks();
   }
 
+  var graceButton;
+  var recall;
+  var bookmarkKey = 'hogrush.archive.bookmark.v1';
+
+  function readBookmark() {
+    try {
+      var mark = JSON.parse(localStorage.getItem(bookmarkKey));
+      var book = mark && BOOKS.find(function (b) { return b.id === mark.id; });
+      if (book && Number.isInteger(mark.chapter) && book.chapters[mark.chapter] &&
+          Number.isSafeInteger(mark.offset) && mark.offset >= 0) return mark;
+    } catch { /* Local storage can be disabled. */ }
+    return null;
+  }
+
+  function resumeBook(mark) {
+    if (motion.phase !== PHASE.IDLE || preparing || !mark) return;
+    recall = mark;
+    openBookById(mark.id, { animate: true, push: true });
+  }
+
   function renderShelfBooks() {
     var shown = shelfGroup === 'reading' ? DATA.books : DATA.thoughts;
     var unit = VIEW_META[shelfGroup].unit;
@@ -275,11 +296,19 @@
     var avg = isMobile() ? 46 : 64;
     var maxPer = isMobile() ? 6 : 12;
     var capacity = clamp(Math.floor(avail / avg), isMobile() ? 3 : 6, maxPer) || maxPer;
+    if (shelfGroup === 'reading' && window.createArchiveGrace) {
+      var freeWidth = avail - (isMobile() ? 96 : 180 + avail * 0.22);
+      capacity = Math.min(capacity, Math.max(1, Math.floor(freeWidth / avg)));
+    }
     var rows = Math.ceil(shown.length / capacity);
     var per = Math.ceil(shown.length / Math.max(1, rows));
 
     for (var i = 0; i < shown.length; i += per) {
       els.shelves.append(buildShelfRow(shown.slice(i, i + per)));
+    }
+    if (shelfGroup === 'reading' && window.createArchiveGrace) {
+      if (!graceButton) graceButton = window.createArchiveGrace(readBookmark, resumeBook);
+      els.shelves.firstElementChild.append(graceButton);
     }
   }
 
@@ -862,6 +891,13 @@
   function renderSpread(state) {
     nav = { cursor: state.cursor, anchor: state.anchor };
     var page = pages[nav.cursor];
+    if (currentBook && page && !state.mobileToc) {
+      try {
+        localStorage.setItem(bookmarkKey, JSON.stringify({
+          id: currentBook.id, chapter: page.chapter, offset: page.offset
+        }));
+      } catch { /* Reading still works without storage. */ }
+    }
 
     if (isMobile()) {
       mobileToc = !!state.mobileToc;
@@ -1514,7 +1550,13 @@
     if (!els.readerDialog.open) els.readerDialog.showModal();
     document.documentElement.classList.add('is-reader-active');
 
-    renderSpread({ cursor: 0, anchor: 0, mobileToc: mobileToc });
+    if (recall && recall.id === book.id && pages.length) {
+      nav.cursor = relocatePage([recall], 0);
+      nav.anchor = chapterStarts[pages[nav.cursor].chapter];
+      mobileToc = false;
+    }
+    recall = null;
+    renderSpread({ cursor: nav.cursor, anchor: nav.anchor, mobileToc: mobileToc });
 
     motion.generation += 1;
     motion.startedAt = performance.now();
@@ -1839,6 +1881,7 @@
       return;
     }
     if (els.readerDialog.open || els.resourceDialog.open) return;
+    if (document.querySelector('#rest[open]')) return;
     if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
       var tag = (document.activeElement && document.activeElement.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
