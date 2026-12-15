@@ -4,7 +4,11 @@ The personal website of **Stephen Lee (HogRush)** — a warm-paper editorial des
 off-white paper texture, serif italic display type, caramel accent, and generous
 whitespace. Plain static HTML/CSS/JS with a copy-only packaging step, deployed to Cloudflare Pages.
 
-**Live:** <https://hogrush.cc/>
+**Live:** <https://hogrush.cc/> · Cloudflare Pages project domain: <https://hogrush.pages.dev/>
+
+`hogrush.cc` is the canonical domain — it is what the `<link rel="canonical">`, `og:url`
+and `sitemap.xml` point at. `hogrush.pages.dev` is Cloudflare's own project domain and
+serves the same deployment; use it for previewing a build, not for sharing.
 
 ## Stack
 
