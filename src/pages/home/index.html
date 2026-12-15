@@ -52,14 +52,14 @@
   </script>
   <script>
   // Fetch both dependencies alongside CSS only on visits that play the intro.
-  // 开场每台设备只放一次：标记写在 localStorage，后续任何进入（含刷新、新标签）都不再播放；
-  // 无痕窗口关闭即清空，所以每个新的无痕窗口仍算首次。
+  // 开场每个新标签只放一次：标记写在 sessionStorage（每个标签独立）。
+  // 无痕窗口之间共享同一份 localStorage，用持久标记会让 10 个窗口只播 1 次。
   (() => {
     if (!window.HTMLDialogElement?.prototype.showModal || location.hash || document.hidden ||
         matchMedia('(prefers-reduced-motion: reduce)').matches ||
         performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
     try {
-      if (localStorage.getItem('hog.flight')) return;
+      if (sessionStorage.getItem('hog.flight')) return;
     } catch { return; }
     for (const [as, href] of [
       ['image', '/assets/hog-v1/boar.webp'],
@@ -174,15 +174,16 @@
     const flight = document.getElementById('flight-preload');
     if (!flight || document.hidden || location.hash ||
         matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // 「看过」只在真正开始播放后记：脚本或大图失败不烧掉这台设备的唯一一次机会。
-    const markSeen = () => { try { localStorage.setItem('hog.flight', 'seen'); } catch {} };
+    // 「看过」只在真正开始播放后记：脚本或大图失败不烧掉这个标签的一次机会。
+    const markSeen = () => { try { sessionStorage.setItem('hog.flight', 'seen'); } catch {} };
     dialog.showModal();
     if (!('commandForElement' in HTMLButtonElement.prototype)) {
       dialog.querySelector('button').onclick = () => dialog.close();
     }
     // Keep the startup watchdog separate from the full playback window.
+    // 10s：开一堆无痕窗口时各自冷加载、抢带宽，5s 会把还没 ready 的开场直接关掉。
     const expire = () => dialog.close();
-    let timeout = setTimeout(expire, 5000);
+    let timeout = setTimeout(expire, 10000);
     dialog.addEventListener('flightready', () => {
       markSeen();
       clearTimeout(timeout);
