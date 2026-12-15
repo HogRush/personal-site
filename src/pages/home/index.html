@@ -52,16 +52,15 @@
   </script>
   <script>
   // Fetch both dependencies alongside CSS only on visits that play the intro.
-  // 刷新是用户主动要看，不能被本标签的 hog.flight 挡掉；正常站内跳转仍只放一次。
+  // 开场每台设备只放一次：标记写在 localStorage，后续任何进入（含刷新、新标签）都不再播放；
+  // 无痕窗口关闭即清空，所以每个新的无痕窗口仍算首次。
   (() => {
-    const nav = performance.getEntriesByType('navigation')[0]?.type;
     if (!window.HTMLDialogElement?.prototype.showModal || location.hash || document.hidden ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches || nav === 'back_forward') return;
-    if (nav !== 'reload') {
-      try {
-        if (sessionStorage.getItem('hog.flight')) return;
-      } catch { return; }
-    }
+        matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+    try {
+      if (localStorage.getItem('hog.flight')) return;
+    } catch { return; }
     for (const [as, href] of [
       ['image', '/assets/hog-v1/boar.webp'],
       ['script', '/assets/hog-v1/flight.js?v=2'],
@@ -175,8 +174,8 @@
     const flight = document.getElementById('flight-preload');
     if (!flight || document.hidden || location.hash ||
         matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // 「看过」只在真正开始播放后记：脚本或大图失败时不烧掉本标签的一次机会。
-    const markSeen = () => { try { sessionStorage.setItem('hog.flight', 'seen'); } catch {} };
+    // 「看过」只在真正开始播放后记：脚本或大图失败不烧掉这台设备的唯一一次机会。
+    const markSeen = () => { try { localStorage.setItem('hog.flight', 'seen'); } catch {} };
     dialog.showModal();
     if (!('commandForElement' in HTMLButtonElement.prototype)) {
       dialog.querySelector('button').onclick = () => dialog.close();
