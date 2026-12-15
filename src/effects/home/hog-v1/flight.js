@@ -8,6 +8,7 @@
     g = paper.getContext('2d'),
     c = trail.getContext('2d');
   let W, H, B, w, h, frame, start, field, pixels, ink, lo, hi;
+  let curtainProgress = 0, trailCleared = false;
   const clamp = (t) => Math.max(0, Math.min(1, t)),
     smooth = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t)),
     mix = (a, b, t) => a + (b - a) * t;
@@ -112,7 +113,7 @@
       ty: y + B * k * (-0.456 * Math.sin(angle) + 0.145 * Math.cos(angle)),
     };
   }
-  function sparks(t) {
+  function sparks(t, opacity) {
     c.clearRect(0, 0, W, H);
     const n = Math.floor(t * 58);
     for (let i = Math.max(0, n - 57); i <= n; i++) {
@@ -126,7 +127,7 @@
         p.ty + B * (age * (0.24 + 0.36 * Math.cos(i * 9)) + 0.046 * seed),
       );
       c.rotate(seed + age * 4);
-      c.globalAlpha = clamp((1 - age) * 3);
+      c.globalAlpha = opacity * clamp((1 - age) * 3);
       c.lineJoin = 'round';
       c.lineWidth = s * 0.14;
       c.strokeStyle = '#251913';
@@ -153,9 +154,16 @@
       c.restore();
     }
   }
-  // Keep the 1.08–1.79s hover at natural speed in the original timeline.
+  // Retain the entry, hover, and exit on the original shared scene clock.
   const arrival = 1.08 / 1.1,
-    departure = arrival + 0.71;
+    departure = arrival + 0.71,
+    sceneEnd = 3.55,
+    originalDuration = departure + (sceneEnd - 1.79) / 1.1,
+    durationMs = 2400,
+    curtainStartMs = durationMs * (arrival + (1.24 - 1.08)) / originalDuration,
+    curtainEndMs = durationMs - 350,
+    trailFadeMs = curtainEndMs - 65,
+    trailEndMs = durationMs - 120;
   function sceneTime(elapsed) {
     if (elapsed < arrival) return elapsed * 1.1;
     if (elapsed < departure) return 1.08 + (elapsed - arrival);
@@ -194,10 +202,12 @@
     bend(bones[4], 696, 155, load, lean);
   }
   function draw(now) {
+    if (!cover.open) return;
     start ??= now;
-    const t = sceneTime((now - start) / 1000);
+    const elapsed = now - start;
+    const finished = elapsed >= durationMs;
+    const t = finished ? sceneEnd : sceneTime(elapsed / durationMs * originalDuration);
     brace(t);
-    if (t > 3.55) return end();
     const { x, y, angle, k } = pose(t);
     rider.style.opacity = 1;
     rider.style.transform =
@@ -215,12 +225,23 @@
       'rotate(11deg) scale(' +
       (1 - Math.pow(1 - u, 3) * Math.cos(6 * u)) * (1 - smooth((t - 1.63) / 0.19)) +
       ')';
-    sparks(t);
-    if (t > 1.24) burn(Math.pow(clamp((t - 1.24) / 2.31), 1.36));
-    frame = requestAnimationFrame(draw);
+    const opacity = 1 - smooth((elapsed - trailFadeMs) / (trailEndMs - trailFadeMs));
+    if (opacity > 0) {
+      sparks(t, opacity);
+    } else if (!trailCleared) {
+      c.clearRect(0, 0, W, H);
+      trailCleared = true;
+    }
+    if (elapsed >= curtainStartMs && curtainProgress < 1) {
+      // Keep the same paper edge and sweep curve but paint the last pixels earlier.
+      curtainProgress = clamp((elapsed - curtainStartMs) / (curtainEndMs - curtainStartMs)) ** 1.36;
+      burn(curtainProgress);
+    }
+    // Let the browser present the completed frame before releasing the overlay.
+    frame = requestAnimationFrame(finished ? end : draw);
   }
   function end() {
-    cover.close();
+    if (cover.open) cover.close();
   }
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const scope = new AbortController();
