@@ -9,7 +9,7 @@ off-white paper texture, serif italic display type, caramel accent, and generous
 whitespace. Plain static HTML/CSS/JS with a copy-only packaging step, deployed to
 Cloudflare Pages.
 
-个人主页：暖纸编辑风，用来放项目、写作和值得收藏的知识。
+A personal site with a warm-paper editorial feel — for projects, writing, and knowledge worth keeping.
 
 **Live:** <https://hogrush.pages.dev/> — also reachable at <https://hogrush.cc/>.
 Both hostnames serve the same Cloudflare Pages deployment.
@@ -31,7 +31,7 @@ Six top-level sections. Each is a static page; the archive uses client-side sub-
 | `/project` | Overview of everything — a quick-switch hub, selected work, and a filterable index of all projects |
 | `/work` | Case studies of work projects: the problem, the decisions, the measured outcome |
 | `/product` | Independent products, tools and experiments |
-| `/archive` | 知识藏馆 — a browsable library of reading notes, AI workflows and resources |
+| `/archive` | Archive — a browsable library of reading notes, AI workflows and resources |
 | `/blog` | Writing about technology, product, AI, creativity and everyday life |
 
 ## Structure
