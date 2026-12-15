@@ -70,20 +70,20 @@
     reading: {
       title: '私人书房',
       unit: '本读书笔记',
-      docTitle: '私人书房 · 知识藏馆 · HogRush'
+      docTitle: 'HogRush｜私人书房 · 知识藏馆'
     },
     thought: {
       title: '思考书架',
       unit: '个示例专题',
-      docTitle: '思考书架 · 知识藏馆 · HogRush'
+      docTitle: 'HogRush｜思考书架 · 知识藏馆'
     },
     ai: {
       title: 'AI与工作流',
-      docTitle: 'AI与工作流 · 知识藏馆 · HogRush'
+      docTitle: 'HogRush｜AI与工作流 · 知识藏馆'
     },
     tools: {
       title: '工作与资源',
-      docTitle: '工作与资源 · 知识藏馆 · HogRush'
+      docTitle: 'HogRush｜工作与资源 · 知识藏馆'
     }
   };
 
@@ -227,7 +227,7 @@
       renderCategory(next);
       setDocTitle(VIEW_META[next].docTitle);
     } else {
-      setDocTitle('知识藏馆 · HogRush');
+      setDocTitle('HogRush｜知识藏馆');
     }
 
     if (keepScroll) {
