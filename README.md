@@ -1,14 +1,18 @@
 # HogRush · Personal Site
 
+[![check](https://github.com/HogRush/personal-site/actions/workflows/check.yml/badge.svg)](https://github.com/HogRush/personal-site/actions/workflows/check.yml)
+
+![HogRush — warm-paper editorial personal site](src/assets/branding/og-image-1200x630.png)
+
 The personal website of **Stephen Lee (HogRush)** — a warm-paper editorial design:
 off-white paper texture, serif italic display type, caramel accent, and generous
-whitespace. Plain static HTML/CSS/JS with a copy-only packaging step, deployed to Cloudflare Pages.
+whitespace. Plain static HTML/CSS/JS with a copy-only packaging step, deployed to
+Cloudflare Pages.
 
-**Live:** <https://hogrush.cc/> · Cloudflare Pages project domain: <https://hogrush.pages.dev/>
+个人主页：暖纸编辑风，用来放项目、写作和值得收藏的知识。
 
-`hogrush.cc` is the canonical domain — it is what the `<link rel="canonical">`, `og:url`
-and `sitemap.xml` point at. `hogrush.pages.dev` is Cloudflare's own project domain and
-serves the same deployment; use it for previewing a build, not for sharing.
+**Live:** <https://hogrush.pages.dev/> — also reachable at <https://hogrush.cc/>.
+Both hostnames serve the same Cloudflare Pages deployment.
 
 ## Stack
 
@@ -16,6 +20,19 @@ serves the same deployment; use it for previewing a build, not for sharing.
 - Self-hosted fonts (Playfair Display, Inter and Noto Serif SC)
 - Inline SVG icons (Lucide-style, `stroke: currentColor`)
 - Hosted on Cloudflare Pages
+
+## Site sections
+
+Six top-level sections. Each is a static page; the archive uses client-side sub-routes.
+
+| Route | What it provides |
+| --- | --- |
+| `/` | Homepage: the statement hero, project entries, about and contact |
+| `/project` | Overview of everything — a quick-switch hub, selected work, and a filterable index of all projects |
+| `/work` | Case studies of work projects: the problem, the decisions, the measured outcome |
+| `/product` | Independent products, tools and experiments |
+| `/archive` | 知识藏馆 — a browsable library of reading notes, AI workflows and resources |
+| `/blog` | Writing about technology, product, AI, creativity and everyday life |
 
 ## Structure
 
@@ -31,13 +48,6 @@ src/
 └── config/    # Cloudflare Pages and SEO
 ```
 
-Only rendered WebP pages belong in `src/assets/docs/pages/`. Keep original
-documents outside `src/` in the ignored `private-originals/` directory.
-Removing an HTML download link alone leaves the underlying file public.
-Deploy `_routes.json` and `_worker.js` together. Only the two retired Office
-URLs run the handler, which returns an empty HTTP 410 with `Cache-Control: no-store`.
-After deployment, verify both original paths without cache-busting parameters.
-
 ## Local preview and tests
 
 Use Bun 1.4.3 (the CI version) from the repository root. Open <http://127.0.0.1:8000/>.
@@ -51,29 +61,29 @@ bun run check  # ESLint, then bun test (rebuilds dist/)
 bun scripts/preview.mjs
 ```
 
-The site has no runtime package dependencies. GitHub Actions runs the same checks
-on pushes and pull requests. For changes to immutable CSS and JS, update the
-corresponding `?v=` references before deployment. Keep the time-stop scripts
-ahead of Infinity on the homepage.
+The site has no runtime package dependencies. GitHub Actions runs the same checks on
+pushes and pull requests.
 
 ## Deploy
 
-Publish only the website directory from the repository root.
+Publish only the built directory, from the repository root:
 
 ```bash
 bun scripts/build.mjs && bunx wrangler pages deploy dist --project-name=hogrush --branch=main
 ```
 
+Operational rules — retired routes, `private-originals/`, cache versioning, script
+order — live in [AGENTS.md](AGENTS.md). Read it before touching anything under
+`src/assets/docs/` or the shared CSS and JavaScript.
+
 ## Theme
 
-The site has a **three-state theme toggle**: `light`, `dark`, and `system`.
+Three-state toggle: `light`, `dark`, and `system` (the default).
 
-- Default is `system`, which follows the visitor's `prefers-color-scheme`.
-- Clicking the toggle cycles `system → light → dark → system`.
-- An explicit choice is persisted in `localStorage` under the key `theme`.
-- An inline script in `<head>` applies the resolved theme before first paint, so there
-  is no flash of the wrong theme.
-- While in `system` mode, the page reacts live to OS-level theme changes.
+- Clicking the toggle cycles `system → light → dark → system`. An explicit choice is
+  persisted in `localStorage.theme`, and `system` follows OS-level changes live.
+- An inline script in `<head>` resolves the theme before first paint, so there is no
+  flash of the wrong theme.
 
 ## License
 

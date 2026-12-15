@@ -1,7 +1,9 @@
 # AGENTS.md — HogRush 个人站
 
-仓库 `HogRush/personal-site`（分支 `main`），Cloudflare Pages 项目名 **`hogrush`**，线上 https://hogrush.cc 。
+仓库 `HogRush/personal-site`（分支 `main`），Cloudflare Pages 项目名 **`hogrush`**，线上 https://hogrush.pages.dev （自定义域 https://hogrush.cc 服务同一份部署）。
 旧的 `personal-site` Pages 项目已删除，**不要重建、不要把部署指回它**。
+
+**域名口径**：仓库入口与对外分享用 `hogrush.pages.dev`，`hogrush.cc` 作为自定义域同样可访问。站点里 `<link rel="canonical">`、`og:url`、`sitemap.xml` 目前写的是 `hogrush.cc`——改域名口径必须三处一起改，只改 README 会造成文档与代码不一致。
 
 ## 结构
 
@@ -21,8 +23,16 @@ bun scripts/build.mjs && bunx wrangler pages deploy dist --project-name=hogrush 
 
 - 只发布 dist/，不要发布仓库根目录。部署上传的是 **dist/ 工作树**，不是提交内容：未提交的改动也会上线，`git status` 干净也不代表部署成功。
 - 部署后两层都验：`git log --oneline -1` 对提交，再对线上抓取新标记字符串。
-- 线上核验用 python `urllib` 并带浏览器 UA（默认 UA 会被 403）；`*.pages.dev` 的带哈希预览域名在本机 TLS 会失败，只验规范域名。
+- 线上核验用 python `urllib` 并带浏览器 UA（默认 UA 会被 403）；`*.pages.dev` 的**带哈希预览域名**在本机 TLS 会失败，用不带哈希的 `hogrush.pages.dev` 或 `hogrush.cc` 验。
 - 默认本地提交 + 部署，不自动 `git push`，除非明确要求。
+
+## 运维约定（README 里不再展开，改代码前必读）
+
+- `src/assets/docs/pages/` 只放渲染后的逐页 WebP；原始文档放仓库外被 git 忽略的 `private-originals/`。**只删 HTML 里的下载链接不会让文件下线**，文件仍在 `src/assets/docs/` 里公网可下。
+- 两条退役的 Office 路由由 `_worker.js` 处理，返回空 body 的 HTTP 410 + `Cache-Control: no-store`；`_worker.js` 与 `_routes.json` 必须同时发布，部署后不带缓存参数验这两条路径。
+- 共享 CSS/JS 以 `immutable` 缓存一年，改文件必须同步改全站 HTML 里的 `?v=` 值，否则老访客拿旧文件。
+- 首屏时间停止脚本必须排在 Infinity 之前（`script.js` 里的顺序契约）。
+- 改共享 CSS 或页面专属 CSS 前先 grep 该页的样式表，不要假设规则都在 `styles.css`。
 
 ## 样式
 
