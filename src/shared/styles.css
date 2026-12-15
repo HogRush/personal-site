@@ -1600,31 +1600,6 @@ html.dark .article-body .article-quote {
   text-underline-offset: 3px;
 }
 
-/* 尾句：一条细线隔开，衬线尾句 + 弱化收束 */
-.article-signoff {
-  margin: 56px 0 0;
-  padding: 32px 0 0;
-  border-top: 1px solid var(--color-border);
-}
-.article-body .article-signoff-line {
-  margin: 0 0 16px;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 1.45;
-  letter-spacing: -0.01em;
-  color: var(--color-text);
-  font-synthesis: none;
-}
-.article-body .article-signoff-end {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  letter-spacing: 0.12em;
-  color: var(--color-text-muted);
-}
-
 @media (max-width: 768px) {
   .article-page { padding-block: 32px; }
   .article-back { margin-bottom: 28px; }
@@ -1634,8 +1609,6 @@ html.dark .article-body .article-quote {
   .article-body .article-quote { font-size: 15.75px; }
   .article-body h2 { font-size: 20px; margin: 36px 0 12px; }
   .article-body h3 { font-size: 16px; margin: 24px 0 8px; }
-  .article-signoff { margin-top: 44px; padding-top: 28px; }
-  .article-body .article-signoff-line { font-size: 20px; }
 }
 
 @media (max-width: 640px) {
