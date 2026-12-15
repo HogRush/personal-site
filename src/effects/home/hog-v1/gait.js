@@ -1,8 +1,16 @@
 // Local coordinates are in the supplied 960 x 640 drawing.
 // Limb contacts are phased in travel distance, not in seconds.
 export const charge = new Image();
-// AVIF 版约 190KB，旧 WebP 版 1.1MB；用 1×1 图探测解码能力，不支持的浏览器回退 WebP。
+// AVIF 版约 190KB，旧 WebP 版 1.1MB。探测未完成时优先 AVIF；
+// 只有明确不支持、或 AVIF 解码报错，才回退到 WebP。
 let avif = null;
+const avifSrc = new URL('./charge-coat.avif', import.meta.url);
+const webpSrc = new URL('./charge-coat.webp', import.meta.url);
+charge.addEventListener('error', () => {
+  if (avif === false || !charge.src.endsWith('.avif')) return;
+  avif = false;
+  charge.src = webpSrc;
+});
 const avifProbe = new Image();
 avifProbe.onload = () => { avif = avifProbe.width === 1 && avifProbe.height === 1; };
 avifProbe.onerror = () => { avif = false; };
@@ -10,7 +18,7 @@ avifProbe.src = 'data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAA
 export function loadCharge(priority = 'low') {
   if (priority === 'high' || !charge.src) charge.fetchPriority = priority;
   if (!charge.src || (charge.complete && !charge.naturalWidth && priority === 'high')) {
-    charge.src = new URL(avif ? './charge-coat.avif' : './charge-coat.webp', import.meta.url);
+    charge.src = avif === false ? webpSrc : avifSrc;
   }
 }
 export function hogRig(c, art) {
