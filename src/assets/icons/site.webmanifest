@@ -1,7 +1,7 @@
 {
   "name": "HogRush",
   "short_name": "HogRush",
-  "description": "HogRush的个人主页：关于我、我做的项目，以及如何联系我。",
+  "description": "欢迎来到 HogRush 。这里展示我的项目作品、创意与探索，分享有趣的想法和发现。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",
