@@ -96,7 +96,7 @@
      合计 +40px）；其余区块间距保持 --space-section 不变。 */
   --space-about-projects: 20px;
   /* 文章末尾到页脚的留白：独立 token，改它不影响区块节奏 */
-  --space-article-end: 120px;
+  --space-article-end: 160px;
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -1604,7 +1604,7 @@ html.dark .article-body .article-quote {
 
 @media (max-width: 768px) {
   .article-page { padding-block: 32px var(--space-article-end); }
-  .article-page { --space-article-end: 88px; }
+  .article-page { --space-article-end: 104px; }
   .article-back { margin-bottom: 28px; }
   .article-title { font-size: 26px; margin-bottom: 32px; }
   .article-deck { font-size: 17px; margin-bottom: 32px; }
@@ -1620,7 +1620,7 @@ html.dark .article-body .article-quote {
 
 @media (max-width: 480px) {
   .article-shell { padding: 0 20px; }
-  .article-page { --space-article-end: 72px; }
+  .article-page { --space-article-end: 88px; }
   .article-title { font-size: 26px; }
 }
 
