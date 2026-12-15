@@ -1,10 +1,16 @@
 // Local coordinates are in the supplied 960 x 640 drawing.
 // Limb contacts are phased in travel distance, not in seconds.
 export const charge = new Image();
+// AVIF 版约 190KB，旧 WebP 版 1.1MB；用 1×1 图探测解码能力，不支持的浏览器回退 WebP。
+let avif = null;
+const avifProbe = new Image();
+avifProbe.onload = () => { avif = avifProbe.width === 1 && avifProbe.height === 1; };
+avifProbe.onerror = () => { avif = false; };
+avifProbe.src = 'data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAAXBtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAADRpbG9jAAAAAERAAAIAAQAAAAABlAABAAAAAAAAACEAAgAAAAABtQABAAAAAAAAABMAAAA4aWluZgAAAAAAAgAAABVpbmZlAgAAAAABAABhdjAxAAAAABVpbmZlAgAAAAACAABhdjAxAAAAAA5waXRtAAAAAAABAAAAr2lwcnAAAACKaXBjbwAAAAxhdjFDgQAMAAAAABRpc3BlAAAAAAAAAAEAAAABAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQAcAAAAAA5waXhpAAAAAAEIAAAAOGF1eEMAAAAAdXJuOm1wZWc6bXBlZ0I6Y2ljcDpzeXN0ZW1zOmF1eGlsaWFyeTphbHBoYQAAAAAdaXBtYQAAAAAAAAACAAEDgQIDAAIEhAIFhgAAABppcmVmAAAAAAAAAA5hdXhsAAIAAQABAAAAPG1kYXQSAAoIGAAGiAhoNCAyExxHh4Xd0000wsAAAJA1jjx+iFASAAoEGAAGFTIJGwBpoQACIR4G';
 export function loadCharge(priority = 'low') {
   if (priority === 'high' || !charge.src) charge.fetchPriority = priority;
   if (!charge.src || (charge.complete && !charge.naturalWidth && priority === 'high')) {
-    charge.src = new URL('./charge-coat.webp', import.meta.url);
+    charge.src = new URL(avif ? './charge-coat.avif' : './charge-coat.webp', import.meta.url);
   }
 }
 export function hogRig(c, art) {
