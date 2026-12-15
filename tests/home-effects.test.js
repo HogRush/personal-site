@@ -19,7 +19,8 @@ test('the hog effects are homepage-only and exclude preview controls and alterna
   expect(html).toContain('data-hand="B"');
   expect(html).not.toMatch(/data-hand="A"|彩蛋试播|id="desk"/);
   expect(html).toContain('prefers-reduced-motion: reduce');
-  expect(html).toContain("sessionStorage.getItem('hog.flight')");
+  expect(html).toContain('document.referrer');
+  expect(html).not.toContain("'hog.flight'");
   expect(read('assets/hog-v1/play.js')).not.toMatch(/再敲我|天怎么在转|点点金色的字/);
 });
 
@@ -52,7 +53,8 @@ test('home keeps compiled effect styles in cascade order without extra blocking 
 test('cold intro fetches both assets before styles and uses one shared charge module', () => {
   const html = read('index.html');
   const head = html.slice(0, html.indexOf('href="/styles.css'));
-  expect(head).toContain("sessionStorage.getItem('hog.flight')");
+  expect(head).toContain('document.referrer');
+  expect(head).toContain('intro=1');
   expect(head).toContain('/assets/hog-v1/boar.webp');
   const flight = head.match(/assets\/hog-v1\/flight-[a-f0-9]+\.js/)[0];
   expect(read(flight)).toBe(read('assets/hog-v1/flight.js'));
