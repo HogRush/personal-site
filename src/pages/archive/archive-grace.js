@@ -35,6 +35,7 @@ window.createArchiveGrace = function (readBookmark, resumeBook) {
     f = fx.getContext('2d');
   let used = false,
     start = null,
+    endTimer = 0,
     mark,
     cue;
   function sound() {
@@ -109,9 +110,15 @@ window.createArchiveGrace = function (readBookmark, resumeBook) {
     fx.hidden = false;
     size();
     sound();
+    // The timeline is rAF-driven; a throttled or paused frame loop must not
+    // leave the page dimmed with no way into the menu.
+    clearTimeout(endTimer);
+    endTimer = setTimeout(end, reduced.matches ? 2100 : 4700);
     schedule();
   }
   function end() {
+    clearTimeout(endTimer);
+    endTimer = 0;
     fx.hidden = true;
     fx.width = 1;
     start = null;
