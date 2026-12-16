@@ -29,12 +29,8 @@
     /* 防止主题闪烁：首屏渲染前应用偏好（light / dark / system） */
     (function () {
       var pref = 'system';
-      try {
-        var saved = localStorage.getItem('theme');
-        if (saved === 'light' || saved === 'dark' || saved === 'system') pref = saved;
-      } catch (e) {}
-      var dark = pref === 'dark' ||
-        (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      try { localStorage.removeItem('theme'); } catch (e) {}
+      var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       var root = document.documentElement;
       var csMeta = document.querySelector('meta[name="color-scheme"]');
       if (csMeta) csMeta.content = pref === 'system' ? 'light dark' : pref;
@@ -1157,7 +1153,7 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
     </div>
   </footer>
 
-  <script src="/script.js?v=20261213-audit1" defer></script>
+  <script src="/script.js?v=20261216-theme1" defer></script>
   <script src="/work/thordata.js?v=20261213-audit1" defer></script>
 
 

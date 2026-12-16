@@ -13,11 +13,8 @@
   var LABELS = { system: '跟随系统', light: '浅色', dark: '深色' };
   var NEXT_LABELS = { system: '浅色', light: '深色', dark: '跟随系统' };
 
+  /* 进入网站默认跟随系统（不跨访问固化浅/深色，保证每次进站都从系统图标开始） */
   function readPreference() {
-    try {
-      var saved = localStorage.getItem('theme');
-      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
-    } catch {}
     return 'system';
   }
 
@@ -55,7 +52,7 @@
     root.classList.toggle('dark', dark);
     root.setAttribute('data-theme', pref);
     if (persist) {
-      try { localStorage.setItem('theme', pref); } catch {}
+      try { localStorage.removeItem('theme'); } catch {}
     }
     syncToggle();
   }
