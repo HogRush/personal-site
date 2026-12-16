@@ -1,540 +1,1830 @@
 'use strict';
-import {discovery} from './discovery.js?v=3';
-import {drawRuins} from './ruins.js?v=ember2';
-const $=id=>document.getElementById(id),root=document.documentElement,sky=$('sky'),stage=$('stage'),film=$('film'),read=$('readout'),earth=$('earth'),back=$('rift-return');
-const worlds=[
-['home','001','原宇宙'],['crt','2199','终端矩阵','#01100c','#74ffc2','#40ed89'],['win','1998','PC时代','#008080','#101020','#000080'],['neo','2077','霓虹都市','#090823','#ddffff','#29f6ff'],['bit','008','Bit王国','#40308a','#fff','#ffde53'],['void','404','余烬世界','#100c12','#ffddd0','#ff6146'],['ink','INK','水墨山河','#f1eddf','#232428','#9c3020'],['manga','MANGA','漫画世界','#fff','#000','#111']];
-let W,H,D,c,k,current=0,mode='',raf,oldOverflow,track;
-const {PI,sin,cos,min,max,floor,abs,hypot}=Math,tau=PI*2,cl=x=>max(0,min(1,x)),smooth=x=>cl(x)**2*(3-2*cl(x)),rnd=i=>{let x=sin(i*53.57+9.32)*43758;return x-floor(x)};
-function size(){
- W=innerWidth;H=innerHeight;D=min(2,devicePixelRatio,2000/max(W,H));
- [k,c]=[sky,film].map(el=>{el.width=W*D;el.height=H*D;let ctx=el.getContext('2d');ctx.scale(D,D);return ctx});
-}
-function line(g,x,y,u,v,color,width=1){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
-function circle(g,x,y,r,color,width=1,a=0,b=tau){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.arc(x,y,max(.1,r),a,b);g.stroke()}
-function glow(g,x,y,r,color){let grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,color);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r)}
-function background(t){
- let id=worlds[current][0],g=k;g.clearRect(0,0,W,H);g.save();
- if(id==='crt'){
- g.font='14px monospace';
- for(let i=0;i<W/19;i++)for(let j=0;j<26;j++){g.fillStyle='rgba(51,255,134,'+(.32-j*.012)+')';g.fillText(String.fromCharCode(0x30a0+floor(rnd(i*67+j+floor(t*3))*86)),i*19,(rnd(i)*H+t*(50+rnd(i)*85))%(H+420)-j*16)}
- for(let y=0;y<H;y+=4)line(g,0,y,W,y,'#67ffa819')
- }else if(id==='neo'){
- glow(g,W*.8,H*.45,H*.7,'#fd00b570');glow(g,W*.1,H*.3,H*.64,'#154afa70');
- for(let i=0;i<90;i++){let x=rnd(i)*W,y=H*(.68-rnd(i+6)*.42*abs(x/W-.5)*2),w=rnd(i+10)*62+12;g.fillStyle='#100c2b';g.fillRect(x,y,w,H-y);line(g,x,y,x+w,y,i%2?'#fc41b8':'#57e2ff');for(let j=0;j<13;j++){g.fillStyle=j%2?'#ff4ca555':'#38dbff55';g.fillRect(x+4,y+8+j*10,w*rnd(j+i)*.68,2)}}
- g.fillStyle='#0b0726';g.fillRect(0,H*.68,W,H*.32);
- for(let i=-24;i<=24;i++)line(g,W/2+i*16,H*.68,W/2+i*115,H,'#6455fd88');
- for(let i=0;i<18;i++){let y=H*(.68+.32*((i+t%1)/18)**3);line(g,0,y,W,y,'#ed49ff77')}
- }else if(id==='ink'){
- g.fillStyle='#b53528cc';g.beginPath();g.arc(W*.78,H*.23,min(W,H)*.068,0,tau);g.fill();
- for(let i=0;i<9;i++){g.fillStyle='rgba(28,48,53,'+(.045+i*.022)+')';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+2;x+=2){let u=x/W*8+i*11;g.lineTo(x,H*(.64+i*.045-abs(x/W-.5)*(.49+.27*cos(u)+.15*sin(4*u)+.06*sin(12*u))+.012*rnd(x+i)))}g.lineTo(W,H);g.fill()}
- for(let i=0;i<15000;i++){g.fillStyle='#36211116';g.fillRect(rnd(i)*W,rnd(i+22)*H,1,1)}
- }else if(id==='manga'){
- for(let x=0;x<W;x+=7)for(let y=0;y<H;y+=7){g.fillStyle='#aaa';g.fillRect(x,y,2,2)}
- g.translate(W/2,H/2);for(let i=0;i<300;i++){g.rotate(tau/300);g.fillStyle='#0b0b0b';g.beginPath();g.moveTo(W*(.19+rnd(i)*.25),0);g.lineTo(W+H,0);g.lineTo(W+H,rnd(i+1)*36);g.fill()}
- }else if(id==='void'){
- drawRuins(g,W,H,t)
- }else if(id==='bit'){
- for(let i=0;i<380;i++){let x=rnd(i)*W,y=((1+rnd(i+91))*H-t*(8+26*rnd(i)))%H;if(y<0)y+=H;g.fillStyle='#ffe8a599';g.fillRect(floor(x/3)*3,floor(y/3)*3,i%4+1,i%4+1)}
- for(let x=0;x<W;x+=16)for(let j=0;j<3;j++){let y=H-16*floor(3+j+abs(x/W-.5)*10*(1+cos(x/94+j)));g.fillStyle=['#8559ce','#362269','#19133a'][j];g.fillRect(x,y,16,H-y)}
+import { discovery } from './discovery.js?v=20261216-newrift';
+import { drawRuins } from './ruins.js?v=ember2';
 
- }else if(id==='win'){
- g.fillStyle='silver';g.fillRect(0,H-32,W,32);g.fillStyle='black';g.font='bold 14px system-ui';g.fillText('▣  开始',14,H-10);g.fillText('09:58',W-64,H-10)
- }
- g.restore()
-}
-const sparkColors={crt:['#91ffbc','#27da6e'],win:['#1747ed','#fafafa'],neo:['#40efff','#ff479a'],bit:['#ffe45e','#ca8bff'],void:['#ffcd70','#ff4514'],ink:['#253739','#bf432c'],manga:['#111','#9c9c9c']};
-function world(n){
- current=n;let [id,,,bg,ink,hot]=worlds[n];
- for(const [i,key] of ['--spark-a','--spark-b'].entries()){
-  if(n)root.style.setProperty(key,sparkColors[id][i]);else root.style.removeProperty(key)
- }
- const logo=document.querySelector('.hero-logo');
- if(!logo.dataset.original){logo.dataset.original=logo.src;logo.dataset.sizeset=logo.srcset}
- if(n===4&&logo.complete&&logo.naturalWidth){
-  const pix=document.createElement('canvas');pix.width=pix.height=28;pix.getContext('2d').drawImage(logo,0,0,28,28);logo.removeAttribute('srcset');logo.src=pix.toDataURL()
- }else if(n!==4&&logo.src!==logo.dataset.original){logo.src=logo.dataset.original;logo.srcset=logo.dataset.sizeset}
- if(!n)for(const key of ['--paper','--ink','--hot'])root.style.removeProperty(key);
- if(n){root.dataset.world=id;['--paper','--ink','--hot'].forEach((v,i)=>root.style.setProperty(v,[bg,ink,hot][i]))}else delete root.dataset.world;
- background(performance.now()/1000);back.hidden=!!mode||!n
-}
-setInterval(()=>{if(!document.hidden&&[1,3,4,5].includes(current))background(performance.now()/1000)},66);
-const main=document.querySelector('main');
-let savedY=0;
-const learnedKey='hogRush.rift.themeJumpLearned';
-let learned=false;
-try{learned=localStorage.getItem(learnedKey)==='1'}catch{}
-window.addEventListener('storage',e=>{
- if(e.key===learnedKey||e.key===null){learned=e.newValue==='1';clues.reset()}
-});
-function rememberJump(){
- learned=true;
- try{localStorage.setItem(learnedKey,'1')}catch{}
-}
-function stop(reset=true){
- clearNotice();
- discharge();
- cancelAnimationFrame(raf);
- if(track){track.pause();track.currentTime=0}
- const restore=!!mode;if(mode)root.style.overflow=oldOverflow;
- mode='';stage.hidden=true;stage.style.cursor='';earth.className='';earth.style.cssText=read.style.cssText='';earth.innerHTML=read.innerHTML='';
+const $ = (id) => document.getElementById(id),
+  root = document.documentElement,
+  sky = $('sky'),
+  stage = $('stage'),
+  film = $('film'),
+  read = $('readout'),
+  earth = $('earth'),
+  back = $('rift-return');
 
- root.removeAttribute('data-jumping');root.style.removeProperty('--eye');main.style.transform=main.style.filter='';
- if(reset)world(0);if(restore)window.scrollTo({top:savedY,behavior:'instant'});back.hidden=!current;clues.reset()
-}
-function begin(){
- stop(false);savedY=scrollY;oldOverflow=root.style.overflow;root.style.overflow='hidden';
- mode='jump';stage.hidden=false;back.hidden=true;c.clearRect(0,0,W,H);
- warmTrack();
- track.volume=.62;
-}
-function warmTrack(){
- if(track)return;
- track=new Audio(new URL('./breach.mp3',import.meta.url).href);
- track.preload='auto'
-}
-function play(fn){
- // Audio may start late on a cold connection. Never rewind a rendered frame.
- const start=performance.now();
- track.play().then(()=>{
-  if(!mode||track.paused)return;
-  const elapsed=(performance.now()-start)/1000;
-  if(elapsed-track.currentTime>.12 && elapsed<track.duration)track.currentTime=elapsed
- }).catch(()=>{}); // Keep visuals running if audio is unavailable.
- function tick(now){
-  if(fn(max(0,now-start)/1000)!==false)raf=requestAnimationFrame(tick)
- }
- raf=requestAnimationFrame(tick)
-}
-// Cyan, magenta and key plates are deliberately out of register.
-const inks=[
- ['#15112e','#4351ff','#ff1559','#ffdf47'],
- ['#06192a','#007a84','#28faae','#eeff51'],
- ['#171148','#143ece','#01d5d5','#ff5157'],
- ['#1a073c','#6b1fff','#fc126f','#1cf9ff'],
- ['#220d45','#7347fc','#ff8c47','#ffe144'],
- ['#190b1b','#8d1043','#ff311c','#ffcb76'],
- ['#152537','#327581','#e95543','#fae7b4'],
- ['#110e16','#dcd9d1','#fffdf0','#ff264c'],
- ['#17132c','#387eff','#fa265a','#ffd950']
+const worlds = [
+  ['home', '001', '原宇宙'],
+  ['crt', '2199', '终端矩阵', '#01100c', '#74ffc2', '#40ed89'],
+  ['win', '1998', 'PC时代', '#008080', '#101020', '#000080'],
+  ['neo', '2077', '霓虹都市', '#090823', '#ddffff', '#29f6ff'],
+  ['bit', '008', 'Bit王国', '#40308a', '#fff', '#ffde53'],
+  ['void', '404', '余烬世界', '#100c12', '#ffddd0', '#ff6146'],
+  ['ink', 'INK', '水墨山河', '#f1eddf', '#232428', '#9c3020'],
+  ['manga', 'MANGA', '漫画世界', '#fff', '#000', '#111'],
 ];
-const paper='#fff4d8',black='#0c0819';
-function polygon(pts,fill,stroke,width=1){
- c.beginPath();for(let [x,y] of pts)c.lineTo(x,y);c.closePath();
- if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
-}
-function tile(size,draw){
- const a=document.createElement('canvas');a.width=a.height=size;draw(a.getContext('2d'));return c.createPattern(a,'repeat')
-}
-const logo=new Image();logo.src=document.querySelector('.hero-logo').src;
-function plates(){
- const dots=tile(12,g=>{g.fillStyle='#04001988';for(let i of [3,9]){g.beginPath();g.arc(i,i,2.45,0,tau);g.fill()}});
- const hatch=tile(8,g=>{for(let i of [-8,0,8])line(g,i,8,i+8,0,'#0b0429aa',2)});
- const grit=tile(170,g=>{for(let i=0;i<5800;i++){g.fillStyle=i%2?'#fff2bf30':'#0a062b38';g.fillRect(rnd(i)*170,rnd(i+2)*170,1+rnd(i+9)*2,1)}});
- const art=ink=>{
-  let a=document.createElement('canvas');a.width=a.height=340;let g=a.getContext('2d');
-  if(logo.naturalWidth)g.drawImage(logo,0,0,340,340);
-  let img=g.getImageData(0,0,340,340),d=img.data;
-  for(let i=0;i<d.length;i+=4){
-   let val=d[i]*.3+d[i+1]*.6+d[i+2]*.1;
-   const rgb=ink|| (val>176?[255,239,180]:val>139?[255,181,54]:val>104?[255,75,54]:[24,8,36]);
-   d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2]
-  }g.putImageData(img,0,0);return a
- };
- return {dots,hatch,grit,pig:[art([11,7,28]),art([0,238,255]),art([255,0,95]),art()]}
-}
-function stamp(tex,x,y,w,a,k=1){
- c.save();c.translate(x,y);c.rotate(a);c.scale(w/340,w/340);
- for(let [i,dx,dy] of [[1,-18*k,-5],[2,16*k,6],[0,0,6],[0,-5,-4],[0,4,-3],[3,0,0]]){
-  c.drawImage(tex.pig[i],dx-170,dy-170)
- }c.restore()
-}
-// A stack of independently inked city blocks on either side of the vanishing point.
-function city(tex,colors,t,side,m){
- let [dark,mid,hot,light]=colors;
- c.save();c.scale(side,1);
- for(let row=0;row<2;row++){
-  let base=W*.5+m*.05;
-  for(let j=-1;j<14;j++){
-   let seed=j+row*40+side*5,v=((j/12+t*(.14+row*.09)+1.2)%1.2)-.6;
-   let y=H*v,h=H*(.06+rnd(seed+7)*.062),x=max(m*.28,base-m*(.13+rnd(seed+6)*.29-row*.17));
-   let face=m*(.022+.054*rnd(seed+32)),d=y*.3;
-   polygon([[x,y],[x+face,y+d*.29],[base,y+d],[base,y+h+d],[x+face,y+h+d*.29],[x,y+h]],row?dark:mid,black,2);
-   polygon([[x,y],[x+face,y+d*.29],[x+face,y+h+d*.29],[x,y+h]],row?mid:hot,black,2);
-   for(let k=0;k<5;k++){
-    let top=y+k*h/5;
-    line(c,x+4,top,x+face,top+d*.29,black,1);
-    if(rnd(k+seed*9)>.32)line(c,x+face+4,top+d*.29,base,top+d,k===2?light:hot,1+rnd(k)*2)
-   }
-  }
- }
- c.restore()
-}
-function burst(x,y,r,fill,s,points=16){
- let pts=[];for(let i=0;i<points*2;i++){let a=i*PI/points,b=r*(i%2?.59:.82+rnd(i+s)*.29);pts.push([x+b*cos(a),y+b*sin(a)])}
- polygon(pts,fill,black,3)
-}
-function aperture(r,angle,torn,seed){
- let pts=[];
- for(let i=0;i<6;i++){
-  let a=angle+i*PI/3,b=a+PI/3;
-  for(let j=0;j<12;j++){
-   let q=j/12,k=r+torn*(rnd(i*29+j+seed)-.5);
-   pts.push([k*(cos(a)*(1-q)+cos(b)*q),k*(sin(a)*(1-q)+sin(b)*q)])
-  }
- }
- if(current===4 || current===2){
-   const step=max(6,Math.round(r/21)),out=[];
-   for(const [x,y] of pts){
-    const u=Math.round(x/step)*step,v=Math.round(y/step)*step;
-    if(out.length)out.push([u,out[out.length-1][1]]);
-    out.push([u,v])
-   }
-   out.push([out[0][0],out[out.length-1][1]]);return out
- }
- return pts
-}
-function transit(tex,t,n,beat,power){
- let m=min(W,H),R=hypot(W,H),[dark,mid,hot,light]=inks[current],frame=floor(t*12),inkTime=frame/12;
- let a=.16*sin(t*3)+n*.21,dist=m*((W<H?.49:.389)-beat*.084+.022*cos(t*5));
- let cx=W*.5+sin(t*4)*m*.029,cy=H*.48+cos(t*3)*m*.023;
- c.save();c.translate(cx,cy);c.lineJoin='bevel';
- if(current===6){
-  c.fillStyle='#ede0bc';c.fillRect(-W,-H,W*2,H*2);
-  c.fillStyle='#db3d2e';c.beginPath();c.arc(W*.32,-H*.21,m*.119,0,tau);c.fill();
-  for(let i=0;i<9;i++){
-   const bank=[[-W,H]];
-   for(let j=-150;j<=150;j++){
-    let x=j*W/130,s=x/W*13+i*11+t*.7;
-    bank.push([x,H*(-.16+i*.069+sin(s)*.097+cos(s*4)*.033+rnd(j+i)*.023)])
-   }
-   bank.push([W,H]);polygon(bank,i%2?'#13233454':'#2944545c')
-  }
-  for(let j=0;j<21;j++){
-   let a0=rnd(j)*tau-t*.5,r=dist*(.96+rnd(j+4)*.53);
-   circle(c,0,0,r,j%6?'#101825bc':'#bc2119',rnd(j+45)*14,a0,a0+rnd(j+128)*1.7)
-  }
-  for(let i=0;i<360;i++){
-   let r=dist*(1+rnd(i+21)**2),u=tau*rnd(i)+t*.15;
-   c.fillStyle=i%9?'#0b1d28bb':'#af251a';c.beginPath();c.ellipse(r*cos(u),r*sin(u),.7+5*rnd(i)**5,.8+9*rnd(i+38)**4,u,0,tau);c.fill()
-  }
- }else if(current===7){
-  c.fillStyle=paper;c.fillRect(-W,-H,W*2,H*2);
-  c.fillStyle=tex.dots;c.fillRect(-W,-H,W*2,H*2);
-  for(let i=0;i<280;i++){
-   let u=tau*rnd(i)+inkTime*.11,r=dist*(.86+rnd(i+1)**2*.76),w=.0005+rnd(i+7)**3*.033;
-   polygon([[r*cos(u),r*sin(u)],[R*cos(u-w),R*sin(u-w)],[R*cos(u+w),R*sin(u+w)]],i%21?black:light)
-  }
- }else{
- // Offset printed spokes. The camera moves continuously, ink marks update on twos.
- c.fillStyle=dark;c.fillRect(-W,-H,W*2,H*2);
- for(let i=0;i<48;i++){
-  let u=tau*i/48+a,b=u+tau/48+.001;
-  let tri=[[0,0],[R*cos(u),R*sin(u)],[R*cos(b),R*sin(b)]];
-  polygon(tri,[dark,mid,hot,mid,dark,mid][i%6]);
-  if(i%3)polygon(tri,i%2?tex.hatch:tex.dots)
- }
- for(let side of [-1,1])city(tex,inks[current],t,side,m);
- for(let j=0;j<6;j++){
-  let q=((j/6+t*.62+.025*n)%1),rad=dist*(1+q*q*2.1),tilt=a+q*.53;
-  let ring=aperture(rad,tilt,3+j*.2,j+floor(t*6));
-  polygon(ring,null,j%2?black:dark,5+q*20);
-  polygon(ring,null,[light,hot,paper][j%3],1+q*6)
- }
- for(let i=0;i<135;i++){
-  let u=rnd(i+5)*tau+a,q=(rnd(i*5)+t*(.38+.66*rnd(i)))%1;
-  let r=dist*(.9+q*q*1.8),l=m*(.04+.47*rnd(i+7)),w=(.001+.007*rnd(i+9));
-  polygon([[r*cos(u),r*sin(u)],[(r+l)*cos(u-w),(r+l)*sin(u-w)],[(r+l)*cos(u+w),(r+l)*sin(u+w)]],[black,light,hot,paper][i%4])
- }
- }
- // Broken registration, then a torn window through to the live page.
- let boundary=aperture(dist,a,m*(current===6?.084:.018),frame);
- for(let [x,y,col,w] of [[0,0,black,35],[-9,-3,'#00efff',18],[9,3,'#ff164e',17],[0,0,paper,11],[0,0,black,3]]){
-  c.save();c.translate(x,y);polygon(boundary,null,current===6?(x<0?'#962217':x>0?'#1c2834':col):col,w);c.restore()
- }
- c.fillStyle=tex.grit;c.fillRect(-W,-H,W*2,H*2);
- c.globalCompositeOperation='destination-out';polygon(boundary,black);c.globalCompositeOperation='source-over';
- c.restore();
- // Add printed screentone to the actual DOM at the cut.
- c.save();c.globalAlpha=.09+.26*beat;c.fillStyle=tex.dots;c.fillRect(0,0,W,H);c.restore();
- if(W>670&&current!==6){
-  let side=n%2?1:-1,x=W*.5+side*W*(.34+.04*beat),y=H*(.52+.11*sin(t*3));
-  c.save();c.translate(x,y);c.rotate(.14*side+.07*sin(inkTime*4));c.scale(-side,1);
-  burst(0,0,m*.143,light,frame,13);stamp(tex,0,0,m*.189,-.2,1+beat);c.restore()
- }
- if(beat>.15){
-  for(let i=0;i<7;i++){
-   let y=rnd(frame+i)*H,h=1+rnd(frame*2+i)*H*.025;
-   c.drawImage(film,0,y*D,W*D,h*D,(rnd(i)-.5)*beat*W*.28,y,W,h)
-  }
- }
- film.style.opacity=power
+
+let W, H, D, c, k, current = 0, mode = '', raf, track;
+const { PI, sin, cos, min, max, floor, abs, hypot } = Math,
+  tau = PI * 2,
+  cl = (x) => max(0, min(1, x)),
+  smooth = (x) => cl(x) ** 2 * (3 - 2 * cl(x)),
+  rnd = (i) => {
+    let x = sin(i * 53.57 + 9.32) * 43758;
+    return x - floor(x);
+  };
+
+function size() {
+  W = innerWidth;
+  H = innerHeight;
+  D = min(2, devicePixelRatio, 2000 / max(W, H));
+  [k, c] = [sky, film].map((el) => {
+    el.width = W * D;
+    el.height = H * D;
+    let ctx = el.getContext('2d');
+    ctx.scale(D, D);
+    return ctx;
+  });
 }
 
-function impact(tex,t,final){
- let m=min(W,H),r=hypot(W,H),f=floor(t*12);
- c.save();c.translate(W/2,H*.48);c.rotate(-.11+.024*sin(f*17));
- c.fillStyle=black;c.fillRect(-r,-r,2*r,2*r);
- for(let j=-1;j<=1;j++){
+function line(g, x, y, u, v, color, width = 1) {
+  g.strokeStyle = color;
+  g.lineWidth = width;
+  g.beginPath();
+  g.moveTo(x, y);
+  g.lineTo(u, v);
+  g.stroke();
+}
+
+function circle(g, x, y, r, color, width = 1, a = 0, b = tau) {
+  g.strokeStyle = color;
+  g.lineWidth = width;
+  g.beginPath();
+  g.arc(x, y, max(0.1, r), a, b);
+  g.stroke();
+}
+
+function glow(g, x, y, r, color) {
+  let grad = g.createRadialGradient(x, y, 0, x, y, r);
+  grad.addColorStop(0, color);
+  grad.addColorStop(1, 'transparent');
+  g.fillStyle = grad;
+  g.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+
+function background(t) {
+  let id = worlds[current][0],
+    g = k;
+  g.clearRect(0, 0, W, H);
+  g.save();
+  if (id === 'crt') {
+    g.font = '14px monospace';
+    for (let i = 0; i < W / 19; i++)
+      for (let j = 0; j < 26; j++) {
+        g.fillStyle = 'rgba(51,255,134,' + (0.32 - j * 0.012) + ')';
+        g.fillText(
+          String.fromCharCode(0x30a0 + floor(rnd(i * 67 + j + floor(t * 3)) * 86)),
+          i * 19,
+          ((rnd(i) * H + t * (50 + rnd(i) * 85)) % (H + 420)) - j * 16,
+        );
+      }
+    for (let y = 0; y < H; y += 4) line(g, 0, y, W, y, '#67ffa819');
+  } else if (id === 'neo') {
+    glow(g, W * 0.8, H * 0.45, H * 0.7, '#fd00b570');
+    glow(g, W * 0.1, H * 0.3, H * 0.64, '#154afa70');
+    for (let i = 0; i < 90; i++) {
+      let x = rnd(i) * W,
+        y = H * (0.68 - rnd(i + 6) * 0.42 * abs(x / W - 0.5) * 2),
+        w = rnd(i + 10) * 62 + 12;
+      g.fillStyle = '#100c2b';
+      g.fillRect(x, y, w, H - y);
+      line(g, x, y, x + w, y, i % 2 ? '#fc41b8' : '#57e2ff');
+      for (let j = 0; j < 13; j++) {
+        g.fillStyle = j % 2 ? '#ff4ca555' : '#38dbff55';
+        g.fillRect(x + 4, y + 8 + j * 10, w * rnd(j + i) * 0.68, 2);
+      }
+    }
+    g.fillStyle = '#0b0726';
+    g.fillRect(0, H * 0.68, W, H * 0.32);
+    for (let i = -24; i <= 24; i++) line(g, W / 2 + i * 16, H * 0.68, W / 2 + i * 115, H, '#6455fd88');
+    for (let i = 0; i < 18; i++) {
+      let y = H * (0.68 + 0.32 * ((i + (t % 1)) / 18) ** 3);
+      line(g, 0, y, W, y, '#ed49ff77');
+    }
+  } else if (id === 'ink') {
+    g.fillStyle = '#b53528cc';
+    g.beginPath();
+    g.arc(W * 0.78, H * 0.23, min(W, H) * 0.068, 0, tau);
+    g.fill();
+    for (let i = 0; i < 9; i++) {
+      g.fillStyle = 'rgba(28,48,53,' + (0.045 + i * 0.022) + ')';
+      g.beginPath();
+      g.moveTo(0, H);
+      for (let x = 0; x <= W + 2; x += 2) {
+        let u = (x / W) * 8 + i * 11;
+        g.lineTo(
+          x,
+          H * (0.64 + i * 0.045 - abs(x / W - 0.5) * (0.49 + 0.27 * cos(u) + 0.15 * sin(4 * u) + 0.06 * sin(12 * u)) + 0.012 * rnd(x + i)),
+        );
+      }
+      g.lineTo(W, H);
+      g.fill();
+    }
+    for (let i = 0; i < 15000; i++) {
+      g.fillStyle = '#36211116';
+      g.fillRect(rnd(i) * W, rnd(i + 22) * H, 1, 1);
+    }
+  } else if (id === 'manga') {
+    for (let x = 0; x < W; x += 7)
+      for (let y = 0; y < H; y += 7) {
+        g.fillStyle = '#aaa';
+        g.fillRect(x, y, 2, 2);
+      }
+    g.translate(W / 2, H / 2);
+    for (let i = 0; i < 300; i++) {
+      g.rotate(tau / 300);
+      g.fillStyle = '#0b0b0b';
+      g.beginPath();
+      g.moveTo(W * (0.19 + rnd(i) * 0.25), 0);
+      g.lineTo(W + H, 0);
+      g.lineTo(W + H, rnd(i + 1) * 36);
+      g.fill();
+    }
+  } else if (id === 'void') {
+    drawRuins(g, W, H, t);
+  } else if (id === 'bit') {
+    for (let i = 0; i < 380; i++) {
+      let x = rnd(i) * W,
+        y = ((1 + rnd(i + 91)) * H - t * (8 + 26 * rnd(i))) % H;
+      if (y < 0) y += H;
+      g.fillStyle = '#ffe8a599';
+      g.fillRect(floor(x / 3) * 3, floor(y / 3) * 3, (i % 4) + 1, (i % 4) + 1);
+    }
+    for (let x = 0; x < W; x += 16)
+      for (let j = 0; j < 3; j++) {
+        let y = H - 16 * floor(3 + j + abs(x / W - 0.5) * 10 * (1 + cos(x / 94 + j)));
+        g.fillStyle = ['#8559ce', '#362269', '#19133a'][j];
+        g.fillRect(x, y, 16, H - y);
+      }
+  } else if (id === 'win') {
+    g.fillStyle = 'silver';
+    g.fillRect(0, H - 32, W, 32);
+    g.fillStyle = 'black';
+    g.font = 'bold 14px system-ui';
+    g.fillText('▣  开始', 14, H - 10);
+    g.fillText('09:58', W - 64, H - 10);
+  }
+  g.restore();
+}
+
+const sparkColors = {
+  crt: ['#91ffbc', '#27da6e'],
+  win: ['#1747ed', '#fafafa'],
+  neo: ['#40efff', '#ff479a'],
+  bit: ['#ffe45e', '#ca8bff'],
+  void: ['#ffcd70', '#ff4514'],
+  ink: ['#253739', '#bf432c'],
+  manga: ['#111', '#9c9c9c'],
+};
+
+function world(n) {
+  current = n;
+  let [id, , , bg, ink, hot] = worlds[n];
+  for (const [i, key] of ['--spark-a', '--spark-b'].entries()) {
+    if (n) root.style.setProperty(key, sparkColors[id][i]);
+    else root.style.removeProperty(key);
+  }
+  const logo = document.querySelector('.hero-logo');
+  if (!logo.dataset.original) {
+    logo.dataset.original = logo.src;
+    logo.dataset.sizeset = logo.srcset;
+  }
+  if (n === 4 && logo.complete && logo.naturalWidth) {
+    const pix = document.createElement('canvas');
+    pix.width = pix.height = 28;
+    pix.getContext('2d').drawImage(logo, 0, 0, 28, 28);
+    logo.removeAttribute('srcset');
+    logo.src = pix.toDataURL();
+  } else if (n !== 4 && logo.src !== logo.dataset.original) {
+    logo.src = logo.dataset.original;
+    logo.srcset = logo.dataset.sizeset;
+  }
+  if (!n) for (const key of ['--paper', '--ink', '--hot']) root.style.removeProperty(key);
+  if (n) {
+    root.dataset.world = id;
+    ['--paper', '--ink', '--hot'].forEach((v, i) => root.style.setProperty(v, [bg, ink, hot][i]));
+  } else delete root.dataset.world;
+  background(performance.now() / 1000);
+  syncBgLoop();
+  back.hidden = (mode === 'jump' && !landed) || !n;
+}
+
+/* 仅在动态背景平行宇宙且页面可见、未开启减少动态效果时运行背景定时器，原宇宙零后台空转 */
+let bgTimer = 0;
+function syncBgLoop() {
+  const need = !document.hidden && !reduced.matches && [1, 3, 4, 5].includes(current);
+  if (need && !bgTimer) {
+    bgTimer = setInterval(() => {
+      if (!document.hidden && [1, 3, 4, 5].includes(current)) background(performance.now() / 1000);
+    }, 66);
+  } else if (!need && bgTimer) {
+    clearInterval(bgTimer);
+    bgTimer = 0;
+  }
+}
+
+const main = document.querySelector('main');
+let savedY = 0;
+let scrollLocked = false;
+let landed = false;
+
+/* 用事件拦截代替修改 html.style.overflow，避免滚动条隐藏/恢复造成导航栏与页面水平重排顿挫 */
+const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
+function preventScroll(e) {
+  e.preventDefault();
+}
+function preventScrollKey(e) {
+  if (SCROLL_KEYS.has(e.key)) e.preventDefault();
+}
+function lockScroll() {
+  if (scrollLocked) return;
+  scrollLocked = true;
+  window.addEventListener('wheel', preventScroll, { passive: false });
+  window.addEventListener('touchmove', preventScroll, { passive: false });
+  window.addEventListener('keydown', preventScrollKey, { passive: false });
+}
+function unlockScroll() {
+  if (!scrollLocked) return;
+  scrollLocked = false;
+  window.removeEventListener('wheel', preventScroll);
+  window.removeEventListener('touchmove', preventScroll);
+  window.removeEventListener('keydown', preventScrollKey);
+}
+
+/* 落地收尾：在穿越动画主镜结束（power 归零）时提前释放 transform 合成层与导航栏透明度，
+   让「已抵达平行宇宙」铭牌独立淡出，铭牌消失时页面零跳变、零顿挫 */
+function settleLanding() {
+  if (landed) return;
+  landed = true;
+  stage.hidden = true;
+  stage.style.cursor = '';
+  earth.className = '';
+  earth.style.cssText = read.style.cssText = '';
+  earth.innerHTML = read.innerHTML = '';
+  main.style.transform = '';
+  main.style.filter = '';
+  root.removeAttribute('data-jumping');
+  root.style.removeProperty('--eye');
+  unlockScroll();
+  if (abs(scrollY - savedY) > 1) window.scrollTo({ top: savedY, behavior: 'instant' });
+  back.hidden = !current;
+}
+
+function stop(reset = true, heal = false) {
+  clearNotice();
+  discharge(heal);
+  cancelAnimationFrame(raf);
+  if (track) {
+    track.pause();
+    track.currentTime = 0;
+  }
+  const wasActive = !!mode;
+  if (wasActive && !landed) settleLanding();
+  mode = '';
+  landed = false;
+  if (reset) world(0);
+  back.hidden = !current;
+  clues.reset();
+}
+
+function begin() {
+  const shouldHeal = crackLevel > 0 && !reduced.matches;
+  stop(false, shouldHeal);
+  savedY = scrollY;
+  landed = false;
+  lockScroll();
+  mode = 'jump';
+  stage.hidden = false;
+  back.hidden = true;
+  c.clearRect(0, 0, W, H);
+  warmTrack();
+  track.volume = 0.62;
+}
+
+function warmTrack() {
+  if (track) return;
+  track = new Audio(new URL('./breach.mp3', import.meta.url).href);
+  track.preload = 'auto';
+}
+
+function play(fn) {
+  // 音频在冷连接下可能稍晚启动，绝不回退已渲染的画面帧。
+  const start = performance.now();
+  track
+    .play()
+    .then(() => {
+      if (!mode || track.paused) return;
+      const elapsed = (performance.now() - start) / 1000;
+      if (elapsed - track.currentTime > 0.12 && elapsed < track.duration) track.currentTime = elapsed;
+    })
+    .catch(() => {});
+  function tick(now) {
+    if (fn(max(0, now - start) / 1000) !== false) raf = requestAnimationFrame(tick);
+  }
+  raf = requestAnimationFrame(tick);
+}
+
+// 青、品红与黑版刻意错位套印。
+const inks = [
+  ['#15112e', '#4351ff', '#ff1559', '#ffdf47'],
+  ['#06192a', '#007a84', '#28faae', '#eeff51'],
+  ['#171148', '#143ece', '#01d5d5', '#ff5157'],
+  ['#1a073c', '#6b1fff', '#fc126f', '#1cf9ff'],
+  ['#220d45', '#7347fc', '#ff8c47', '#ffe144'],
+  ['#190b1b', '#8d1043', '#ff311c', '#ffcb76'],
+  ['#152537', '#327581', '#e95543', '#fae7b4'],
+  ['#110e16', '#dcd9d1', '#fffdf0', '#ff264c'],
+  ['#17132c', '#387eff', '#fa265a', '#ffd950'],
+];
+const paper = '#fff4d8',
+  black = '#0c0819';
+
+function polygon(pts, fill, stroke, width = 1) {
+  c.beginPath();
+  for (let [x, y] of pts) c.lineTo(x, y);
+  c.closePath();
+  if (fill) {
+    c.fillStyle = fill;
+    c.fill();
+  }
+  if (stroke) {
+    c.strokeStyle = stroke;
+    c.lineWidth = width;
+    c.stroke();
+  }
+}
+
+function tile(size, draw) {
+  const a = document.createElement('canvas');
+  a.width = a.height = size;
+  draw(a.getContext('2d'));
+  return c.createPattern(a, 'repeat');
+}
+
+const logo = new Image();
+logo.src = document.querySelector('.hero-logo').src;
+
+function plates() {
+  const dots = tile(12, (g) => {
+    g.fillStyle = '#04001988';
+    for (let i of [3, 9]) {
+      g.beginPath();
+      g.arc(i, i, 2.45, 0, tau);
+      g.fill();
+    }
+  });
+  const hatch = tile(8, (g) => {
+    for (let i of [-8, 0, 8]) line(g, i, 8, i + 8, 0, '#0b0429aa', 2);
+  });
+  const grit = tile(170, (g) => {
+    for (let i = 0; i < 5800; i++) {
+      g.fillStyle = i % 2 ? '#fff2bf30' : '#0a062b38';
+      g.fillRect(rnd(i) * 170, rnd(i + 2) * 170, 1 + rnd(i + 9) * 2, 1);
+    }
+  });
+  const art = (ink) => {
+    let a = document.createElement('canvas');
+    a.width = a.height = 340;
+    let g = a.getContext('2d');
+    if (logo.naturalWidth) g.drawImage(logo, 0, 0, 340, 340);
+    let img = g.getImageData(0, 0, 340, 340),
+      d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      let val = d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1;
+      const rgb = ink || (val > 176 ? [255, 239, 180] : val > 139 ? [255, 181, 54] : val > 104 ? [255, 75, 54] : [24, 8, 36]);
+      d[i] = rgb[0];
+      d[i + 1] = rgb[1];
+      d[i + 2] = rgb[2];
+    }
+    g.putImageData(img, 0, 0);
+    return a;
+  };
+  return { dots, hatch, grit, pig: [art([11, 7, 28]), art([0, 238, 255]), art([255, 0, 95]), art()] };
+}
+
+function stamp(tex, x, y, w, a, k = 1) {
   c.save();
-  let w=W*.35;c.transform(1,0,-.22,1,w*j,0);
-  c.fillStyle=['#08dbe3','#ffdc3d','#ff1c58'][j+1];c.fillRect(-w*.48,-H,w*.96,H*2);
-  c.beginPath();c.rect(-w*.48,-H,w*.96,H*2);c.clip();
-  c.fillStyle=j?tex.hatch:tex.dots;c.fillRect(-w,-H,w*2,H*2);
-  c.transform(1,0,.22,1,0,0);
-  let y=j*H*.13;
-  burst(0,y,m*.36,j?paper:'#ff5226',f,21);
-  stamp(tex,0,y,m*(.63+f%3*.035),j*.27,1.3);c.restore()
- }
- c.fillStyle=tex.grit;c.fillRect(-r,-r,r*2,r*2);
- c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
- const fs=min(W*.162,H*.24);
- c.font='italic 1000 '+fs+'px Impact,Arial Black,system-ui';
- const word=final?'RUSH!!':'ZAP!';
- c.lineWidth=fs*.12;c.strokeStyle=black;
- c.strokeText(word,3,m*.23+7);c.fillStyle='#ff0856';c.fillText(word,3,m*.23+7);
- c.strokeText(word,0,m*.23);c.fillStyle=paper;c.fillText(word,0,m*.23);
- c.restore()
-}
-const notice=$('rift-notice');
-function clearNotice(){
- notice.hidden=true;notice.removeAttribute('data-cue');notice.style.cssText='';
-}
-function showNotice(name){
- if(notice.dataset.cue===name)return;
- notice.hidden=false;notice.dataset.cue=name;notice.style.cssText=''
-}
-function flightNotice(t,n,beat,cut){
- if(n===0||cut||n>9){clearNotice();return}
- showNotice('transit');
- const kick=reduced.matches?0:beat;
- const shift=kick*(n%2?-1:1);
- notice.style.setProperty('--kick',1+.095*kick);
- notice.style.setProperty('--dx',shift*10+'px');
- notice.style.setProperty('--offset',shift*(2+n*.45)+'px');
- $('flight-count').textContent='0'+n+' / 09'
-}
-function landNotice(t){
- showNotice('land');
- const age=t-6.76;
- if($('landing-name').textContent!==worlds[current][2]){
-  $('landing-id').textContent='EARTH–'+worlds[current][1];
-  $('landing-name').textContent=worlds[current][2]
- }
- const fade=smooth(age/.23)*(1-smooth((age-1.78)/.32));
- notice.style.opacity=String(fade);
- notice.style.setProperty('--rise',(reduced.matches?0:(fade-1)*20)+'px')
-}
-
-function jump(origin=null){
- begin();
- // The transform origin is relative to main, not to the document.
- const top=main.getBoundingClientRect().top;
- root.style.setProperty('--eye',(H*.5-top)+'px');
- let offset=0,fit=.82;
- const tex=plates(),times=[0,1.1,1.96,2.71,3.36,3.92,4.40,4.80,5.14,5.42,5.98];
- let pool=worlds.map((_,i)=>i).filter(i=>i!==0&&i!==current);
- for(let i=pool.length-1;i>0;i--){let j=floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
- let seq=[current,...pool,...pool];seq[10]=pool.find(i=>i!==seq[9]);
- let last=-1;
- clearNotice();root.setAttribute('data-jumping','');
-  play(t=>{
-  let n=times.findLastIndex(v=>v<=t),dt=t-times[n],beat=n?Math.exp(-dt*8):0;
-  let power=smooth((t-.18)/.86)*(1-smooth((t-6.02)/.8));
-  if(n!==last){
-   last=n;
-   if(n!==0)world(seq[n]);
-   // Recenter the visible hero inside the aperture, including short windows.
-   main.style.transform='none';
-   const box=main.querySelector('.hero-inner').getBoundingClientRect();
-   offset=scrollY<80 ? box.top+box.height*.5-H*.5 : 0;
-   fit=scrollY<80 ? min(.82,min(H,W)*(W<H?.72:.54)/box.height) : .82;
-   let w=worlds[current];
-   earth.innerHTML='<em>EARTH–'+w[1]+'</em><b>'+w[2]+'</b>';
-   read.textContent=n===10?'落地！':n?'HOG RUSH  /  0'+n:'HOG RUSH  /  00'
+  c.translate(x, y);
+  c.rotate(a);
+  c.scale(w / 340, w / 340);
+  for (let [i, dx, dy] of [
+    [1, -18 * k, -5],
+    [2, 16 * k, 6],
+    [0, 0, 6],
+    [0, -5, -4],
+    [0, 4, -3],
+    [3, 0, 0],
+  ]) {
+    c.drawImage(tex.pig[i], dx - 170, dy - 170);
   }
-  const cut=t>.92&&t<1.1||t>5.57&&t<5.98;
-  if(t<6.76)flightNotice(t,n,beat,cut);
-  if(t>=6.76)landNotice(t);
-  earth.style.opacity=read.style.opacity=cut?'0':String(smooth((t-.72)/.18)*(1-smooth((t-6.64)/.76)));
-  if(n<10)read.style.opacity='0';
-  if(n===10)earth.style.opacity=read.style.opacity='0';
-  earth.style.transform='translateX(-50%) rotate(-6deg) scale('+(1+beat*.16)+')';
-  const scale=1-power*(1-fit)+beat*.22;
-  const lift=-(offset*scale+H*.02)*power;
-  main.style.transform='translateY('+lift+'px) scale('+scale+') rotate('+(sin(t*4)*power*3)+'deg)';
-  main.style.filter=beat>.05?'drop-shadow('+beat*11+'px 0 #00ebff) drop-shadow(-'+beat*15+'px 0 #ff005c)':'';
-  c.clearRect(0,0,W,H);film.style.opacity=1;
-  if(cut)impact(tex,t,t>5);
-  else if(power>0)transit(tex,t,n,beat,power);
-  if(origin?.x!=null&&!reduced.matches&&t<.32){if(!power)film.style.opacity=1;releaseBolt(t,origin)}
-  if(t>8.86){
-   if(origin?.x!=null)rememberJump();
-   stop(false);
-
-   return false
-  }
-  })
+  c.restore();
 }
 
+function city(tex, colors, t, side, m) {
+  let [dark, mid, hot, light] = colors;
+  c.save();
+  c.scale(side, 1);
+  for (let row = 0; row < 2; row++) {
+    let base = W * 0.5 + m * 0.05;
+    for (let j = -1; j < 14; j++) {
+      let seed = j + row * 40 + side * 5,
+        v = ((j / 12 + t * (0.14 + row * 0.09) + 1.2) % 1.2) - 0.6;
+      let y = H * v,
+        h = H * (0.06 + rnd(seed + 7) * 0.062),
+        x = max(m * 0.28, base - m * (0.13 + rnd(seed + 6) * 0.29 - row * 0.17));
+      let face = m * (0.022 + 0.054 * rnd(seed + 32)),
+        d = y * 0.3;
+      polygon(
+        [
+          [x, y],
+          [x + face, y + d * 0.29],
+          [base, y + d],
+          [base, y + h + d],
+          [x + face, y + h + d * 0.29],
+          [x, y + h],
+        ],
+        row ? dark : mid,
+        black,
+        2,
+      );
+      polygon(
+        [
+          [x, y],
+          [x + face, y + d * 0.29],
+          [x + face, y + h + d * 0.29],
+          [x, y + h],
+        ],
+        row ? mid : hot,
+        black,
+        2,
+      );
+      for (let k = 0; k < 5; k++) {
+        let top = y + (k * h) / 5;
+        line(c, x + 4, top, x + face, top + d * 0.29, black, 1);
+        if (rnd(k + seed * 9) > 0.32) line(c, x + face + 4, top + d * 0.29, base, top + d, k === 2 ? light : hot, 1 + rnd(k) * 2);
+      }
+    }
+  }
+  c.restore();
+}
 
-back.onclick=()=>stop();
-document.addEventListener('keydown',e=>{
- if(e.key!=='Escape')return;
- if(charge)discharge();else if(mode||current)stop()
+function burst(x, y, r, fill, s, points = 16) {
+  let pts = [];
+  for (let i = 0; i < points * 2; i++) {
+    let a = (i * PI) / points,
+      b = r * (i % 2 ? 0.59 : 0.82 + rnd(i + s) * 0.29);
+    pts.push([x + b * cos(a), y + b * sin(a)]);
+  }
+  polygon(pts, fill, black, 3);
+}
+
+function aperture(r, angle, torn, seed) {
+  let pts = [];
+  for (let i = 0; i < 6; i++) {
+    let a = angle + (i * PI) / 3,
+      b = a + PI / 3;
+    for (let j = 0; j < 12; j++) {
+      let q = j / 12,
+        k = r + torn * (rnd(i * 29 + j + seed) - 0.5);
+      pts.push([k * (cos(a) * (1 - q) + cos(b) * q), k * (sin(a) * (1 - q) + sin(b) * q)]);
+    }
+  }
+  if (current === 4 || current === 2) {
+    const step = max(6, Math.round(r / 21)),
+      out = [];
+    for (const [x, y] of pts) {
+      const u = Math.round(x / step) * step,
+        v = Math.round(y / step) * step;
+      if (out.length) out.push([u, out[out.length - 1][1]]);
+      out.push([u, v]);
+    }
+    out.push([out[0][0], out[out.length - 1][1]]);
+    return out;
+  }
+  return pts;
+}
+
+function transit(tex, t, n, beat, power) {
+  let m = min(W, H),
+    R = hypot(W, H),
+    [dark, mid, hot, light] = inks[current],
+    frame = floor(t * 12),
+    inkTime = frame / 12;
+  let a = 0.16 * sin(t * 3) + n * 0.21,
+    dist = m * ((W < H ? 0.49 : 0.389) - beat * 0.084 + 0.022 * cos(t * 5));
+  let cx = W * 0.5 + sin(t * 4) * m * 0.029,
+    cy = H * 0.48 + cos(t * 3) * m * 0.023;
+  c.save();
+  c.translate(cx, cy);
+  c.lineJoin = 'bevel';
+  if (current === 6) {
+    c.fillStyle = '#ede0bc';
+    c.fillRect(-W, -H, W * 2, H * 2);
+    c.fillStyle = '#db3d2e';
+    c.beginPath();
+    c.arc(W * 0.32, -H * 0.21, m * 0.119, 0, tau);
+    c.fill();
+    for (let i = 0; i < 9; i++) {
+      const bank = [[-W, H]];
+      for (let j = -150; j <= 150; j++) {
+        let x = (j * W) / 130,
+          s = (x / W) * 13 + i * 11 + t * 0.7;
+        bank.push([x, H * (-0.16 + i * 0.069 + sin(s) * 0.097 + cos(s * 4) * 0.033 + rnd(j + i) * 0.023)]);
+      }
+      bank.push([W, H]);
+      polygon(bank, i % 2 ? '#13233454' : '#2944545c');
+    }
+    for (let j = 0; j < 21; j++) {
+      let a0 = rnd(j) * tau - t * 0.5,
+        r = dist * (0.96 + rnd(j + 4) * 0.53);
+      circle(c, 0, 0, r, j % 6 ? '#101825bc' : '#bc2119', rnd(j + 45) * 14, a0, a0 + rnd(j + 128) * 1.7);
+    }
+    for (let i = 0; i < 360; i++) {
+      let r = dist * (1 + rnd(i + 21) ** 2),
+        u = tau * rnd(i) + t * 0.15;
+      c.fillStyle = i % 9 ? '#0b1d28bb' : '#af251a';
+      c.beginPath();
+      c.ellipse(r * cos(u), r * sin(u), 0.7 + 5 * rnd(i) ** 5, 0.8 + 9 * rnd(i + 38) ** 4, u, 0, tau);
+      c.fill();
+    }
+  } else if (current === 7) {
+    c.fillStyle = paper;
+    c.fillRect(-W, -H, W * 2, H * 2);
+    c.fillStyle = tex.dots;
+    c.fillRect(-W, -H, W * 2, H * 2);
+    for (let i = 0; i < 280; i++) {
+      let u = tau * rnd(i) + inkTime * 0.11,
+        r = dist * (0.86 + rnd(i + 1) ** 2 * 0.76),
+        w = 0.0005 + rnd(i + 7) ** 3 * 0.033;
+      polygon(
+        [
+          [r * cos(u), r * sin(u)],
+          [R * cos(u - w), R * sin(u - w)],
+          [R * cos(u + w), R * sin(u + w)],
+        ],
+        i % 21 ? black : light,
+      );
+    }
+  } else {
+    c.fillStyle = dark;
+    c.fillRect(-W, -H, W * 2, H * 2);
+    for (let i = 0; i < 48; i++) {
+      let u = (tau * i) / 48 + a,
+        b = u + tau / 48 + 0.001;
+      let tri = [
+        [0, 0],
+        [R * cos(u), R * sin(u)],
+        [R * cos(b), R * sin(b)],
+      ];
+      polygon(tri, [dark, mid, hot, mid, dark, mid][i % 6]);
+      if (i % 3) polygon(tri, i % 2 ? tex.hatch : tex.dots);
+    }
+    for (let side of [-1, 1]) city(tex, inks[current], t, side, m);
+    for (let j = 0; j < 6; j++) {
+      let q = (j / 6 + t * 0.62 + 0.025 * n) % 1,
+        rad = dist * (1 + q * q * 2.1),
+        tilt = a + q * 0.53;
+      let ring = aperture(rad, tilt, 3 + j * 0.2, j + floor(t * 6));
+      polygon(ring, null, j % 2 ? black : dark, 5 + q * 20);
+      polygon(ring, null, [light, hot, paper][j % 3], 1 + q * 6);
+    }
+    for (let i = 0; i < 135; i++) {
+      let u = rnd(i + 5) * tau + a,
+        q = (rnd(i * 5) + t * (0.38 + 0.66 * rnd(i))) % 1;
+      let r = dist * (0.9 + q * q * 1.8),
+        l = m * (0.04 + 0.47 * rnd(i + 7)),
+        w = 0.001 + 0.007 * rnd(i + 9);
+      polygon(
+        [
+          [r * cos(u), r * sin(u)],
+          [(r + l) * cos(u - w), (r + l) * sin(u - w)],
+          [(r + l) * cos(u + w), (r + l) * sin(u + w)],
+        ],
+        [black, light, hot, paper][i % 4],
+      );
+    }
+  }
+  let boundary = aperture(dist, a, m * (current === 6 ? 0.084 : 0.018), frame);
+  for (let [x, y, col, w] of [
+    [0, 0, black, 35],
+    [-9, -3, '#00efff', 18],
+    [9, 3, '#ff164e', 17],
+    [0, 0, paper, 11],
+    [0, 0, black, 3],
+  ]) {
+    c.save();
+    c.translate(x, y);
+    polygon(boundary, null, current === 6 ? (x < 0 ? '#962217' : x > 0 ? '#1c2834' : col) : col, w);
+    c.restore();
+  }
+  c.fillStyle = tex.grit;
+  c.fillRect(-W, -H, W * 2, H * 2);
+  c.globalCompositeOperation = 'destination-out';
+  polygon(boundary, black);
+  c.globalCompositeOperation = 'source-over';
+  c.restore();
+  c.save();
+  c.globalAlpha = 0.09 + 0.26 * beat;
+  c.fillStyle = tex.dots;
+  c.fillRect(0, 0, W, H);
+  c.restore();
+  if (W > 670 && current !== 6) {
+    let side = n % 2 ? 1 : -1,
+      x = W * 0.5 + side * W * (0.34 + 0.04 * beat),
+      y = H * (0.52 + 0.11 * sin(t * 3));
+    c.save();
+    c.translate(x, y);
+    c.rotate(0.14 * side + 0.07 * sin(inkTime * 4));
+    c.scale(-side, 1);
+    burst(0, 0, m * 0.143, light, frame, 13);
+    stamp(tex, 0, 0, m * 0.189, -0.2, 1 + beat);
+    c.restore();
+  }
+  if (beat > 0.15) {
+    for (let i = 0; i < 7; i++) {
+      let y = rnd(frame + i) * H,
+        h = 1 + rnd(frame * 2 + i) * H * 0.025;
+      c.drawImage(film, 0, y * D, W * D, h * D, (rnd(i) - 0.5) * beat * W * 0.28, y, W, h);
+    }
+  }
+  film.style.opacity = power;
+}
+
+function impact(tex, t, final) {
+  let m = min(W, H),
+    r = hypot(W, H),
+    f = floor(t * 12);
+  c.save();
+  c.translate(W / 2, H * 0.48);
+  c.rotate(-0.11 + 0.024 * sin(f * 17));
+  c.fillStyle = black;
+  c.fillRect(-r, -r, 2 * r, 2 * r);
+  for (let j = -1; j <= 1; j++) {
+    c.save();
+    let w = W * 0.35;
+    c.transform(1, 0, -0.22, 1, w * j, 0);
+    c.fillStyle = ['#08dbe3', '#ffdc3d', '#ff1c58'][j + 1];
+    c.fillRect(-w * 0.48, -H, w * 0.96, H * 2);
+    c.beginPath();
+    c.rect(-w * 0.48, -H, w * 0.96, H * 2);
+    c.clip();
+    c.fillStyle = j ? tex.hatch : tex.dots;
+    c.fillRect(-w, -H, w * 2, H * 2);
+    c.transform(1, 0, 0.22, 1, 0, 0);
+    let y = j * H * 0.13;
+    burst(0, y, m * 0.36, j ? paper : '#ff5226', f, 21);
+    stamp(tex, 0, y, m * (0.63 + (f % 3) * 0.035), j * 0.27, 1.3);
+    c.restore();
+  }
+  c.fillStyle = tex.grit;
+  c.fillRect(-r, -r, r * 2, r * 2);
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineJoin = 'round';
+  const fs = min(W * 0.162, H * 0.24);
+  c.font = 'italic 1000 ' + fs + 'px Impact,Arial Black,system-ui';
+  const word = final ? 'RUSH!!' : 'ZAP!';
+  c.lineWidth = fs * 0.12;
+  c.strokeStyle = black;
+  c.strokeText(word, 3, m * 0.23 + 7);
+  c.fillStyle = '#ff0856';
+  c.fillText(word, 3, m * 0.23 + 7);
+  c.strokeText(word, 0, m * 0.23);
+  c.fillStyle = paper;
+  c.fillText(word, 0, m * 0.23);
+  c.restore();
+}
+
+const notice = $('rift-notice');
+function clearNotice() {
+  notice.hidden = true;
+  notice.removeAttribute('data-cue');
+  notice.style.cssText = '';
+}
+function showNotice(name) {
+  if (notice.dataset.cue === name) return;
+  notice.hidden = false;
+  notice.dataset.cue = name;
+  notice.style.cssText = '';
+}
+function flightNotice(t, n, beat, cut) {
+  if (n === 0 || cut || n > 9) {
+    clearNotice();
+    return;
+  }
+  showNotice('transit');
+  const kick = reduced.matches ? 0 : beat;
+  const shift = kick * (n % 2 ? -1 : 1);
+  notice.style.setProperty('--kick', 1 + 0.095 * kick);
+  notice.style.setProperty('--dx', shift * 10 + 'px');
+  notice.style.setProperty('--offset', shift * (2 + n * 0.45) + 'px');
+  $('flight-count').textContent = '0' + n + ' / 09';
+}
+function landNotice(t) {
+  showNotice('land');
+  const age = t - 6.76;
+  if ($('landing-name').textContent !== worlds[current][2]) {
+    $('landing-id').textContent = 'EARTH–' + worlds[current][1];
+    $('landing-name').textContent = worlds[current][2];
+  }
+  const fade = smooth(age / 0.23) * (1 - smooth((age - 1.78) / 0.32));
+  notice.style.opacity = String(fade);
+  notice.style.setProperty('--rise', (reduced.matches ? 0 : (fade - 1) * 20) + 'px');
+}
+
+function jump(origin = null) {
+  begin();
+  let pool = worlds.map((_, i) => i).filter((i) => i !== 0 && i !== current);
+  for (let i = pool.length - 1; i > 0; i--) {
+    let j = floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  /* 尊重系统「减少动态效果」：跳过高速闪切与剧烈缩放，直接温和抵达目标平行宇宙 */
+  if (reduced.matches) {
+    const target = pool[0];
+    world(target);
+    settleLanding();
+    announce('已抵达平行宇宙：' + worlds[target][2]);
+    const start = performance.now();
+    function gentleTick(now) {
+      if (!mode) return;
+      const age = max(0, now - start) / 1000;
+      landNotice(6.76 + age);
+      if (age > 2.1) {
+        stop(false);
+        return;
+      }
+      raf = requestAnimationFrame(gentleTick);
+    }
+    raf = requestAnimationFrame(gentleTick);
+    return;
+  }
+  // transform-origin 相对于 main 自身计算，而不是整个文档。
+  const top = main.getBoundingClientRect().top;
+  root.style.setProperty('--eye', H * 0.5 - top + 'px');
+  let offset = 0,
+    fit = 0.82;
+  const tex = plates(),
+    times = [0, 1.1, 1.96, 2.71, 3.36, 3.92, 4.4, 4.8, 5.14, 5.42, 5.98];
+  let seq = [current, ...pool, ...pool];
+  seq[10] = pool.find((i) => i !== seq[9]);
+  let last = -1;
+  clearNotice();
+  root.setAttribute('data-jumping', '');
+  play((t) => {
+    let n = times.findLastIndex((v) => v <= t),
+      dt = t - times[n],
+      beat = n ? Math.exp(-dt * 8) : 0;
+    let power = smooth((t - 0.18) / 0.86) * (1 - smooth((t - 6.02) / 0.8));
+    if (n !== last) {
+      last = n;
+      if (n !== 0) world(seq[n]);
+      main.style.transform = 'none';
+      const box = main.querySelector('.hero-inner').getBoundingClientRect();
+      offset = scrollY < 80 ? box.top + box.height * 0.5 - H * 0.5 : 0;
+      fit = scrollY < 80 ? min(0.82, (min(H, W) * (W < H ? 0.72 : 0.54)) / box.height) : 0.82;
+      let w = worlds[current];
+      const em = document.createElement('em');
+      em.textContent = 'EARTH–' + w[1];
+      const bEl = document.createElement('b');
+      bEl.textContent = w[2];
+      earth.replaceChildren(em, bEl);
+      read.textContent = n === 10 ? '落地！' : n ? 'HOG RUSH  /  0' + n : 'HOG RUSH  /  00';
+      if (n === 10) announce('已抵达平行宇宙：' + w[2]);
+    }
+    const cut = (t > 0.92 && t < 1.1) || (t > 5.57 && t < 5.98);
+    if (t < 6.76) flightNotice(t, n, beat, cut);
+    if (t >= 6.76) landNotice(t);
+
+    /* 穿越主画面在 t >= 6.84 已完全归位（power=0, beat<0.0011），
+       立即完成落地交接，平滑恢复导航栏透明度并释放 main 合成层，
+       此后仅剩铭牌在独立层淡出，彻底消除铭牌结束瞬间的整页顿挫。 */
+    if (!landed && t >= 6.84) {
+      settleLanding();
+    }
+
+    if (!landed) {
+      earth.style.opacity = read.style.opacity = cut
+        ? '0'
+        : String(smooth((t - 0.72) / 0.18) * (1 - smooth((t - 6.64) / 0.76)));
+      if (n < 10) read.style.opacity = '0';
+      if (n === 10) earth.style.opacity = read.style.opacity = '0';
+      earth.style.transform = 'translateX(-50%) rotate(-6deg) scale(' + (1 + beat * 0.16) + ')';
+      const scale = 1 - power * (1 - fit) + beat * 0.22;
+      const lift = -(offset * scale + H * 0.02) * power;
+      main.style.transform =
+        'translateY(' + lift + 'px) scale(' + scale + ') rotate(' + sin(t * 4) * power * 3 + 'deg)';
+      main.style.filter =
+        beat > 0.05
+          ? 'drop-shadow(' + beat * 11 + 'px 0 #00ebff) drop-shadow(-' + beat * 15 + 'px 0 #ff005c)'
+          : '';
+      c.clearRect(0, 0, W, H);
+      film.style.opacity = 1;
+      if (cut) impact(tex, t, t > 5);
+      else if (power > 0) transit(tex, t, n, beat, power);
+      if (origin?.x != null && !reduced.matches && t < 0.32) {
+        if (!power) film.style.opacity = 1;
+        releaseBolt(t, origin);
+      }
+    }
+
+    if (t > 8.86) {
+      stop(false);
+      return false;
+    }
+  });
+}
+
+back.onclick = () => {
+  stop();
+  announce('已返回原宇宙');
+};
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (charge) discharge();
+  else if (mode || current) {
+    stop();
+    announce('已返回原宇宙');
+  }
 });
-// Charge 3 is the ready state in both flows. Keep the chosen flow until it ends.
-const toggle=$('theme-toggle'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const timelineHint=document.createElement('span');
-timelineHint.id='timeline-hint';
-timelineHint.textContent='时间线正在崩塌。。。';
-timelineHint.setAttribute('aria-hidden','true');
+
+/* 无障碍状态播报区（polite，不打断屏幕阅读器焦点，不污染按钮名称） */
+const srLive = document.createElement('span');
+srLive.className = 'rift-sr';
+srLive.setAttribute('role', 'status');
+srLive.setAttribute('aria-live', 'polite');
+srLive.setAttribute('aria-atomic', 'true');
+($('rift') || document.body).appendChild(srLive);
+let srTimer;
+function announce(msg) {
+  clearTimeout(srTimer);
+  srLive.textContent = '';
+  srTimer = setTimeout(() => {
+    srLive.textContent = msg;
+  }, 40);
+}
+
+/* ---------- 裂痕与充能状态机 ----------
+   原宇宙下：初始 crack=0（正常按钮），【整猪冲锋】撞墙后触发【余波震碎】进入 crack=1；
+   随后点击 3 下：crack 2 -> 3 -> 4（charge 1 -> 2 -> 3，第 3 次弹出「时间线正在崩塌。。。」）；
+   第 4 次点击直接跳跃。
+   平行宇宙中：点击右上角按钮直接从 crack 1 -> 2 -> 3 -> 4 充能并可继续跳跃。 */
+const toggle = $('theme-toggle'),
+  reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+const timelineHint = document.createElement('span');
+timelineHint.id = 'timeline-hint';
+timelineHint.textContent = '时间线正在崩塌。。。';
+timelineHint.setAttribute('aria-hidden', 'true');
 toggle.appendChild(timelineHint);
-let charge=0,ctx,source,flashTimer;
-const clues=discovery(toggle,reduced,()=>!learned&&!mode&&!current,sparkFrame);
-function sizzle(){
- try{
-  source?.stop();
-  ctx??=new AudioContext();ctx.resume().catch(()=>{});
-  const rate=ctx.sampleRate,samples=ctx.createBuffer(1,Math.ceil(rate*.13),rate),out=samples.getChannelData(0);
-  // Two short, soft contact transients with no sustained buzz.
-  for(const [start,duration,level] of [[0,.065,.072],[.073,.05,.033]]){
-   for(let i=0;i<rate*duration;i++){
-    const t=i/rate,u=t/duration;
-    const env=(1-Math.exp(-t/.002))*Math.exp(-u*5)*(1-u);
-    out[Math.floor(start*rate)+i]=level*(.55+.22*charge)*env*(.7*(Math.random()*2-1)+.36*sin(tau*t*(680-190*u)));
-   }
-  }
-  const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=2600;filter.Q.value=.38;
-  source=ctx.createBufferSource();source.buffer=samples;source.connect(filter).connect(ctx.destination);
-  source.onended=()=>filter.disconnect();source.start()
- }catch{}
-}
-const sparks=document.createElement('canvas');
-sparks.width=sparks.height=136;sparks.setAttribute('aria-hidden','true');toggle.appendChild(sparks);
-const g=sparks.getContext('2d');g.scale(2,2);g.translate(34,34);
-const slices=document.createElement('span');
-slices.className='signal-slices';slices.setAttribute('aria-hidden','true');
-toggle.appendChild(slices);
-function glitchSlices(f,live){
- if(charge<2||reduced.matches||(!live&&charge===2)){
-  slices.hidden=true;return
- }
- const icon=toggle.dataset.mode;
- if(slices.dataset.icon!==icon){
-  const svg=toggle.querySelector(':scope > .icon-'+(icon==='system'?'monitor':icon==='dark'?'moon':'sun'));
-  slices.replaceChildren(...[0,1,2].map(()=>svg.cloneNode(true)));
-  slices.dataset.icon=icon
- }
- slices.hidden=false;
- const strength=charge===3?(live?1:.57):.4;
- for(let j=0;j<3;j++){
-  const y=j*29+6+rnd(f*7+j)*14;
-  const dx=(j===1?-1:1)*(3+5*rnd(f*13+j))*strength;
-  const piece=slices.children[j];
-  piece.style.clipPath='inset('+y+'% 0 '+(100-y-9-rnd(f+j)*10)+'% 0)';
-  piece.style.transform='translateX('+dx+'px)';
- }
-}
-function sparkFrame(f=0) {
- clearTimeout(flashTimer);
- g.clearRect(-34,-34,68,68);
- if(document.hidden||reduced.matches){
-  toggle.classList.remove('glitch');slices.hidden=true;return
- }
- const dark=root.classList.contains('dark')||['crt','bit','neo','void'].includes(root.dataset.world);
- const [cyan,pink]=sparkColors[root.dataset.world]||[dark?'#40efff':'#0087ac',dark?'#ff479a':'#ca1763'];
- const echo=!!toggle.dataset.echo;
- const near=echo?4:clues.near;
- const phase=f%[24,20,16,15][charge];
- const live=echo||phase<[2+near*2,5,7,9][charge]||(charge>0&&f<9);
- const count=near>=2?(echo?3:2):live?[1,2,2,4][charge]:[1,1,2,3][charge];
- toggle.classList.toggle('glitch',live&&f%4!==3);
- glitchSlices(f,live);
- g.globalAlpha=(live?[.46+near*.13,.85,.96,1]:[.21+near*.17,.48,.63,.86])[charge];
- for(let j=0;j<count;j++){
-  const seed=f*37+j*101;
-  const angle=(j<2?j*PI:(j-2)*PI+PI/2)+(rnd(Math.floor(f/3)*7+j)-.5)*1.04;
-  const reach=[5+near*2.65,13,16,21][charge]*(live?1:.8)*(.74+.32*rnd(seed+16));
-  const color=near||charge===3?(j%2?pink:cyan):charge===2&&j===1&&f%3!==1?pink:cyan;
-  g.save();g.rotate(angle);g.translate(7,rnd(seed)*5-2.5);
-  const points=[[0,0]];
-  const steps=[near?6:4,6,6,8][charge];
-  for(let i=1;i<=steps;i++){
-   let x=i/steps*reach,y=(rnd(seed+i)-.5)*(2+charge*1.2+near*.62)+(i%2?1:-1)*(.5+charge*.44);
-   points.push([x,y])
-  }
-  g.lineJoin='bevel';g.lineCap='round';
-  g.beginPath();for(const pt of points)g.lineTo(...pt);
-  if(charge>=2){
-   const [x,y]=points[3];
-   g.moveTo(x,y);g.lineTo(x+2,y-3);g.lineTo(x+4,y-2);g.lineTo(x+reach*.42,y-5-rnd(seed+33)*2)
-  }
-  g.shadowBlur=[0,1,3,5][charge];g.shadowColor=color;g.strokeStyle=color;
-  g.lineWidth=[.75+near*.13,1.15,1.35,1.75][charge];g.stroke();
-  if(charge===3){
-   g.shadowBlur=0;g.strokeStyle=dark?'#efffff':'#ffeefc';g.lineWidth=.62;g.stroke()
-  }
-  if(charge>0&&live){
-   g.fillStyle=color;g.fillRect(reach*.6,5,charge+1,1);
-   if(charge===3)g.fillRect(reach+2,-2,1.6,1.6)
-  }
-  g.restore()
- }
- if(live&&f%3===0){
-  g.fillStyle=pink;g.fillRect(-8,-3,3+charge*1.6,.8);
-  g.fillStyle=cyan;g.fillRect(3,3,3+charge*1.5,.8)
- }
- if(charge===3){
-  for(let j=0;j<(live?6:3);j++){
-   const sign=j%2?-1:1;
-   g.fillStyle=sign===1?cyan:pink;
-   g.fillRect(sign*(6+rnd(f+j)*12),Math.round(rnd(f*9+j)*22)-11,sign*(3+rnd(j+f)*8),j%3?1:1.5)
-  }
- }
- g.globalAlpha=1;
- flashTimer=setTimeout(()=>sparkFrame(f+1),live?[109-near*12,91,76,58][charge]:[196-near*37,145,110,85][charge])
-}
-function setCharge(level){
- charge=level;
- toggle.dataset.charge=String(level);
- toggle.classList.toggle('charged',level>0);
- toggle.dispatchEvent(new Event('rift:sync'));
- sparkFrame()
-}
-function discharge(){
- if(!charge)return;
- source?.stop();source=null;
- setCharge(0)
-}
-toggle.addEventListener('click',e=>{
- if(!mode&&charge<3)return;
- e.stopImmediatePropagation();e.preventDefault();
- if(mode)return;
- const b=toggle.getBoundingClientRect();
- jump({x:b.left+b.width/2,y:b.top+b.height/2})
-},true);
-toggle.addEventListener('click',()=>{
 
- const shortcut=learned;
- warmTrack();
- setCharge(!charge&&shortcut?3:charge+1);
- clues.leak(charge);sizzle()
-});
-document.addEventListener('visibilitychange',()=>sparkFrame());
-reduced.addEventListener('change',()=>sparkFrame());
-setCharge(0);
-function releaseBolt(t,origin){
- const p=smooth(t/.32),x=origin.x+(W*.5-origin.x)*p,y=origin.y+(H*.48-origin.y)*p;
- c.save();c.globalAlpha=.62*sin(PI*p);
- const tail=cl(p-.085);
- line(c,origin.x+(W*.5-origin.x)*tail,origin.y+(H*.48-origin.y)*tail,x,y,'#53d5df',1);
- glow(c,x,y,9,'#70edf6');c.restore()
+/* 轻故障引导气泡：野猪心虚台词播完后依次柔和逐字浮现三段文案，点击第 1 下即收起 */
+const cueBubble = document.createElement('span');
+cueBubble.id = 'rift-cue';
+cueBubble.className = 'rift-cue';
+cueBubble.setAttribute('aria-hidden', 'true');
+toggle.appendChild(cueBubble);
+
+const CUE_LINES = [
+  '滋滋。。。接触不良',
+  '按钮损坏，功能似乎无法使用？！',
+];
+let cueTimers = [];
+let cueRunId = 0;
+
+function clearCueTimers() {
+  for (const id of cueTimers) clearTimeout(id);
+  cueTimers = [];
 }
-window.addEventListener('resize',()=>{if(innerWidth===W&&abs(innerHeight-H)<2)return;if(mode)stop();size();background(0)});
+
+function stopCue() {
+  cueRunId += 1;
+  clearCueTimers();
+  delete toggle.dataset.cueOpen;
+  cueBubble.classList.remove('is-open', 'is-fading', 'is-resting');
+  cueBubble.textContent = '';
+}
+
+function playCueSequence() {
+  if (mode || current || crackLevel !== 1 || charge !== 0 || document.hidden) return;
+  stopCue();
+  const runId = ++cueRunId;
+  toggle.dataset.cueOpen = '';
+  cueBubble.classList.add('is-open');
+
+  const schedule = (fn, ms) => {
+    const id = setTimeout(() => {
+      if (runId !== cueRunId) return;
+      fn();
+    }, ms);
+    cueTimers.push(id);
+  };
+
+  function playLine(index) {
+    if (runId !== cueRunId || mode || current || charge > 0 || crackLevel !== 1) {
+      stopCue();
+      return;
+    }
+    const text = CUE_LINES[index];
+    const isLast = index === CUE_LINES.length - 1;
+    cueBubble.classList.remove('is-fading', 'is-resting');
+    cueBubble.textContent = '';
+
+    if (reduced.matches) {
+      cueBubble.textContent = text;
+      if (isLast) {
+        schedule(() => {
+          cueBubble.classList.add('is-fading');
+          schedule(stopCue, 280);
+        }, 1500);
+        return;
+      }
+      schedule(() => playLine(index + 1), 1650);
+      return;
+    }
+
+    const chars = Array.from(text);
+    let elapsed = 80;
+    chars.forEach((ch) => {
+      schedule(() => {
+        const span = document.createElement('span');
+        span.className = 'cue-ch';
+        span.textContent = ch;
+        cueBubble.appendChild(span);
+      }, elapsed);
+      /* 普通汉字 64ms 柔顺间隔，标点留 128ms 自然呼吸停顿 */
+      elapsed += /[。，？！…、]/.test(ch) ? 128 : 64;
+    });
+
+    /* 第一句停顿 1.65s 切第二句；第二句播完停顿 1.5s 后柔和淡出消失，消失 1s 后自动触发一次故障闪烁+物理分裂 */
+    const hold = isLast ? 1500 : 1650;
+    schedule(() => {
+      cueBubble.classList.add('is-fading');
+      schedule(
+        isLast
+          ? () => {
+              stopCue();
+              postCueSplitTimer = setTimeout(() => {
+                postCueSplitTimer = null;
+                triggerBurstSplit();
+              }, 1000);
+            }
+          : () => playLine(index + 1),
+        280,
+      );
+    }, elapsed + hold);
+  }
+
+  playLine(0);
+}
+
+/* 图标本体物理碎裂 SVG（与原 18×18 图标完全重合，沿真实锯齿断口切分为 4 块碎片并逐级错位解体；
+   所有内生裂纹严格裁切在图标本体轮廓内，绝不浮在图标外面的空白处） */
+const crackSvgNS = 'http://www.w3.org/2000/svg';
+const shatterSvg = document.createElementNS(crackSvgNS, 'svg');
+shatterSvg.setAttribute('class', 'rift-shatter-svg');
+shatterSvg.setAttribute('viewBox', '0 0 24 24');
+shatterSvg.setAttribute('fill', 'none');
+shatterSvg.setAttribute('stroke', 'currentColor');
+shatterSvg.setAttribute('stroke-width', '2');
+shatterSvg.setAttribute('stroke-linecap', 'round');
+shatterSvg.setAttribute('stroke-linejoin', 'round');
+shatterSvg.setAttribute('aria-hidden', 'true');
+shatterSvg.innerHTML = `
+  <defs>
+    <!-- 动态同步当前模式（显示器 / 太阳 / 月亮）的原始矢量路径 -->
+    <g id="rift-geo"></g>
+    <!-- 图标内部轮廓裁切：内生裂纹严格限制在图标本体内部 -->
+    <clipPath id="rift-body-clip"></clipPath>
+    <!-- 4 块互锁的锯齿状物理碎片区域，交汇于偏右上撞击点 (14.8, 10.2) -->
+    <clipPath id="rift-clip-tr">
+      <polygon points="9.2,-4 28,-4 28,5.8 20.5,8.9 18.2,8.4 14.8,10.2 13.4,7.1 11.1,5.2"/>
+    </clipPath>
+    <clipPath id="rift-clip-tl">
+      <polygon points="-4,-4 9.2,-4 11.1,5.2 13.4,7.1 14.8,10.2 10.6,12.1 7.2,11.6 -4,14.8"/>
+    </clipPath>
+    <clipPath id="rift-clip-bl">
+      <polygon points="-4,14.8 7.2,11.6 10.6,12.1 14.8,10.2 15.6,14.1 14.2,17.4 17.2,28 -4,28"/>
+    </clipPath>
+    <clipPath id="rift-clip-br">
+      <polygon points="14.8,10.2 18.2,8.4 20.5,8.9 28,5.8 28,28 17.2,28 14.2,17.4 15.6,14.1"/>
+    </clipPath>
+  </defs>
+  <!-- 4 块物理碎裂的图标本体 -->
+  <g class="rift-shard-piece shard-tl" clip-path="url(#rift-clip-tl)"><use href="#rift-geo"/></g>
+  <g class="rift-shard-piece shard-bl" clip-path="url(#rift-clip-bl)"><use href="#rift-geo"/></g>
+  <g class="rift-shard-piece shard-br" clip-path="url(#rift-clip-br)"><use href="#rift-geo"/></g>
+  <g class="rift-shard-piece shard-tr" clip-path="url(#rift-clip-tr)"><use href="#rift-geo"/></g>
+  <!-- 内生发丝裂纹（严格裁切在图标本体轮廓内，随等级逐级生长） -->
+  <g class="rift-inner-cracks" clip-path="url(#rift-body-clip)" fill="none" stroke-linecap="round" stroke-linejoin="bevel">
+    <g class="ic-l1">
+      <path d="M14.8 10.2 L18.2 8.4 L20.5 8.9 L22 7.8" stroke-width=".72"/>
+      <path d="M14.8 10.2 L13.4 7.1 L11.1 5.2 L10.2 3.2" stroke-width=".66"/>
+      <path d="M14.8 10.2 L12.6 11.4" stroke-width=".54"/>
+    </g>
+    <g class="ic-l2">
+      <path d="M12.6 11.4 L10.6 12.1 L7.2 11.6 L3.2 13.1" stroke-width=".68"/>
+      <path d="M14.8 10.2 L15.6 14.1 L14.5 16.6" stroke-width=".64"/>
+      <path d="M13.4 7.1 L15.8 5.3" stroke-width=".5"/>
+    </g>
+    <g class="ic-l3">
+      <path d="M10.6 12.1 L9.2 15.2 L6.8 16.4" stroke-width=".58"/>
+      <path d="M18.2 8.4 L19.1 11.6 L21.4 13.2" stroke-width=".56"/>
+      <path d="M11.1 5.2 L8.1 7.6 L5.2 6.8" stroke-width=".52"/>
+      <path d="M15.6 14.1 L18.4 13.8 L20.2 15.6" stroke-width=".52"/>
+    </g>
+    <g class="ic-l4">
+      <path d="M7.2 11.6 L5.4 9.1 L3.1 8.4" stroke-width=".55"/>
+      <path d="M15.8 5.3 L17.6 3.6" stroke-width=".52"/>
+      <path d="M9.2 15.2 L11.9 14.4 L14.5 16.6" stroke-width=".5"/>
+      <path d="M13.4 7.1 L10.4 9.4 L10.6 12.1" stroke-width=".48"/>
+    </g>
+  </g>
+`;
+toggle.appendChild(shatterSvg);
+
+const shatterGeo = shatterSvg.querySelector('#rift-geo');
+const shatterBodyClip = shatterSvg.querySelector('#rift-body-clip');
+let shatterMode = '';
+
+function setShatterBody(modeName) {
+  const cls = modeName === 'system' ? 'monitor' : modeName === 'dark' ? 'moon' : 'sun';
+  const srcSvg = toggle.querySelector(':scope > .icon-' + cls);
+  if (srcSvg) {
+    shatterGeo.replaceChildren(...Array.from(srcSvg.children, (node) => node.cloneNode(true)));
+  }
+  const shape =
+    modeName === 'system'
+      ? Object.assign(document.createElementNS(crackSvgNS, 'rect'), {})
+      : modeName === 'light'
+        ? document.createElementNS(crackSvgNS, 'circle')
+        : document.createElementNS(crackSvgNS, 'path');
+  if (modeName === 'system') {
+    shape.setAttribute('x', '2.6');
+    shape.setAttribute('y', '3.6');
+    shape.setAttribute('width', '18.8');
+    shape.setAttribute('height', '12.8');
+    shape.setAttribute('rx', '1.4');
+  } else if (modeName === 'light') {
+    shape.setAttribute('cx', '12');
+    shape.setAttribute('cy', '12');
+    shape.setAttribute('r', '4.3');
+  } else {
+    shape.setAttribute('d', 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z');
+  }
+  shatterBodyClip.replaceChildren(shape);
+}
+
+function syncShatterIcon() {
+  const m = toggle.dataset.mode || 'system';
+  if (m === shatterMode) return;
+  shatterMode = m;
+  setShatterBody(m);
+}
+toggle.addEventListener('rift:sync', syncShatterIcon);
+new MutationObserver(syncShatterIcon).observe(toggle, { attributes: true, attributeFilter: ['data-mode'] });
+syncShatterIcon();
+
+let charge = 0,
+  crackLevel = 0,
+  ctx,
+  source,
+  flashTimer,
+  aftershockTimer,
+  aftershockEndTimer,
+  joltTimer,
+  healTimer,
+  postCueSplitTimer,
+  peakTimers = [],
+  peakActive = false;
+
+const isArmed = () => crackLevel > 0 || current > 0;
+const clues = discovery(toggle, reduced, () => crackLevel > 0 && !mode && !current, sparkFrame);
+
+/* Web Audio：合成极短促清脆的玻璃微裂声（无音频权限时静默降级） */
+function crackSound(level = 1) {
+  try {
+    ctx ??= new AudioContext();
+    ctx.resume().catch(() => {});
+    const rate = ctx.sampleRate;
+    const dur = 0.085 + level * 0.014;
+    const buf = ctx.createBuffer(1, Math.ceil(rate * dur), rate);
+    const out = buf.getChannelData(0);
+    const snaps = level >= 3 ? [0, 0.019, 0.044] : level === 2 ? [0, 0.022] : [0, 0.016];
+    for (let s = 0; s < snaps.length; s++) {
+      const startIdx = floor(snaps[s] * rate);
+      const len = floor(0.026 * rate);
+      const gain = (0.075 + level * 0.015) * (s === 0 ? 1 : 0.62);
+      for (let i = 0; i < len && startIdx + i < out.length; i++) {
+        const t = i / rate;
+        const env = Math.exp(-t * 145) * (1 - Math.exp(-t * 2400));
+        const ping = sin(tau * t * (2850 + s * 620 + level * 180)) * 0.48 + (Math.random() * 2 - 1) * 0.52;
+        out[startIdx + i] += gain * env * ping;
+      }
+    }
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 1450;
+    const node = ctx.createBufferSource();
+    node.buffer = buf;
+    node.connect(hp).connect(ctx.destination);
+    node.onended = () => hp.disconnect();
+    node.start();
+  } catch {}
+}
+
+function sizzle() {
+  try {
+    source?.stop();
+    ctx ??= new AudioContext();
+    ctx.resume().catch(() => {});
+    const rate = ctx.sampleRate,
+      samples = ctx.createBuffer(1, Math.ceil(rate * 0.13), rate),
+      out = samples.getChannelData(0);
+    for (const [start, duration, level] of [
+      [0, 0.065, 0.072],
+      [0.073, 0.05, 0.033],
+    ]) {
+      for (let i = 0; i < rate * duration; i++) {
+        const t = i / rate,
+          u = t / duration;
+        const env = (1 - Math.exp(-t / 0.002)) * Math.exp(-u * 5) * (1 - u);
+        out[floor(start * rate) + i] =
+          level * (0.55 + 0.22 * charge) * env * (0.7 * (Math.random() * 2 - 1) + 0.36 * sin(tau * t * (680 - 190 * u)));
+      }
+    }
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 2600;
+    filter.Q.value = 0.38;
+    source = ctx.createBufferSource();
+    source.buffer = samples;
+    source.connect(filter).connect(ctx.destination);
+    source.onended = () => filter.disconnect();
+    source.start();
+  } catch {}
+}
+
+const sparks = document.createElement('canvas');
+sparks.width = sparks.height = 136;
+sparks.setAttribute('aria-hidden', 'true');
+toggle.appendChild(sparks);
+const g = sparks.getContext('2d');
+g.scale(2, 2);
+g.translate(34, 34);
+
+const slices = document.createElement('span');
+slices.className = 'signal-slices';
+slices.setAttribute('aria-hidden', 'true');
+toggle.appendChild(slices);
+
+function glitchSlices(f, live) {
+  if (peakActive) return;
+  if (charge < 2 || reduced.matches || (!live && charge === 2)) {
+    slices.hidden = true;
+    return;
+  }
+  const icon = toggle.dataset.mode;
+  if (slices.dataset.icon !== icon) {
+    const svg = toggle.querySelector(':scope > .icon-' + (icon === 'system' ? 'monitor' : icon === 'dark' ? 'moon' : 'sun'));
+    slices.replaceChildren(...[0, 1, 2].map(() => svg.cloneNode(true)));
+    slices.dataset.icon = icon;
+  }
+  slices.hidden = false;
+  const strength = charge === 3 ? (live ? 1 : 0.57) : 0.4;
+  for (let j = 0; j < 3; j++) {
+    const y = j * 29 + 6 + rnd(f * 7 + j) * 14;
+    const dx = (j === 1 ? -1 : 1) * (3 + 5 * rnd(f * 13 + j)) * strength;
+    const piece = slices.children[j];
+    piece.style.clipPath = 'inset(' + y + '% 0 ' + (100 - y - 9 - rnd(f + j) * 10) + '% 0)';
+    piece.style.transform = 'translateX(' + dx + 'px)';
+  }
+}
+
+/* 中点位移分形电弧：生成自然锐利、非对称折线，彻底替代僵硬锯齿 */
+function buildArc(x1, y1, x2, y2, jag, depth, seed) {
+  let pts = [
+    [x1, y1],
+    [x2, y2],
+  ];
+  for (let d = 0; d < depth; d++) {
+    const next = [pts[0]];
+    const amp = jag * 0.54 ** d;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i],
+        [bx, by] = pts[i + 1];
+      const mx = (ax + bx) * 0.5,
+        my = (ay + by) * 0.5;
+      const dx = bx - ax,
+        dy = by - ay;
+      const len = hypot(dx, dy) || 1;
+      const nx = -dy / len,
+        ny = dx / len;
+      const off = (rnd(seed + d * 41 + i * 17) - 0.5) * 2 * amp;
+      next.push([mx + nx * off, my + ny * off], pts[i + 1]);
+    }
+    pts = next;
+  }
+  return pts;
+}
+
+/* 三层光学渲染电弧（柔和外晕 + 锐利彩弧 + 白炽细芯），兼顾浅色暖纸底与深色底质感 */
+function strokeArc(pts, color, width, alpha, dark, hotCore = true) {
+  if (pts.length < 2) return;
+  const trace = () => {
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  };
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+
+  // 1. 柔和外晕（Corona）
+  g.save();
+  g.globalAlpha = alpha * (dark ? 0.34 : 0.22);
+  g.strokeStyle = color;
+  g.lineWidth = width * 2.85;
+  trace();
+  g.stroke();
+
+  // 2. 主彩弧
+  g.globalAlpha = alpha * (dark ? 0.94 : 0.88);
+  g.strokeStyle = color;
+  g.lineWidth = width;
+  trace();
+  g.stroke();
+
+  // 3. 白炽细芯（高能高亮段）
+  if (hotCore) {
+    g.globalAlpha = alpha * (dark ? 0.92 : 0.72);
+    g.strokeStyle = dark ? '#f0ffff' : '#ffffff';
+    g.lineWidth = max(0.32, width * 0.42);
+    trace();
+    g.stroke();
+  }
+  g.restore();
+}
+
+function sparkFrame(f = 0) {
+  clearTimeout(flashTimer);
+  if (peakActive) return;
+  g.clearRect(-34, -34, 68, 68);
+  /* 未震碎且未充能时保持按钮完全干净，不绘制电流与故障抖动 */
+  if (document.hidden || reduced.matches || (!crackLevel && !charge)) {
+    toggle.classList.remove('glitch');
+    slices.hidden = true;
+    return;
+  }
+  const dark = root.classList.contains('dark') || ['crt', 'bit', 'neo', 'void'].includes(root.dataset.world);
+  const [cyan, pink] = sparkColors[root.dataset.world] || [dark ? '#44f0ff' : '#008eb0', dark ? '#ff4a9e' : '#cc1868'];
+  const near = clues.near;
+  const prox = clues.proximity || 0;
+
+  /* 4 档循序渐进的放电节奏：0 档极克制静电，1 档清晰细弧，2 档双色分叉，3 档满载高频等离子电弧 */
+  const period = [26 - floor(prox * 12), 18, 13, 10][charge];
+  const burstWin = [1 + floor(prox * 4), 5, 7, 8][charge];
+  const phase = f % max(6, period);
+  const live = phase < burstWin || (charge > 0 && f < 6);
+
+  toggle.classList.toggle('glitch', (charge > 0 || near >= 2) && live && f % 4 !== 3);
+  glitchSlices(f, live);
+
+  /* 3 档裂隙中心叠加极柔和脉冲辉光 */
+  if (charge === 3) {
+    const pulseR = live ? 13 : 9.5;
+    const rad = g.createRadialGradient(2, -1, 0, 2, -1, pulseR);
+    rad.addColorStop(0, dark ? 'rgba(68,240,255,.22)' : 'rgba(0,142,176,.14)');
+    rad.addColorStop(0.55, dark ? 'rgba(255,74,158,.11)' : 'rgba(204,24,104,.07)');
+    rad.addColorStop(1, 'transparent');
+    g.fillStyle = rad;
+    g.fillRect(-pulseR + 2, -pulseR - 1, pulseR * 2, pulseR * 2);
+  }
+
+  /* 第 0 档（刚震碎，未点击）：仅在断口处偶发极克制的内部静电微弧，随鼠标靠近更活跃 */
+  if (charge === 0) {
+    if (live || near >= 2) {
+      const seed = f * 43 + 7;
+      const sx = 1.5 + (rnd(seed) - 0.5) * 4;
+      const sy = -3.5 + (rnd(seed + 1) - 0.5) * 3;
+      const ang = -PI * 0.35 + (rnd(seed + 2) - 0.5) * 1.9;
+      const len = 5.2 + prox * 5.2 + rnd(seed + 3) * 2.5;
+      const arc = buildArc(sx, sy, sx + cos(ang) * len, sy + sin(ang) * len, 1.5 + prox * 0.9, 2, seed + 5);
+      strokeArc(arc, near === 3 && f % 3 === 0 ? pink : cyan, 0.58 + prox * 0.2, 0.42 + prox * 0.44, dark, near >= 2);
+      if (near >= 2 && live) {
+        const [ex, ey] = arc[arc.length - 1];
+        g.fillStyle = dark ? '#e8ffff' : cyan;
+        g.globalAlpha = 0.65;
+        g.beginPath();
+        g.arc(ex, ey, 0.8, 0, tau);
+        g.fill();
+        g.globalAlpha = 1;
+      }
+    }
+    flashTimer = setTimeout(() => sparkFrame(f + 1), live ? Math.round(115 - prox * 45) : Math.round(210 - prox * 85));
+    return;
+  }
+
+  /* 第 1 / 2 / 3 档：明确拉开的循序渐进电弧体系 */
+  const arcCount = live ? [0, 2, 3, 5][charge] : [0, 1, 2, 3][charge];
+  const baseAlpha = live ? [0, 0.78, 0.92, 1][charge] : [0, 0.42, 0.58, 0.76][charge];
+  const baseWidth = [0, 0.76, 0.96, 1.18][charge];
+
+  for (let j = 0; j < arcCount; j++) {
+    const seed = f * 59 + j * 137;
+    const isBridge = j === 0 || (charge >= 2 && j === 1 && f % 2 === 0);
+    const color =
+      charge === 1
+        ? j === 1 && f % 3 === 0
+          ? pink
+          : cyan
+        : charge === 2
+          ? j % 2
+            ? pink
+            : cyan
+          : (j + f) % 2
+            ? pink
+            : cyan;
+
+    let pts;
+    if (isBridge) {
+      /* 贴合图标断口与轮廓边缘的“跨缝电弧”（自然包裹图标，而非僵硬天线） */
+      const a1 = rnd(seed) * tau;
+      const a2 = a1 + (0.65 + rnd(seed + 1) * 1.15) * (j % 2 ? -1 : 1);
+      const r1 = 5.5 + rnd(seed + 2) * (3 + charge * 1.4);
+      const r2 = 6.5 + rnd(seed + 3) * (3.5 + charge * 2.1);
+      pts = buildArc(
+        cos(a1) * r1,
+        sin(a1) * r1,
+        cos(a2) * r2,
+        sin(a2) * r2,
+        1.8 + charge * 0.95,
+        charge >= 2 ? 3 : 2,
+        seed + 9,
+      );
+    } else {
+      /* 向外放射的纤细高压分形弧（随机自然角度 + 末端渐细毛细分叉） */
+      const baseAng = (tau * j) / max(1, arcCount) + (rnd(seed + 4) - 0.5) * 1.25;
+      const rStart = 4.5 + rnd(seed + 5) * 4;
+      const reach = [0, 10.5, 16.5, 23.5][charge] * (live ? 1 : 0.76) * (0.78 + rnd(seed + 6) * 0.34);
+      const sx = cos(baseAng) * rStart;
+      const sy = sin(baseAng) * rStart;
+      const ex = cos(baseAng + (rnd(seed + 7) - 0.5) * 0.35) * (rStart + reach);
+      const ey = sin(baseAng + (rnd(seed + 7) - 0.5) * 0.35) * (rStart + reach);
+      pts = buildArc(sx, sy, ex, ey, 2.1 + charge * 1.05, 3, seed + 13);
+    }
+
+    strokeArc(pts, color, baseWidth * (isBridge ? 0.92 : 1), baseAlpha, dark, charge >= 2 || live);
+
+    /* 2 档和 3 档：在主弧中段自然长出细小毛细分叉 */
+    if (charge >= 2 && pts.length > 4 && (live || charge === 3)) {
+      const mid = pts[floor(pts.length * (0.38 + rnd(seed + 19) * 0.25))];
+      const bAng = Math.atan2(pts[pts.length - 1][1] - pts[0][1], pts[pts.length - 1][0] - pts[0][0]) + (rnd(seed + 21) > 0.5 ? 0.62 : -0.62);
+      const bLen = (4.5 + charge * 2.4) * (0.7 + rnd(seed + 23) * 0.5);
+      const branch = buildArc(mid[0], mid[1], mid[0] + cos(bAng) * bLen, mid[1] + sin(bAng) * bLen, 1.4, 2, seed + 29);
+      strokeArc(branch, color, baseWidth * 0.56, baseAlpha * 0.76, dark, charge === 3);
+    }
+  }
+
+  /* 细小飞溅等离子微火花（1→2→3 档逐级增多，克制灵动） */
+  const moteCount = live ? [0, 2, 4, 7][charge] : [0, 0, 2, 3][charge];
+  for (let m = 0; m < moteCount; m++) {
+    const ms = f * 83 + m * 61;
+    const ang = rnd(ms) * tau;
+    const dist = 7 + rnd(ms + 1) * (6 + charge * 5.2);
+    const r = 0.55 + rnd(ms + 2) * (0.35 + charge * 0.2);
+    g.fillStyle = m % 3 === 0 ? (dark ? '#ffffff' : cyan) : m % 2 ? pink : cyan;
+    g.globalAlpha = 0.55 + rnd(ms + 3) * 0.4;
+    g.beginPath();
+    g.arc(cos(ang) * dist, sin(ang) * dist, r, 0, tau);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+
+  flashTimer = setTimeout(() => sparkFrame(f + 1), live ? [0, 92, 68, 48][charge] : [0, 150, 108, 76][charge]);
+}
+
+/* 细小玻璃碎屑蹦出（纯 transform + opacity，克制真实） */
+function spawnShards(count = 4, power = 1) {
+  if (reduced.matches) return;
+  const b = toggle.getBoundingClientRect();
+  if (!b.width) return;
+  const ox = b.left + b.width * 0.6;
+  const oy = b.top + b.height * 0.56;
+  for (let i = 0; i < count; i++) {
+    const shard = document.createElement('span');
+    shard.className = 'rift-shard';
+    shard.setAttribute('aria-hidden', 'true');
+    const sz = 2.2 + Math.random() * 2.4;
+    shard.style.width = sz + 'px';
+    shard.style.height = sz * (0.65 + Math.random() * 0.6) + 'px';
+    shard.style.left = ox + 'px';
+    shard.style.top = oy + 'px';
+    document.body.append(shard);
+    const ang = -PI * 0.85 + Math.random() * PI * 1.35;
+    const dist = (11 + Math.random() * 17) * power;
+    const dx = cos(ang) * dist;
+    const dy = sin(ang) * dist;
+    const rot = (Math.random() - 0.5) * 240;
+    const anim = shard.animate(
+      [
+        { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)', opacity: 0.95 },
+        { transform: `translate3d(${(dx * 0.65).toFixed(1)}px,${(dy * 0.65).toFixed(1)}px,0) rotate(${(rot * 0.55).toFixed(0)}deg) scale(.92)`, opacity: 0.85, offset: 0.45 },
+        { transform: `translate3d(${dx.toFixed(1)}px,${(dy + 13).toFixed(1)}px,0) rotate(${rot.toFixed(0)}deg) scale(.35)`, opacity: 0 },
+      ],
+      { duration: 320 + Math.random() * 140, easing: 'cubic-bezier(.2,.7,.3,1)' },
+    );
+    anim.onfinish = () => shard.remove();
+  }
+}
+
+function setCrack(level) {
+  clearTimeout(healTimer);
+  delete toggle.dataset.healing;
+  crackLevel = max(0, min(4, level));
+  if (crackLevel === 0) stopCue();
+  if (crackLevel > 0) toggle.dataset.crack = String(crackLevel);
+  else delete toggle.dataset.crack;
+  syncShatterIcon();
+  toggle.dispatchEvent(new Event('rift:sync'));
+  document.dispatchEvent(new CustomEvent('hogrush:rift-state', { detail: { crack: crackLevel, charge, current } }));
+}
+
+function setCharge(level) {
+  charge = level;
+  if (level > 0) stopCue();
+  toggle.dataset.charge = String(level);
+  toggle.classList.toggle('charged', level > 0);
+  syncShatterIcon();
+  toggle.dispatchEvent(new Event('rift:sync'));
+  document.dispatchEvent(new CustomEvent('hogrush:rift-state', { detail: { crack: crackLevel, charge, current } }));
+  sparkFrame();
+}
+
+/* 优雅复原过渡：穿越能量释放后，4 块碎片平滑磁吸归位、内生裂纹柔缓消隐，完成后无缝切回完整图标 */
+function healCrack() {
+  clearTimeout(healTimer);
+  if (!crackLevel || reduced.matches) {
+    setCrack(0);
+    return;
+  }
+  toggle.dataset.healing = '';
+  crackLevel = 0;
+  toggle.dispatchEvent(new Event('rift:sync'));
+  document.dispatchEvent(new CustomEvent('hogrush:rift-state', { detail: { crack: 0, charge, current } }));
+  healTimer = setTimeout(() => {
+    delete toggle.dataset.crack;
+    delete toggle.dataset.healing;
+    toggle.dispatchEvent(new Event('rift:sync'));
+  }, 720);
+}
+
+/* 鼠标贴近达到最大距离时的极轻信号“滋咔”声（无权限时静默） */
+function peakZapSound() {
+  try {
+    ctx ??= new AudioContext();
+    ctx.resume().catch(() => {});
+    const rate = ctx.sampleRate;
+    const len = Math.ceil(rate * 0.068);
+    const buf = ctx.createBuffer(1, len, rate);
+    const out = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const t = i / rate;
+      const env = (1 - Math.exp(-t * 1800)) * Math.exp(-t * 68);
+      out[i] = 0.036 * env * ((Math.random() * 2 - 1) * 0.65 + sin(tau * t * (1900 - t * 9000)) * 0.35);
+    }
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 2400;
+    bp.Q.value = 0.9;
+    const node = ctx.createBufferSource();
+    node.buffer = buf;
+    node.connect(bp).connect(ctx.destination);
+    node.onended = () => bp.disconnect();
+    node.start();
+  } catch {}
+}
+
+function getIconSvg(modeName) {
+  const cls = modeName === 'system' ? 'monitor' : modeName === 'dark' ? 'moon' : 'sun';
+  return toggle.querySelector(':scope > .icon-' + cls);
+}
+
+/* 临时切换碎裂本体的“人格”图形（仅视觉瞬态，不改变页面真实主题） */
+function setShatterVisualMode(modeName) {
+  setShatterBody(modeName);
+}
+
+function clearPeakSplit() {
+  for (const id of peakTimers) clearTimeout(id);
+  peakTimers = [];
+  peakActive = false;
+  toggle.classList.remove('is-peak-split', 'is-burst-split');
+  /* 归位回当前真实图标，确保绝不残留错乱人格 */
+  shatterMode = '';
+  syncShatterIcon();
+  slices.dataset.icon = '';
+  if (charge < 2) slices.hidden = true;
+}
+
+/* 特效 A：文案消失 1s 后自动触发 — 加长版（1340ms）「故障闪烁 + 物理分裂」（4 块碎片弹开悬停微震 + 多段切片撕裂 + 3 轮瞬弧后吸回） */
+function triggerBurstSplit() {
+  if (reduced.matches || mode || current || !crackLevel || charge > 0 || document.hidden) return;
+  clearPeakSplit();
+  peakActive = true;
+  toggle.classList.add('is-burst-split');
+  peakZapSound();
+
+  const icon = toggle.dataset.mode || 'system';
+  const svg = getIconSvg(icon);
+  slices.replaceChildren(
+    ...[0, 1, 2].map(() => (svg ? svg.cloneNode(true) : document.createElementNS(crackSvgNS, 'svg'))),
+  );
+  slices.dataset.icon = icon;
+  slices.hidden = false;
+
+  const frames = [
+    [
+      { clip: 'inset(6% 0 64% 0)', dx: -4.8 },
+      { clip: 'inset(36% 0 32% 0)', dx: 5.6 },
+      { clip: 'inset(68% 0 5% 0)', dx: -3.4 },
+    ],
+    [
+      { clip: 'inset(10% 0 60% 0)', dx: 3.8 },
+      { clip: 'inset(40% 0 28% 0)', dx: -4.6 },
+      { clip: 'inset(72% 0 4% 0)', dx: 2.9 },
+    ],
+    [
+      { clip: 'inset(7% 0 63% 0)', dx: -3.1 },
+      { clip: 'inset(37% 0 31% 0)', dx: 4.0 },
+      { clip: 'inset(69% 0 5% 0)', dx: -2.4 },
+    ],
+    [
+      { clip: 'inset(12% 0 58% 0)', dx: 2.6 },
+      { clip: 'inset(42% 0 27% 0)', dx: -3.2 },
+      { clip: 'inset(71% 0 5% 0)', dx: 2.0 },
+    ],
+    [
+      { clip: 'inset(8% 0 66% 0)', dx: -1.6 },
+      { clip: 'inset(38% 0 34% 0)', dx: 1.9 },
+      { clip: 'inset(70% 0 6% 0)', dx: -1.1 },
+    ],
+  ];
+  const applySliceFrame = (idx) => {
+    const f = frames[idx];
+    for (let j = 0; j < 3 && j < slices.children.length; j++) {
+      slices.children[j].style.clipPath = f[j].clip;
+      slices.children[j].style.transform = 'translateX(' + f[j].dx + 'px)';
+    }
+  };
+  const drawBurstArcs = (seedOffset = 0) => {
+    const dark = root.classList.contains('dark');
+    const cyan = dark ? '#44f0ff' : '#008eb0';
+    const pink = dark ? '#ff4a9e' : '#cc1868';
+    const base = performance.now() * 0.01 + seedOffset;
+    g.clearRect(-34, -34, 68, 68);
+    const a1 = buildArc(-3, -6, 13, -11, 2.4, 3, base);
+    const a2 = buildArc(4, 2, -12, 8, 2.1, 3, base + 31);
+    strokeArc(a1, cyan, 0.92, 0.92, dark, true);
+    strokeArc(a2, pink, 0.82, 0.85, dark, true);
+  };
+
+  applySliceFrame(0);
+  drawBurstArcs(0);
+
+  peakTimers.push(
+    setTimeout(() => applySliceFrame(1), 160),
+    setTimeout(() => {
+      applySliceFrame(2);
+      drawBurstArcs(47);
+    }, 420),
+    setTimeout(() => applySliceFrame(3), 720),
+    setTimeout(() => {
+      applySliceFrame(4);
+      drawBurstArcs(93);
+    }, 980),
+    setTimeout(() => {
+      slices.hidden = true;
+      g.clearRect(-34, -34, 68, 68);
+    }, 1160),
+    setTimeout(() => {
+      clearPeakSplit();
+      sparkFrame();
+    }, 1340),
+  );
+}
+
+/* 特效 B：鼠标贴近最紧密距离（< 56px）时触发 — 「系统 / 浅色 / 深色三重人格分裂」瞬态闪切 */
+function triggerPersonalityGlitch() {
+  if (reduced.matches || mode || current || !crackLevel || charge > 0 || document.hidden) return;
+  clearPeakSplit();
+  peakActive = true;
+  toggle.classList.add('is-peak-split');
+  peakZapSound();
+
+  const baseMode = toggle.dataset.mode || 'system';
+  const [altA, altB] = ['system', 'light', 'dark'].filter((m) => m !== baseMode);
+
+  slices.replaceChildren(
+    ...[altA, altB, baseMode].map((m) => {
+      const src = getIconSvg(m);
+      return src ? src.cloneNode(true) : document.createElementNS(crackSvgNS, 'svg');
+    }),
+  );
+  slices.dataset.icon = 'mixed';
+  slices.hidden = false;
+
+  const frames = [
+    [
+      { clip: 'inset(4% 0 62% 0)', dx: -4.4 },
+      { clip: 'inset(34% 0 30% 0)', dx: 5.2 },
+      { clip: 'inset(66% 0 4% 0)', dx: -3.2 },
+    ],
+    [
+      { clip: 'inset(8% 0 58% 0)', dx: 3.4 },
+      { clip: 'inset(38% 0 26% 0)', dx: -4.1 },
+      { clip: 'inset(70% 0 3% 0)', dx: 2.6 },
+    ],
+    [
+      { clip: 'inset(10% 0 64% 0)', dx: -1.9 },
+      { clip: 'inset(40% 0 32% 0)', dx: 2.2 },
+      { clip: 'inset(68% 0 6% 0)', dx: -1.2 },
+    ],
+  ];
+  const applySliceFrame = (idx) => {
+    const f = frames[idx];
+    for (let j = 0; j < 3 && j < slices.children.length; j++) {
+      slices.children[j].style.clipPath = f[j].clip;
+      slices.children[j].style.transform = 'translateX(' + f[j].dx + 'px)';
+    }
+  };
+  applySliceFrame(0);
+
+  const dark = root.classList.contains('dark');
+  const cyan = dark ? '#44f0ff' : '#008eb0';
+  const pink = dark ? '#ff4a9e' : '#cc1868';
+  g.clearRect(-34, -34, 68, 68);
+  const a1 = buildArc(-3, -6, 13, -11, 2.4, 3, performance.now() * 0.01);
+  const a2 = buildArc(4, 2, -12, 8, 2.1, 3, performance.now() * 0.01 + 31);
+  strokeArc(a1, cyan, 0.92, 0.92, dark, true);
+  strokeArc(a2, pink, 0.82, 0.85, dark, true);
+
+  peakTimers.push(
+    setTimeout(() => {
+      setShatterVisualMode(altA);
+      applySliceFrame(1);
+    }, 75),
+    setTimeout(() => {
+      setShatterVisualMode(altB);
+      applySliceFrame(2);
+    }, 155),
+    setTimeout(() => {
+      setShatterVisualMode(baseMode);
+      slices.hidden = true;
+    }, 235),
+    setTimeout(() => {
+      clearPeakSplit();
+      sparkFrame();
+    }, 360),
+  );
+}
+
+toggle.addEventListener('rift:near-peak', triggerPersonalityGlitch);
+
+function discharge(heal = false) {
+  clearTimeout(aftershockTimer);
+  clearTimeout(aftershockEndTimer);
+  clearTimeout(joltTimer);
+  clearTimeout(postCueSplitTimer);
+  postCueSplitTimer = null;
+  clearPeakSplit();
+  toggle.classList.remove('is-aftershock', 'is-jolt');
+  if (!charge && !crackLevel) return;
+  source?.stop();
+  source = null;
+  if (heal) {
+    healCrack();
+    setCharge(0);
+  } else {
+    setCrack(0);
+    setCharge(0);
+  }
+}
+
+/* 【余波震碎】特效：与整猪撞墙、触发眩晕同步触发（无多余圆圈，纯图标剧烈抖动 + 本体物理开裂） */
+function triggerAftershock() {
+  if (mode || current) return;
+  clearTimeout(aftershockTimer);
+  clearTimeout(aftershockEndTimer);
+  toggle.classList.remove('is-aftershock', 'is-jolt');
+  void toggle.offsetWidth;
+  if (!reduced.matches) {
+    toggle.classList.add('is-aftershock');
+  }
+  aftershockTimer = setTimeout(
+    () => {
+      if (mode || current) return;
+      if (crackLevel === 0) {
+        setCrack(1);
+        sparkFrame();
+        announce('主题切换按钮出现裂痕');
+      }
+      crackSound(1);
+      spawnShards(4, 0.9);
+    },
+    reduced.matches ? 0 : 75,
+  );
+  aftershockEndTimer = setTimeout(() => toggle.classList.remove('is-aftershock'), 460);
+}
+
+/* 监听整猪冲锋撞墙事件，触发余波震碎；野猪心虚台词播完后再浮现轻故障引导气泡 */
+document.addEventListener('hogrush:wall-impact', triggerAftershock);
+document.addEventListener('hogrush:aftershock-ready', playCueSequence);
+
+/* 捕获阶段：当处于第 3 次充能（裂痕最大 + 时间线崩塌提示框）时，第 4 次点击直接触发穿越跳跃 */
+toggle.addEventListener(
+  'click',
+  (e) => {
+    if (!mode && charge < 3) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    if (mode) return;
+    const b = toggle.getBoundingClientRect();
+    jump({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
+  },
+  true,
+);
+
+/* 冒泡阶段：仅在已震碎（或处于平行宇宙）时累加充能与裂痕等级 */
+toggle.addEventListener('click', () => {
+  if (!isArmed()) return;
+  warmTrack();
+  const nextCharge = min(3, charge + 1);
+  const nextCrack = min(4, nextCharge + 1);
+  setCrack(nextCrack);
+  setCharge(nextCharge);
+  if (nextCharge === 3) announce('时间线正在崩塌，再次点击可触发多元宇宙跳跃');
+  if (!reduced.matches) {
+    clearTimeout(joltTimer);
+    toggle.classList.remove('is-jolt');
+    void toggle.offsetWidth;
+    toggle.classList.add('is-jolt');
+    joltTimer = setTimeout(() => toggle.classList.remove('is-jolt'), 210);
+  }
+  spawnShards(nextCrack >= 4 ? 5 : 3, 0.78 + nextCharge * 0.14);
+  crackSound(nextCrack);
+  clues.leak(charge);
+  sizzle();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopCue();
+    clearTimeout(postCueSplitTimer);
+    postCueSplitTimer = null;
+    clearPeakSplit();
+  }
+  syncBgLoop();
+  sparkFrame();
+});
+reduced.addEventListener('change', () => {
+  syncBgLoop();
+  sparkFrame();
+});
+setCrack(0);
+setCharge(0);
+
+function releaseBolt(t, origin) {
+  const p = smooth(t / 0.32),
+    x = origin.x + (W * 0.5 - origin.x) * p,
+    y = origin.y + (H * 0.48 - origin.y) * p;
+  c.save();
+  c.globalAlpha = 0.62 * sin(PI * p);
+  const tail = cl(p - 0.085);
+  line(c, origin.x + (W * 0.5 - origin.x) * tail, origin.y + (H * 0.48 - origin.y) * tail, x, y, '#53d5df', 1);
+  glow(c, x, y, 9, '#70edf6');
+  c.restore();
+}
+
+window.addEventListener('resize', () => {
+  if (innerWidth === W && abs(innerHeight - H) < 2) return;
+  if (mode) stop();
+  size();
+  background(0);
+});
 size();
-// A pointer click on an already keyboard-focused button can leave the focus ring latched.
-toggle.addEventListener('pointerdown',()=>toggle.classList.add('pointer-focus'));
-function keyboardFocus(){toggle.classList.remove('pointer-focus')}
-toggle.addEventListener('blur',keyboardFocus);
-document.addEventListener('keydown',keyboardFocus,true);
+
+// 鼠标点击已获键盘焦点的按钮时避免残留 focus ring。
+toggle.addEventListener('pointerdown', () => toggle.classList.add('pointer-focus'));
+function keyboardFocus() {
+  toggle.classList.remove('pointer-focus');
+}
+toggle.addEventListener('blur', keyboardFocus);
+document.addEventListener('keydown', keyboardFocus, true);

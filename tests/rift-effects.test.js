@@ -1,0 +1,55 @@
+import { test, expect } from 'bun:test';
+import { readFileSync } from 'node:fs';
+
+const dist = new URL('../dist/', import.meta.url);
+const read = (file) => readFileSync(new URL(file, dist), 'utf8');
+
+test('new-rift ships with synchronized cache versions and excludes all 8001 preview hooks', () => {
+  const html = read('index.html');
+  const riftJs = read('assets/rift-v1/rift.js');
+  const playJs = read('assets/hog-v1/play.js');
+
+  expect(html).toContain('/assets/rift-v1/rift.css?v=20261216-newrift');
+  expect(html).toContain('/assets/rift-v1/rift.js?v=20261216-newrift');
+  expect(riftJs).toContain('./discovery.js?v=20261216-newrift');
+
+  expect(riftJs).not.toMatch(/hogrush:demo-(aftershock|reset-crack|jump)/);
+  expect(playJs).not.toContain('hogrush:demo-rush');
+});
+
+test('hog wall-impact and aftershock-ready events stay wired between play.js and rift.js', () => {
+  const riftJs = read('assets/rift-v1/rift.js');
+  const playJs = read('assets/hog-v1/play.js');
+
+  expect(playJs).toContain('hogrush:wall-impact');
+  expect(playJs).toContain('hogrush:aftershock-ready');
+  expect(riftJs).toContain('hogrush:wall-impact');
+  expect(riftJs).toContain('hogrush:aftershock-ready');
+});
+
+test('new-rift follows modern performance, accessibility, and reduced-motion practices', () => {
+  const riftJs = read('assets/rift-v1/rift.js');
+  const riftCss = read('assets/rift-v1/rift.css');
+  const discoveryJs = read('assets/rift-v1/discovery.js');
+
+  // Event-based scroll lock + early landing handoff (no overflow reflow)
+  expect(riftJs).toContain('lockScroll');
+  expect(riftJs).toContain('settleLanding');
+  expect(riftJs).not.toContain('root.style.overflow');
+
+  // On-demand background loop (zero idle timer in origin universe)
+  expect(riftJs).toContain('syncBgLoop');
+
+  // Accessible polite live region and keyboard focus indicator
+  expect(riftJs).toContain('aria-live');
+  expect(riftCss).toContain('#rift-return:focus-visible');
+  expect(riftCss).toContain('.rift-sr{');
+
+  // Reduced-motion gentle jump path & motion-safe CSS gating
+  expect(riftJs).toContain('gentleTick');
+  expect(riftCss).toContain('@media(prefers-reduced-motion:no-preference)');
+  expect(riftCss).toContain('@media(prefers-reduced-motion:reduce)');
+
+  // Clean animation cancellation in discovery
+  expect(discoveryJs).toContain('oncancel');
+});

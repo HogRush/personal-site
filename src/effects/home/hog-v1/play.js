@@ -417,6 +417,10 @@ function reset() {
   stopRig?.();
   stopRig = null;
   clearTimeout(finish);
+  clearTimeout(impactTimer);
+  impactTimer = null;
+  clearTimeout(cueReadyTimer);
+  cueReadyTimer = null;
   run = false;
   drag = null;
   stage.replaceChildren();
@@ -432,6 +436,8 @@ function reset() {
   activity();
 }
 let finish,
+  impactTimer,
+  cueReadyTimer,
   stopRig,
   restoreFocus = false;
 const tr = (x, y, a = 0, s = 1, v = s) =>
@@ -579,9 +585,27 @@ function rush(power = 1, rate = 1, held = false) {
   });
   for (const step of path.steps) burst(step.x, step.y, step.time, 8);
   burst(innerWidth - 7, path.ground, path.impact, 22, true);
+  /* 撞墙并触发眩晕的同时，广播余波事件给穿越特效（余波震碎深浅模式按钮） */
+  impactTimer = setTimeout(() => {
+    impactTimer = null;
+    document.dispatchEvent(
+      new CustomEvent('hogrush:wall-impact', {
+        detail: { x: innerWidth - 7, y: path.ground },
+      }),
+    );
+  }, path.impact * rate);
   finish = setTimeout(() => {
     reset();
     guide.done();
+    /* 冲锋回位后：若右上角按钮正处于余波初裂态，先说一句心虚台词，播完后再浮现右上角轻气泡 */
+    const toggle = document.getElementById('theme-toggle');
+    if (toggle && toggle.dataset.crack === '1' && toggle.dataset.charge === '0') {
+      say('完蛋……好像把右上角撞裂了 ↗', 2700);
+      cueReadyTimer = setTimeout(() => {
+        cueReadyTimer = null;
+        document.dispatchEvent(new CustomEvent('hogrush:aftershock-ready'));
+      }, 2920);
+    }
   }, path.duration * rate);
 }
 btn.onpointerdown = (e) => {
