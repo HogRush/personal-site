@@ -425,7 +425,6 @@ html.dark .cs-h1-logo--ink { display: none; }
   transition: background-color 0.15s ease-out;
 }
 .cs-feature-media:hover { background-color: color-mix(in srgb, var(--color-surface) 62%, var(--color-bg)); }
-.cs-feature-media:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: -2px; }
 .cs-feature-img {
   display: block;
   width: auto;
@@ -546,7 +545,6 @@ html.dark .cs-h1-logo--ink { display: none; }
   transition: background-color 0.15s ease-out;
 }
 .cs-ev-row:hover { background-color: color-mix(in srgb, var(--color-surface) 70%, transparent); }
-.cs-ev-row:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 .cs-ev-lead { display: flex; align-items: center; gap: 5px; width: 66px; flex: none; }
 .cs-ev-ic {
   width: 24px;
@@ -1300,7 +1298,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   border-color: var(--hero-ink-hover);
 }
 .cs-doc-primary:active { transform: translateY(1px); }
-.cs-doc-primary:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 .cs-doc-dl {
   display: inline-flex;
   align-items: center;
@@ -1329,7 +1326,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   border-color: var(--color-border-hover);
 }
 .cs-doc-dl:active { transform: translateY(1px); }
-.cs-doc-dl:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 
 .cs-doc-dl { position:relative; justify-content:center; overflow:visible; font-family:inherit; isolation:isolate; -webkit-tap-highlight-color:transparent }
 .cs-dl-caption { display:inline-flex; gap:5px; align-items:center }
@@ -1341,7 +1337,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   border-color:color-mix(in srgb,var(--hero-ink) 15%,var(--color-border));
 }
 .cs-doc-dl.is-shaking {animation:cs-dl-tug 180ms ease-in-out}
-.cs-doc-dl.is-locked:focus-visible {outline:1px solid var(--hero-ink);outline-offset:2px}
 .cs-doc-dl.is-locked .cs-dl-caption {opacity:0;transition:opacity 75ms 100ms}
 .cs-doc-dl.is-locked .cs-dl-chains {visibility:visible}
 .cs-doc-dl.is-locked .cs-dl-lock {animation:cs-dl-seat 110ms 320ms ease-out both}
@@ -1445,7 +1440,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
   background-color: var(--color-accent-soft);
 }
-.cs-doc-collapse:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 
 /* 双栏主体 */
 .cs-doc-main { display: flex; align-items: stretch; min-width: 0; }
@@ -1523,7 +1517,7 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   border-color: color-mix(in srgb, var(--color-accent) 62%, var(--color-border));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 32%, transparent);
 }
-.cs-doc-ev:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; transform: none; }
+.cs-doc-ev:focus-visible { transform: none; }
 .cs-doc-ev-top {
   display: flex;
   align-items: center;
@@ -1608,7 +1602,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
 }
 .cs-doc-side-dl svg { width: 13px; height: 13px; flex: none; }
 .cs-doc-side-dl:hover { color: var(--hero-ink); }
-.cs-doc-side-dl:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 
 /* 右栏 */
 .cs-doc-main-r { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -1665,7 +1658,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   background-color: var(--color-accent-soft);
 }
 .cs-doc-pgbtn:disabled { opacity: 0.35; cursor: default; }
-.cs-doc-pgbtn:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 .cs-doc-pgn {
   flex: none;
   min-width: 46px;
@@ -1698,7 +1690,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   background-color: var(--color-accent-soft);
   border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
-.cs-doc-fit:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 .cs-doc-zoom {
   display: flex;
   align-items: center;
@@ -1726,7 +1717,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
 }
 .cs-doc-zoom button:hover:not(:disabled) { color: var(--hero-ink); background-color: var(--color-accent-soft); }
 .cs-doc-zoom button:disabled { opacity: 0.35; cursor: default; }
-.cs-doc-zoom button:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: -2px; }
 .cs-doc-zoom span {
   min-width: 42px;
   text-align: center;
@@ -1753,7 +1743,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
 }
 .cs-doc-fbtn svg { width: 15px; height: 15px; }
 .cs-doc-fbtn:hover { color: var(--color-text); background-color: var(--color-primary-soft); }
-.cs-doc-fbtn:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 
 /* 定位反馈条 40px */
 .cs-doc-loc {
@@ -1797,7 +1786,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   scrollbar-width: thin;
   scroll-behavior: auto;
 }
-.cs-doc-view:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: -2px; }
 .cs-doc-page {
   position: relative;
   width: 100%;
@@ -1944,7 +1932,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
 .cs-doc-fs-th:hover { border-color: var(--color-border-hover); }
 .cs-doc-fs-th.is-on { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
 .cs-doc-fs-th.is-on .cs-doc-fs-thn { color: var(--hero-ink); }
-.cs-doc-fs-th:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 .cs-doc-fs-top {
   flex: none;
   display: flex;
@@ -2034,7 +2021,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
 .cs-doc-fs-nav svg { width: 18px; height: 18px; }
 .cs-doc-fs-nav:hover:not(:disabled) { color: var(--hero-ink); background-color: var(--color-surface); }
 .cs-doc-fs-nav:disabled { opacity: 0.3; cursor: default; }
-.cs-doc-fs-nav:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 .cs-doc-fs-bar {
   flex: none;
   display: flex;
@@ -2083,7 +2069,6 @@ html.dark .cs-lb::backdrop { background-color: color-mix(in srgb, var(--color-bg
   cursor: pointer;
 }
 .cs-doc-fs-zbtn:hover { background-color: var(--color-primary-soft); color: var(--color-text); }
-.cs-doc-fs-zbtn:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 2px; }
 .cs-doc-fs-zl {
   min-width: 46px;
   text-align: center;
@@ -2264,7 +2249,6 @@ a.cs-code-path:hover { color: var(--color-text); text-decoration-color: currentC
 }
 .cs-code-src svg { width: 13px; height: 13px; }
 .cs-code-src:hover { color: var(--color-text); background-color: color-mix(in srgb, var(--color-surface) 60%, var(--color-bg)); }
-.cs-code-src:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 1px; }
 
 .cs-code-body {
   overflow-x: auto;

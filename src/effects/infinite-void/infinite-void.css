@@ -98,8 +98,7 @@ html.dark .iv-term {
   white-space: nowrap;
 }
 
-.iv-term:hover::after,
-.iv-term:focus-visible::after {
+.iv-term:hover::after {
   opacity: 1;
   transform: translate(-50%, 0);
 }

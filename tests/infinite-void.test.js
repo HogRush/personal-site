@@ -9,7 +9,7 @@ const exists = file => statSync(dist + file).isFile();
 test('infinite-void ships only on its article with versioned same-origin assets', () => {
   const html = read('blog/ai-era-infinite-void.html');
   expect(html).toContain('最近越来越觉得，我们正在经历某种现实意义上的<button type="button" class="iv-term" aria-haspopup="dialog"');
-  expect(html).toContain('/assets/infinite-void-v1/infinite-void.css?v=20261217-iv3');
+  expect(html).toContain('/assets/infinite-void-v1/infinite-void.css?v=20261217-iv4');
   expect(html).toContain('/assets/infinite-void-v1/infinite-void.js?v=20261217-iv3');
   expect(read('index.html')).not.toContain('infinite-void-v1');
   for (const asset of [

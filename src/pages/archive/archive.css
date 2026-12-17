@@ -634,11 +634,6 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
   z-index: 3;
 }
 
-.book-spine:focus-visible {
-  outline: 2px solid var(--arc-accent-ink);
-  outline-offset: 3px;
-}
-
 .book-spine.is-departed { visibility: hidden; }
 .book-spine.is-held { transition: none !important; transform: none !important; }
 
@@ -861,8 +856,6 @@ html.dark .shelf-board { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45); }
 html.dark .reader-scrim {
   background: color-mix(in srgb, #0c0a09 86%, transparent);
 }
-
-.reader-scrim:focus-visible { outline-offset: -4px; }
 
 .reader {
   position: absolute;
