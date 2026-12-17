@@ -1,0 +1,464 @@
+/* ==========================================================================
+   Thordata 案例页增强样式
+   - 全局清除列表小黑点与左对齐修复
+   - 主导行：不换背景色，与上方 .cs-baseline 彻底区分（透明底 + 极细轮廓 + 景深主次）
+   - 文件档案袋：极简横版牛皮纸公文袋 + 彻底修复展开阅读器在任意宽度下的右侧裁切 Bug
+   - 结果 05 & 06：原始 GIF 动图 + 纯文字标题
+   - 底部 CTA 板块：自然温润的暖石/亚麻纸张配色
+   ========================================================================== */
+
+/* ---------- 1. 彻底清除所有列表小黑点，确保文档板块与「结果」左对齐 ---------- */
+.cs-page :where(ul, ol),
+.cs-page .cs-evlist,
+.cs-page .cs-context,
+.cs-page .cs-review {
+  list-style: none !important;
+  padding-left: 0 !important;
+  margin-left: 0;
+}
+
+.cs-page .cs-evlist > li,
+.cs-page .cs-context > li,
+.cs-page .cs-review > li {
+  list-style: none !important;
+  padding-left: 0;
+  margin-left: 0;
+}
+
+.cs-page .cs-evlist > li::marker {
+  content: none;
+}
+
+.cs-page .cs-ev-row {
+  padding-left: 0;
+  grid-template-columns: 38px minmax(0, 1fr) auto 14px;
+}
+
+.cs-page .cs-ev-row.is-static {
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+}
+
+.cs-page .cs-ev-lead {
+  width: 38px;
+}
+
+@media (max-width: 640px) {
+  .cs-page .cs-ev-row {
+    grid-template-columns: 36px minmax(0, 1fr) 14px;
+  }
+}
+
+/* ---------- 2. 主导部分：不换背景色，与上方基线框彻底区分 ---------- */
+.cs-role-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* 主导行：保持原透明背景，用极细轮廓 + 柔和悬浮影 + 字体焦距自然凸显 */
+.cs-role-table tbody tr.cs-role-row--lead td {
+  background: transparent;
+  border-top: 1px solid color-mix(in srgb, var(--hero-ink) 28%, var(--color-border));
+  border-bottom: 1px solid color-mix(in srgb, var(--hero-ink) 28%, var(--color-border));
+  padding-top: 20px;
+  padding-bottom: 20px;
+  color: var(--color-text);
+  box-shadow: 0 6px 18px -14px rgba(28, 25, 23, 0.22);
+  transition: border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.cs-role-table tbody tr.cs-role-row--lead td:first-child {
+  padding-left: 18px;
+  border-left: 1px solid color-mix(in srgb, var(--hero-ink) 28%, var(--color-border));
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+.cs-role-table tbody tr.cs-role-row--lead td:last-child {
+  padding-right: 18px;
+  border-right: 1px solid color-mix(in srgb, var(--hero-ink) 28%, var(--color-border));
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.cs-role-table tbody tr.cs-role-row--lead:hover td {
+  border-color: color-mix(in srgb, var(--hero-ink) 44%, var(--color-border));
+  box-shadow: 0 10px 22px -14px rgba(28, 25, 23, 0.28);
+}
+
+/* 主导圆点微光圈，凸显核心归属 */
+.cs-role-row--lead .cs-role-tag.is-own {
+  color: var(--hero-ink);
+}
+
+.cs-role-row--lead .cs-role-tag.is-own .cs-pip {
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--hero-ink) 16%, transparent);
+}
+
+/* 下方两行轻微降对比，形成干净克制的主次景深（悬停恢复清晰） */
+.cs-role-table tbody tr:not(.cs-role-row--lead) td {
+  opacity: 0.74;
+  transition: opacity 0.22s ease;
+}
+
+.cs-role-table tbody tr:not(.cs-role-row--lead):hover td {
+  opacity: 1;
+}
+
+.cs-role-table tbody tr:not(.cs-role-row--lead) td:first-child {
+  padding-left: 18px;
+}
+
+html.dark .cs-role-table tbody tr.cs-role-row--lead td {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--hero-ink) 32%, var(--color-border));
+  box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.55);
+}
+
+@media (max-width: 640px) {
+  .cs-role-table tbody tr.cs-role-row--lead {
+    padding: 16px 15px 14px;
+    margin: 4px 0 8px;
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--hero-ink) 28%, var(--color-border));
+    box-shadow: 0 6px 18px -14px rgba(28, 25, 23, 0.22);
+  }
+  .cs-role-table tbody tr.cs-role-row--lead td,
+  .cs-role-table tbody tr.cs-role-row--lead td:first-child,
+  .cs-role-table tbody tr.cs-role-row--lead td:last-child {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0 0 6px;
+  }
+  .cs-role-table tbody tr:not(.cs-role-row--lead) td:first-child {
+    padding-left: 0;
+  }
+}
+
+/* ---------- 3. 数字滚动防抖 ---------- */
+.cs-count {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 4. 结果 05 & 06：原始 GIF 动图 + 纯文字标题 ---------- */
+.cs-feature-media.cs-motion-fig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px 18px;
+  background-color: #ffffff;
+}
+
+html.dark .cs-feature-media.cs-motion-fig {
+  background-color: var(--color-surface);
+}
+
+.cs-feature-media.cs-motion-fig:hover {
+  background-color: color-mix(in srgb, var(--color-surface) 92%, var(--color-bg));
+}
+
+.cs-motion-cap {
+  display: block;
+  font-family: var(--font-metric);
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.cs-gif-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+/* ---------- 5. 底部 CTA 板块：保留通栏底色，仅将内容列略收窄 ---------- */
+.cs-cta {
+  padding-top: clamp(43.2px, 5.4vw, 68.4px);
+  padding-bottom: clamp(43.2px, 5.4vw, 68.4px);
+  background: linear-gradient(180deg, #efeee8 0%, #e9e7df 100%);
+  border-top: 1px solid #e1ded5;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.cs-cta-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.cs-cta-actions .btn-ghost {
+  background-color: rgba(255, 255, 255, 0.55);
+  border-color: #d5d1c6;
+  color: var(--color-text);
+}
+
+.cs-cta-actions .btn-ghost:hover {
+  background-color: #ffffff;
+  border-color: var(--color-accent-hover);
+  color: var(--color-text);
+}
+
+html.dark .cs-cta {
+  background: linear-gradient(180deg, #161412 0%, #110f0d 100%);
+  border-top-color: #272320;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+html.dark .cs-cta-actions .btn-ghost {
+  background-color: rgba(255, 255, 255, 0.03);
+  border-color: #36312d;
+  color: var(--color-text-secondary);
+}
+
+html.dark .cs-cta-actions .btn-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+/* 档案袋卡片的展开 / 收起由 thordata-docs.js 的内联过渡统一驱动。
+   禁用旧版 .cs-doc-exp:not([hidden]) 的 cs-doc-open 入场动画：它的 animation-fill-mode: both
+   会长期覆盖内联 opacity / transform，导致收起时阅读器不按预期淡出、与纸袋面同时可见，文字堆叠。 */
+.cs-page .cs-env-card .cs-doc-exp {
+  animation: none !important;
+}
+
+/* ---------- 6. 文件档案袋 + 彻底根治阅读器展开右侧裁切 Bug ---------- */
+
+/* 根治核心：原 case.css 给 .cs-section 加了 content-visibility: auto，
+   该属性强制开启 paint containment，会把宽于 860px 容器的展开态阅读器左右两头一刀切掉！ */
+.cs-page .cs-section {
+  content-visibility: visible !important;
+  contain: none !important;
+}
+
+/* 宽屏（> 1080px）：展开态居中显示且完全在视口内 */
+.cs-page .cs-doc-card.is-open {
+  width: min(960px, calc(100vw - 64px));
+  max-width: calc(100vw - 48px);
+  margin-left: calc(50% - 23px);
+  transform: translateX(-50%);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* 确保阅读器内部头部、工具栏、主体在任何宽度下都不溢出右侧 */
+.cs-page .cs-doc-exp,
+.cs-page .cs-doc-head,
+.cs-page .cs-doc-main,
+.cs-page .cs-doc-main-r,
+.cs-page .cs-doc-tools {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.cs-page .cs-doc-head {
+  height: auto;
+  min-height: 76px;
+  padding: 14px 20px;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.cs-page .cs-doc-ht {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.cs-page .cs-doc-head-r {
+  flex: none;
+  margin-left: auto;
+  gap: 8px;
+}
+
+.cs-page .cs-doc-tools {
+  height: auto;
+  min-height: 48px;
+  padding: 8px 14px;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+}
+
+.cs-page .cs-doc-tools-r {
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* 中等及以下屏幕（≤ 1080px）：不强行向外扩宽，且提前转为上下结构，100% 消除右侧截断 */
+@media (max-width: 1080px) {
+  .cs-page .cs-doc-card.is-open {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    transform: none;
+  }
+  .cs-page .cs-doc-main {
+    flex-direction: column;
+  }
+  .cs-page .cs-doc-side {
+    width: 100%;
+    padding: 16px 20px 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .cs-page .cs-doc-evs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .cs-page .cs-doc-side-note {
+    display: none;
+  }
+}
+
+/* 收起态：温润克制的横版牛皮纸公文袋 */
+.cs-env-card:not(.is-open) {
+  position: relative;
+  overflow: visible;
+  background: linear-gradient(168deg, #f5efe3 0%, #eee4d2 100%);
+  border: 1px solid #dfd2bc;
+  box-shadow:
+    0 1px 3px rgba(84, 60, 32, 0.06),
+    inset 0 1px 0 rgba(255, 252, 246, 0.7);
+  transition: border-color 0.22s ease, box-shadow 0.24s ease;
+}
+
+.cs-env-card:not(.is-open):not(.is-sealed):hover {
+  border-color: #ccb796;
+  box-shadow:
+    0 8px 20px -12px rgba(84, 60, 32, 0.18),
+    inset 0 1px 0 rgba(255, 252, 246, 0.78);
+}
+
+/* 静态卡片（is-sealed）与可展开档案袋保持同一配色，仅保留不可展开的静态行为 */
+.cs-env-card.is-sealed:not(.is-open) {
+  background: linear-gradient(168deg, #f5efe3 0%, #eee4d2 100%);
+  border-color: #dfd2bc;
+}
+
+/* 抵消 case.css 里 .cs-doc-card.is-static:hover 的灰色描边，避免悬停时变色 */
+.cs-env-card.is-sealed:not(.is-open):hover {
+  border-color: #dfd2bc;
+}
+
+html.dark .cs-env-card.is-sealed:not(.is-open),
+html.dark .cs-env-card.is-sealed:not(.is-open):hover {
+  background: linear-gradient(168deg, #241f19 0%, #1d1813 100%);
+  border-color: #382f25;
+}
+
+html.dark .cs-env-card:not(.is-open) {
+  background: linear-gradient(168deg, #241f19 0%, #1d1813 100%);
+  border-color: #382f25;
+  box-shadow:
+    0 3px 10px -4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 234, 204, 0.05);
+}
+
+html.dark .cs-env-card:not(.is-open):not(.is-sealed):hover {
+  border-color: #4f4131;
+}
+
+.cs-env-card:not(.is-open) .cs-doc-sum {
+  position: relative;
+  padding: 18px 46px 18px 22px;
+  border-radius: var(--radius-lg);
+}
+
+.cs-env-pocket {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cs-env-paper {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  right: -4px;
+  width: 14px;
+  border-radius: 0 5px 5px 0;
+  background: linear-gradient(90deg, #f4f1ea 0%, #ffffff 42%, #fcfbf8 100%);
+  border: 1px solid #e2ddd3;
+  border-left: 0;
+  box-shadow: 2px 0 6px -2px rgba(68, 48, 24, 0.12);
+  transform: translateX(0);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.26s ease,
+              box-shadow 0.34s ease;
+}
+
+html.dark .cs-env-paper {
+  background: linear-gradient(90deg, #2b2724 0%, #37322e 60%, #2f2b27 100%);
+  border-color: #4a423b;
+  box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.4);
+}
+
+.cs-env-notch {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 8px;
+  width: 1px;
+  background-color: rgba(138, 102, 58, 0.16);
+}
+
+.cs-env-notch::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -9px;
+  width: 16px;
+  height: 32px;
+  transform: translateY(-50%);
+  border-radius: 16px 0 0 16px;
+  background-color: var(--color-bg);
+  border: 1px solid #dfd2bc;
+  border-right: 0;
+  box-shadow: inset 2px 0 4px rgba(84, 60, 32, 0.05);
+}
+
+html.dark .cs-env-notch {
+  background-color: rgba(224, 184, 138, 0.12);
+}
+
+html.dark .cs-env-notch::after {
+  background-color: var(--color-bg);
+  border-color: #382f25;
+}
+
+.cs-env-card:not(.is-open) .cs-doc-primary {
+  background-color: rgba(255, 255, 255, 0.62);
+}
+
+.cs-env-card:not(.is-open) .cs-doc-dl {
+  background-color: rgba(255, 255, 255, 0.36);
+  border-color: rgba(138, 102, 58, 0.26);
+}
+
+html.dark .cs-env-card:not(.is-open) .cs-doc-primary {
+  background-color: rgba(224, 184, 138, 0.08);
+}
+
+html.dark .cs-env-card:not(.is-open) .cs-doc-dl {
+  background-color: rgba(255, 255, 255, 0.03);
+  border-color: rgba(224, 184, 138, 0.2);
+}
