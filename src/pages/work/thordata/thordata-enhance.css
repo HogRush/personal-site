@@ -7,6 +7,13 @@
    - 底部 CTA 板块：自然温润的暖石/亚麻纸张配色
    ========================================================================== */
 
+/* ---------- 0. 首屏 Hero 直接可见：不等待 JS 观察器与 0.6s 淡入，保障 FCP / LCP ---------- */
+.cs-page .cs-hero .reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
 /* ---------- 1. 彻底清除所有列表小黑点，确保文档板块与「结果」左对齐 ---------- */
 .cs-page :where(ul, ol),
 .cs-page .cs-evlist,
@@ -342,23 +349,6 @@ html.dark .cs-cta-actions .btn-ghost:hover {
   box-shadow:
     0 8px 20px -12px rgba(84, 60, 32, 0.18),
     inset 0 1px 0 rgba(255, 252, 246, 0.78);
-}
-
-/* 静态卡片（is-sealed）与可展开档案袋保持同一配色，仅保留不可展开的静态行为 */
-.cs-env-card.is-sealed:not(.is-open) {
-  background: linear-gradient(168deg, #f5efe3 0%, #eee4d2 100%);
-  border-color: #dfd2bc;
-}
-
-/* 抵消 case.css 里 .cs-doc-card.is-static:hover 的灰色描边，避免悬停时变色 */
-.cs-env-card.is-sealed:not(.is-open):hover {
-  border-color: #dfd2bc;
-}
-
-html.dark .cs-env-card.is-sealed:not(.is-open),
-html.dark .cs-env-card.is-sealed:not(.is-open):hover {
-  background: linear-gradient(168deg, #241f19 0%, #1d1813 100%);
-  border-color: #382f25;
 }
 
 html.dark .cs-env-card:not(.is-open) {
