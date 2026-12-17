@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HogRush｜打个响指，就算我们认识了</title>
+  <meta name="description" content="说来也怪，我总觉得，等你亲手把那段自我介绍弄没了，反倒更了解我一点。" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f5f5f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
+  <meta property="og:title" content="打个响指，就算我们认识了" />
+  <meta property="og:description" content="说来也怪，我总觉得，等你亲手把那段自我介绍弄没了，反倒更了解我一点。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://hogrush.cc/assets/og-image-1200x630.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HogRush · 做点有意思的事" />
+  <meta property="og:url" content="https://hogrush.cc/blog/a-snap-and-a-hello" />
+  <meta property="article:published_time" content="2026-12-11" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://hogrush.cc/assets/og-image-1200x630.png" />
+  <link rel="canonical" href="https://hogrush.cc/blog/a-snap-and-a-hello" />
+  <link rel="icon" href="/favicon.ico?v=20261028b" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261028b" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261028b" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261028b" />
+  <link rel="manifest" href="/site.webmanifest?v=20261028b" />
+  <script>
+    /* 防止主题闪烁：首屏渲染前应用偏好（light / dark / system） */
+    (function () {
+      var pref = 'system';
+      try { localStorage.removeItem('theme'); } catch (e) {}
+      var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var root = document.documentElement;
+      var csMeta = document.querySelector('meta[name="color-scheme"]');
+      if (csMeta) csMeta.content = pref === 'system' ? 'light dark' : pref;
+      if (dark) root.classList.add('dark');
+      root.setAttribute('data-theme', pref);
+      /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
+      root.classList.add('js');
+      /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
+         避免恢复到的位置先空白、再淡入 */
+      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var isReload = navEntry ? navEntry.type === 'reload'
+        : !!(performance.navigation && performance.navigation.type === 1);
+      if (isReload) root.classList.add('is-reload');
+    })();
+  </script>
+  <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
+        as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css?v=20261217-pinbadge" />
+  <script type="speculationrules">
+    {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
+  </script>
+</head>
+<body id="top" data-no-paper>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="paper-texture" aria-hidden="true"></div>
+
+  <header class="site-header article-topbar">
+    <div class="header-inner">
+      <a class="article-back" href="/blog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+          <span>返回博客</span>
+        </a>
+      <a class="brand" href="/" aria-label="HogRush · 返回首页">
+        <img class="brand-mark" src="/assets/hogrush-logo-116.webp"
+             srcset="/assets/hogrush-logo-116.webp 116w, /assets/hogrush-logo-232.webp 232w"
+             sizes="32px"
+             alt="" width="32" height="32" decoding="async" />
+        <span class="brand-name">HogRush</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#about">关于</a>
+        <a class="nav-link" href="/project">项目</a>
+        <a class="nav-link" href="/blog" aria-current="page">博客</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" data-mode="system" aria-label="当前：跟随系统，点击切换为浅色" title="当前：跟随系统，点击切换为浅色">
+          <svg class="icon-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" /></svg>
+        </button>
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="site-nav">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          <svg class="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="article-page">
+    <article class="article" aria-labelledby="article-title">
+      <div class="article-shell">
+        <!-- 元信息：分类 → 日期 → 阅读时长 -->
+        <div class="article-meta reveal">
+          <span class="blog-tag blog-tag--essay">随笔</span>
+          <time datetime="2026-12-11">2026 年 12 月 11 日</time>
+          <span class="article-time">3 分钟阅读</span>
+        </div>
+
+        <h1 class="article-title reveal" id="article-title">打个响指，就算我们认识了</h1>
+
+        <hr class="article-rule" />
+
+        <div class="article-body">
+          <p>在我的个人网站上，有一段自我介绍，叫“一点点关于我”。要是你懒得看，可以点一下右下角那只金色的手套。</p>
+          <p>它会打个响指。然后，我写的那些字就会一点一点碎掉，化成灰，飘走。我放在首页的那只野猪，还有下面好好排着的几个项目，也都跟着遭了殃。说来也怪，我总觉得，等你亲手把那段自我介绍弄没了，反倒更了解我一点。</p>
+          <p>有人问我，这个响指在电影里就能看到，为什么还要特意跑到一个网站上来看？也有人问，你怎么老爱复刻电影里的特效？</p>
+          <p>这让我想起小时候看武侠小说的事。读到喜欢的招式，我会忍不住放下书，自己比划两下。你想啊，假如你对着院子里的一棵树，隔空打出一掌，恰好这时起了风，满树的叶子哗啦一响。</p>
+          <p>明知道是风，你会不会趁四下没人，再打一掌？我会。<strong>长大以后学会了写代码，我干的事，大概就是把那阵风也写进去。</strong></p>
+          <p>看电影的时候，我也常有这种冲动。银幕上的人刚做完一个动作，我就想，换我来试试，会是什么感觉？那个响指，我已经看过很多遍了。可一次也没轮到我。电影让我相信那个世界存在。而我想让你也能伸出手，碰一碰那个世界。</p>
+          <p>很长一段时间里，我最大的愿望就是考进电影学院，学着用镜头讲故事。因为种种原因，这个愿望可能很难实现了。写到这里，我还是觉得挺遗憾的。毕竟直到今天，要是有人问我还想不想拍电影，我连想都不用想。想啊。</p>
+          <p>有意思的是，后来给 HogRush 做彩蛋，我发现自己也在琢磨一场戏该怎么拍。电影里那个响指给了我灵感。轮到我来设计这场戏，得从你的鼠标移过去的那一刻开始。</p>
+          <p>手套得有什么反应，你才会觉得它可以点？点下去以后，页面上的字是立刻散开，还是等上半拍，留点时间让你冒出一句“坏了，我刚才干了什么”？要是你中途反悔了，能不能把时间停住，让那些碎屑就这么悬在半空？</p>
+          <p>这些我都可以一遍遍试。唯独有一件事，我怎么也定不下来。</p>
+
+          <section id="when-to-snap" aria-labelledby="h-when-to-snap">
+            <h2 id="h-when-to-snap">你会在什么时候打那个响指？</h2>
+            <p>也许你刚进来就点了。也许你已经读完了我的介绍，看完了我做过的东西，临走前才发现那只手套。也许你只是把鼠标挪过去看了看，决定放我一马。光是想象你读完我的自我介绍，沉思片刻，然后果断打了个响指，我就觉得挺好笑的。</p>
+            <p>以前我总想着，有一天要让人坐在银幕前，看我讲完一个故事。现在倒好，我忙活了半天，故事里最要紧的那个动作，还得麻烦你来做。我很喜欢这样。</p>
+            <p>我当初想做 HogRush，图的就是这么一点乐趣。今天跟朋友聊起一个好玩的念头，过些日子，我能给他发个链接。</p>
+            <blockquote class="article-quote"><strong>“上回说的那个，我做出来了。你试试。”</strong></blockquote>
+            <p>以后，这里还会有更多彩蛋。有些，你一眼就能看出我致敬的是哪部电影。还有些，我希望你在哪部电影里都没见过。那些只在我自己脑子里出现过的画面，我也想慢慢做给你玩。</p>
+            <p>我也打算把自己用着顺手的 AI 工具整理到一起，写下我用它们做东西的过程，再试着把 AI 和这些互动特效放到一块儿玩。</p>
+            <p>就拿刚才那棵树来说。也许有一天，你只要写几句话，就能让小时候住过的那条街出现在屏幕上。树长在谁家门口，枝丫伸进了哪扇窗，只有你记得。你可以慢慢改，改到自己一眼就认出来。至于那阵风嘛，还是得等你出掌。</p>
+            <p>有空来 <strong>HogRush</strong> 玩。要是你把网站恢复原样，就为了再打一次响指，那我大概就知道了。</p>
+            <p><strong>小时候，那一掌你也打过。</strong></p>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="blog-footer">
+    <div class="blog-footer-row">
+      <p class="blog-footer-copy">© <span id="year">2026</span> HogRush</p>
+      <p class="blog-footer-byline">Written by HogRush</p>
+      <div class="blog-footer-actions">
+        <a href="https://github.com/HogRush" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.23 1.84 1.23 1.07 1.83 2.81 1.3 3.49.99.11-.77.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.18 0 0 1.01-.32 3.3 1.23A11.52 11.52 0 0 1 12 5.79c1.02.01 2.05.14 3.01.4 2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.82 1.1.82 2.22v3.31c0 .32.22.69.83.57A12 12 0 0 0 24 12C24 5.37 18.63 0 12 0Z" /></svg>
+        </a>
+        <a href="mailto:kdsc2974@gmail.com" aria-label="邮箱">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/stephen-lee-work" target="_blank" rel="noopener" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a href="#top" aria-label="返回顶部">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-5 5 5-5 5 5" /></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/script.js?v=20261216-theme1" defer></script>
+</body>
+</html>
