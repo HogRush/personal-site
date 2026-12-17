@@ -469,7 +469,7 @@ void main(){
     ];
     const fs = 44;
     const pad = 18;
-    const fontFamily = '"Songti SC", "STSong", "Noto Serif SC Subset", SimSun, serif';
+    const fontFamily = '"Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", "Songti SC", "STSong", SimSun, serif';
     WORDS.forEach(w => {
       tints.forEach(([fill, glow]) => {
         const font = `${w.length <= 1 ? 900 : 600} ${fs}px ${fontFamily}`;

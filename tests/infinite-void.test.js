@@ -9,8 +9,8 @@ const exists = file => statSync(dist + file).isFile();
 test('infinite-void ships only on its article with versioned same-origin assets', () => {
   const html = read('blog/ai-era-infinite-void.html');
   expect(html).toContain('最近越来越觉得，我们正在经历某种现实意义上的<button type="button" class="iv-term" aria-haspopup="dialog"');
-  expect(html).toContain('/assets/infinite-void-v1/infinite-void.css?v=20261217-iv1');
-  expect(html).toContain('/assets/infinite-void-v1/infinite-void.js?v=20261217-iv1');
+  expect(html).toContain('/assets/infinite-void-v1/infinite-void.css?v=20261217-iv2');
+  expect(html).toContain('/assets/infinite-void-v1/infinite-void.js?v=20261217-iv2');
   expect(read('index.html')).not.toContain('infinite-void-v1');
   for (const asset of [
     'infinite-void.css',
@@ -27,6 +27,13 @@ test('infinite-void ships only on its article with versioned same-origin assets'
   for (const file of audio) {
     expect(exists('assets/infinite-void-v1/' + file)).toBe(true);
   }
+});
+
+test('overlay Japanese glyphs share one Mincho stack so 900 does not split across STSong', () => {
+  const css = read('assets/infinite-void-v1/infinite-void.css');
+  const js = read('assets/infinite-void-v1/infinite-void.js');
+  expect((css.match(/Hiragino Mincho ProN/g) || []).length).toBeGreaterThanOrEqual(2);
+  expect(js).toContain('Hiragino Mincho ProN');
 });
 
 test('domain overlay uses a native dialog with reduced-motion and background-pause guards', () => {
