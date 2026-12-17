@@ -253,14 +253,14 @@
   root.setAttribute('aria-describedby', 'iv-desc');
   root.innerHTML =
     '<h2 class="visually-hidden" id="iv-heading">無量空処 · 領域展開</h2>' +
-    '<p class="visually-hidden" id="iv-desc">全屏领域特效。点击任意处或按 ESC 关闭。</p>' +
+    '<p class="visually-hidden" id="iv-desc">全屏领域特效。点击任意处或按ESC逃离领域。</p>' +
     '<div class="iv-dim" aria-hidden="true"></div>' +
     '<div class="iv-layer" aria-hidden="true">' +
       '<canvas class="iv-gl"></canvas>' +
       '<canvas class="iv-fx"></canvas>' +
     '</div>' +
     '<div class="iv-title" aria-hidden="true"><div class="k">無量空処</div></div>' +
-    '<div class="iv-hint" aria-hidden="true">点击任意处 · 或按 ESC 解除领域</div>' +
+    '<div class="iv-hint" aria-hidden="true">点击任意处或按ESC逃离领域</div>' +
     '<div class="iv-chant" aria-hidden="true"><span>領</span><span>域</span><span>展</span><span>開</span></div>' +
     '<div class="iv-flash" aria-hidden="true"></div>' +
     '<button class="iv-mute" type="button"><span class="iv-mute-icon" aria-hidden="true">🔊</span><span class="iv-mute-text">音效：开</span></button>';
