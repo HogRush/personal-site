@@ -452,3 +452,32 @@ html.dark .cs-env-card:not(.is-open) .cs-doc-dl {
   background-color: rgba(255, 255, 255, 0.03);
   border-color: rgba(224, 184, 138, 0.2);
 }
+
+
+/* 静态文档卡（博文问题手册）：沿用前两张档案袋卡的米色纸感底色/描边/柔影，
+   但保持普通静态卡形态（无纸边、缺口、口袋，不可展开、不响应 hover 变色） */
+.cs-page .cs-doc-card.is-static {
+  background: linear-gradient(168deg, #f5efe3 0%, #eee4d2 100%);
+  border-color: #dfd2bc;
+  box-shadow:
+    0 1px 3px rgba(84, 60, 32, 0.06),
+    inset 0 1px 0 rgba(255, 252, 246, 0.7);
+  transition: border-color 0.22s ease, box-shadow 0.24s ease;
+}
+.cs-page .cs-doc-card.is-static .cs-doc-sum {
+  padding: 18px 22px;
+}
+.cs-page .cs-doc-card.is-static:hover {
+  border-color: #dfd2bc;
+  box-shadow:
+    0 1px 3px rgba(84, 60, 32, 0.06),
+    inset 0 1px 0 rgba(255, 252, 246, 0.7);
+}
+html.dark .cs-page .cs-doc-card.is-static,
+html.dark .cs-page .cs-doc-card.is-static:hover {
+  background: linear-gradient(168deg, #241f19 0%, #1d1813 100%);
+  border-color: #382f25;
+  box-shadow:
+    0 3px 10px -4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 234, 204, 0.05);
+}
