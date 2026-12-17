@@ -161,11 +161,8 @@ body {
 
 ::selection { background: var(--color-accent); color: var(--color-accent-foreground); }
 
-:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
+/* 2026-12-17：去掉焦点描边（含弹层关闭归还焦点时的褐色边框） */
+:focus-visible { outline: none; }
 
 img, svg { display: block; }
 
@@ -422,12 +419,7 @@ html.dark .btn-primary:hover { background-color: var(--color-accent-hover); }
   cursor: pointer;
   border-radius: 50%;
   -webkit-tap-highlight-color: transparent;
-}
-.hero-logo-btn:focus-visible {
-  outline: 2px solid var(--hero-ink);
-  outline-offset: 6px;
-}
-.hero-logo {
+}.hero-logo {
   display: block;
   width: 133px;
   height: auto;
@@ -1269,11 +1261,6 @@ dialog::backdrop {
   cursor: pointer;
 }
 .blog-card--live .blog-card-link:focus-visible { outline: none; }
-.blog-card--live:has(.blog-card-link:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 3px;
-}
-
 /* 占位文章：正文未上线，保持不可点，视觉上明确区分 */
 .blog-card--soon:hover,
 .blog-card--soon:focus-within {
@@ -1285,7 +1272,7 @@ dialog::backdrop {
 .blog-card--soon .blog-card-more { color: var(--color-text-muted); }
 .blog-card--soon:hover .blog-card-more { gap: 4px; color: var(--color-text-muted); }
 
-/* 元信息行：分类 chip → 置顶 → 日期 → 阅读时长 */
+/* 元信息行：分类 chip → 日期 → 阅读时长 */
 .blog-meta {
   display: flex;
   align-items: center;
@@ -1317,11 +1304,33 @@ dialog::backdrop {
   background-color: var(--color-primary-soft);
   color: var(--color-text-secondary);
 }
+/* 置顶角标：左上角金色三角贴纸，文字沿斜边旋转 -45°（不占 meta 行） */
+.blog-card--pinned { overflow: hidden; }
 .blog-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 52px;
+  height: 52px;
+  z-index: 2;
+  pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--color-accent) 88%, #fff) 0%,
+    var(--color-accent) 52%,
+    color-mix(in srgb, var(--color-accent) 86%, #000) 100%);
+  color: var(--color-accent-foreground);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--hero-ink);
+  line-height: 1;
+  letter-spacing: 0.12em;
+}
+.blog-pin-text {
+  position: absolute;
+  left: 19px;
+  top: 19px;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  white-space: nowrap;
 }
 .blog-date,
 .blog-time { font-size: 13px; color: var(--color-text-muted); }
@@ -1381,6 +1390,7 @@ dialog::backdrop {
   .blog-list-section { padding: 20px 24px 56px; }
   .blog-card { padding: 24px; }
   .blog-card-title { font-size: 18px; }
+  .blog-card--pinned .blog-meta { padding-left: 10px; }
   /* 移动端下拉菜单里，当前页用底色标识（下划线在竖向列表里不合适） */
   .nav-link[aria-current="page"] { font-weight: 600; }
   .site-nav .nav-link[aria-current="page"]::after { display: none; }
@@ -1392,6 +1402,9 @@ dialog::backdrop {
   .blog-list-section { padding: 16px 16px 48px; }
   .blog-card { padding: 20px; }
   .blog-list { gap: 16px; }
+  .blog-pin { width: 44px; height: 44px; font-size: 10px; }
+  .blog-pin-text { left: 16px; top: 16px; }
+  .blog-card--pinned .blog-meta { padding-left: 6px; }
 }
 
 
@@ -1709,11 +1722,6 @@ html.dark .article-body .article-quote {
   cursor: pointer;
 }
 .work-card-link:focus-visible { outline: none; }
-.work-card:has(.work-card-link:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 3px;
-}
-
 /* 一句话定位：次级文字，紧接项目名 */
 .work-tagline {
   margin: -2px 0 14px;
@@ -1809,11 +1817,6 @@ html.dark .article-body .article-quote {
   cursor: pointer;
 }
 .card--live .card-link:focus-visible { outline: none; }
-.card--live:has(.card-link:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 4px;
-}
-
 /* 首页占位卡（03 实验探索）：详情未上线，
    照 /work 的写法 aria-disabled——去掉 hover 抬升与 pointer 光标 */
 .card:has(.card-link[aria-disabled="true"]) { cursor: default; }
