@@ -165,7 +165,9 @@ html.dark .iv-term {
   top: 50%;
   transform: translate(-50%, -50%);
   writing-mode: vertical-rl;
-  font-family: "Songti SC", "STSong", "Noto Serif SC Subset", SimSun, serif;
+  /* 日文汉字（領域展開 / 無量空処）固定走日文明朝体：避免 Songti SC 在 900 字重下
+     把 無/処/領/開 回退到 STSong 常规字重，导致四字粗细与基线不一致 */
+  font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", "Songti SC", "STSong", SimSun, serif;
   font-weight: 900;
   font-size: clamp(34px, 6vmin, 64px);
   letter-spacing: 0.35em;
@@ -211,7 +213,7 @@ html.dark .iv-term {
 }
 
 .iv-title .k {
-  font-family: "Songti SC", "STSong", "Noto Serif SC Subset", SimSun, serif;
+  font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", "Songti SC", "STSong", SimSun, serif;
   font-weight: 900;
   font-size: min(150px, 13vmin, 15vw);
   letter-spacing: 0.18em;
