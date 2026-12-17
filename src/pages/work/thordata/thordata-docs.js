@@ -212,7 +212,41 @@
           if (state.fsOpen) fsRender();
         }
 
-        /* ---------- 展开 / 收起 ---------- */
+        var isEnvelope = card.getAttribute('data-envelope') === '1';
+        var animBusy = false;
+        var animTimer = 0;
+        var clipTimer = 0;
+
+        /* 清理过渡期间挂在卡片及内部面板上的所有临时内联样式 */
+        function clearCardTransition() {
+          clearTimeout(animTimer);
+          clearTimeout(clipTimer);
+          card.style.height = '';
+          card.style.width = '';
+          card.style.maxWidth = '';
+          card.style.marginLeft = '';
+          card.style.transform = '';
+          card.style.transition = '';
+          card.style.overflow = '';
+          if (els.sum) {
+            els.sum.style.position = '';
+            els.sum.style.inset = '';
+            els.sum.style.width = '';
+            els.sum.style.opacity = '';
+            els.sum.style.transition = '';
+            els.sum.style.pointerEvents = '';
+            els.sum.style.zIndex = '';
+          }
+          if (els.exp) {
+            els.exp.style.opacity = '';
+            els.exp.style.transform = '';
+            els.exp.style.transition = '';
+            els.exp.style.minWidth = '';
+          }
+          card.classList.remove('is-drawing', 'is-closing', 'is-expanding');
+        }
+
+        /* ---------- 展开 / 收起（单一连贯变形：宽、高、位置、淡入淡出同步过渡，零闪跳） ---------- */
         function openPanel(n, label) {
           var target = clamp(n || 1);
           if (state.open) {
@@ -220,6 +254,33 @@
             if (label) showLoc(target, label);
             return;
           }
+          if (animBusy) return;
+
+          if (!isEnvelope || REDUCE) {
+            state.open = true;
+            card.classList.add('is-open');
+            if (els.sum) els.sum.hidden = true;
+            els.exp.hidden = false;
+            els.openBtn.setAttribute('aria-expanded', 'true');
+            if (els.openT) els.openT.textContent = '收起预览';
+            state.current = target;
+            if (label) pendingLoc = { n: target, label: label };
+            syncChrome();
+            renderPage();
+            return;
+          }
+
+          animBusy = true;
+          clearCardTransition();
+
+          /* 1. 记录收起态精确尺寸与位置 */
+          var parentRect = card.parentElement.getBoundingClientRect();
+          var fromRect = card.getBoundingClientRect();
+          var fromW = fromRect.width;
+          var fromH = fromRect.height;
+          var fromLeft = fromRect.left - parentRect.left;
+
+          /* 2. 切入展开态并先渲染内容，测量目标宽、高、位置 */
           state.open = true;
           card.classList.add('is-open');
           if (els.sum) els.sum.hidden = true;
@@ -230,22 +291,169 @@
           if (label) pendingLoc = { n: target, label: label };
           syncChrome();
           renderPage();
-          var top = card.getBoundingClientRect().top + window.pageYOffset - 84;
-          window.scrollTo({ top: Math.max(0, top), behavior: REDUCE ? 'auto' : 'smooth' });
+
+          var toRect = card.getBoundingClientRect();
+          var toW = toRect.width;
+          var toH = toRect.height;
+          var toLeft = toRect.left - parentRect.left;
+
+          /* 3. 把卡片精确锁回起点矩形，同时将纸袋面叠在上方准备交叉淡出 */
+          /* 开头 130ms 两层都还不可见（纸袋面正在淡出、阅读器尚未淡入），先不裁剪，保住纸边完整；
+             130ms 时由 clipTimer 切回 hidden（见步骤 4 末尾） */
+          card.style.overflow = 'visible';
+          card.style.maxWidth = 'none';
+          card.style.transform = 'none';
+          card.style.width = fromW + 'px';
+          card.style.height = fromH + 'px';
+          card.style.marginLeft = fromLeft + 'px';
+
+          if (els.sum) {
+            els.sum.hidden = false;
+            els.sum.style.position = 'absolute';
+            els.sum.style.inset = '0';
+            els.sum.style.width = '100%';
+            els.sum.style.zIndex = '3';
+            els.sum.style.pointerEvents = 'none';
+            els.sum.style.opacity = '1';
+          }
+          els.exp.style.minWidth = toW + 'px';
+          els.exp.style.opacity = '0';
+          els.exp.style.transform = 'translateX(16px)';
+
+          /* 强制回流确保起点生效 */
+          void card.offsetHeight;
+
+          /* 4. 一气呵成同步过渡：宽、高、水平居中、阅读器滑入、纸袋面淡出 */
+          var ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+          card.style.transition = 'width 0.42s ' + ease + ', height 0.42s ' + ease + ', margin-left 0.42s ' + ease;
+          card.style.width = toW + 'px';
+          card.style.height = toH + 'px';
+          card.style.marginLeft = toLeft + 'px';
+
+          if (els.sum) {
+            els.sum.style.transition = 'opacity 0.12s ease-out';
+            els.sum.style.opacity = '0';
+          }
+          els.exp.style.transition = 'opacity 0.26s ease-out 0.14s, transform 0.42s ' + ease + ' 0.04s';
+          els.exp.style.minWidth = fromW + 'px';
+          els.exp.style.opacity = '1';
+          els.exp.style.transform = 'translateX(0)';
+
+          /* 纸袋面 0.12s 淡出完毕、阅读器 0.14s 才开始淡入：在两层都不可见的 130ms 再开启裁剪，
+             此前卡片不裁剪，纸边 / 取纸口从第一帧起保持完整，不会出现纸边被裁短再恢复的闪动 */
+          clearTimeout(clipTimer);
+          clipTimer = setTimeout(function () {
+            if (animBusy) card.style.overflow = 'hidden';
+          }, 130);
+
+          animTimer = setTimeout(function () {
+            if (els.sum) els.sum.hidden = true;
+            clearCardTransition();
+            animBusy = false;
+            /* 过渡全部稳定后再轻柔微调视口（仅当卡片顶部不在舒适可视区时） */
+            var r = card.getBoundingClientRect();
+            if (r.top < 72 || r.top > window.innerHeight * 0.55) {
+              var top = r.top + window.pageYOffset - 84;
+              window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+            }
+          }, 440);
         }
 
         function closePanel() {
-          if (!state.open) return;
+          if (!state.open || animBusy) return;
           if (state.fsOpen) closeFs(true);
-          state.open = false;
+
+          if (!isEnvelope || REDUCE) {
+            state.open = false;
+            card.classList.remove('is-open');
+            state.fsOpen = false;
+            els.exp.hidden = true;
+            if (els.sum) els.sum.hidden = false;
+            els.openBtn.setAttribute('aria-expanded', 'false');
+            if (els.openT) els.openT.textContent = '查看预览';
+            hideLoc();
+            els.openBtn.focus({ preventScroll: true });
+            return;
+          }
+
+          animBusy = true;
+          clearCardTransition();
+          if (els.openT) els.openT.textContent = '查看预览';
+          els.openBtn.setAttribute('aria-expanded', 'false');
+
+          /* 1. 记录展开态当前精确矩形 */
+          var parentRect = card.parentElement.getBoundingClientRect();
+          var fromRect = card.getBoundingClientRect();
+          var fromW = fromRect.width;
+          var fromH = fromRect.height;
+          var fromLeft = fromRect.left - parentRect.left;
+
+          /* 2. 临时切回收起态精确测量目标宽、高、位置（同帧内浏览器不会绘制） */
           card.classList.remove('is-open');
-          state.fsOpen = false;
           els.exp.hidden = true;
           if (els.sum) els.sum.hidden = false;
-          els.openBtn.setAttribute('aria-expanded', 'false');
-          if (els.openT) els.openT.textContent = '查看预览';
-          hideLoc();
-          els.openBtn.focus({ preventScroll: true });
+          var toRect = card.getBoundingClientRect();
+          var toW = toRect.width;
+          var toH = toRect.height;
+          var toLeft = toRect.left - parentRect.left;
+
+          /* 3. 保持收起态底色框架，但把尺寸瞬间锁回展开态起点，同时叠放 exp 与 sum */
+          els.exp.hidden = false;
+          card.style.overflow = 'hidden';
+          card.style.maxWidth = 'none';
+          card.style.transform = 'none';
+          card.style.width = fromW + 'px';
+          card.style.height = fromH + 'px';
+          card.style.marginLeft = fromLeft + 'px';
+
+          if (els.sum) {
+            els.sum.style.position = 'absolute';
+            els.sum.style.inset = '0';
+            els.sum.style.width = '100%';
+            els.sum.style.zIndex = '2';
+            els.sum.style.pointerEvents = 'none';
+            els.sum.style.opacity = '0';
+          }
+          els.exp.style.minWidth = fromW + 'px';
+          els.exp.style.opacity = '1';
+          els.exp.style.transform = 'translateX(0)';
+
+          /* 强制回流确保起点生效 */
+          void card.offsetHeight;
+
+          /* 4. 一气呵成同步回收：外框宽/高/位置收拢 + 阅读器轻盈右收淡出 + 纸袋面无缝浮现 */
+          var ease = 'cubic-bezier(0.32, 0.72, 0, 1)';
+          card.style.transition = 'width 0.4s ' + ease + ', height 0.4s ' + ease + ', margin-left 0.4s ' + ease;
+          card.style.width = toW + 'px';
+          card.style.height = toH + 'px';
+          card.style.marginLeft = toLeft + 'px';
+
+          els.exp.style.transition = 'opacity 0.14s ease-out, transform 0.3s ' + ease;
+          els.exp.style.opacity = '0';
+          els.exp.style.transform = 'translateX(20px)';
+
+          if (els.sum) {
+            els.sum.style.transition = 'opacity 0.2s ease-out 0.16s';
+            els.sum.style.opacity = '1';
+          }
+
+          /* 阅读器 0.14s 已淡出完毕、纸袋面 0.16s 才开始淡入：在两层都不可见的 150ms 放开裁剪，
+             纸边从淡入第一帧起就是完整形态，避免收尾瞬间纸边被裁断、动画结束才突然恢复 */
+          clearTimeout(clipTimer);
+          clipTimer = setTimeout(function () {
+            if (animBusy) card.style.overflow = '';
+          }, 150);
+
+          animTimer = setTimeout(function () {
+            state.open = false;
+            state.fsOpen = false;
+            els.exp.hidden = true;
+            if (els.sum) els.sum.hidden = false;
+            hideLoc();
+            clearCardTransition();
+            animBusy = false;
+            els.openBtn.focus({ preventScroll: true });
+          }, 420);
         }
 
         /* ---------- 全屏缩略图栏（常驻，惰性加载同一组 webp） ---------- */

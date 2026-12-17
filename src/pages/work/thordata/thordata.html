@@ -48,6 +48,7 @@
   </script>
   <link rel="stylesheet" href="/styles.css?v=20261217-pinbadge" />
   <link rel="stylesheet" href="/work/case.css?v=20261217-focusoff" />
+  <link rel="stylesheet" href="/work/thordata-enhance.css?v=20261217-ench1" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -59,8 +60,8 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/" aria-label="HogRush · 返回首页">
-        <img class="brand-mark" src="/assets/hogrush-logo-116.webp"
-             srcset="/assets/hogrush-logo-116.webp 116w, /assets/hogrush-logo-232.webp 232w"
+        <img class="brand-mark" src="../assets/hogrush-logo-116.webp"
+             srcset="../assets/hogrush-logo-116.webp 116w, ../assets/hogrush-logo-232.webp 232w"
              sizes="32px"
              alt="" width="32" height="32" decoding="async" />
         <span class="brand-name">HogRush</span>
@@ -127,27 +128,27 @@
       <div class="cs-stats">
         <div class="cs-stat">
           <span class="cs-stat-label">官网单月流量</span>
-          <span class="cs-stat-num">12<span class="cs-arrow">→</span>25<span class="cs-unit">万</span></span>
+          <span class="cs-stat-num"><span class="cs-count" data-trigger="load" data-from="0" data-to="12" data-delay="0">12</span><span class="cs-arrow">→</span><span class="cs-count" data-trigger="load" data-from="12" data-to="25" data-delay="120">25</span><span class="cs-unit">万</span></span>
           <span class="cs-stat-basis"><span>从十位数起步到峰值</span><span class="cs-sb-o">项目整体</span></span>
         </div>
         <div class="cs-stat">
           <span class="cs-stat-label">内容交付</span>
-          <span class="cs-stat-num">100+<span class="cs-unit">篇</span></span>
+          <span class="cs-stat-num"><span class="cs-count" data-trigger="load" data-from="0" data-to="100" data-delay="100">100</span>+<span class="cs-unit">篇</span></span>
           <span class="cs-stat-basis"><span>Blog 与专题页</span><span class="cs-sb-o">项目整体</span></span>
         </div>
         <div class="cs-stat">
           <span class="cs-stat-label">内容生产周期</span>
-          <span class="cs-stat-num">−40<span class="cs-unit">%</span></span>
+          <span class="cs-stat-num">−<span class="cs-count" data-trigger="load" data-from="0" data-to="40" data-delay="180">40</span><span class="cs-unit">%</span></span>
           <span class="cs-stat-basis"><span>SOP 落地后同口径</span><span class="cs-sb-o">项目整体</span></span>
         </div>
         <div class="cs-stat">
           <span class="cs-stat-label">关键词覆盖</span>
-          <span class="cs-stat-num">989</span>
+          <span class="cs-stat-num"><span class="cs-count" data-trigger="load" data-from="0" data-to="989" data-delay="260">989</span></span>
           <span class="cs-stat-basis"><span>我负责的 Blog / 专题页</span><span class="cs-sb-o is-own">我独立负责</span></span>
         </div>
         <div class="cs-stat">
           <span class="cs-stat-label">独立负责单篇</span>
-          <span class="cs-stat-num">1.4k<span class="cs-unit">点击</span></span>
+          <span class="cs-stat-num"><span class="cs-count" data-trigger="load" data-from="0" data-to="1.4" data-decimals="1" data-delay="340">1.4</span>k<span class="cs-unit">点击</span></span>
           <span class="cs-stat-basis"><span>GSC 单月</span><span class="cs-sb-o is-own">我独立主导</span></span>
         </div>
       </div>
@@ -176,7 +177,7 @@
           <tr><th scope="col">角色</th><th scope="col">具体范围</th></tr>
         </thead>
         <tbody>
-          <tr>
+          <tr class="cs-role-row--lead">
             <td>
               <span class="cs-role-tag is-own"><span class="cs-pip"></span>主导</span>
               <span class="cs-role-sub">我独立完成</span>
@@ -228,10 +229,14 @@
           <p class="cs-evset-h"><b>结果</b><span>清单 3</span></p>
         <ul class="cs-evlist" id="ev-sop">
             <li>
-              <div class="cs-doc-card" id="ev-sop-card"
-                   data-doc-card data-pages="12" data-doc-name="集群产品内容流程文档"
+              <div class="cs-doc-card cs-env-card" id="ev-sop-card"
+                   data-doc-card data-envelope="1" data-pages="12" data-doc-name="集群产品内容流程文档"
                    data-dir="../assets/docs/pages/sop">
                 <div class="cs-doc-sum" id="ev-sop-sum" data-role="sum">
+                  <div class="cs-env-pocket" aria-hidden="true">
+                    <span class="cs-env-paper"></span>
+                    <span class="cs-env-notch"></span>
+                  </div>
                   <div class="cs-doc-body">
                     <h4 class="cs-doc-t">
                       <span class="cs-doc-t-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg></span>
@@ -261,7 +266,6 @@
                         <span class="cs-doc-name">集群产品内容流程文档</span>
                         <span class="cs-doc-ht-meta">文档 · 12 页</span>
                       </p>
-                      <p class="cs-doc-ht-sub">内容研究与生产流程的结果交付物</p>
                     </div>
                     <div class="cs-doc-head-r">
                       <span class="cs-doc-pill">结果交付物</span>
@@ -279,26 +283,22 @@
                       <div class="cs-doc-evs">
                         <button class="cs-doc-ev" type="button" data-anchor-page="2" data-anchor-label="关键词研究"
                                 aria-controls="ev-sop-view" aria-pressed="false">
-                          <span class="cs-doc-ev-top"><span class="cs-doc-ev-p">P.02</span><span class="cs-doc-ev-st">跳转查看</span></span>
+                          <span class="cs-doc-ev-top"><span class="cs-doc-ev-p">02</span><span class="cs-doc-ev-st">跳转查看</span></span>
                           <span class="cs-doc-ev-t">关键词研究</span>
-                          <span class="cs-doc-ev-d">关键词筛选 · 搜索意图 · 难度分析</span>
                           <svg class="cs-doc-ev-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
                         </button>
                         <button class="cs-doc-ev" type="button" data-anchor-page="3" data-anchor-label="标题规范"
                                 aria-controls="ev-sop-view" aria-pressed="false">
-                          <span class="cs-doc-ev-top"><span class="cs-doc-ev-p">P.03</span><span class="cs-doc-ev-st">跳转查看</span></span>
+                          <span class="cs-doc-ev-top"><span class="cs-doc-ev-p">03</span><span class="cs-doc-ev-st">跳转查看</span></span>
                           <span class="cs-doc-ev-t">标题规范</span>
-                          <span class="cs-doc-ev-d">标题结构 · 关键词位置 · 质量标准</span>
                           <svg class="cs-doc-ev-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
                         </button>
                       </div>
 
-                      <p class="cs-doc-side-note">点击任一结果，即可在右侧直接定位到相应页面，无需关闭或重新打开。</p>
                     </aside>
 
                     <div class="cs-doc-main-r">
                       <div class="cs-doc-tools">
-                        <span class="cs-doc-tools-l"><i class="cs-doc-dot" aria-hidden="true"></i>文档预览</span>
                         <div class="cs-doc-tools-r">
                           <button class="cs-doc-pgbtn" type="button" id="ev-sop-prev" data-role="prev" aria-label="上一页" aria-controls="ev-sop-view">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
@@ -348,10 +348,14 @@
               </div>
             </li>
             <li>
-              <div class="cs-doc-card" id="ev-blog-card"
-                   data-doc-card data-pages="6" data-doc-name="Thordata Blog 内容标准"
+              <div class="cs-doc-card cs-env-card" id="ev-blog-card"
+                   data-doc-card data-envelope="1" data-pages="6" data-doc-name="Thordata Blog 内容标准"
                    data-dir="../assets/docs/pages/blog">
                 <div class="cs-doc-sum" id="ev-blog-sum" data-role="sum">
+                  <div class="cs-env-pocket" aria-hidden="true">
+                    <span class="cs-env-paper"></span>
+                    <span class="cs-env-notch"></span>
+                  </div>
                   <div class="cs-doc-body">
                     <h4 class="cs-doc-t">
                       <span class="cs-doc-t-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg></span>
@@ -381,7 +385,6 @@
                         <span class="cs-doc-name">Thordata Blog 内容标准</span>
                         <span class="cs-doc-ht-meta">文档 · 6 页</span>
                       </p>
-                      <p class="cs-doc-ht-sub">Blog 写作与选题的执行口径</p>
                     </div>
                     <div class="cs-doc-head-r">
                       <span class="cs-doc-pill">内容规范</span>
@@ -399,33 +402,28 @@
                       <div class="cs-doc-evs">
                         <button class="cs-doc-ev" type="button" data-anchor-page="1" data-anchor-label="TDK 优化策略"
                                 aria-controls="ev-blog-view" aria-pressed="false">
-                          <span class="cs-doc-ev-top"><span class="cs-doc-ev-p">P.01</span><span class="cs-doc-ev-st">跳转查看</span></span>
+                          <span class="cs-doc-ev-top"><span class="cs-doc-ev-p">01</span><span class="cs-doc-ev-st">跳转查看</span></span>
                           <span class="cs-doc-ev-t">TDK 优化策略</span>
-                          <span class="cs-doc-ev-d">标题 · 描述 · 关键词三项要求</span>
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="cs-doc-ev-go" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
                         </button>
                         <button class="cs-doc-ev" type="button" data-anchor-page="3" data-anchor-label="写作与原创性"
                                 aria-controls="ev-blog-view" aria-pressed="false">
-                          <span class="cs-doc-ev-top"><span class="cs-doc-ev-p">P.03</span><span class="cs-doc-ev-st">跳转查看</span></span>
+                          <span class="cs-doc-ev-top"><span class="cs-doc-ev-p">03</span><span class="cs-doc-ev-st">跳转查看</span></span>
                           <span class="cs-doc-ev-t">写作与原创性</span>
-                          <span class="cs-doc-ev-d">AI 写作要求 · 降重检测</span>
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="cs-doc-ev-go" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
                         </button>
                         <button class="cs-doc-ev" type="button" data-anchor-page="4" data-anchor-label="关键词筛选策略"
                                 aria-controls="ev-blog-view" aria-pressed="false">
-                          <span class="cs-doc-ev-top"><span class="cs-doc-ev-p">P.04</span><span class="cs-doc-ev-st">跳转查看</span></span>
+                          <span class="cs-doc-ev-top"><span class="cs-doc-ev-p">04</span><span class="cs-doc-ev-st">跳转查看</span></span>
                           <span class="cs-doc-ev-t">关键词筛选策略</span>
-                          <span class="cs-doc-ev-d">竞品博文分析 · 长尾词拓展</span>
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="cs-doc-ev-go" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
                         </button>
                       </div>
 
-                      <p class="cs-doc-side-note">点击任一结果，即可在右侧直接定位到相应页面，无需关闭或重新打开。</p>
                     </aside>
 
                     <div class="cs-doc-main-r">
                       <div class="cs-doc-tools">
-                        <span class="cs-doc-tools-l"><i class="cs-doc-dot" aria-hidden="true"></i>文档预览</span>
                         <div class="cs-doc-tools-r">
                           <button class="cs-doc-pgbtn" type="button" id="ev-blog-prev" data-role="prev" aria-label="上一页" aria-controls="ev-blog-view">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
@@ -475,8 +473,12 @@
               </div>
             </li>
             <li>
-              <div class="cs-doc-card is-static">
+              <div class="cs-doc-card is-static cs-env-card is-sealed">
                 <div class="cs-doc-sum">
+                  <div class="cs-env-pocket" aria-hidden="true">
+                    <span class="cs-env-paper"></span>
+                    <span class="cs-env-notch"></span>
+                  </div>
                   <div class="cs-doc-body">
                     <h4 class="cs-doc-t">
                       <span class="cs-doc-t-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg></span>
@@ -740,11 +742,12 @@
                 </a>
               </li>
               <li>
-                <div class="cs-ev-row is-static" data-static="1" title="Thordata Expands Global Residential Proxy Network to Support AI Data Access">
-                  <span class="cs-ev-lead" aria-hidden="true"></span>
-                  <span class="cs-ev-t">Business Insider（原链接已失效）</span>
+                <a class="cs-ev-row" href="https://www.streetinsider.com/Globe+PR+Wire/Thordata+Launches+Enterprise-Grade+Proxy+Network+and+Data+Platform+for+Businesses+Worldwide/25882964.html" target="_blank" rel="noopener noreferrer" aria-description="Street Insider：Thordata Launches Enterprise-Grade Proxy Network and Data Platform for Businesses Worldwide（新窗口）">
+                  <span class="cs-ev-lead"><span class="cs-ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9" /><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /></svg></span></span>
+                  <span class="cs-ev-t">Street Insider</span>
                   <span class="cs-ev-m">2026-01-13</span>
-                </div>
+                  <span class="cs-ev-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg></span>
+                </a>
               </li>
             </ul>
           </section>
@@ -853,32 +856,32 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">官网单月流量</span>
-            <span class="cs-res-value">12<span class="cs-arrow">→</span>25<span class="cs-sub">万</span></span>
+            <span class="cs-res-value"><span class="cs-count" data-trigger="scroll" data-from="0" data-to="12" data-delay="0">12</span><span class="cs-arrow">→</span><span class="cs-count" data-trigger="scroll" data-from="12" data-to="25" data-delay="120">25</span><span class="cs-sub">万</span></span>
             <span class="cs-res-basis">从十位数起步到峰值，内容、产品与渠道共同贡献。</span>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">内容交付</span>
-            <span class="cs-res-value">100<span class="cs-sub">+ 篇</span></span>
+            <span class="cs-res-value"><span class="cs-count" data-trigger="scroll" data-from="0" data-to="100" data-delay="80">100</span><span class="cs-sub">+ 篇</span></span>
             <span class="cs-res-basis">Blog 与专题页，按集群排期交付。</span>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">覆盖关键词</span>
-            <span class="cs-res-value">20,000<span class="cs-sub">+ 个</span></span>
+            <span class="cs-res-value"><span class="cs-count" data-trigger="scroll" data-from="0" data-to="20000" data-comma="1" data-delay="140">20,000</span><span class="cs-sub">+ 个</span></span>
             <span class="cs-res-basis">站点有排名的关键词总量，峰值。</span>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">内容生产周期</span>
-            <span class="cs-res-value">−40<span class="cs-sub">%</span></span>
+            <span class="cs-res-value">−<span class="cs-count" data-trigger="scroll" data-from="0" data-to="40" data-delay="200">40</span><span class="cs-sub">%</span></span>
             <span class="cs-res-basis">从 0 搭建生产与验收 SOP 后的同口径对比。</span>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">网站平均访问时长</span>
-            <span class="cs-res-value">+34.6<span class="cs-sub">%</span></span>
+            <span class="cs-res-value">+<span class="cs-count" data-trigger="scroll" data-from="0" data-to="34.6" data-decimals="1" data-delay="260">34.6</span><span class="cs-sub">%</span></span>
             <span class="cs-res-basis">结构优化后站点平均指标。</span>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">品牌传播</span>
-            <span class="cs-res-value">40<span class="cs-sub">篇</span> / 30<span class="cs-sub">家媒体</span></span>
+            <span class="cs-res-value"><span class="cs-count" data-trigger="scroll" data-from="0" data-to="40" data-delay="320">40</span><span class="cs-sub">篇</span> / <span class="cs-count" data-trigger="scroll" data-from="0" data-to="30" data-delay="380">30</span><span class="cs-sub">家媒体</span></span>
             <span class="cs-res-basis">含 Yahoo Finance、Business Insider、DoNews、17173。</span>
           </div>
         </div>
@@ -890,32 +893,32 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">单篇 GSC 点击 / 展示</span>
-            <span class="cs-res-value">1.4k<span class="cs-sub">/ 1.6 万</span></span>
+            <span class="cs-res-value"><span class="cs-count" data-trigger="scroll" data-from="0" data-to="1.4" data-decimals="1" data-delay="40">1.4</span>k<span class="cs-sub">/ <span class="cs-count" data-trigger="scroll" data-from="0" data-to="1.6" data-decimals="1" data-delay="120">1.6</span> 万</span></span>
             <span class="cs-res-basis">单月，单篇内容，GSC 后台。</span>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">核心非品牌词平均排名</span>
-            <span class="cs-res-value">11<span class="cs-arrow">→</span>5<span class="cs-sub">位</span></span>
+            <span class="cs-res-value">11<span class="cs-arrow">→</span><span class="cs-count" data-trigger="scroll" data-from="11" data-to="5" data-delay="100">5</span><span class="cs-sub">位</span></span>
             <span class="cs-res-basis">同一组核心非品牌关键词的前后对比。</span>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">GA4 自然搜索会话</span>
-            <span class="cs-res-value">800<span class="cs-arrow">→</span>1440<span class="cs-sub">+80%</span></span>
+            <span class="cs-res-value">800<span class="cs-arrow">→</span><span class="cs-count" data-trigger="scroll" data-from="800" data-to="1440" data-delay="160">1440</span><span class="cs-sub">+<span class="cs-count" data-trigger="scroll" data-from="0" data-to="80" data-delay="220">80</span>%</span></span>
             <span class="cs-res-basis">对应页面，organic search 渠道。</span>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">部分页面 CTR</span>
-            <span class="cs-res-value">22<span class="cs-arrow">→</span>68<span class="cs-sub">%</span></span>
+            <span class="cs-res-value">22<span class="cs-arrow">→</span><span class="cs-count" data-trigger="scroll" data-from="22" data-to="68" data-delay="220">68</span><span class="cs-sub">%</span></span>
             <span class="cs-res-basis">改标题与描述后，部分页面。</span>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">跳出率</span>
-            <span class="cs-res-value">70<span class="cs-arrow">→</span>22<span class="cs-sub">%</span></span>
+            <span class="cs-res-value">70<span class="cs-arrow">→</span><span class="cs-count" data-trigger="scroll" data-from="70" data-to="22" data-delay="280">22</span><span class="cs-sub">%</span></span>
             <span class="cs-res-basis">同批页面，结构改版前后。</span>
           </div>
           <div class="cs-res-row">
             <span class="cs-res-label">我负责页面的关键词覆盖</span>
-            <span class="cs-res-value">989<span class="cs-sub">个</span></span>
+            <span class="cs-res-value"><span class="cs-count" data-trigger="scroll" data-from="0" data-to="989" data-delay="340">989</span><span class="cs-sub">个</span></span>
             <span class="cs-res-basis">我独立负责的 Blog / 专题页提供的关键词数。</span>
           </div>
         </div>
@@ -923,32 +926,18 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
 
       <div class="cs-joint">
         <span class="cs-jt">与同事共同执行</span>
-        <span class="cs-jv">1.8 万点击 / 200 万次展示</span>
+        <span class="cs-jv"><span class="cs-count" data-trigger="scroll" data-from="0" data-to="1.8" data-decimals="1" data-delay="120">1.8</span> 万点击 / <span class="cs-count" data-trigger="scroll" data-from="0" data-to="200" data-delay="200">200</span> 万次展示</span>
         <span class="cs-jb">单篇内容的 GSC 单月数据。选题与写作由我与同事共同执行，成绩共享，因此单独列出，不计入右栏的个人归因。</span>
       </div>
 
       <div class="cs-evset">
           <p class="cs-evset-h"><b>结果</b><span>主图 4</span></p>
         <figure class="cs-feature">
-          <button class="cs-feature-media is-stack" type="button" aria-description="放大查看自然搜索流量对比">
-            <span class="cs-feature-item">
-              <span class="cs-feature-item-cap">2025.1.1 · 自然流量 0（准备启动）</span>
-              <picture>
-                <source type="image/webp" srcset="../assets/img/thordata/semrush-traffic-2025-01.webp" />
-                <img class="cs-feature-img" src="../assets/img/thordata/semrush-traffic-2025-01.png"
-                   alt="SEMrush 自然搜索流量曲线截图，悬停 2025年1月1日：自然流量 0、付费流量 4,250、品牌流量 0"
-                   loading="lazy" decoding="async" width="1522" height="406" />
-              </picture>
-            </span>
-            <span class="cs-feature-item">
-              <span class="cs-feature-item-cap">2025.8.1 · 自然流量 272,470（启动成功）</span>
-              <picture>
-                <source type="image/webp" srcset="../assets/img/thordata/semrush-traffic-2025-08.webp" />
-                <img class="cs-feature-img" src="../assets/img/thordata/semrush-traffic-2025-08.png"
-                   alt="SEMrush 自然搜索流量曲线截图，悬停 2025年8月1日：自然流量 272,470、付费流量 73,459、品牌流量 896"
-                   loading="lazy" decoding="async" width="1506" height="380" />
-              </picture>
-            </span>
+          <button class="cs-feature-media cs-motion-fig" type="button" aria-label="放大查看：结果 05 · 自然搜索流量：从 0 到 27.2 万">
+            <span class="cs-motion-cap">2025.1.1 自然流为0，2025.8.1自然流达到27万</span>
+            <img class="cs-feature-img cs-gif-img" src="../assets/img/thordata/semrush-traffic-launch.gif"
+                 alt="SEMrush 自然搜索流量启动动图：2025.1.1 自然流量为 0，2025.8.1 自然流量达到 27 万"
+                 width="1024" height="280" loading="lazy" decoding="async" />
             <span class="cs-feature-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>放大</span>
           </button>
           <figcaption class="cs-feature-cap">
@@ -957,17 +946,16 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
           </figcaption>
         </figure>
         <figure class="cs-feature">
-          <button class="cs-feature-media" type="button" aria-label="放大查看：结果 06 · 同期有排名关键词 15,423 个">
-            <img class="cs-feature-img" src="../assets/img/thordata/semrush-keywords-2025-08.png"
-                 alt="SEMrush 有排名关键词截图，2025年8月1日：有排名关键词总计 15,423 个，其中前 3 名 719 个、第 4–10 名 2,677 个、第 11–20 名 1,028 个、第 21–50 名 4,942 个、第 51–100 名 5,440 个"
-                 loading="lazy" decoding="async" width="1562" height="688"
-                 srcset="../assets/img/thordata/semrush-keywords-2025-08-800.webp 800w, ../assets/img/thordata/semrush-keywords-2025-08.png 1562w"
-                 sizes="(max-width: 900px) calc(100vw - 48px), 703px" />
+          <button class="cs-feature-media cs-motion-fig" type="button" aria-label="放大查看：结果 06 · 同期有排名关键词 15,423 个">
+            <span class="cs-motion-cap">2025.1.1 有排名关键词为102，2025.8.1达到15,423</span>
+            <img class="cs-feature-img cs-gif-img" src="../assets/img/thordata/semrush-keywords-launch.gif"
+                 alt="SEMrush 有排名关键词启动动图：2025.1.1 有排名关键词为 102，2025.8.1 达到 15,423"
+                 width="1024" height="464" loading="lazy" decoding="async" />
             <span class="cs-feature-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>放大</span>
           </button>
           <figcaption class="cs-feature-cap">
             <span class="cs-cap"><b>结果 06</b> · 同期有排名关键词 15,423 个</span>
-            <span class="cs-range">2025.8.1</span>
+            <span class="cs-range">2025.1.1 – 2025.8.1</span>
           </figcaption>
         </figure>
         <figure class="cs-feature">
@@ -1028,7 +1016,7 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
     <section class="cs-cta" aria-labelledby="h-cta">
       <div class="cs-cta-inner">
         <h2 id="h-cta">从 0 到 1 的内容体系，我还在做</h2>
-        <p>如果你在做 ToB 产品的自然增长，或者想聊内容 SOP 怎么落地，欢迎来信 —— 我更愿意从一个具体的关键词簇开始聊。</p>
+        <p>如果你在做 ToB 产品的自然增长，或者想聊内容 SOP 怎么落地，欢迎来信。</p>
         <div class="cs-cta-actions">
           <a class="btn btn-primary" href="/work">
             返回工作项目
@@ -1057,7 +1045,7 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
         <button class="cs-doc-fs-nav is-prev" data-role="fsPrev" type="button" aria-label="上一页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
         <div class="cs-doc-fs-stage" data-role="fsStage">
           <div class="cs-doc-fs-cv" data-role="fsCv">
-            <img data-role="fsImg" loading="lazy" src="../assets/docs/pages/sop/p01.webp" alt="文档当前页" decoding="async" />
+            <img data-role="fsImg" loading="lazy" src="../assets/docs/pages/sop/p01.webp" alt="文档当前页" width="1191" height="1684" decoding="async" />
           </div>
           <p class="cs-doc-fs-load" data-role="fsLoad" hidden>正在加载文档…</p>
         </div>
@@ -1090,7 +1078,7 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
         <button class="cs-doc-fs-nav is-prev" data-role="fsPrev" type="button" aria-label="上一页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
         <div class="cs-doc-fs-stage" data-role="fsStage">
           <div class="cs-doc-fs-cv" data-role="fsCv">
-            <img data-role="fsImg" loading="lazy" src="../assets/docs/pages/blog/p01.webp" alt="文档当前页" decoding="async" />
+            <img data-role="fsImg" loading="lazy" src="../assets/docs/pages/blog/p01.webp" alt="文档当前页" width="1192" height="1684" decoding="async" />
           </div>
           <p class="cs-doc-fs-load" data-role="fsLoad" hidden>正在加载文档…</p>
         </div>
@@ -1156,7 +1144,7 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
   <script src="/script.js?v=20261216-theme1" defer></script>
   <script src="/work/thordata.js?v=20261213-audit1" defer></script>
 
-
-  <script type="module" src="/work/thordata-docs.js?v=20261214-lock1"></script>
+  <script type="module" src="/work/thordata-docs.js?v=20261217-envelope1"></script>
+  <script src="/work/thordata-enhance.js?v=20261217-ench1" defer></script>
 </body>
 </html>
