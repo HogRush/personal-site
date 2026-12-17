@@ -620,33 +620,41 @@ btn.onpointerdown = (e) => {
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p: 0 };
   btn.setPointerCapture(e.pointerId);
 };
-btn.onpointermove = (e) => {
-  if (!drag || drag.id != e.pointerId) return;
-  let dx = drag.x - e.clientX,
-    dy = e.clientY - drag.y;
+function samplePull(e) {
+  const dx = drag.x - e.clientX, dy = e.clientY - drag.y;
   if (!drag.p && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
     btn.style.transform = '';
+    note.style.transform = '';
+    guide.release();
     drag = null;
     skip = performance.now() + 300;
-    return;
+    return null;
   }
-  let p = (drag.p = Math.min(1, Math.max(0, dx / Math.min(125, innerWidth * 0.28))));
+  const p = drag.p = Math.min(1, Math.max(0, dx / Math.min(125, innerWidth * 0.28)));
   const shift = -p * Math.min(innerWidth * 0.26, 118);
   note.style.transform = 'translate(' + (shift + p * 10) + 'px,' + p * 16 + 'px)';
   btn.style.transform = tr(shift, p * 17, 11 * p, 1 + 0.1 * p, 1 - 0.2 * p);
   if (p > 0.1) asleep = false;
-  guide.pull(p);
+  return p;
+}
+btn.onpointermove = (e) => {
+  if (!drag || drag.id != e.pointerId) return;
+  const p = samplePull(e);
+  if (p !== null) guide.pull(p);
 };
 btn.onpointerup = (e) => {
   if (!drag || e.pointerId != drag.id) return;
+  // The release can be farther along (or back at the start) than the last move.
+  const p = samplePull(e);
+  if (p === null) return;
   guide.release();
-  let p = drag.p;
   drag = null;
   if (p > 0.29) {
     skip = performance.now() + 500;
     rush(p, 1, true);
   } else {
     btn.style.transform = '';
+    note.style.transform = '';
     if (p > 0.1) {
       skip = performance.now() + 400;
       say('再往左拉一点点…');
