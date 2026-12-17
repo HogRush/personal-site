@@ -1,5 +1,5 @@
 'use strict';
-import { discovery } from './discovery.js?v=20261216-newrift';
+import { discovery } from './discovery.js?v=20261217-riftcopy';
 import { drawRuins } from './ruins.js?v=ember2';
 
 const $ = (id) => document.getElementById(id),
@@ -1770,7 +1770,7 @@ toggle.addEventListener('click', () => {
   const nextCrack = min(4, nextCharge + 1);
   setCrack(nextCrack);
   setCharge(nextCharge);
-  if (nextCharge === 3) announce('时间线正在崩塌，再次点击可触发多元宇宙跳跃');
+  if (nextCharge === 3) announce('时间线正在崩塌，再次点击可触发平行宇宙跳跃');
   if (!reduced.matches) {
     clearTimeout(joltTimer);
     toggle.classList.remove('is-jolt');
