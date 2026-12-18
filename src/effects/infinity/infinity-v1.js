@@ -34,19 +34,31 @@
   let width = 0, height = 0, scale = 1, lastLift = -1, dockFrame = 0;
   let typeTimers = [];
   const protectedLinks = [...document.querySelectorAll('main .hero-actions, main .contact-actions, .home-footer .footer-social, main .card-link:not([aria-disabled])')];
+  const contactText = document.querySelector('main .contact-line');
+  const mobileObstacles = contactText ? [...protectedLinks, contactText] : protectedLinks;
 
   function keepClear() {
     dockFrame = 0;
     if (root.hasAttribute('data-finale')) return;
     const r = dock.getBoundingClientRect();
-    const obstacles = protectedLinks;
-    const hit = obstacles.map(el => el.getBoundingClientRect()).filter(x => x.width && x.height && x.right > r.left && x.left < r.right && x.bottom < innerHeight + 2 && x.top > 98).sort((a, b) => b.top - a.top);
+    const avoidText = mobileNav.matches && !contactText?.hasAttribute('data-snap-gone');
+    const obstacles = avoidText ? mobileObstacles : protectedLinks;
+    const hit = [];
+    for (const el of obstacles) {
+      const x = el.getBoundingClientRect();
+      if (!x.width || !x.height || x.right <= r.left || x.left >= r.right || x.top <= 98) continue;
+      if (el === contactText ? x.top < innerHeight : x.bottom < innerHeight + 2) hit.push(x);
+    }
+    hit.sort((a, b) => b.top - a.top);
     let lift = 0, top = r.top + Math.max(0, lastLift), bottom = r.bottom + Math.max(0, lastLift);
     for (const x of hit) if (x.top - 8 < bottom - lift && x.bottom + 8 > top - lift) lift = Math.max(lift, bottom - x.top + 8);
     if (top - lift < 84) lift = 0;
     if (lift !== lastLift) { lastLift = lift; dock.style.setProperty('--inf-lift', `${lift}px`); }
   }
   function dockSoon() { if (!dockFrame) dockFrame = requestAnimationFrame(keepClear); }
+  contactText?.addEventListener('transitionend', (e) => {
+    if (e.propertyName === 'transform' && mobileNav.matches) dockSoon();
+  });
   function hidePeaceHint(){
     if(hint.hidden)return;
     hint.hidden=true;
