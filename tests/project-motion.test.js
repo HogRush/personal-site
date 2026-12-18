@@ -8,8 +8,14 @@ const cards = [...projects.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].m
 test('the four project entries keep one original link each, with the lab still disabled', () => {
   expect(cards).toHaveLength(4);
   expect(cards.map(card => [...card.matchAll(/<a\b[^>]* href="([^"]+)"/g)].map(match => match[1])))
-    .toEqual([['/work'], ['/product'], ['#'], ['/archive']]);
+    .toEqual([['/work'], ['/product'], [], ['/archive']]);
   expect(cards.map(card => /aria-disabled="true"/.test(card))).toEqual([false, false, true, false]);
+  const labLink = cards[2].match(/<a\b[^>]*>[\s\S]*?<\/a>/)?.[0] || '';
+  expect(labLink).toContain('role="link"');
+  expect(labLink).toContain('tabindex="0"');
+  expect(labLink).not.toContain('href=');
+  expect(labLink).not.toMatch(/<svg\b/);
+  expect(labLink).toContain('<span id="entry-lab-cta">案例详情稍后上线</span>');
   expect(projects).not.toMatch(/preview-tools|replay-all|speed-select|motion-status/);
   for (const card of cards) {
     const refs = card.match(/aria-labelledby="([^"]+)" aria-describedby="([^"]+)"/)?.slice(1);

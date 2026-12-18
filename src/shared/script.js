@@ -96,11 +96,30 @@
   }
 
   if (navToggle && nav) {
-    navToggle.addEventListener('click', function () {
+    var focusFirstLink = function () {
+      var first = nav.querySelector('a[href]');
+      if (first) first.focus({ preventScroll: true });
+    };
+    var dismissOutside = function (e) {
+      if (!nav.classList.contains('is-open') || nav.contains(e.target) || navToggle.contains(e.target)) return;
+      closeNav();
+    };
+    navToggle.addEventListener('click', function (event) {
       var open = nav.classList.toggle('is-open');
       navToggle.setAttribute('aria-expanded', String(open));
       navToggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+      if (open && event.detail === 0) focusFirstLink();
     });
+    navToggle.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' && !e.shiftKey && nav.classList.contains('is-open')) {
+        e.preventDefault();
+        focusFirstLink();
+      }
+    });
+    document.addEventListener('focusin', dismissOutside);
+    document.addEventListener('pointerdown', dismissOutside, { passive: true });
+    var narrow = window.matchMedia('(max-width: 768px)');
+    if (narrow.addEventListener) narrow.addEventListener('change', closeNav);
     nav.addEventListener('click', function (e) {
       if (e.target.closest('a')) closeNav();
     });
