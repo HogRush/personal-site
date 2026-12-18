@@ -1,0 +1,204 @@
+/* global document, window, getComputedStyle */
+// Run against the built site only. No storage or browser profile is shared with visitors.
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { chromium, firefox, webkit } from 'playwright-core';
+
+const root = fileURLToPath(new URL('../dist/', import.meta.url));
+const paths = new Set(readdirSync(root, { recursive: true }));
+const server = Bun.serve({
+  hostname: '127.0.0.1', port: 0,
+  fetch(request) {
+    let path = new URL(request.url).pathname.slice(1) || 'index.html';
+    if (paths.has(path + '.html')) path += '.html';
+    if (!paths.has(path) || path.startsWith('_')) return new Response(null, { status: 404 });
+    return new Response(Bun.file(root + path));
+  },
+});
+const home = server.url.href;
+const failures = [];
+
+async function scenario(browser, label, options, check) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, ...options });
+  const errors = [];
+  page.setDefaultTimeout(6000);
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', res => {
+    if (res.status() >= 400) errors.push(`${res.status()} ${res.url()}`);
+  });
+  try {
+    await page.bringToFront();
+    await check(page);
+    assert.deepEqual(errors, []);
+    console.log('PASS', label);
+  } catch (error) {
+    failures.push(new Error(label + ': ' + error.message + ' ' + errors.join(', '), { cause: error }));
+    console.error('FAIL', label, error.message);
+  } finally {
+    await page.close();
+  }
+}
+
+async function basics(browser) {
+  for (const disabled of [true, false]) {
+    await scenario(browser, disabled ? 'JS disabled' : 'shared script missing', {
+      viewport: { width: 320, height: 640 }, javaScriptEnabled: !disabled,
+    }, async page => {
+      if (!disabled) await page.route('**/script.js?*', route => route.abort());
+      await page.goto(home + '#about');
+      const content = await page.locator('.reveal').evaluateAll(nodes =>
+        nodes.filter(el => getComputedStyle(el).opacity !== '1').map(el => el.className));
+      assert.deepEqual(content, []);
+      if (!disabled) {
+        await page.reload();
+        assert.equal(await page.locator('main').evaluate(el => getComputedStyle(el).opacity), '1');
+      }
+      assert.equal(await page.locator('#site-nav a:visible').count(), 3);
+      assert.equal(await page.locator('#nav-toggle').isVisible(), false);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+      await page.locator('#site-nav a[href="/blog"]').click();
+      assert.equal(new URL(page.url()).pathname, '/blog');
+    });
+  }
+  await scenario(browser, 'reduced motion and touch', { reducedMotion: 'reduce', hasTouch: true }, async page => {
+    await page.goto(home);
+    assert.equal(await page.locator('#takeoff[open], #flight-preload').count(), 0);
+    assert.equal(await page.locator('#about .reveal').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+    assert.equal(await page.locator('.hero-traits').evaluate(el => getComputedStyle(el).display), 'grid');
+    for (const id of ['#theme-toggle', '#nav-toggle']) {
+      const box = await page.locator(id).boundingBox();
+      assert.ok(box.width >= 44 && box.height >= 44);
+    }
+    await page.tap('#nav-toggle');
+    await page.waitForSelector('#site-nav.is-open');
+    await page.tap('.hero-title-lead');
+    assert.equal(await page.getAttribute('#nav-toggle', 'aria-expanded'), 'false');
+    await page.locator('#nav-toggle').press('Enter');
+    assert.equal(await page.getAttribute(':focus', 'href'), '#about');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.getAttribute(':focus', 'id'), 'nav-toggle');
+    for (const mode of ['light', 'dark', 'system']) {
+      await page.tap('#theme-toggle');
+      assert.equal(await page.getAttribute('html', 'data-theme'), mode);
+    }
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForSelector('.site-header[data-compact="true"]');
+    for (const width of [390, 769]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await page.waitForFunction(() => {
+        const dock = document.querySelector('.inf-dock').getBoundingClientRect();
+        const text = document.querySelector('.contact-line').getBoundingClientRect();
+        return dock.bottom <= text.top || dock.top >= text.bottom || dock.left >= text.right;
+      });
+    }
+    assert.equal(await page.locator('.paper-fx').count(), 0);
+  });
+}
+
+async function effects(browser) {
+  const viewport = { width: 1440, height: 900 };
+  await scenario(browser, 'flight, title, signature, cards and footer', { viewport }, async page => {
+    await page.goto(home, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#takeoff[open].ready');
+    await page.waitForSelector('#takeoff', { state: 'detached' });
+    assert.equal(await page.locator('h1').textContent(), '做点有意思的事');
+    assert.equal(await page.locator('[data-snap-target]').count(), 19);
+    assert.equal(await page.locator('.hero-logo').evaluate(el => el.naturalWidth > 0), true);
+    await page.hover('.nav-link[href="/project"]');
+    await page.waitForSelector('.nav-indicator.is-visible');
+    await page.click('.hero-title-accent');
+    assert.notEqual(await page.locator('h1').textContent(), '做点有意思的事');
+    await page.click('.ink-name');
+    await page.waitForSelector('.ink-leaf.turned');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.ink-leaf.turned').count(), 0);
+    await page.waitForSelector('header[data-compact="true"]');
+    assert.equal(await page.locator('.project-entry').count(), 4);
+    const cards = page.locator('.project-entry');
+    await page.mouse.move(2, 2);
+    await cards.first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForSelector('.project-entry.is-visible');
+    await cards.evaluateAll(nodes => Promise.all(nodes.flatMap(el => el.getAnimations().map(a => a.finished))));
+    for (const card of await cards.all()) {
+      await card.hover();
+      assert.ok(await card.evaluate(el => el.getAnimations({ subtree: true })
+        .some(a => a.animationName?.startsWith('quiet-'))));
+    }
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await page.waitForSelector('.paper-fx');
+    await page.waitForSelector('.paper-fx', { state: 'detached', timeout: 9000 });
+    await page.reload();
+    assert.equal(await page.locator('#flight-preload, #takeoff[open], .paper-fx').count(), 0);
+  });
+  await scenario(browser, 'snap, stop time, release and rewind', { viewport }, async page => {
+    await page.goto(home + '#top');
+    await page.click('[data-infinity-glove]');
+    await page.waitForSelector('[data-infinity][data-mode="snap"]', { state: 'attached' });
+    await page.click('#zero-guide:not(:disabled)', { timeout: 12000 });
+    await page.waitForSelector('html[data-zero="hold"]', { timeout: 16000 });
+    assert.ok(await page.locator('#zero-layer').isVisible());
+    await page.waitForSelector('html:not([data-zero])', { timeout: 12000 });
+    await page.waitForSelector('[data-infinity][data-mode="idle"][data-stage="1"]', {
+      state: 'attached', timeout: 45000,
+    });
+    assert.equal(await page.locator('[data-snap-gone]').count(), 10);
+    await page.click('[data-infinity-rewind]');
+    await page.waitForSelector('[data-infinity][data-mode="idle"][data-stage="0"]', {
+      state: 'attached', timeout: 35000,
+    });
+    assert.equal(await page.locator('[data-snap-gone], [data-snap-clipping]').count(), 0);
+  });
+  await scenario(browser, 'gauntlet, rewind, finale and restore', { reducedMotion: 'reduce' }, async page => {
+    await page.goto(home);
+    const glove = page.locator('[data-infinity-glove]');
+    const gone = page.locator('[data-snap-gone]');
+    const original = await page.locator('[data-snap-target]').elementHandles();
+    await glove.click();
+    assert.equal(await gone.count(), Math.round(original.length / 2));
+    await page.click('[data-infinity-rewind]');
+    assert.equal(await gone.count(), 0);
+    await glove.click();
+    await glove.click();
+    await page.waitForSelector('[data-finale="ready"]', { state: 'attached' });
+    await page.click('[data-infinity-pick-power]');
+    await glove.click();
+    await page.click('[data-infinity-void-restore]');
+    assert.equal(await gone.count(), 0);
+    assert.equal(await page.getAttribute('[data-infinity]', 'data-stage'), '0');
+    for (const el of original) assert.ok(await el.evaluate(node => node.isConnected && !node.inert));
+  });
+  await scenario(browser, 'charge, impact, transit and return', { viewport }, async page => {
+    await page.goto(home + '#top');
+    await page.locator('#hero-hog-btn').press('ArrowLeft');
+    await page.waitForSelector('#theme-toggle[data-crack="1"]');
+    await page.waitForSelector('.hog-hidden', { state: 'detached', timeout: 9000 });
+    for (let i = 1; i <= 3; i++) {
+      await page.click('#theme-toggle');
+      assert.equal(await page.getAttribute('#theme-toggle', 'data-charge'), String(i));
+    }
+    await page.click('#theme-toggle');
+    await page.waitForSelector('html[data-jumping]');
+    await page.waitForSelector('html[data-world]:not([data-jumping])', { timeout: 16000 });
+    await page.click('#rift-return');
+    await page.waitForSelector('html[data-hog-ready]:not([data-world])');
+    assert.equal(await page.locator('h1').textContent(), '做点有意思的事');
+  });
+}
+
+try {
+  for (const engine of process.argv.includes('--all') ? [chromium, webkit, firefox] : [chromium]) {
+    const browser = await engine.launch();
+    try {
+      console.log(engine.name(), browser.version());
+      await basics(browser);
+      if (engine === chromium) await effects(browser);
+    } finally {
+      await browser.close();
+    }
+  }
+  if (failures.length) throw new AggregateError(failures, 'Homepage checks failed');
+} finally {
+  server.stop(true);
+}

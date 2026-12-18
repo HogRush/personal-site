@@ -1,5 +1,5 @@
 /* 首页：原宇宙的阅读与按压反馈。保留彩蛋自有的材质、色彩与移动方式。
-   这里不写 `:is()` 选择器列表：构建脚本的 CSS 压缩会吞掉组合器后的空格，使后代选择器失效。 */
+   后代组合器后不直接写 `:is()` 选择器列表：构建脚本的 CSS 压缩会吞掉组合器后的空格，使后代选择器失效。 */
 @media (max-width: 767px) {
   html:not([data-world]) .hero-sub .word-unit { white-space: nowrap; }
 }
@@ -78,7 +78,38 @@ html:not([data-world]) .contact-actions .btn:active,
 html:not([data-world]) .mail-link:active,
 html:not([data-world]) .icon-btn:not([data-crack]):active,
 html:not([data-world]) .nav-link:active { transition-duration: 0s; }
+/* 主脚本未加载时仍使用同一套导航链接，不改变特效层和响指目标。 */
+html:is(:not(.js), [data-home-basic]) .header-actions { display: none; }
+html:is(:not(.js), [data-home-basic]) .nav-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  html:is(:not(.js), [data-home-basic]) .site-nav {
+    position: static;
+    justify-self: end;
+    flex-direction: row;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  html:is(:not(.js), [data-home-basic]) .site-nav .nav-link { padding-inline: 6px; }
+}
+html[data-home-basic].is-reload main,
+html[data-home-basic] .reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
+  /* 共享样式的 .js .reveal 比 .reveal 优先级高，避免减少动态时仍位移 14px。 */
+  html.js .reveal { opacity: 1; transform: none; transition: none; }
   html:not([data-world]) .hero-actions .btn,
   html:not([data-world]) .contact-actions .btn { transition-property: background-color, color, border-color, box-shadow; }
   html:not([data-world]) .site-nav { transition: none; }

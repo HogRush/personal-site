@@ -7,11 +7,13 @@
     "preview": "bun scripts/preview.mjs",
     "lint": "bun --bun eslint src scripts tests eslint.config.mjs",
     "test": "bun run build && bun test",
-    "check": "bun run lint && bun run test"
+    "check": "bun run lint && bun run test",
+    "check:home": "bun run check && bun scripts/home-regression.mjs --all"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "eslint": "10.17.0",
-    "globals": "17.15.0"
+    "globals": "17.15.0",
+    "playwright-core": "1.60.0"
   }
 }
