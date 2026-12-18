@@ -35,16 +35,16 @@
   let typeTimers = [];
   const protectedLinks = [...document.querySelectorAll('main .hero-actions, main .contact-actions, .home-footer .footer-social, main .card-link:not([aria-disabled])')];
   const contactText = document.querySelector('main .contact-line');
-  const mobileObstacles = contactText ? [...protectedLinks, contactText] : protectedLinks;
+  const obstacles = contactText ? [...protectedLinks, contactText] : protectedLinks;
 
   function keepClear() {
     dockFrame = 0;
     if (root.hasAttribute('data-finale')) return;
     const r = dock.getBoundingClientRect();
-    const avoidText = mobileNav.matches && !contactText?.hasAttribute('data-snap-gone');
-    const obstacles = avoidText ? mobileObstacles : protectedLinks;
     const hit = [];
     for (const el of obstacles) {
+      // The dock can still overlap the text just above the mobile breakpoint.
+      if (el === contactText && el.hasAttribute('data-snap-gone')) continue;
       const x = el.getBoundingClientRect();
       if (!x.width || !x.height || x.right <= r.left || x.left >= r.right || x.top <= 98) continue;
       if (el === contactText ? x.top < innerHeight : x.bottom < innerHeight + 2) hit.push(x);
@@ -57,7 +57,7 @@
   }
   function dockSoon() { if (!dockFrame) dockFrame = requestAnimationFrame(keepClear); }
   contactText?.addEventListener('transitionend', (e) => {
-    if (e.propertyName === 'transform' && mobileNav.matches) dockSoon();
+    if (e.propertyName === 'transform') dockSoon();
   });
   function hidePeaceHint(){
     if(hint.hidden)return;
