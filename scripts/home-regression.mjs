@@ -97,6 +97,81 @@ async function basics(browser) {
   });
 }
 
+async function homeDetails(browser) {
+  await scenario(browser, 'dark opening, title cycle, nap and wake', {
+    colorScheme: 'dark', hasTouch: true,
+  }, async page => {
+    await page.goto(home + '?intro=1', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('html.dark #takeoff[open].ready');
+    const paper = await page.locator('#takeoff canvas').first().evaluate(canvas =>
+      Array.from(canvas.getContext('2d').getImageData(canvas.width - 1, 0, 1, 1).data));
+    assert.ok(paper[3] === 255 && Math.max(...paper.slice(0, 3)) < 80);
+    await page.tap('#flightControl');
+    await page.waitForSelector('html[data-hog-ready]');
+    const title = page.locator('.hero-title-accent');
+    const seen = new Set();
+    for (let i = 0; i < 6; i++) {
+      await title.press('Enter');
+      seen.add(await page.locator('h1').textContent());
+    }
+    assert.equal(seen.size, 6);
+    assert.ok(!seen.has('做点疯狂的事'));
+    assert.ok(seen.has('什么都不做，也挺有意思。'));
+    await page.waitForSelector('.napping .hog-nap');
+    await page.tap('#hero-hog-btn');
+    await page.waitForSelector('.napping', { state: 'detached' });
+    assert.equal(await page.locator('h1').textContent(), '做点有意思的事');
+    assert.equal(await page.locator('#hog-glint').count(), 0);
+  });
+
+  await scenario(browser, 'world signatures, keyboard return and original footer', {
+    reducedMotion: 'reduce',
+  }, async page => {
+    await page.goto(home + '#about');
+    const original = await page.locator('.ink-name svg').evaluate(svg => svg.outerHTML);
+    const motto = page.locator('.home-footer-motto');
+    const originalMotto = await motto.textContent();
+    const signatures = new Set();
+    const mottos = new Set();
+    const worlds = ['crt', 'win', 'neo', 'bit', 'void', 'ink', 'manga'];
+    for (const [index, id] of worlds.entries()) {
+      // Isolate landing from the separately tested charge animation. Choose a deterministic
+      // destination for the synchronous Fisher-Yates shuffle, then restore browser randomness.
+      await page.evaluate(() => document.dispatchEvent(new Event('hogrush:wall-impact')));
+      await page.waitForSelector('#theme-toggle[data-crack="1"]');
+      await page.evaluate(target => {
+        const toggle = document.getElementById('theme-toggle');
+        for (let i = 0; i < 3; i++) toggle.click();
+        const random = Math.random;
+        let i = 6;
+        try {
+          Math.random = () => i-- === target ? 0 : 0.999;
+          toggle.click();
+        } finally {
+          Math.random = random;
+        }
+      }, index);
+      await page.waitForSelector('html[data-world="' + id + '"] .world-name svg');
+      signatures.add(await page.locator('.world-name svg').evaluate(svg => svg.outerHTML));
+      mottos.add(await motto.textContent());
+      assert.notEqual(await motto.textContent(), originalMotto);
+      assert.equal(await page.locator('[data-inf-footer-line]').isVisible(), false);
+      await page.locator('.world-name').press('Enter');
+      await page.waitForSelector('.ink-leaf.turned');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.getAttribute('html', 'data-world'), id);
+      assert.equal(await page.locator('.ink-leaf.turned').count(), 0);
+      await page.click('#rift-return');
+      await page.waitForSelector('.ink-name:not(.world-name) .ink-script');
+      assert.equal(await page.locator('.ink-name svg').evaluate(svg => svg.outerHTML), original);
+      assert.equal(await motto.textContent(), originalMotto);
+      assert.equal(await page.locator('[data-inf-footer-line]').isVisible(), true);
+    }
+    assert.equal(signatures.size, worlds.length);
+    assert.equal(mottos.size, worlds.length);
+  });
+}
+
 async function effects(browser) {
   const viewport = { width: 1440, height: 900 };
   await scenario(browser, 'flight, title, signature, cards and footer', { viewport }, async page => {
@@ -193,6 +268,7 @@ try {
     try {
       console.log(engine.name(), browser.version());
       await basics(browser);
+      await homeDetails(browser);
       if (engine === chromium) await effects(browser);
     } finally {
       await browser.close();

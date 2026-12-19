@@ -206,37 +206,101 @@
   name.onclick = () => turn(true);
   home.onclick = () => turn(false);
   name.onpointerenter = (e) => {
-    if (hover.matches && e.pointerType !== 'touch' && written) pig();
+    if (!hover.matches || e.pointerType === 'touch') return;
+    if (world) perform();
+    else if (written) pig();
   };
   name.onkeydown = (e) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      pig();
+      if (world) perform();
+      else pig();
     }
   };
   back.onkeydown = (e) => {
-    if (e.key === 'Escape') turn(false);
+    if (e.key !== 'Escape') return;
+    // In a parallel world Escape closes the flipped sheet before it exits the world.
+    if (world) e.stopPropagation();
+    turn(false);
   };
+  const root = document.documentElement;
+  const originalSVG = name.firstElementChild;
+  let world = '', modulePromise, previewed = false;
+  function perform() {
+    if (reduced.matches || front.inert || !world || running) return;
+    const svg = name.firstElementChild;
+    const letters = [...svg.querySelectorAll('[data-letter]')];
+    let end = 1050;
+    running = true;
+    if (letters.length) {
+      letters.forEach((g, i) => {
+        if (world === 'crt') animate(g,[{opacity:0},{opacity:1}],50,i*86,{easing:'steps(1)'});
+        else animate(g,[{translate:'0 4px'},{translate:'0 -4px',offset:.42},{translate:'0 0'}],240,i*55,{easing:'steps(4)'});
+      });
+    } else if (world === 'ink' || world === 'manga') {
+      const paths = [...svg.querySelectorAll('g > g > path')];
+      paths.forEach((p,i)=>animate(p,[{opacity:0},{opacity:1}],145,i*(world==='ink'?51:20)));
+    } else if (world === 'win') {
+      svg.querySelectorAll('[data-script] path').forEach((p,i)=>trace(p,i*68,135));
+      end = 1250;
+    } else if (world === 'neo') {
+      animate(svg,[{opacity:.22},{opacity:.94},{opacity:.55},{opacity:1}],410,0,{easing:'steps(7)'});
+    }
+    svg.querySelectorAll('[data-spark]').forEach(g=>animate(g,[{opacity:0},{opacity:1}],210,350));
+    svg.querySelectorAll('[data-cursor]').forEach(g=>animate(g,[{opacity:0},{opacity:1}],350,0,{iterations:3,easing:'steps(2)'}));
+    svg.querySelectorAll('[data-seal]').forEach(g=>animate(g,[{opacity:0,scale:1.35},{opacity:1,scale:.94},{scale:1}],240,795));
+    svg.querySelectorAll('[data-ember]').forEach((g,i)=>animate(g,[{opacity:0,translate:'-3px 8px'},{opacity:1,translate:'0 0'}],610,i*65));
+    animate(svg,[{},{}],end).addEventListener('finish',()=>{ running = false; });
+  }
   const observer = new IntersectionObserver(
     (entries) => {
-      if (entries.some((entry) => entry.isIntersecting) && !written && leaf.isConnected) write(180);
+      if (!entries.some(entry => entry.isIntersecting) || !leaf.isConnected) return;
+      if (world) {
+        if (!previewed) perform();
+        previewed = true;
+      } else if (!written) write(180);
     },
     { threshold: 0.35 },
   );
-  function mount() {
-    if (document.documentElement.hasAttribute('data-world')) {
-      stop();
-      observer.disconnect();
-      body.replaceChildren(...original);
-      return;
+  async function mount() {
+    if (root.hasAttribute('data-jumping')) return;
+    const id = root.dataset.world || '';
+    if (id === world && leaf.isConnected) return;
+    stop();
+    observer.disconnect();
+    if (id) {
+      try {
+        modulePromise ??= import('./world-signature.js?v=20261219-sign1');
+        const { makeWorldSignature } = await modulePromise;
+        if (root.dataset.world !== id || root.hasAttribute('data-jumping')) return;
+        const image = makeWorldSignature(id, script);
+        if (!image) throw new Error('Unknown signature style');
+        name.replaceChildren(image);
+      } catch {
+        modulePromise = null;
+        if (root.dataset.world === id) body.replaceChildren(...original);
+        return;
+      }
+    } else if (name.firstElementChild !== originalSVG) {
+      name.replaceChildren(originalSVG);
     }
-    front.prepend(...original.filter((node) => node !== sign));
-    body.replaceChildren(leaf);
+    if (front.inert) {
+      front.inert = false;
+      back.inert = true;
+      leaf.classList.remove('turned');
+    }
+    world = id;
+    previewed = false;
+    name.classList.toggle('world-name', !!world);
+    if (!leaf.isConnected) {
+      front.prepend(...original.filter(node => node !== sign));
+      body.replaceChildren(leaf);
+    }
     observer.observe(name);
   }
-  new MutationObserver(mount).observe(document.documentElement, {
+  new MutationObserver(mount).observe(root, {
     attributes: true,
-    attributeFilter: ['data-world'],
+    attributeFilter: ['data-world','data-jumping'],
   });
   mount();
   reduced.addEventListener('change', stop);

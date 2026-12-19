@@ -148,7 +148,7 @@ html[data-world=ink]{
  & :is(.btn,.footer-social a){border:1px solid currentColor;border-radius:4% 8% 3% 6%;letter-spacing:.12em;color:#74271f;background:#f7f2e6}
  & :is(.btn-primary,.btn:hover,.footer-social a:hover){background:#922d23;color:#fff7e6;box-shadow:inset 0 0 0 2px #9c3020,inset 0 0 0 3px #fff3dcab}
  & .contact .section-inner{background:radial-gradient(ellipse,#f8f3e7 35%,transparent 74%)}
- & .home-footer{font-family:STKaiti,'Kaiti SC',serif;background:var(--paper-wash);border-top:3px double #635d4c88}
+ & .home-footer{font-family:STKaiti,'Kaiti SC',serif;background:var(--paper-wash);border-top:0}
 }
 /* Manga: angled panels, tone screen and dialogue balloons */
 html[data-world=manga]{
@@ -168,7 +168,7 @@ html[data-world=manga]{
  & .card-link,& .btn,& .footer-social a{background:white;border:3px solid black;border-radius:50%;color:black;font-weight:900;box-shadow:3px 3px black}
  & .card-link{padding:7px 16px}
  & .card:hover .card-link,& .btn-primary,& .btn:hover,& .footer-social a:hover{background:#111;color:white;box-shadow:inset 0 0 0 2px white,3px 3px black}
- & .home-footer{border-inline:none;box-shadow:none;background:var(--panel)}
+ & .home-footer{border:0;box-shadow:none;background:var(--panel)}
 }
 @media(max-width:640px){
  html:is([data-world=crt],[data-world=win],[data-world=neo],[data-world=bit],[data-world=ink],[data-world=manga]){
@@ -200,3 +200,132 @@ html:is([data-world=crt],[data-world=win],[data-world=neo],[data-world=bit],[dat
  & .card-link{position:static;transform:none;filter:none;translate:none}
  & .card-link::after{inset:0;z-index:5}
 }
+
+/* The gauntlet still owns its original line in the home world. */
+html[data-world] .home-footer > [data-inf-footer-line] { visibility:hidden; }
+
+/* Keep room for the fixed return button, including the iPhone home area. */
+html[data-world] .site-footer.home-footer {
+  padding-block: 32px calc(68px + env(safe-area-inset-bottom));
+}
+html[data-world] .home-footer .footer-social { gap:10px; }
+html[data-world] .home-footer .footer-social .icon-btn {
+  width:44px; height:44px; padding:0;
+}
+html[data-world] .home-footer .footer-social svg { width:20px; height:20px; }
+html[data-world] .home-footer .footer-social a:focus-visible { outline:2px solid var(--hot); outline-offset:4px; }
+html[data-world] .home-footer .home-footer-copy { color:inherit; }
+html[data-world] .home-footer .home-footer-motto { font-size:15px; text-wrap:balance; }
+
+html[data-world=crt] .home-footer {
+  background:var(--display); font:500 14px/1.6 'SFMono-Regular',Menlo,monospace;
+  color:#8bffc0; text-shadow:0 0 6px #32ff7e70;
+}
+html[data-world=crt] .home-footer .home-footer-motto { color:#93ffc0; }
+html[data-world=crt] .home-footer .footer-social a {
+  border:1px dashed #49d985; border-radius:0; background:#031d11; color:#85ffb3;
+}
+html[data-world=crt] .footer-social svg { stroke-linecap:square; stroke-linejoin:miter; }
+html[data-world=crt] .home-footer .footer-social a:is(:hover,:focus-visible) { color:#031d11; background:#85ffb3; }
+
+html[data-world=win] .home-footer {
+  background:silver; box-shadow:var(--raised); color:#101020; font:14px Tahoma,'PingFang SC',sans-serif;
+}
+html[data-world=win] .home-footer .home-footer-motto { font-size:13px; color:#101020; padding:8px 18px; box-shadow:var(--inset98); }
+html[data-world=win] .home-footer .footer-social a {
+  background:silver; color:navy; border:1px solid silver; border-radius:0; box-shadow:var(--raised);
+}
+html[data-world=win] .home-footer .footer-social a:nth-child(2) { color:#712108; }
+html[data-world=win] .home-footer .footer-social a:is(:hover,:focus-visible) { outline:1px dotted #111; outline-offset:-5px; }
+html[data-world=win] .home-footer .footer-social a:active { box-shadow:var(--inset98); }
+
+html[data-world=neo] .home-footer {
+  background:linear-gradient(110deg,#0a1233f7,#160925f5); border:0; color:#8ff5ff;
+  font:600 14px/1.6 Menlo,monospace; letter-spacing:.06em;
+}
+html[data-world=neo] .home-footer .home-footer-motto { color:#ffb4ea; text-shadow:0 0 9px #ff2dae; }
+html[data-world=neo] .home-footer .footer-social a {
+  color:var(--tube); border:1px solid; border-radius:10px 1px; background:#0a0c27;
+  box-shadow:inset 0 0 12px #30c5ff28; filter:none;
+}
+html[data-world=neo] .home-footer .footer-social a:nth-child(2) { --tube:#ff69c9; }
+html[data-world=neo] .home-footer .footer-social svg { filter:drop-shadow(0 0 4px currentColor); }
+html[data-world=neo] .home-footer .footer-social a:is(:hover,:focus-visible) { background:var(--tube); color:#080e25; box-shadow:0 0 16px var(--tube); }
+
+html[data-world=bit] .home-footer { background:#261a52; color:#fff; font:700 14px/1.6 monospace; text-shadow:2px 2px #120d2e; }
+html[data-world=bit] .home-footer .home-footer-motto { color:#ffdf52; letter-spacing:.06em; }
+html[data-world=bit] .home-footer .footer-social a {
+  background:#6242ac; color:#ffea84; border:3px solid #181030; box-shadow:var(--rim); border-radius:0;
+}
+html[data-world=bit] .home-footer .footer-social a:is(:hover,:focus-visible) { background:#ffde53; color:#24184b; box-shadow:inset 0 3px #fff5af,inset 0 -4px #ef9b1c,4px 4px #171032; }
+html[data-world=bit] .home-footer .footer-social svg { display:none; }
+html[data-world=bit] .home-footer .footer-social a::before {
+  content:''; width:24px; height:24px; background:currentColor; mask:var(--pixel) center/contain no-repeat;
+}
+html[data-world=bit] .footer-social a:first-child { --pixel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1h2v1h1v1h4V2h1V1h2v6h-1v1H8v3H7V9H5v2H4v-1H2V9H1V8h2v1h1V8H2V7H1z'/%3E%3C/svg%3E"); }
+html[data-world=bit] .footer-social a:nth-child(2) { --pixel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M0 2h12v8H0zm1 1v6h10V3H9v1H8v1H7v1H5V5H4V4H3V3zM4 3h4v1H7v1H5V4H4z'/%3E%3C/svg%3E"); }
+html[data-world=bit] .footer-social a:last-child { --pixel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1h2v2H1zM1 4h2v7H1zM5 4h2v1h1V4h2v1h1v6H9V6H7v5H5z'/%3E%3C/svg%3E"); }
+
+html[data-world=void] .site-footer.home-footer {
+  color:#ffcfaa; font:600 14px/1.7 Georgia,'Songti SC',serif; letter-spacing:.05em;
+  background:linear-gradient(#1e0f10f5,#100d11); border:0;
+}
+html[data-world=void] .home-footer .home-footer-motto { color:#ffc28d; text-shadow:0 0 9px #ff500b99; }
+html[data-world=void] .home-footer .footer-social a {
+  border-radius:2px 13px; background:#261518; border:1px solid #bd6336; color:#ffc18b; filter:none;
+  box-shadow:inset 0 -4px 10px #fa4d102e;
+}
+html[data-world=void] .home-footer .footer-social a:is(:hover,:focus-visible) { color:#fff4e1; background:#822e16; box-shadow:0 0 16px #ff67295c; }
+
+html[data-world=ink] .home-footer { background:var(--paper-wash); color:#444638; font:16px/1.8 'Kaiti SC',STKaiti,'Songti SC',serif; }
+html[data-world=ink] .home-footer .home-footer-motto { font-size:18px; letter-spacing:.14em; color:#31352d; }
+html[data-world=ink] .home-footer .footer-social a {
+  border-radius:13% 7% 12% 5%; color:#972f20; border:1px solid; background:#faf4e3;
+  box-shadow:inset 0 0 0 3px #faf4e3,inset 0 0 0 4px #a33d2c94;
+}
+html[data-world=ink] .home-footer .footer-social a:nth-child(2) { rotate:-3deg; }
+html[data-world=ink] .home-footer .footer-social a:is(:hover,:focus-visible) { background:#982e21; color:#fff8e7; box-shadow:inset 0 0 0 2px #982e21,inset 0 0 0 3px #fff0d7; }
+
+html[data-world=manga] .home-footer { background:var(--panel); color:#111; font:bold 14px/1.55 system-ui; }
+html[data-world=manga] .home-footer .home-footer-motto { color:#111; font-weight:900; font-size:18px; rotate:-2deg; }
+html[data-world=manga] .home-footer .footer-social a { color:#111; background:white; border:3px solid; border-radius:50%; box-shadow:3px 3px #111; }
+html[data-world=manga] .home-footer .footer-social svg { stroke-width:2.6; }
+html[data-world=manga] .home-footer .footer-social a:is(:hover,:focus-visible) { color:white; background:#111; border-color:#111; box-shadow:inset 0 0 0 2px white,3px 3px black; }
+
+@media (max-width:710px) {
+  html[data-world] .home-footer .footer-inner { grid-template-columns:1fr; justify-items:center; row-gap:18px; }
+  html[data-world] .home-footer .footer-social { grid-area:2/1; justify-self:center; }
+  html[data-world] .home-footer .home-footer-motto { grid-area:1/1; }
+  html[data-world] .home-footer .home-footer-copy { grid-area:3/1; }
+}
+
+html[data-world] body .local-dev-badge[data-local-dev-badge] {
+  left:max(16px,env(safe-area-inset-left)); right:auto; bottom:max(18px,env(safe-area-inset-bottom));
+}
+html[data-world=win] #rift-return { background:silver; color:#111; box-shadow:var(--raised); border-color:silver; }
+
+/* Signatures use the same button and flip interaction, with artwork scoped to the current world. */
+html[data-world] .ink-leaf .world-name {
+  width:min(186px,100%); min-height:52px; margin:0; position:relative;
+}
+html[data-world] .ink-leaf .world-name svg { width:100%; height:auto; pointer-events:none; }
+html[data-world] .ink-leaf .world-name:focus-visible::after { inset:-3px; }
+html[data-world] .world-name [data-seal] { transform-box:fill-box; transform-origin:center; }
+html[data-world=bit] .ink-leaf .world-name { width:min(181px,100%); }
+html[data-world=crt] .world-name svg { filter:drop-shadow(0 0 4px #11ef7466); }
+html[data-world=neo] .world-name .neon-halo { filter:blur(2px) drop-shadow(0 0 6px #00c6ff); }
+html[data-world=neo] .world-name .neon-tail { filter:drop-shadow(0 0 3px #ff11ac); }
+html[data-world=void] .world-name .ember-halo { filter:blur(2px) drop-shadow(0 0 6px #ff5000); }
+html[data-world=manga] .ink-leaf .world-name { width:min(174px,100%); }
+html[data-world=ink] .ink-leaf .world-name { width:min(171px,100%); }
+html[data-world] .ink-leaf .ink-return { font-family:inherit; text-decoration:underline; text-underline-offset:4px; }
+html[data-world=void] .ink-leaf .ink-return,html[data-world=void] .ink-back h3 { color:#ffc081; }
+html[data-world=win] .ink-leaf .world-name {
+  background:#fff; border:3px solid silver; border-radius:0; box-shadow:var(--inset98),var(--raised);
+  padding:7px 0 7px 10px; width:min(190px,100%);
+}
+html[data-world=win] .ink-leaf .world-name svg { width:100%; }
+html[data-world=win] .ink-leaf .ink-back {
+  background:silver; padding:16px; box-shadow:var(--raised);
+}
+html[data-world=win] .ink-leaf .ink-back p { color:#161616; }
