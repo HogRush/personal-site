@@ -62,164 +62,191 @@ export function mountNap(button, art, reduced) {
     c.restore();
     c.restore();
   }
-  function leg(x, y, angle, rear, far) {
+  const mark = button.querySelector('.hero-logo');
+  const mix = (a, b, t) => a + (b - a) * t;
+  // Hip/shoulder, hock/carpus and hoof are positioned independently.
+  // The bearing hoof stays on the floor until the knee takes the load.
+  function limb(rear, far, load, flex) {
+    const dx = far ? (rear ? 96 : 76) : 0;
+    const base = rear ? 232 : 508;
+    const x = base + dx;
+    const y = (rear ? 383 : 397) + load;
+    const floor = far ? 609 : 624;
+    const knee = x + (rear ? -54 : 12) + (rear ? -11 : 62) * flex;
+    const ky = mix(510, floor - 52, flex);
+    const hoof = x + (rear ? -75 : 5) - (rear ? -123 : 69) * ease((flex - .18) / .82);
+    const hy = floor - 23;
+    const skin = far ? '#9b5e40' : '#ce8d60';
+    const shade = far ? '#7e4833' : '#ad6946';
+    c.save();
+    c.translate(knee, ky);
+    c.rotate(Math.atan2(knee - hoof, hy - ky));
+    c.scale(1, Math.hypot(knee - hoof, hy - ky) / 94);
+    fill(shade, 'M-47 -7Q-48 -52 33 -34Q43 4 30 83L-32 84Z');
+    fill(far ? '#633b2d' : '#925538','M-34 65Q0 49 32 63L35 94L-34 94Z');
+    c.restore();
+    c.save();
+    c.translate(hoof, hy);
+    c.rotate((rear ? -1 : 1) * flex * .48);
+    fill(far ? '#39231d' : '#523226','M-35 -8Q-30 -28 1 -24Q33 -22 38 16Q12 25 -32 20Z');
+    line('#2d1e19', 5, 'M8 -17Q21 -7 24 18');
+    c.restore();
     c.save();
     c.translate(x, y);
-    c.rotate(angle);
-    if (rear) c.scale(1.04, 0.94);
-    const skin = far ? '#a56645' : '#d49565';
-    fill(skin, 'M-67 -32Q-38 -105 37 -63Q79 -34 46 45L27 139L-35 141Q-86 43 -67 -32');
-    fill(far ? '#8c503b' : '#bd7850', 'M-62 -5Q-29 67 36 84L26 146L-36 146Q-51 101 -62 -5');
-    fill('#583529', 'M-36 135Q-7 116 27 132Q44 148 41 166L-33 166Z');
-    line('#36221b', 5, 'M12 137L21 164');
-    if (!far) line('#edb882', 6, 'M39 -24Q52 3 36 39');
+    c.rotate(Math.atan2(x - knee, ky - y));
+    c.scale(rear ? 1.18 : 1, Math.hypot(x - knee, ky - y) / 132);
+    fill(skin, 'M-73 -21Q-29 -68 33 -51Q98 -13 64 87Q55 158 12 175Q-58 185 -65 103Q-80 33 -73 -21Z');
+    fill(shade, 'M-66 42Q-35 169 56 112Q38 183 -9 175Q-65 169 -66 42Z');
+    if (!far) {
+      fill('#d39465','M-72 -21Q-29 -68 33 -51Q93 -12 46 55Q20 96 -51 114Q-74 78 -72 -21Z');
+      line('#e5a879', 5, 'M57 6Q62 29 42 53');
+    }
     c.restore();
   }
-  function draw(ms) {
-    const fold = ease((ms - 330) / 600),
-      chin = ease((ms - 640) / 515);
-    const rest = ease((ms - 1060) / 400);
-    const breath = rest * (1 - Math.cos((ms - 1060) * 0.00215)) * 0.5;
-    const sink = 11 * Math.sin(Math.PI * clamp((ms - 1040) / 320));
+  const duration = 2240;
+  let inkColor;
+  function draw(ms, clock) {
+    const phase = (at, span) => ease((ms - at) / span);
+    const enter = phase(0, 610);
+    const reveal = phase(140, 420);
+    const kneel = phase(545, 670);
+    const chin = phase(880, 710);
+    const roll = phase(1320, 760);
+    const rest = phase(1850, 390);
+    const breath = rest * (1 - Math.cos(clock * .0021)) * .5;
+    const settle = 9 * Math.sin(Math.PI * clamp((ms - 1760) / 440));
+    const front = 88 * kneel + 10 * roll + settle * .35;
+    const hip = 85 * roll + settle;
+    const neck = front + 6 * chin - 2 * breath;
+    const angle = .305 * chin + .051 * kneel * (1 - roll);
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, 690, 540);
-    c.setTransform(0.6, 0, 0, 0.6, 50, 81);
-    c.globalAlpha = ease((ms - 80) / 320);
-    oval(488, 626, 438, 24, 'rgba(100,57,24,.105)');
-    oval(489, 623, 360, 14, 'rgba(89,53,31,.12)');
-    if (ms > 240) {
+    if (ms <= 620) button.style.setProperty('--nap-hat', 1 - phase(0, 240));
+    c.setTransform(.6, 0, 0, .6, 50, 81);
+    c.globalAlpha = phase(190, 480);
+    oval(486, 628, 438, 19, 'rgba(100,57,24,.105)');
+    oval(403, 623, 251 + roll * 64, 10 + roll * 5, 'rgba(89,53,31,.16)');
+    if (ms > 370) {
       c.save();
-      c.globalAlpha *= ease((ms - 240) / 300);
-      c.translate(112 * (1 - ease((ms - 240) / 440)), 0);
-      pillow(chin + sink * 0.015);
+      c.globalAlpha *= phase(370, 450);
+      c.translate(66 * (1 - phase(370, 520)), 0);
+      pillow(.98 * phase(1170, 405) + .12 * Math.sin(phase(1410, 470) * Math.PI));
       c.restore();
     }
-    c.globalAlpha = ease((ms - 110) / 235);
-    const bodyY = 80 * fold;
-    const a = fold * 1.42;
-    for (const far of [true, false]) {
-      if (!far) {
-        c.save();
-        c.translate(0, bodyY);
-        c.translate(0, 535);
-        c.scale(1, 1 + 0.032 * breath);
-        c.translate(0, -535);
-        const twitch = Math.sin(Math.PI * clamp((((ms + 810) % 4900) - 2820) / 490));
-        c.save();
-        c.translate(143, 350);
-        c.rotate(0.24 * fold - 0.48 * twitch);
-        c.translate(-143, -350);
-        patch(tail);
-        c.restore();
-        oval(400, 369, 254, 166, '#94573b');
-        oval(489, 295, 158, 156, '#ca8d60');
-        patch(back);
-        oval(523, 290, 93, 124, '#ce9063');
-        c.restore();
-      }
-      for (const rear of [true, false]) {
-        const angle = rear ? a : -a;
-        const x = (rear ? 214 : 515) + (far ? 64 : 0);
-        const y = 622 - 166 * Math.cos(angle) - 35 * Math.sin(a) - (far ? 13 : 0);
-        leg(x, y, angle, rear, far);
-      }
-    }
-    // Bridge the neck as the chin rotates, keeping the mane on the torso.
-    c.save();
-    c.translate(0, bodyY);
-    fill(
-      '#cd9062',
-      'M493 139Q523 119 535 110Q' +
-        (536 + chin * 71) +
-        ' ' +
-        (114 + chin * 38) +
-        ' 634 194L573 308L473 237Z',
-    );
-    c.restore();
-    c.save();
-    c.translate(510, 266 + bodyY + chin * 27 + sink - 4 * breath);
-    c.rotate(0.38 * chin - 0.08 * Math.sin(fold * Math.PI) + 0.014 * breath);
-    c.translate(-510, -266);
-    patch(head);
-    if (ms > 730) {
+    c.globalAlpha = 1;
+    // Register both drawings on the same eye. Ease the camera back as the torso unfolds.
+    const zoom = mix(460 / 665, .6, enter);
+    c.setTransform(zoom, 0, 0, zoom, mix(115 - 260 * 460 / 665, 50, enter), mix(34 + 73 * 460 / 665, 81, enter));
+    if (reveal > 0) {
       c.save();
-      c.translate(714, 194);
-      c.scale(1, ease((ms - 730) / 175));
-      oval(0, 0, 37, 16, '#d9a074');
-      line('#493024', 10, 'M-27 -3Q-3 22 26 -5');
+      c.translate(715, 192);
+      c.rotate(-.09 * (1 - reveal));
+      c.translate(-715, -192);
+      limb(true, true, hip, phase(1235, 750));
+      limb(false, true, front, phase(490, 650));
+      c.save();
+      c.translate(232, 535 + hip);
+      c.rotate(Math.atan2(front - hip, 320));
+      c.scale(1 + .025 * roll, 1 + .026 * breath - .026 * roll);
+      c.translate(-232, -535);
+      c.save();
+      c.translate(143, 350);
+      c.rotate(.35 * roll - .38 * Math.sin(phase(600, 700) * Math.PI));
+      c.translate(-143, -350);
+      patch(tail);
       c.restore();
+      oval(400, 369, 254, 166, '#94573b');
+      oval(489, 295, 158, 156, '#ca8d60');
+      patch(back);
+      oval(529, 292, 97, 145, '#ce9063');
+      c.restore();
+      limb(true, false, hip, roll);
+      limb(false, false, front, kneel);
+      c.save();
+      c.translate(510, 266 + neck);
+      c.rotate(angle);
+      c.translate(-510, -266);
+      patch(head);
+      const shut = phase(1110, 305);
+      if (shut) {
+        c.save();
+        c.translate(714, 194);
+        c.scale(1, shut);
+        oval(0, 0, 37, 15, '#d9a074');
+        line('#493024', 9, 'M-27 -3Q-3 19 26 -5');
+        c.restore();
+      }
+      c.restore();
+      c.restore();
+      if (reveal < 1) {
+        c.globalCompositeOperation = 'destination-in';
+        c.fillStyle = 'rgba(0,0,0,' + reveal + ')';
+        c.fillRect(-400, -200, 2000, 1200);
+        c.globalCompositeOperation = 'source-over';
+      }
     }
-    c.restore();
-    if (ms > 1180) {
-      c.fillStyle = getComputedStyle(button).getPropertyValue('--hero-ink').trim();
+    if (reveal < 1) {
+      c.globalAlpha = 1 - reveal;
+      c.globalCompositeOperation = 'lighter';
+      c.drawImage(mark, 260, -73, 665, 665);
+      c.globalCompositeOperation = 'source-over';
+    }
+    if (rest && !reduced.matches) {
+      c.fillStyle = inkColor;
       for (let j = 0; j < 3; j++) {
-        const t = ((ms - 1180 - j * 750) % 3200) / 2600;
+        const t = ((clock - j * 780) % 3700) / 2550;
         if (t <= 0 || t >= 1) continue;
-        c.globalAlpha = Math.sin(Math.PI * t) * 0.79;
-        c.font = 'italic 600 ' + (55 + 38 * t) + 'px Georgia';
-        c.fillText('z', 739 + 151 * t + 11 * Math.sin(t * 6), 184 - 231 * t);
+        c.globalAlpha = Math.sin(Math.PI * t) * .75 * rest;
+        c.font = 'italic 600 ' + (53 + 36 * t) + 'px Georgia';
+        c.fillText('z', 739 + 144 * t + 11 * Math.sin(t * 6), 206 - 235 * t);
       }
     }
   }
-  let raf = 0,
-    start = 0,
-    last = 0,
-    waking = false;
-  function wake(done) {
-    if (waking) return;
-    if (reduced.matches) {
+  let raf = 0, position = 0, clock = 0, previous = 0, lastPaint = 0, finish;
+  function tick(now) {
+    const dt = Math.max(0, Math.min(48, now - previous));
+    previous = now;
+    position = Math.min(duration, position + dt * (finish ? -1.78 : 1));
+    if (finish && position <= 0) {
+      const done = finish;
+      stop();
       done();
       return;
     }
-    waking = true;
-    cancelAnimationFrame(raf);
-    const now = performance.now(),
-      from = Math.min(1330, now - start);
-    function lift(t) {
-      const ms = from - (t - now) * 2.2;
-      if (ms <= 230) {
-        done();
-        return;
-      }
-      draw(ms);
-      raf = requestAnimationFrame(lift);
+    if (position === duration) clock += dt;
+    if (position < duration || now - lastPaint >= 50) {
+      draw(position, clock);
+      lastPaint = now;
     }
-    raf = requestAnimationFrame(lift);
+    raf = requestAnimationFrame(tick);
+  }
+  function wake(done) {
+    if (finish) return;
+    if (reduced.matches) {
+      stop();
+      done();
+    } else finish = done;
   }
   function stop() {
     cancelAnimationFrame(raf);
     raf = 0;
-    waking = false;
+    finish = null;
     canvas.hidden = true;
     button.classList.remove('napping');
+    button.style.removeProperty('--nap-hat');
     button.setAttribute('aria-label', '和 HogRush 打个招呼');
   }
   function play() {
-    if (!art.naturalWidth) return false;
+    if (!art.naturalWidth || !mark.naturalWidth) return false;
+    inkColor = getComputedStyle(button).getPropertyValue('--hero-ink').trim();
+    position = clock = 0;
     button.classList.add('napping');
     canvas.hidden = false;
     button.setAttribute('aria-label', '叫醒 HogRush');
-    start = performance.now();
-    last = -100;
-    function tick(now) {
-      const age = now - start;
-      if (age - last >= (age < 1500 ? 15 : 40)) {
-        draw(age);
-        last = age;
-      }
-      if (age < 4800) raf = requestAnimationFrame(tick);
-      else draw(4730);
-    }
-    if (reduced.matches) draw(2400);
-    else tick(start);
+    previous = performance.now();
+    if (reduced.matches) draw(duration, 0);
+    else tick(previous);
     return true;
   }
-  return {
-    play,
-    stop,
-    wake,
-    get active() {
-      return !canvas.hidden;
-    },
-  };
+  return { play, stop, wake, get active() { return !canvas.hidden; } };
 }

@@ -14,6 +14,14 @@
   overflow: hidden;
   touch-action: pinch-zoom;
 }
+html.dark #takeoff:not(.ready) { background: #1d1b1d; }
+html.dark #rider svg {
+  filter: drop-shadow(0 -2px #ffe4ba) drop-shadow(0 2px #f2c99b)
+    drop-shadow(2px 0 #f2c99b) drop-shadow(-2px 0 #f2c99b) drop-shadow(0 8px 15px #080607aa);
+}
+html.dark #rush { background: #efb76c; color: #251712; box-shadow: .08em .09em #0b0909; }
+html.dark #flightControl { background: #282422f2; color: #f4dcc2; border-color: #d5a77870; }
+html.dark #flightControl:hover { background: #493324; }
 #takeoff.ready {
   background: none;
 }
@@ -194,9 +202,9 @@ html[data-hog-ready] #hero-hog-note {
   border: none;
   border-radius: 0;
   box-shadow: none;
-  font: 500 14px/1.65 var(--font-serif);
-  letter-spacing: 0.035em;
-  color: var(--hero-ink-hover);
+  font: 500 14px/1.6 var(--font-sans);
+  letter-spacing: .01em;
+  color: var(--hero-ink);
   transform: none;
   transition: opacity 0.18s ease-out;
 }
@@ -211,22 +219,6 @@ html[data-hog-ready] #hero-hog-note::before {
   border-radius: 70% 10% 0 0;
   transform: rotate(-18deg);
   opacity: 0.7;
-}
-html[data-hog-ready] #hero-hog-note::after {
-  content: '';
-  position: absolute;
-  inset: auto 1% 3px 0;
-  height: 4px;
-  border-top: 1px solid var(--hero-ink);
-  opacity: 0.38;
-  border-radius: 50%;
-  transform: scaleX(0) rotate(-1deg);
-  transform-origin: left;
-  transition: transform 0.18s;
-}
-html[data-hog-ready] #hero-hog-note.is-show::after {
-  transform: scaleX(1) rotate(-1deg);
-  transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) 0.1s;
 }
 @media (max-width: 600px) {
   html[data-hog-ready] #hero-hog-note {
@@ -380,25 +372,8 @@ html[data-hog-ready] #hero-hog-btn.napping:hover {
   rotate: 0deg;
   scale: 1;
 }
-@media (prefers-reduced-motion: no-preference) {
-  #hero-hog-btn.napping .hero-logo {
-    animation: nap-tuck 0.37s ease both;
-    transform-origin: 55% 65%;
-  }
-  @keyframes nap-tuck {
-    0% {
-      opacity: 1;
-      transform: none;
-    }
-    33% {
-      opacity: 1;
-      transform: translateY(4%) rotate(6deg) scale(0.94);
-    }
-    100% {
-      opacity: 0;
-      transform: translate(17%, 11%) rotate(3deg) scale(0.64);
-    }
-  }
+#hero-hog-btn.napping .hog-face {
+  opacity: var(--nap-hat, 0);
 }
 .ink-leaf {
   display: grid;

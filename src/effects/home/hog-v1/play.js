@@ -29,7 +29,6 @@ const original = [lead.textContent, accent.textContent],
   texts = [
     '没什么用的事',
     '自己喜欢的事',
-    '疯狂的事',
     '明天再说的事',
     '会被记住的事',
     '连自己都没想到的事',
@@ -205,12 +204,7 @@ btn.addEventListener(
     e.stopImmediatePropagation();
     if (performance.now() < skip || blocked() || run) return;
     if (nap.active) {
-      nap.wake(() => {
-        choice = 0;
-        restoreTitle();
-        flip(accent);
-        feel('wake');
-      });
+      leaveNap(true);
       return;
     }
     if (asleep && !mem.length) {
@@ -364,8 +358,18 @@ function flip(s, delay = 0) {
     );
   });
 }
+function leaveNap(greet) {
+  nap.wake(() => {
+    choice = 0;
+    clearFace();
+    restoreTitle();
+    flip(accent);
+    if (greet) say('醒了醒了！你回来啦。');
+  });
+}
 function change() {
   if (blocked() || run || drag) return;
+  if (nap.active) return leaveNap(false);
   onChange();
   const next = (choice + 1) % lines.length;
   clearFace();
@@ -374,6 +378,7 @@ function change() {
   restoreTitle();
   flip(accent);
   if (lines[choice] === lazy) {
+    guide.stop();
     const lieDown = () => {
       if (lines[choice] !== lazy || blocked() || run || drag) return;
       asleep = nap.play();
@@ -734,11 +739,6 @@ function installGuide() {
   } catch {}
   let teach = !count;
   btn.setAttribute('aria-description', '向左拖动，松手冲锋。键盘按左方向键。');
-  face.insertAdjacentHTML(
-    'beforeend',
-    '<circle id="hog-glint" cx="181" cy="106" r="2.2" fill="#fff4da" opacity="0"/>',
-  );
-  const eye = $('#hog-glint');
   function release() {
     clearTimeout(held);
     held = null;
@@ -748,7 +748,6 @@ function installGuide() {
     release();
     demo?.cancel();
     demo = null;
-    eye.style.opacity = 0;
   }
   function invite() {
     if (!teach || !ready() || asleep) return;
@@ -815,13 +814,10 @@ function installGuide() {
         y = e.clientY - r.top;
       const near = Math.hypot(x - r.width / 2, y - r.height / 2) < r.width * 0.85;
 
-      eye.style.opacity = near && !asleep && !night ? 1 : 0;
       if (!near) {
         offered = false;
         return;
       }
-      const a = Math.atan2(y - r.height * 0.4, x - r.width * 0.68);
-      eye.setAttribute('transform', 'translate(' + 3 * Math.cos(a) + ' ' + 2 * Math.sin(a) + ')');
       if (!offered && !demo) invite();
     },
     { passive: true },

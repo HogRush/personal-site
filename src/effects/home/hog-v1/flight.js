@@ -9,6 +9,11 @@
     g = paper.getContext('2d'),
     c = trail.getContext('2d');
   let W, H, B, w, h, frame, start, field, pixels, ink, lo, hi;
+  const dark = document.documentElement?.classList.contains('dark');
+  const rim = dark ? [0xffadcfff, 0xff4aa0ea, 0xff385fa3, 0xff345581]
+                   : [0xff18202a, 0xff72ccff, 0xff2645f3, 0xff3855ef];
+  const stars = dark ? ['#ffd48c', '#e59960', '#fcebd2', '#98b8cf']
+                     : ['#ffc429', '#ff693e', '#fff9da', '#79b9db'];
   let curtainProgress = 0, trailCleared = false;
   const clamp = (t) => Math.max(0, Math.min(1, t)),
     smooth = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t)),
@@ -37,7 +42,9 @@
       for (let x = 0; x < w; x++) {
         const i = y * w + x,
           v = Math.floor(Math.random() * 10);
-        colors[i] = 0xffd6e1eb + v * 65793;
+        colors[i] = dark
+          ? 0xff171518 + (Math.floor(v * .6 + 10 * (1 - y / h) * (x / w)) * 65793)
+          : 0xffd6e1eb + v * 65793;
         dots[i] =
           ((((x + y) / scale) % 7) - 3.5) ** 2 +
             ((((x - y + 7 * Math.ceil(h / scale)) / scale) % 7) - 3.5) ** 2 <
@@ -86,13 +93,13 @@
         v < 0
           ? 0
           : v < 2.4
-            ? 0xff18202a
+            ? rim[0]
             : v < 5
-              ? 0xff72ccff
+              ? rim[1]
               : v < 8
-                ? 0xff2645f3
+                ? rim[2]
                 : v < 24 && dots[i]
-                  ? 0xff3855ef
+                  ? rim[3]
                   : base[i];
     }
     g.putImageData(pixels, 0, 0);
@@ -132,7 +139,7 @@
       c.lineJoin = 'round';
       c.lineWidth = s * 0.14;
       c.strokeStyle = '#251913';
-      c.fillStyle = ['#ffc429', '#ff693e', '#fff9da', '#79b9db'][i % 4];
+      c.fillStyle = stars[i % 4];
       c.beginPath();
       if (i % 5 === 0) {
         c.roundRect(-s, -s, 2 * s, 2 * s, s * 0.45);
