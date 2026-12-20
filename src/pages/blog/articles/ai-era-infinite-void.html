@@ -47,6 +47,12 @@
       if (isReload) root.classList.add('is-reload');
     })();
   </script>
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high"
+        imagesrcset="/assets/img/blog/wuliang-kongchu-manga-672.webp 672w, /assets/img/blog/wuliang-kongchu-manga-1344.webp 1344w"
+        imagesizes="(max-width: 480px) calc(100vw - 40px), 440px" />
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="/assets/img/blog/wuliang-kongchu-mechanics-672.webp 672w, /assets/img/blog/wuliang-kongchu-mechanics-1344.webp 1344w"
+        imagesizes="(max-width: 480px) calc(100vw - 40px), (max-width: 719px) calc(100vw - 48px), 672px" />
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/styles.css?v=20261217-pinbadge" />
@@ -120,7 +126,8 @@
                 width="672"
                 height="582"
                 alt="黑白漫画分镜：五条悟穿黑色高领、抬手结印，右侧对话框竖排写着无量空处，背景是墨色斑块与白色星点。"
-                loading="lazy"
+                loading="eager"
+                fetchpriority="high"
                 decoding="async"
               />
             </figure>
@@ -132,7 +139,7 @@
                 width="672"
                 height="278"
                 alt="百科页面截图：无量空处的效果与机制，正文说明领域内的人会被强制灌入无限信息，陷入感知一切却无法行动的分析瘫痪。"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
               />
             </figure>

@@ -66,29 +66,29 @@ export function mountNap(button, art, reduced) {
   const mix = (a, b, t) => a + (b - a) * t;
   // Hip/shoulder, hock/carpus and hoof are positioned independently.
   // The bearing hoof stays on the floor until the knee takes the load.
-  function limb(rear, far, load, flex) {
-    const dx = far ? (rear ? 96 : 76) : 0;
+  function farLeg(rear, load, flex) {
+    const dx = rear ? 96 : 76;
     const base = rear ? 232 : 508;
     const x = base + dx;
     const y = (rear ? 383 : 397) + load;
-    const floor = far ? 609 : 624;
+    const floor = 610 - (rear ? 17 : 32) * ease((flex - .6) / .4);
     const knee = x + (rear ? -54 : 12) + (rear ? -11 : 62) * flex;
     const ky = mix(510, floor - 52, flex);
     const hoof = x + (rear ? -75 : 5) - (rear ? -123 : 69) * ease((flex - .18) / .82);
     const hy = floor - 23;
-    const skin = far ? '#9b5e40' : '#ce8d60';
-    const shade = far ? '#7e4833' : '#ad6946';
+    const skin = '#9b5e40';
+    const shade = '#7e4833';
     c.save();
     c.translate(knee, ky);
     c.rotate(Math.atan2(knee - hoof, hy - ky));
     c.scale(1, Math.hypot(knee - hoof, hy - ky) / 94);
     fill(shade, 'M-47 -7Q-48 -52 33 -34Q43 4 30 83L-32 84Z');
-    fill(far ? '#633b2d' : '#925538','M-34 65Q0 49 32 63L35 94L-34 94Z');
+    fill('#633b2d','M-34 65Q0 49 32 63L35 94L-34 94Z');
     c.restore();
     c.save();
     c.translate(hoof, hy);
     c.rotate((rear ? -1 : 1) * flex * .48);
-    fill(far ? '#39231d' : '#523226','M-35 -8Q-30 -28 1 -24Q33 -22 38 16Q12 25 -32 20Z');
+    fill('#39231d','M-35 -8Q-30 -28 1 -24Q33 -22 38 16Q12 25 -32 20Z');
     line('#2d1e19', 5, 'M8 -17Q21 -7 24 18');
     c.restore();
     c.save();
@@ -97,10 +97,53 @@ export function mountNap(button, art, reduced) {
     c.scale(rear ? 1.18 : 1, Math.hypot(x - knee, ky - y) / 132);
     fill(skin, 'M-73 -21Q-29 -68 33 -51Q98 -13 64 87Q55 158 12 175Q-58 185 -65 103Q-80 33 -73 -21Z');
     fill(shade, 'M-66 42Q-35 169 56 112Q38 183 -9 175Q-65 169 -66 42Z');
-    if (!far) {
-      fill('#d39465','M-72 -21Q-29 -68 33 -51Q93 -12 46 55Q20 96 -51 114Q-74 78 -72 -21Z');
-      line('#e5a879', 5, 'M57 6Q62 29 42 53');
+    c.restore();
+  }
+  // The visible legs continue the coat from the flank to the hoof. Bend the
+  // contour itself so the shoulder never rotates away from the chest.
+  function nearLeg(rear, load, flex) {
+    const tuck = ease((flex - .18) / .82);
+    const h = rear ? 157 + 123 * tuck : 513 - 69 * tuck;
+    const y = (rear ? 365 : 369) + load;
+    const coat = c.createLinearGradient(0, y - 60, 0, y + 145);
+    coat.addColorStop(0, 'rgba(208,145,100,0)');
+    coat.addColorStop(.36, '#d19366');
+    coat.addColorStop(.64, '#d39669');
+    coat.addColorStop(1, '#bd7b54');
+    if (rear) {
+      const left = 113 + 6 * flex;
+      const bend = 477 + 35 * flex;
+      const contour = `M176 ${y-61} C137 ${y-28} ${left} ${bend-55} ${left} ${bend}
+        C${left} ${bend+69} ${h-55*flex-27} ${555+62*flex} ${h-27} 596
+        L${h+33} 596 C${h+33} 550 ${255+67*flex} ${y+143} 315 ${y+54}
+        Q339 ${y+2} 329 ${y-62} Z`;
+      fill(coat, contour);
+      c.save();
+      c.clip(path(contour));
+      fill('#b57450', `M94 ${bend+62} C156 ${bend-6} 259 ${y+91} 324 ${y+2}
+        L370 640H94Z`);
+      fill('#97593e', `M${h-48} 600 Q${h-12} 544 ${h+43} 582 L${h+45} 628H${h-50}Z`);
+      c.restore();
+    } else {
+      const elbow = 576 + 54 * flex;
+      const bend = 484 + 69 * flex;
+      const contour = `M485 ${y-61} C446 ${y+8} 444 ${y+52} 460 ${y+100}
+        Q${477+3*flex} ${bend+28} ${h-24} 592 L${h+24} 609
+        C${h+42} ${566+52*flex} ${elbow} ${bend+65} ${elbow} ${bend}
+        Q${elbow} ${y+15} 535 ${y-61}Z`;
+      fill(coat, contour);
+      c.save();
+      c.clip(path(contour));
+      fill('#b57450', `M${h-45} 607 C${h-15} ${bend-12} ${elbow-12} ${bend+22} ${elbow} ${bend-63}
+        L660 640H380Z`);
+      fill('#97593e', `M${h-50} 598 Q${h-10} 545 ${h+53} 591 L${h+51} 639H${h-50}Z`);
+      c.restore();
     }
+    c.save();
+    c.translate(h, 601);
+    c.rotate((rear ? -1 : 1) * flex * .48);
+    fill('#523226', 'M-35 -8Q-30 -28 1 -24Q33 -22 38 16Q12 25 -32 20Z');
+    line('#2d1e19', 5, 'M8 -17Q21 -7 24 18');
     c.restore();
   }
   const duration = 2240;
@@ -142,8 +185,8 @@ export function mountNap(button, art, reduced) {
       c.translate(715, 192);
       c.rotate(-.09 * (1 - reveal));
       c.translate(-715, -192);
-      limb(true, true, hip, phase(1235, 750));
-      limb(false, true, front, phase(490, 650));
+      farLeg(true, hip, phase(1235, 750));
+      farLeg(false, front, phase(490, 650));
       c.save();
       c.translate(232, 535 + hip);
       c.rotate(Math.atan2(front - hip, 320));
@@ -160,8 +203,8 @@ export function mountNap(button, art, reduced) {
       patch(back);
       oval(529, 292, 97, 145, '#ce9063');
       c.restore();
-      limb(true, false, hip, roll);
-      limb(false, false, front, kneel);
+      nearLeg(true, hip, roll);
+      nearLeg(false, front, kneel);
       c.save();
       c.translate(510, 266 + neck);
       c.rotate(angle);
