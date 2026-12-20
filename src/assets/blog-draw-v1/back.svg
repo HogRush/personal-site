@@ -10,7 +10,7 @@
 <path d="M23 70V24H277V70L150 134Z" fill="#74132a" stroke="#ffe1a6" stroke-width="2"/>
 <use href="#wheel" transform="translate(55 58) scale(.43)"/><use href="#wheel" transform="translate(245 58) scale(.43)"/>
 <path d="M87 46L150 107L213 46L150 81Z" fill="#d9a565" stroke="#fce0a7"/>
-<use href="#hog-pip" transform="translate(134 35) scale(.31)"/>
+<use href="#hog-pip" transform="translate(135.48 36.15) scale(.282)"/>
 </g>
 </defs>
 <rect width="300" height="450" fill="#fff6e3" rx="16"/>

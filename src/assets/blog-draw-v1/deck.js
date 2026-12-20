@@ -210,7 +210,7 @@
       return img;
     };
     const painted = Promise.all([
-      load('/assets/blog-draw-v1/back.svg?v=2'),
+      load('/assets/blog-draw-v1/back.svg?v=3'),
       load('/assets/hogrush-logo-232.webp'),
     ])
       .then(([back, hog]) => {
