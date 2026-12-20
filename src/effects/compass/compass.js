@@ -83,7 +83,16 @@ function init() {
     if (button.ariaBusy === 'true' && !button.contains(e.target)) finish(false)
   })
   const warm = () => { ready() }
-  button.addEventListener('pointerenter', warm, { once: true })
+  let hoverTimer = 0
+  // Wait out a quick pass-through so crossing the compass never pays the
+  // WebGL setup cost; a deliberate hover still preloads before the click.
+  button.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'touch' || pendant || load || failed) return
+    clearTimeout(hoverTimer)
+    hoverTimer = setTimeout(warm, 120)
+  })
+  button.addEventListener('pointerleave', () => clearTimeout(hoverTimer))
+  button.addEventListener('pointercancel', () => clearTimeout(hoverTimer))
   button.addEventListener('pointerdown', warm, { once: true })
   button.addEventListener('focus', warm, { once: true })
 }
