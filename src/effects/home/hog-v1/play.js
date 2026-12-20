@@ -1,6 +1,7 @@
 import { mountHogEar } from './ear.js?v=20261215';
 import { mountNap } from './nap.js?v=20261220b';
 import { hogArt, gallop } from './gallop.js?v=20261215-fast1';
+import { cue, score, cancelScore, endPull, stretchBand } from './sounds.js';
 import { charge, loadCharge } from './gait.js?v=20261215-fast1';
 const $ = (s) => document.querySelector(s),
   btn = $('#hero-hog-btn'),
@@ -208,9 +209,11 @@ btn.addEventListener(
       return;
     }
     if (asleep && !mem.length) {
+      cue('wake');
       feel('wake');
       return;
     }
+    cue('nod');
     feel('nod');
     if (guide.tap()) return;
     if (mem.length) {
@@ -359,6 +362,7 @@ function flip(s, delay = 0) {
   });
 }
 function leaveNap(greet) {
+  cue('wake');
   nap.wake(() => {
     choice = 0;
     clearFace();
@@ -374,6 +378,7 @@ function change() {
   const next = (choice + 1) % lines.length;
   clearFace();
   choice = next;
+  cue(lines[choice] === lazy ? 'nap' : 'flip');
   say('');
   restoreTitle();
   flip(accent);
@@ -406,7 +411,7 @@ function pin(node, x, y) {
   return node;
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && run) reset();
+  if (document.hidden && (run || drag)) reset();
 });
 reduce.addEventListener('change', () => {
   if (reduce.matches && !nap.active) reset();
@@ -419,6 +424,10 @@ function reset() {
   guide.stop();
   if (nap.active) choice = 0;
   clearCues();
+  if (run) {
+    cancelScore();
+    document.dispatchEvent(new Event('hogrush:cancel-aftershock'));
+  }
   stopRig?.();
   stopRig = null;
   clearTimeout(finish);
@@ -427,7 +436,9 @@ function reset() {
   clearTimeout(cueReadyTimer);
   cueReadyTimer = null;
   run = false;
+  if (drag && btn.hasPointerCapture(drag.id)) btn.releasePointerCapture(drag.id);
   drag = null;
+  note.style.transform = '';
   stage.replaceChildren();
   btn.style.transform = '';
   btn.classList.remove('hog-hidden');
@@ -468,6 +479,7 @@ function rush(power = 1, rate = 1, held = false) {
   if (blocked() || run || nap.active) return;
   if (reduce.matches) {
     reset();
+    cue('release',power);
     guide.done();
     return;
   }
@@ -487,6 +499,10 @@ function rush(power = 1, rate = 1, held = false) {
   const fx = (el, frames, duration, opts = {}) =>
     anim(el, frames, duration * rate, { ...opts, delay: (opts.delay || 0) * rate });
   run = true;
+  originY = scrollY;
+  originWidth = innerWidth;
+  originHeight = innerHeight;
+  cue('release',power);
   let b = btn.parentElement.getBoundingClientRect(),
     t = h.getBoundingClientRect(),
     w = b.width,
@@ -554,6 +570,7 @@ function rush(power = 1, rate = 1, held = false) {
       );
     }
   };
+  const hits = [];
   letters.forEach((el, j) => {
     let x = parseFloat(el.style.left),
       hit = path.hit(x + size * 0.16),
@@ -586,8 +603,11 @@ function rush(power = 1, rate = 1, held = false) {
       );
     }
     fx(el, frames, 1270 + j * 38, { delay: hit, easing: 'linear', fill: 'both' });
+    hits.push(hit);
     burst(x, t.bottom - 3, hit, 2);
   });
+  const echo = { tremor:450, crack:650 };
+  score(path, hits, power, rate, night, echo);
   for (const step of path.steps) burst(step.x, step.y, step.time, 8);
   burst(innerWidth - 7, path.ground, path.impact, 22, true);
   /* 撞墙并触发眩晕的同时，广播余波事件给穿越特效（余波震碎深浅模式按钮） */
@@ -595,10 +615,10 @@ function rush(power = 1, rate = 1, held = false) {
     impactTimer = null;
     document.dispatchEvent(
       new CustomEvent('hogrush:wall-impact', {
-        detail: { x: innerWidth - 7, y: path.ground },
+        detail: { x: innerWidth - 7, y: path.ground, echo, impactAt:path.started + path.impact * rate },
       }),
     );
-  }, path.impact * rate);
+  }, Math.max(0, path.started + path.impact * rate - performance.now()));
   finish = setTimeout(() => {
     reset();
     guide.done();
@@ -613,8 +633,13 @@ function rush(power = 1, rate = 1, held = false) {
     }
   }, path.duration * rate);
 }
+let originY, originWidth, originHeight;
+img.draggable = false;
+btn.addEventListener('dragstart', e => e.preventDefault());
 btn.onpointerdown = (e) => {
   if (e.button || !e.isPrimary || run || blocked() || nap.active) return;
+  if (drag && drag.id !== e.pointerId) return;
+  skip = 0;
   guide.stop();
   clearCues();
   const slept = asleep;
@@ -622,20 +647,26 @@ btn.onpointerdown = (e) => {
   asleep = slept;
   say('');
   restoreTitle();
-  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p: 0 };
-  btn.setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, mouse: e.pointerType === 'mouse', x: e.clientX, y: e.clientY, p: 0 };
+  // Window listeners keep tracking if capture is unavailable or lost.
+  try { btn.setPointerCapture(e.pointerId); } catch {}
 };
 function samplePull(e) {
   const dx = drag.x - e.clientX, dy = e.clientY - drag.y;
-  if (!drag.p && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
-    btn.style.transform = '';
-    note.style.transform = '';
-    guide.release();
-    drag = null;
-    skip = performance.now() + 300;
+  // Decide on release, so a slight vertical start can still turn into a pull.
+  // Touch scrolling remains native via touch-action: pan-y.
+  if (e.type !== 'pointermove' && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) && !drag.horizontal) {
+    btn.onpointercancel(e);
     return null;
   }
   const p = drag.p = Math.min(1, Math.max(0, dx / Math.min(125, innerWidth * 0.28)));
+  if (dx > 12 && dx > Math.abs(dy)) drag.horizontal = true;
+  // Once the release prompt is visible, only an actual return gesture
+  // can undo it. A terminal event sometimes has stale coordinates.
+  if (p >= .95) drag.ready = true;
+  if (p <= .10) drag.ready = false;
+  if (p > .29) drag.armed = true;
+  if (!drag.ready && p < .20) drag.armed = false;
   const shift = -p * Math.min(innerWidth * 0.26, 118);
   note.style.transform = 'translate(' + (shift + p * 10) + 'px,' + p * 16 + 'px)';
   btn.style.transform = tr(shift, p * 17, 11 * p, 1 + 0.1 * p, 1 - 0.2 * p);
@@ -644,17 +675,26 @@ function samplePull(e) {
 }
 btn.onpointermove = (e) => {
   if (!drag || drag.id != e.pointerId) return;
+  if (drag.mouse && e.buttons !== undefined && !(e.buttons & 1)) {
+    return finishPull(e, true);
+  }
   const p = samplePull(e);
   if (p !== null) guide.pull(p);
 };
 btn.onpointerup = (e) => {
   if (!drag || e.pointerId != drag.id) return;
-  // The release can be farther along (or back at the start) than the last move.
-  const p = samplePull(e);
+  finishPull(e);
+};
+function finishPull(e, inferred = false) {
+  if (!drag) return;
+  // Quick flicks may have no move events. For a confirmed pull use the
+  // last held position instead of resampling a possibly unrelated mouseup.
+  const p = drag.ready || inferred ? drag.p : samplePull(e);
   if (p === null) return;
-  guide.release();
-  drag = null;
-  if (p > 0.29) {
+  const launch = drag.ready || drag.armed;
+  drag = null; // consume exactly once, before any sound or animation work
+  guide.release(launch ? 1 : p);
+  if (launch) {
     skip = performance.now() + 500;
     rush(p, 1, true);
   } else {
@@ -665,9 +705,11 @@ btn.onpointerup = (e) => {
       say('再往左拉一点点…');
     } else say('');
   }
-};
-btn.onpointercancel = btn.onlostpointercapture = () => {
-  if (drag) {
+}
+btn.onpointercancel = (e) => {
+  if (drag && (!e || e.pointerId === drag.id)) {
+    skip = performance.now() + 300;
+    note.style.transform = '';
     guide.release();
     drag = null;
     btn.style.transform = '';
@@ -680,6 +722,24 @@ btn.onkeydown = (e) => {
     rush();
   }
 };
+
+// Read release in capture phase, including outside the moving logo.
+window.addEventListener('pointermove', e => {
+  if (drag && !e.composedPath().includes(btn)) btn.onpointermove(e);
+}, true);
+window.addEventListener('pointerup', e => btn.onpointerup(e), true);
+window.addEventListener('pointercancel', e => btn.onpointercancel(e), true);
+window.addEventListener('mouseup', e => {
+  if (drag?.mouse && e.button === 0) finishPull(e);
+}, true);
+btn.addEventListener('lostpointercapture', e => {
+  // Losing capture while still held is not a release. Continue on window.
+  // WebKit also emits zeroed coordinates/buttons mid-drag on capture transfer.
+  if (drag?.mouse && drag.ready && drag.id === e.pointerId && e.buttons === 0 &&
+      (e.clientX !== 0 || e.clientY !== 0)) finishPull(e, true);
+});
+window.addEventListener('blur', () => btn.onpointercancel());
+window.addEventListener('pagehide', () => { if (run || drag) reset(); });
 
 // Observe completed state changes without modifying the existing effects.
 let away = false,
@@ -713,12 +773,14 @@ obs.observe(root, {
 obs.observe(inf, { attributes: true, attributeFilter: ['data-stage', 'data-mode'] });
 sync();
 addEventListener('resize', () => {
-  if (!blocked()) reset();
+  if (blocked() || drag) return;
+  if (run && Math.abs(innerWidth-originWidth)<12 && Math.abs(innerHeight-originHeight)<120) return;
+  reset();
 });
 addEventListener(
   'scroll',
   () => {
-    if (run) reset();
+    if (run && Math.abs(scrollY-originY)>32) reset();
     else clearCues();
   },
   { passive: true },
@@ -739,7 +801,12 @@ function installGuide() {
   } catch {}
   let teach = !count;
   btn.setAttribute('aria-description', '向左拖动，松手冲锋。键盘按左方向键。');
-  function release() {
+  function release(p) {
+    endPull();
+    if (p > .1 && p <= .29) cue('short');
+    releaseHold();
+  }
+  function releaseHold() {
     clearTimeout(held);
     held = null;
   }
@@ -847,14 +914,15 @@ function installGuide() {
       return true;
     },
     pull(p) {
-      if (p < 0.95) release();
+      if (!drag.ready) releaseHold();
+      stretchBand(p);
       if (p <= 0.1) {
         say('');
         return;
       }
       if (!held)
-        say(p >= 0.95 ? '好了好了，松手！' : p > 0.29 ? '再来点，再来点……' : '再往左一点…', 5000);
-      if (p >= 0.95 && !held) held = setTimeout(() => say('兄弟，你倒是松手啊！'), 1800);
+        say(drag.ready ? '好了好了，松手！' : drag.armed ? '再来点，再来点……' : '再往左一点…', 5000);
+      if (drag.ready && !held) held = setTimeout(() => say('兄弟，你倒是松手啊！'), 1800);
     },
     done() {
       const first = teach;
