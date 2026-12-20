@@ -47,6 +47,7 @@
         as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/styles.css?v=20261217-pinbadge" />
   <link rel="stylesheet" href="/project.css?v=20261214-hog1" />
+  <link rel="stylesheet" href="/assets/compass-v1/cord.css?v=20261220-compass" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -89,18 +90,61 @@
   <main id="main" class="po-page">
     <!-- ============ 1. 顶部介绍与板块切换 ============ -->
     <section class="po-hero reveal" aria-labelledby="po-title">
-      <div class="po-hero-main">
+      <div class="po-hero-main hanging">
         <p class="po-kicker"><span class="kicker-line"></span>项目总览</p>
-        <h1 class="po-h1" id="po-title">把想法，变成现实。</h1>
+        <h1 class="po-h1" id="po-title">把想法，<span id="stroke">变</span>成现实。</h1>
         <div class="po-hero-actions">
           <a class="btn btn-primary" href="#featured">
             看看精选作品
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
           </a>
-          <button class="btn btn-ghost" id="po-random" type="button">
-            随便逛逛
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5" /><path d="M4 20 21 3" /><path d="M21 16v5h-5" /><path d="m15 15 6 6" /><path d="M4 4l5 5" /></svg>
-          </button>
+          <button id="discover" type="button" aria-label="转动罗盘，随机探索项目" title="点击随机探索项目 · 拖动旋转"><svg class="tether" aria-hidden="true" width="16" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="leather"><stop stop-color="#402115"/><stop offset=".38" stop-color="#ab7142"/><stop offset=".76" stop-color="#794328"/><stop offset="1" stop-color="#341d12"/></linearGradient></defs>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <defs><path id="loop"/></defs><use href="#loop" stroke="#382116" stroke-width="2.25"/>
+ <use href="#loop" stroke="#84532e" stroke-width="1.24"/>
+ <use href="#loop" stroke="#dfad72" stroke-width=".58" stroke-dasharray=".7 1.45"/>
+ <g id="tie"><path d="M5 0L11 -1M5 1.6L11 .6M5 3.2L11 2.2" stroke="#402115" stroke-width="2"/>
+ <path d="M5 0L11 -1M5 1.6L11 .6M5 3.2L11 2.2" stroke="url(#leather)" stroke-width="1.12"/></g></g></svg>
+ <img alt="" class="still" draggable="false" src="/assets/compass-v1/compass-still.webp"></button>
+ <script>
+ (()=>{
+ const button=document.getElementById('discover')
+ const host=button.closest('.po-hero-main'),stroke=document.getElementById('stroke')
+ const primary=host.querySelector('.btn-primary')
+ // Closed pose, in the same orthographic coordinates as the live model.
+ let length,ax=-.019,ay=1.014
+ button.attachCord=(xx,yy)=>{
+  ax=xx
+  ay=yy
+  const unit=button.offsetHeight/2.76
+  const x=8+ax*unit, end=length-ay*unit
+  const tilt=Math.atan2(8-x,end)*180/Math.PI
+  button.querySelector('#loop').setAttribute('d',
+   `M5 1 C4 -5 10 -6 11 -2 C12 2 ${x+3} ${end*.6} ${x+1} ${end} Q${x} ${end+4} ${x-1} ${end} C${x-3} ${end*.6} 3 3 5 1`)
+  button.querySelector('#tie').setAttribute('transform',`translate(${x} ${end}) rotate(${tilt}) translate(-8 -5)`)
+ }
+ function place(){
+  const base=host.getBoundingClientRect(),letter=stroke.getBoundingClientRect(),cta=primary.getBoundingClientRect()
+  const pin=letter.top+letter.height*.88,center=cta.top+cta.height/2
+  button.style.setProperty('--pin',letter.left-base.left+letter.width*.21+'px')
+  button.style.setProperty('--pin-y',center-base.top-button.offsetHeight/2+'px')
+  button.style.setProperty('--length',center-pin+'px')
+  length=center-pin
+  button.attachCord(ax,ay)
+ }
+ place()
+ const observer=new ResizeObserver(place)
+ for(const node of [host,primary,stroke.parentNode])observer.observe(node)
+ document.fonts.ready.then(place)
+
+ button.onclick=()=>{
+  const card=document.getElementById(Math.random()<.5?'work-translate':'work-thordata')
+  card.querySelector('.po-card-title-link')?.focus({preventScroll:true})
+  card.scrollIntoView({block:'center'})
+ }
+ })()
+ </script>
         </div>
       </div>
 
@@ -344,7 +388,7 @@
   <!-- ============ 页脚 ============ -->
   <footer class="site-footer home-footer">
     <div class="footer-inner">
-      <p class="home-footer-copy">© <span id="year">2026</span> HogRush</p>
+      <p class="home-footer-copy"><a href="/assets/compass-v1/compass-audio.txt" style="color:inherit">罗盘音效署名</a> · © <span id="year">2026</span> HogRush</p>
       <p class="home-footer-motto">保持好奇，把想法做出来</p>
       <div class="footer-social">
         <a class="icon-btn" href="https://github.com/HogRush" target="_blank" rel="noopener" aria-label="GitHub">
@@ -366,5 +410,6 @@
 
   <script src="/script.js?v=20261219-paper" defer></script>
   <script src="/project.js?v=20261214-min" defer></script>
+  <script type="module" src="/assets/compass-v1/compass.js?v=20261220-compass"></script>
 </body>
 </html>
