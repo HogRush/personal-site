@@ -62,6 +62,7 @@
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
+  <link rel="stylesheet" href="/assets/blog-draw-v1/deck.css?v=1" />
 </head>
 <body id="top" data-no-paper>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -110,7 +111,10 @@
 
     <!-- ============ 文章列表 ============ -->
     <section class="blog-list-section" aria-labelledby="post-list-heading">
-      <h2 class="visually-hidden" id="post-list-heading">全部文章</h2>
+      <div class="drawrow">
+        <h2 id="post-list-heading">全部文章</h2>
+        <button id="draw" type="button" aria-haspopup="dialog" hidden>♠　抽一张</button>
+      </div>
       <ul class="blog-list">
         <li class="blog-item reveal">
           <article class="blog-card blog-card--live blog-card--pinned">
@@ -285,5 +289,49 @@
   </footer>
 
   <script src="/script.js?v=20261219-paper" defer></script>
+  <dialog id="table" aria-label="抽一张文章牌">
+    <div id="felt"></div>
+    <div id="halo"></div>
+    <form method="dialog"><button type="submit" aria-label="关闭" autofocus id="leave">×</button></form>
+    <div id="pack"></div>
+    <div id="caption" aria-live="polite"></div>
+    <div id="actions" hidden>
+      <a id="read">
+        <span></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+      </a>
+      <button id="again">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" /></svg>
+        再抽一张
+      </button>
+    </div>
+    <article id="secret" hidden>
+      <img width="66" height="99" loading="lazy" src="/assets/blog-draw-v1/crown.webp" alt="" />
+      <small>HOGRUSH　 /　 JOKER</small>
+      <h2>血之哀</h2>
+      <p>“孤独？”</p>
+      <p>路明非回想自己过去的十八年人生，摇头，“不孤独。”</p>
+      <footer>摘自江南《龙族Ⅰ · 火之晨曦》</footer>
+      <button id="back">返回牌桌</button>
+    </article>
+    <button id="sound" aria-label="音效" aria-pressed="true">
+      <svg
+        viewBox="0 0 24 24"
+        width="21"
+        height="21"
+        stroke="currentColor"
+        fill="none"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 9h4l5-4v14l-5-4H3z" />
+        <path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14" />
+        <path class="mute" d="M16 9l6 6m0-6-6 6" />
+      </svg>
+    </button>
+  </dialog>
+  <script src="/assets/blog-draw-v1/deck.js?v=1" defer></script>
 </body>
 </html>

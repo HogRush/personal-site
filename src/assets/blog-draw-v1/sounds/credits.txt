@@ -1,0 +1,9 @@
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Source recordings from Freesound, HQ previews trimmed, faded and level matched.
+BMacZero — Card Game Collection
+riffle.wav  Shuffle.wav  https://freesound.org/people/BMacZero/sounds/96130/
+cut.wav     Cut.wav      https://freesound.org/people/BMacZero/sounds/96129/
+tap.wav     Contact1.wav https://freesound.org/people/BMacZero/sounds/96127/
+hartleysaurus — ShuffleAndCardFlip1.wav (author notes slight pitch shift)
+turn.wav, flip.wav, fan.wav https://freesound.org/people/hartleysaurus/sounds/507214/
+chime.wav and reversed swell — RP1312, 2016.07.22 Bell Single 01.wav https://freesound.org/people/RP1312/sounds/350616/ CC0
