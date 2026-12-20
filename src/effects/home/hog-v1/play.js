@@ -1,5 +1,5 @@
 import { mountHogEar } from './ear.js?v=20261215';
-import { mountNap } from './nap.js';
+import { mountNap } from './nap.js?v=20261220';
 import { hogArt, gallop } from './gallop.js?v=20261215-fast1';
 import { charge, loadCharge } from './gait.js?v=20261215-fast1';
 const $ = (s) => document.querySelector(s),
