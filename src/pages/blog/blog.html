@@ -62,7 +62,7 @@
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
-  <link rel="stylesheet" href="/assets/blog-draw-v1/deck.css?v=1" />
+  <link rel="stylesheet" href="/assets/blog-draw-v1/deck.css?v=3" />
 </head>
 <body id="top" data-no-paper>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -292,6 +292,34 @@
   <dialog id="table" aria-label="抽一张文章牌">
     <div id="felt"></div>
     <div id="halo"></div>
+    <div id="jinx-echo" aria-hidden="true">
+      <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
+        <g transform="translate(500,335)">
+          <!-- 底层海克斯青错位鬼脸 -->
+          <g transform="translate(8,5)" opacity="0.88">
+            <circle class="doodle-cyan" cx="0" cy="0" r="158" stroke-dasharray="28 14 54 16" />
+            <path class="doodle-cyan" d="M-148,-46 Q-215,-95 -176,-14 Q-202,26 -144,32 M148,-46 Q215,-95 176,-14 Q202,26 144,32" />
+            <path class="doodle-cyan" d="M-76,-48 L-30,-8 M-30,-48 L-76,-8 M30,-48 L76,-8 M76,-48 L30,-8" />
+            <path class="doodle-cyan" d="M-92,36 Q0,132 92,36 M-68,52 L-50,86 M-24,66 L-18,100 M24,66 L18,100 M68,52 L50,86" />
+          </g>
+          <!-- 主体霓虹粉发条猴鬼脸涂鸦 -->
+          <g>
+            <circle class="doodle-pink" cx="0" cy="0" r="158" stroke-dasharray="32 12 46 18" />
+            <path class="doodle-pink" d="M-148,-46 Q-215,-95 -176,-14 Q-202,26 -144,32 M148,-46 Q215,-95 176,-14 Q202,26 144,32" />
+            <path class="doodle-pink" d="M-76,-48 L-30,-8 M-30,-48 L-76,-8 M30,-48 L76,-8 M76,-48 L30,-8" />
+            <path class="doodle-pink" d="M-92,36 Q0,132 92,36 M-68,52 L-50,86 M-24,66 L-18,100 M24,66 L18,100 M68,52 L50,86" />
+          </g>
+          <!-- 荧光黄闪电与喷漆叉号、飞溅点 -->
+          <path class="doodle-yellow" d="M-295,-175 L-235,-145 L-266,-110 L-205,-78" />
+          <path class="doodle-yellow" d="M265,-185 L228,-132 L268,-116 L218,-66" />
+          <path class="doodle-pink" d="M-265,145 L-225,185 M-225,145 L-265,185 M235,140 L275,180 M275,140 L235,180" />
+          <circle class="doodle-fill" cx="-205" cy="-54" r="8" />
+          <circle class="doodle-fill" cx="218" cy="72" r="7" />
+          <circle class="doodle-fill-cyan" cx="-182" cy="112" r="6" />
+          <circle class="doodle-fill-cyan" cx="195" cy="-96" r="8" />
+        </g>
+      </svg>
+    </div>
     <form method="dialog"><button type="submit" aria-label="关闭" autofocus id="leave">×</button></form>
     <div id="pack"></div>
     <div id="caption" aria-live="polite"></div>
@@ -306,7 +334,7 @@
       </button>
     </div>
     <article id="secret" hidden>
-      <img width="66" height="99" loading="lazy" src="/assets/blog-draw-v1/crown.webp" alt="" />
+      <img width="66" height="99" loading="lazy" src="/assets/blog-draw-v1/crown-wave.webp" alt="" />
       <small>HOGRUSH　 /　 JOKER</small>
       <h2>血之哀</h2>
       <p>“孤独？”</p>
@@ -332,6 +360,6 @@
       </svg>
     </button>
   </dialog>
-  <script src="/assets/blog-draw-v1/deck.js?v=1" defer></script>
+  <script src="/assets/blog-draw-v1/deck.js?v=5" defer></script>
 </body>
 </html>
