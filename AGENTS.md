@@ -14,6 +14,8 @@
 ## 首页发布回归
 
 - 每次改首页或影响首页的共享样式、脚本、特效和构建逻辑，都须在发布前运行 `bun run check:home`，失败先修复。新环境先 `bun install --frozen-lockfile`，再 `bunx playwright-core install chromium webkit firefox`。只测构建产物，不改 8001。
+- 首页互动音效：`src/effects/home/hog-v1/{sounds.js,clips.js,foley-136b16c6ee.mp3,foley-credits.txt}` 由 `play.js` 打进 `play-<hash>.js`；`#home-sound` 开关存 `localStorage.hogrush.home.foley`；`hogrush:glass-split` 在音效关闭或 foley 未就绪时不得 `preventDefault`（保留 rift 原声回退）；`hogrush:wall-impact` 携带 `echo {tremor:450,crack:650}` 与 `impactAt` 对齐裂痕与音效；改 `rift.js`/`rift.css` 必须同步 bump `src/pages/home/index.html` 的 `?v=` 与 `tests/rift-effects.test.js`；foley 在页面 load 后才空闲预热，首次手势会提前解锁。
+- 多个 agent 可能同时改同一仓库：上线前从独立 git worktree 构建明确的 commit，勿把别人未提交的工作区改动打进 dist。
 - `scripts/home-regression.mjs` 在三引擎检查导航、触摸、键盘、无脚本、加载失败和减少动态；另用 Chromium 跑开场、标题、签名、四卡、页脚、响指时停与回溯、终局、冲锋和穿越。保留 19 个灰化目标；有意改变目标时先核实每个元素身份和恢复行为，不以改断言代替验收。
 - 对照改前与改后 1440/390 的亮暗首屏和实际改动区域，核对窄屏及 768/769 断点、横向溢出、手套避让和浏览器报错；生产验收对照 HTML 与所有变更资产的版本和哈希。自动检查不能替代真机触感、音效与构图复核。
 
