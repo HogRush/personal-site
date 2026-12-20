@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450">
+<defs>
+<pattern id="lace" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0ZM0 0L24 24M24 0L0 24" fill="none" stroke="#f4bd89" stroke-width=".7"/><circle cx="12" cy="12" r="2" fill="#ffd69e"/></pattern>
+<g id="r"><ellipse rx="95" ry="39" fill="none" stroke="#ffe3ac" stroke-width="1.2"/></g>
+<g id="wheel"><use href="#r" transform="rotate(0)"/><use href="#r" transform="rotate(9)"/><use href="#r" transform="rotate(18)"/><use href="#r" transform="rotate(27)"/><use href="#r" transform="rotate(36)"/><use href="#r" transform="rotate(45)"/><use href="#r" transform="rotate(54)"/><use href="#r" transform="rotate(63)"/><use href="#r" transform="rotate(72)"/><use href="#r" transform="rotate(81)"/><use href="#r" transform="rotate(90)"/><use href="#r" transform="rotate(99)"/><use href="#r" transform="rotate(108)"/><use href="#r" transform="rotate(117)"/><use href="#r" transform="rotate(126)"/><use href="#r" transform="rotate(135)"/><use href="#r" transform="rotate(144)"/><use href="#r" transform="rotate(153)"/><use href="#r" transform="rotate(162)"/><use href="#r" transform="rotate(171)"/></g>
+<g id="end">
+<path d="M23 70V24H277V70L150 134Z" fill="#74132a" stroke="#ffe1a6" stroke-width="2"/>
+<use href="#wheel" transform="translate(55 58) scale(.43)"/><use href="#wheel" transform="translate(245 58) scale(.43)"/>
+<path d="M87 46L150 107L213 46L150 81Z" fill="#d9a565" stroke="#fce0a7"/>
+<text x="150" y="65" fill="#fff1cd" font-family="Georgia" font-size="42" text-anchor="middle">♠</text></g>
+</defs>
+<rect width="300" height="450" fill="#fff6e3" rx="16"/>
+<rect x="10" y="10" width="280" height="430" fill="#83152b" rx="10"/>
+<rect x="17" y="17" width="266" height="416" fill="url(#lace)" stroke="#ffdda0" stroke-width="3" rx="5"/>
+<use href="#end"/><use href="#end" transform="rotate(180 150 225)"/>
+<g transform="translate(150 225)">
+<path d="M0 -153L122 0L0 153L-122 0Z" fill="#731327" stroke="#ffda94" stroke-width="3"/>
+<use href="#wheel" transform="scale(1.17 1.46)"/>
+<circle r="85" fill="#751328" stroke="#ffda98" stroke-width="3"/>
+<circle r="78" fill="none" stroke="#ffda98" stroke-dasharray="2 4" stroke-width="4"/>
+<circle r="56" fill="#fff0cd" stroke="#cf9d58" stroke-width="4"/>
+<path id="arc" d="M-61 0A61 61 0 0 1 61 0" fill="none"/>
+<g id="brand"><text fill="#fff1c9" font-family="Georgia" font-weight="bold" font-size="14" letter-spacing="3"><textPath href="#arc" startOffset="50%" text-anchor="middle">✦ HOGRUSH ✦</textPath></text></g>
+<use href="#brand" transform="rotate(180)"/>
+</g></svg>
