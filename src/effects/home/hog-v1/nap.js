@@ -9,9 +9,6 @@ export function mountNap(button, art, reduced) {
   button.append(canvas);
   const c = canvas.getContext('2d');
   const path = (d) => new Path2D(d);
-  const back = path(
-    'M137 449Q102 300 268 219L242 209L306 190L283 176L363 159L342 143L414 131L403 120Q456 93 537 110L551 145Q631 202 640 332L592 461Q532 533 420 535Q182 547 137 449',
-  );
   const head = path(
     'M512 146L534 106Q540 46 587 11L627 71Q706 76 765 154L818 200Q913 230 903 285Q899 322 844 322Q795 400 745 415Q653 445 563 359Q475 334 512 146',
   );
@@ -64,87 +61,86 @@ export function mountNap(button, art, reduced) {
   }
   const mark = button.querySelector('.hero-logo');
   const mix = (a, b, t) => a + (b - a) * t;
-  // Hip/shoulder, hock/carpus and hoof are positioned independently.
-  // The bearing hoof stays on the floor until the knee takes the load.
+  // The two feet on the far side slide under the belly as it settles.
   function farLeg(rear, load, flex) {
-    const dx = rear ? 96 : 76;
-    const base = rear ? 232 : 508;
-    const x = base + dx;
-    const y = (rear ? 383 : 397) + load;
-    const floor = 610 - (rear ? 17 : 32) * ease((flex - .6) / .4);
-    const knee = x + (rear ? -54 : 12) + (rear ? -11 : 62) * flex;
-    const ky = mix(510, floor - 52, flex);
-    const hoof = x + (rear ? -75 : 5) - (rear ? -123 : 69) * ease((flex - .18) / .82);
-    const hy = floor - 23;
-    const skin = '#9b5e40';
-    const shade = '#7e4833';
-    c.save();
-    c.translate(knee, ky);
-    c.rotate(Math.atan2(knee - hoof, hy - ky));
-    c.scale(1, Math.hypot(knee - hoof, hy - ky) / 94);
-    fill(shade, 'M-47 -7Q-48 -52 33 -34Q43 4 30 83L-32 84Z');
-    fill('#633b2d','M-34 65Q0 49 32 63L35 94L-34 94Z');
-    c.restore();
-    c.save();
-    c.translate(hoof, hy);
-    c.rotate((rear ? -1 : 1) * flex * .48);
-    fill('#39231d','M-35 -8Q-30 -28 1 -24Q33 -22 38 16Q12 25 -32 20Z');
-    line('#2d1e19', 5, 'M8 -17Q21 -7 24 18');
-    c.restore();
+    const x = rear ? 318 : 560;
+    const y = 371 + load;
+    const foot = rear ? 253 + 123 * flex : 589 - 69 * flex;
+    const floor = 612 - (rear ? 21 : 39) * ease((flex - .6) / .4);
+    fill('#804833', `M${x - 95} ${y}
+      Q${x - 121} ${y + 115} ${foot - 32} ${floor - 12}
+      L${foot + 31} ${floor - 12}
+      C${foot + 34} ${floor - 87} ${x + 83} ${y + 145} ${x + 64} ${y}Z`);
+    hoof(foot, floor - 21 - 9 * flex, (rear ? -.4 : .4) * flex, '#39231d');
+  }
+  function hoof(x, y, angle, color) {
     c.save();
     c.translate(x, y);
-    c.rotate(Math.atan2(x - knee, ky - y));
-    c.scale(rear ? 1.18 : 1, Math.hypot(x - knee, ky - y) / 132);
-    fill(skin, 'M-73 -21Q-29 -68 33 -51Q98 -13 64 87Q55 158 12 175Q-58 185 -65 103Q-80 33 -73 -21Z');
-    fill(shade, 'M-66 42Q-35 169 56 112Q38 183 -9 175Q-65 169 -66 42Z');
+    c.rotate(angle);
+    fill(color, 'M-34 -8C-32 -30 27 -35 35 17Q9 24 -31 20Z');
+    line('#311f1a', 5, 'M8 -17Q21 -7 24 18');
     c.restore();
   }
-  // The visible legs continue the coat from the flank to the hoof. Bend the
-  // contour itself so the shoulder never rotates away from the chest.
-  function nearLeg(rear, load, flex) {
-    const tuck = ease((flex - .18) / .82);
-    const h = rear ? 157 + 123 * tuck : 513 - 69 * tuck;
-    const y = (rear ? 365 : 369) + load;
-    const coat = c.createLinearGradient(0, y - 60, 0, y + 145);
-    coat.addColorStop(0, 'rgba(208,145,100,0)');
-    coat.addColorStop(.36, '#d19366');
-    coat.addColorStop(.64, '#d39669');
-    coat.addColorStop(1, '#bd7b54');
-    if (rear) {
-      const left = 113 + 6 * flex;
-      const bend = 477 + 35 * flex;
-      const contour = `M176 ${y-61} C137 ${y-28} ${left} ${bend-55} ${left} ${bend}
-        C${left} ${bend+69} ${h-55*flex-27} ${555+62*flex} ${h-27} 596
-        L${h+33} 596 C${h+33} 550 ${255+67*flex} ${y+143} 315 ${y+54}
-        Q339 ${y+2} 329 ${y-62} Z`;
-      fill(coat, contour);
-      c.save();
-      c.clip(path(contour));
-      fill('#b57450', `M94 ${bend+62} C156 ${bend-6} 259 ${y+91} 324 ${y+2}
-        L370 640H94Z`);
-      fill('#97593e', `M${h-48} 600 Q${h-12} 544 ${h+43} 582 L${h+45} 628H${h-50}Z`);
-      c.restore();
-    } else {
-      const elbow = 576 + 54 * flex;
-      const bend = 484 + 69 * flex;
-      const contour = `M485 ${y-61} C446 ${y+8} 444 ${y+52} 460 ${y+100}
-        Q${477+3*flex} ${bend+28} ${h-24} 592 L${h+24} 609
-        C${h+42} ${566+52*flex} ${elbow} ${bend+65} ${elbow} ${bend}
-        Q${elbow} ${y+15} 535 ${y-61}Z`;
-      fill(coat, contour);
-      c.save();
-      c.clip(path(contour));
-      fill('#b57450', `M${h-45} 607 C${h-15} ${bend-12} ${elbow-12} ${bend+22} ${elbow} ${bend-63}
-        L660 640H380Z`);
-      fill('#97593e', `M${h-50} 598 Q${h-10} 545 ${h+53} 591 L${h+51} 639H${h-50}Z`);
-      c.restore();
-    }
+  // Each drawing runs from the mane around the rump, both feet and the
+  // belly, then back up the chest. Identical Bézier topology in all poses.
+  function body(kneel, roll, settle, breath) {
+    const pose = (up, bow, down) => mix(mix(up, bow, kneel), down, roll);
+    const rise = settle - breath * 9;
+    const shoulder = pose(0, 88, 98) + rise * .35;
+    const rump = pose(0, -8, 85) + rise;
+    const rear = 157 + 116 * ease((roll - .12) / .88);
+    const fore = 513 - 71 * ease((kneel - .14) / .86);
+    const belly = pose(522, 577, 622) + settle * .3;
+    const flank = pose(454, 478, 612) + settle * .5;
+    const innerThigh = pose(274, 277, 312);
+    const chest = pose(521, 583, 620);
+    const ridge = pose(0, 26, 85) + rise;
+    const mane = pose(0, 64, 95) + rise;
+    const outline = `M605 ${162 + shoulder} Q550 ${105 + mane} 493 ${104 + mane}
+      Q445 ${99 + mane} 404 ${119 + mane}
+      L420 ${130 + mane} L343 ${144 + ridge + 13 * kneel * (1 - roll)} L365 ${158 + ridge}
+      L287 ${177 + ridge} L310 ${189 + ridge} L246 ${210 + ridge} L267 ${217 + ridge}
+      C175 ${265 + rump} 128 ${329 + rump} 119 ${424 + rump}
+      C111 ${pose(506,506,591)} ${rear - 40} ${pose(545,545,622)} ${rear - 30} 598
+      L${rear + 32} 602
+      C${rear + 34} ${pose(542,543,595)} ${pose(242,245,296)} ${flank + pose(37,27,0)} ${innerThigh} ${flank}
+      C${pose(323,331,353)} ${belly - 20 + 26 * roll} 411 ${belly + 13 - 6 * roll} ${pose(466,451,432)} ${chest}
+      Q${pose(480,433,421)} ${pose(576,590,608)} ${fore - 27} 600
+      L${fore + 28} 607
+      C${fore + 40} ${pose(539,632,632)} ${pose(543,614,613)} ${pose(486,611,624)} ${pose(595,633,638)} ${pose(466,524,538)}
+      Q698 ${343 + shoulder} 609 ${233 + shoulder} Z`;
+    const coat = c.createLinearGradient(330, 183 + ridge, 290, belly + 36);
+    coat.addColorStop(0, '#cd8e62');
+    coat.addColorStop(.55, '#d4976b');
+    coat.addColorStop(1, '#c9875b');
+    fill(coat, outline);
     c.save();
-    c.translate(h, 601);
-    c.rotate((rear ? -1 : 1) * flex * .48);
-    fill('#523226', 'M-35 -8Q-30 -28 1 -24Q33 -22 38 16Q12 25 -32 20Z');
-    line('#2d1e19', 5, 'M8 -17Q21 -7 24 18');
+    c.clip(path(outline));
+    // One sweep of reflected light and one continuous underside shadow.
+    const fold = pose(366, 394, 474) + rise;
+    const armpit = pose(411, 471, 494) + rise * .5;
+    const shade = c.createLinearGradient(0, fold, 0, 620);
+    shade.addColorStop(0, '#c1835b');
+    shade.addColorStop(1, '#ab6949');
+    fill(shade, `M85 ${pose(565,565,590)}
+      C131 ${pose(467,463,553)} 251 ${fold + 95} 308 ${fold}
+      C337 ${fold + 51} 422 ${armpit + 39} 488 ${armpit}
+      Q456 ${armpit + 40} ${pose(475,452,451)} ${pose(552,570,578)}
+      C${pose(491,490,496)} ${pose(512,536,549)} 559 ${pose(530,575,590)} 615 ${pose(386,474,485)}
+      L720 650H85Z`);
+    fill('#92563e', `M${innerThigh} ${flank}
+      C${innerThigh + 23} ${flank - pose(26,20,11)} 310 ${fold + 69} 315 ${fold + 42}
+      C330 ${fold + 98} 410 ${armpit + 77} 460 ${armpit + 58}
+      Q${pose(451,447,442)} ${armpit + 80} ${fore - 19} 641H${innerThigh}Z`);
+    fill('#795238', `M254 ${225 + ridge} Q315 ${184 + ridge} 363 ${180 + ridge}
+      L332 ${176 + ridge} Q417 ${140 + mane} 530 ${118 + mane}
+      Q435 ${150 + mane} 373 ${191 + ridge} Q329 ${192 + ridge} 254 ${225 + ridge}`);
+    line('#efbb90', 10, `M247 ${302 + rump} Q320 ${238 + ridge} 434 ${216 + mane}`);
+    line('#eab188', 6, `M158 ${336 + rump} Q182 ${292 + rump} 222 ${268 + ridge}`);
+    line('#efbb90', 9, `M403 ${161 + mane} Q452 ${131 + mane} 512 ${127 + mane}`);
     c.restore();
+    hoof(rear, 601, -.4 * roll, '#533327');
+    hoof(fore, 601, .4 * kneel, '#533327');
   }
   const duration = 2240;
   let inkColor;
@@ -188,23 +184,12 @@ export function mountNap(button, art, reduced) {
       farLeg(true, hip, phase(1235, 750));
       farLeg(false, front, phase(490, 650));
       c.save();
-      c.translate(232, 535 + hip);
-      c.rotate(Math.atan2(front - hip, 320));
-      c.scale(1 + .025 * roll, 1 + .026 * breath - .026 * roll);
-      c.translate(-232, -535);
-      c.save();
-      c.translate(143, 350);
+      c.translate(141, 350 + hip - 8 * kneel * (1 - roll));
       c.rotate(.35 * roll - .38 * Math.sin(phase(600, 700) * Math.PI));
       c.translate(-143, -350);
       patch(tail);
       c.restore();
-      oval(400, 369, 254, 166, '#94573b');
-      oval(489, 295, 158, 156, '#ca8d60');
-      patch(back);
-      oval(529, 292, 97, 145, '#ce9063');
-      c.restore();
-      nearLeg(true, hip, roll);
-      nearLeg(false, front, kneel);
+      body(kneel, roll, settle, breath);
       c.save();
       c.translate(510, 266 + neck);
       c.rotate(angle);
@@ -214,9 +199,10 @@ export function mountNap(button, art, reduced) {
       if (shut) {
         c.save();
         c.translate(714, 194);
-        c.scale(1, shut);
-        oval(0, 0, 37, 15, '#d9a074');
-        line('#493024', 9, 'M-27 -3Q-3 19 26 -5');
+        const arc = mix(-13, 19, shut);
+        oval(0, 0, 36, 15, '#d89e72');
+        fill('#25241e', `M-27 -3Q-3 ${arc} 26 -5Q-3 19 -27 -3`);
+        line('#493024', 4 + 5 * shut, `M-27 -3Q-3 ${arc} 26 -5`);
         c.restore();
       }
       c.restore();
