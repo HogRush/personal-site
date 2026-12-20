@@ -193,19 +193,20 @@ html[data-world] #theme-toggle{
 }
 
 @media(prefers-reduced-motion:no-preference){
- /* 【余波震碎】剧烈抖动（高频阻尼震颤，前猛后收） */
+ /* 先轻颤 200ms，在开裂时震一下再回稳。 */
  #theme-toggle.is-aftershock{
-  animation:rift-aftershock .42s cubic-bezier(.2,.7,.3,1) both;
+  animation:rift-aftershock .5s ease-in-out both;
  }
  @keyframes rift-aftershock{
-  0%{transform:translate3d(0,0,0) rotate(0deg)}
-  12%{transform:translate3d(-4px,-2px,0) rotate(-11deg) scale(1.06)}
-  24%{transform:translate3d(4.5px,2px,0) rotate(10deg) scale(1.04)}
-  38%{transform:translate3d(-3.5px,1.5px,0) rotate(-7deg)}
-  52%{transform:translate3d(3px,-1.5px,0) rotate(6deg)}
-  68%{transform:translate3d(-2px,.8px,0) rotate(-3.5deg)}
-  84%{transform:translate3d(1px,-.5px,0) rotate(1.5deg)}
-  100%{transform:translate3d(0,0,0) rotate(0deg)}
+  0%,100%{transform:none}
+  10%{transform:translateX(-.85px) rotate(-1.6deg)}
+  20%{transform:translateX(.8px) rotate(1.3deg)}
+  30%{transform:translateX(-.5px) rotate(-1deg)}
+  39%{transform:translateX(.4px) rotate(.7deg)}
+  44%{transform:translate(-2.5px,-1.2px) rotate(-6deg) scale(1.035)}
+  56%{transform:translate(1.8px,.8px) rotate(4deg)}
+  69%{transform:translateX(-1px) rotate(-2deg)}
+  83%{transform:translateX(.6px) rotate(1deg)}
  }
  /* 点击加深裂痕时的短促脆震 */
  #theme-toggle.is-jolt{

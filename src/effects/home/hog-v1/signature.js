@@ -195,6 +195,8 @@
       .forEach((leg, i) => animate(leg, legs[i], duration, launch, { fill: 'none' }));
   }
   function turn(reverse) {
+    if (!world && front.inert !== reverse)
+      document.dispatchEvent(new CustomEvent('hogrush:sheet', { detail: reverse }));
     stop();
     written = true;
     front.inert = reverse;

@@ -37,3 +37,27 @@ test('a tap, right flick, vertical swipe, retracted pull or cancelled pull never
   }
   expect(gesture([80, 0], [110, 0], { cancel: true })).toEqual([]);
 });
+
+test('release prompt commits the held pull until explicit retraction or cancellation', () => {
+  const noop = () => {};
+  for (const mode of ['stale', 'mouseMoveUp', 'retract', 'cancel', 'ordinary']) {
+    const btn = { style: {}, setPointerCapture: noop };
+    const calls = [];
+    runInNewContext(handlers, {
+      btn, note: { style: {} }, innerWidth: 1440, run: false, blocked: () => false,
+      nap: { active: false }, guide: { pull: noop, release: noop, stop: noop },
+      clearFace: noop, clearCues: noop, restoreTitle: noop, say: noop, tr: noop,
+      performance: { now: () => 0 }, rush: (p) => calls.push(p), asleep: false, drag: null, skip: 0,
+    });
+    const event = (type, x, buttons) => ({ type, pointerType:'mouse', pointerId:1, buttons,
+      button:0, isPrimary:true, clientX:x, clientY:200 });
+    btn.onpointerdown(event('pointerdown', 500, 1));
+    btn.onpointermove(event('pointermove', 305, 1));
+    if (mode === 'retract') btn.onpointermove(event('pointermove', 498, 1));
+    if (mode === 'cancel') btn.onpointercancel(event('pointercancel', 305, 0));
+    if (mode === 'mouseMoveUp') btn.onpointermove(event('pointermove', 305, 0));
+    btn.onpointerup(event('pointerup', ['stale','retract'].includes(mode) ? 500 : 305, 0));
+    btn.onpointerup(event('pointerup', 305, 0));
+    expect(calls).toEqual(['cancel','retract'].includes(mode) ? [] : [1]);
+  }
+});

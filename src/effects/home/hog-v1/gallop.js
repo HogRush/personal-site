@@ -402,6 +402,8 @@ export function gallop({ layer, logo, cap, start, home, title, first, last, rate
   }
   return {
     steps,
+    started: begin,
+    launch: at(launch),
     cancel: () => cancelAnimationFrame(raf),
     duration: end,
     impact: at(impact),

@@ -1098,6 +1098,7 @@ let charge = 0,
   ctx,
   source,
   flashTimer,
+  tremorTimer,
   aftershockTimer,
   aftershockEndTimer,
   joltTimer,
@@ -1699,8 +1700,7 @@ function triggerPersonalityGlitch() {
 toggle.addEventListener('rift:near-peak', triggerPersonalityGlitch);
 
 function discharge(heal = false) {
-  clearTimeout(aftershockTimer);
-  clearTimeout(aftershockEndTimer);
+  cancelAftershock();
   clearTimeout(joltTimer);
   clearTimeout(postCueSplitTimer);
   postCueSplitTimer = null;
@@ -1718,33 +1718,42 @@ function discharge(heal = false) {
   }
 }
 
-/* 【余波震碎】特效：与整猪撞墙、触发眩晕同步触发（无多余圆圈，纯图标剧烈抖动 + 本体物理开裂） */
-function triggerAftershock() {
-  if (mode || current) return;
+function cancelAftershock() {
+  clearTimeout(tremorTimer);
   clearTimeout(aftershockTimer);
   clearTimeout(aftershockEndTimer);
-  toggle.classList.remove('is-aftershock', 'is-jolt');
-  void toggle.offsetWidth;
-  if (!reduced.matches) {
-    toggle.classList.add('is-aftershock');
-  }
-  aftershockTimer = setTimeout(
-    () => {
-      if (mode || current) return;
-      if (crackLevel === 0) {
-        setCrack(1);
-        sparkFrame();
-        announce('主题切换按钮出现裂痕');
-      }
-      crackSound(1);
-      spawnShards(4, 0.9);
-    },
-    reduced.matches ? 0 : 75,
-  );
-  aftershockEndTimer = setTimeout(() => toggle.classList.remove('is-aftershock'), 460);
+  toggle.classList.remove('is-aftershock');
 }
 
-/* 监听整猪冲锋撞墙事件，触发余波震碎；野猪心虚台词播完后再浮现轻故障引导气泡 */
+// Keep both visual beats on the same timeline as the gallop audio.
+function triggerAftershock({ detail }) {
+  if (mode || current || document.hidden) return;
+  cancelAftershock();
+  const impactAt=detail?.impactAt ?? performance.now();
+  const echo=detail?.echo ?? {tremor:450,crack:650};
+  const delay=ms=>Math.max(0,impactAt+ms-performance.now());
+  if (!reduced.matches) {
+    tremorTimer=setTimeout(()=>{
+      if (mode || current || document.hidden) return;
+      toggle.classList.remove('is-jolt');
+      toggle.classList.add('is-aftershock');
+    },delay(echo.tremor));
+  }
+  aftershockTimer=setTimeout(()=>{
+    if (mode || current || document.hidden) return;
+    if (crackLevel===0) {
+      setCrack(1);
+      sparkFrame();
+      announce('主题切换按钮出现裂痕');
+    }
+    // Older callers have no scheduled glass sound.
+    if (!detail?.echo) crackSound(1);
+    spawnShards(4,.9);
+  },delay(echo.crack));
+  aftershockEndTimer=setTimeout(cancelAftershock,delay(echo.crack+340));
+}
+
+document.addEventListener('hogrush:cancel-aftershock',cancelAftershock);
 document.addEventListener('hogrush:wall-impact', triggerAftershock);
 document.addEventListener('hogrush:aftershock-ready', playCueSequence);
 
@@ -1779,9 +1788,14 @@ toggle.addEventListener('click', () => {
     joltTimer = setTimeout(() => toggle.classList.remove('is-jolt'), 210);
   }
   spawnShards(nextCrack >= 4 ? 5 : 3, 0.78 + nextCharge * 0.14);
-  crackSound(nextCrack);
+  const fallback = document.dispatchEvent(new CustomEvent('hogrush:glass-split', {
+    cancelable: true, detail: { level: nextCrack },
+  }));
+  if (fallback) {
+    crackSound(nextCrack);
+    sizzle();
+  }
   clues.leak(charge);
-  sizzle();
 });
 
 document.addEventListener('visibilitychange', () => {
