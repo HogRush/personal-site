@@ -11,27 +11,32 @@
       muted = localStorage.getItem('hr-joker-mute') === 'yes';
     } catch {}
     const takes = {};
-    const ready = Promise.all(
-      ['riffle', 'cut', 'flip', 'turn', 'tap', 'fan', 'chime'].map(async (name) => {
-        try {
-          const response = await fetch('/assets/blog-draw-v1/sounds/' + name + '.wav');
-          if (!response.ok) return;
-          // Local assets are mono PCM16, standard 44-byte WAV header.
-          const pcm = new Int16Array(await response.arrayBuffer(), 44);
-          const buffer = new AudioBuffer({ numberOfChannels: 1, length: pcm.length, sampleRate: 44100 });
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < pcm.length; i++) data[i] = pcm[i] / 32768;
-          takes[name] = buffer;
-          if (name === 'chime') {
-            const n = 30000;
-            const swell = new AudioBuffer({ numberOfChannels: 1, length: n, sampleRate: 44100 });
-            const wave = swell.getChannelData(0);
-            for (let j = 0; j < n; j++) wave[j] = data[n - j + 1300] * Math.sin((Math.PI * j) / n) ** 0.65;
-            takes.swell = swell;
-          }
-        } catch {}
-      }),
-    );
+    let loading;
+    function load() {
+      if (loading) return loading;
+      loading = Promise.all(
+        ['riffle', 'cut', 'flip', 'turn', 'tap', 'fan', 'chime'].map(async (name) => {
+          try {
+            const response = await fetch('/assets/blog-draw-v1/sounds/' + name + '.wav');
+            if (!response.ok) return;
+            // Local assets are mono PCM16, standard 44-byte WAV header.
+            const pcm = new Int16Array(await response.arrayBuffer(), 44);
+            const buffer = new AudioBuffer({ numberOfChannels: 1, length: pcm.length, sampleRate: 44100 });
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < pcm.length; i++) data[i] = pcm[i] / 32768;
+            takes[name] = buffer;
+            if (name === 'chime') {
+              const n = 30000;
+              const swell = new AudioBuffer({ numberOfChannels: 1, length: n, sampleRate: 44100 });
+              const wave = swell.getChannelData(0);
+              for (let j = 0; j < n; j++) wave[j] = data[n - j + 1300] * Math.sin((Math.PI * j) / n) ** 0.65;
+              takes.swell = swell;
+            }
+          } catch {}
+        }),
+      );
+      return loading;
+    }
     function label() {
       button.setAttribute('aria-pressed', String(!muted));
       button.title = muted ? '开启音效' : '关闭音效';
@@ -145,6 +150,7 @@
       } catch {}
       if (muted) stop();
       else {
+        load();
         prepare();
         play('snap', 0.61);
       }
@@ -189,7 +195,7 @@
       // A quiet lower octave underneath the strike, with no second attack.
       if (takes.chime) play('chime', 0.23, 0.345, delay + 0.014);
     }
-    return { prepare, play, stop, card, riffle, ready, reveal };
+    return { load, prepare, play, stop, card, riffle, reveal };
   })();
   // Render a curved card as thin adjoining strips. The outer edge stays on
   // the felt while the inner edge flexes, drops and rebounds.
@@ -204,7 +210,7 @@
       return img;
     };
     const painted = Promise.all([
-      load('/assets/blog-draw-v1/back.svg'),
+      load('/assets/blog-draw-v1/back.svg?v=2'),
       load('/assets/hogrush-logo-232.webp'),
     ])
       .then(([back, hog]) => {
@@ -367,6 +373,28 @@
         localStorage.setItem(progressKey, String(progress));
       } catch {}
     }
+    const wildArt = new Image();
+    let warmed = false;
+    function warm() {
+      foley.load();
+      if (warmed) return;
+      warmed = true;
+      wildArt.src = '/assets/blog-draw-v1/crown-wave.webp';
+    }
+    function jinxFlash(mode) {
+      const echo = $('#jinx-echo');
+      if (!echo || reduced.matches) return;
+      echo.classList.remove('flash', 'burst');
+      void echo.offsetWidth;
+      echo.classList.add(mode);
+    }
+    // Small hand-drawn Jinx faces that burst around the card.
+    const miniDoodles = [
+      '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#ff2a85" stroke-width="5" stroke-dasharray="14 6"/><path d="M18,22 L26,30 M26,22 L18,30 M38,22 L46,30 M46,22 L38,30" stroke="#3ef2ff" stroke-width="4.5" stroke-linecap="round"/><path d="M18,38 Q32,52 46,38" fill="none" stroke="#ff2a85" stroke-width="4.5" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 64 64"><path d="M12,18 Q6,8 16,12 M52,18 Q58,8 48,12" fill="none" stroke="#ffe64d" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="34" r="20" fill="none" stroke="#3ef2ff" stroke-width="5"/><path d="M20,27 L27,33 M27,27 L20,33 M37,27 L44,33 M44,27 L37,33" stroke="#ff2a85" stroke-width="4" stroke-linecap="round"/><path d="M20,40 L26,45 L32,40 L38,45 L44,40" fill="none" stroke="#ffe64d" stroke-width="4" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 64 64"><path d="M36,6 L18,34 L32,34 L24,58 L48,28 L33,28 Z" fill="none" stroke="#3ef2ff" stroke-width="4.5" stroke-linejoin="round"/><path d="M39,8 L21,36 L35,36 L27,58" fill="none" stroke="#ff2a85" stroke-width="3" stroke-linejoin="round"/></svg>',
+      '<svg viewBox="0 0 64 64"><path d="M14,14 L50,50 M50,14 L14,50" stroke="#ff2a85" stroke-width="6.5" stroke-linecap="round"/><path d="M17,11 L53,47 M53,11 L17,47" stroke="#3ef2ff" stroke-width="3.5" stroke-linecap="round"/></svg>',
+    ];
     const ease = 'cubic-bezier(.23,.72,.22,1)';
     function move(el, frames, duration, delay = 0, easing = ease) {
       const last = frames.at(-1);
@@ -470,6 +498,70 @@
           .finished.catch(() => {})
           .then(() => point.remove());
       }
+      // Shatterglass shards in Jinx cyan / pink / yellow.
+      for (let i = 0; i < 22; i++) {
+        const shard = document.createElement('span');
+        shard.className = 'shard';
+        halo.append(shard);
+        const angle = i * 16.3 + Math.random() * 14,
+          range = Math.min(innerWidth, innerHeight) * (0.3 + Math.random() * 0.4);
+        const spin = (Math.random() - 0.5) * 460;
+        const pos = (r, s) =>
+          'rotate(' + angle + 'deg) translateX(' + range * r + 'px) rotate(' + spin * r + 'deg) scale(' + s + ')';
+        shard
+          .animate(
+            [
+              { transform: pos(0.15, 1.2), opacity: 1 },
+              { transform: pos(0.68, 0.95), opacity: 0.95, offset: 0.35 },
+              { transform: pos(1.08, 0.25), opacity: 0 },
+            ],
+            {
+              duration: 720 + Math.random() * 420,
+              delay: Math.random() * 90,
+              easing: 'cubic-bezier(.16,.78,.32,1)',
+              fill: 'both',
+            },
+          )
+          .finished.catch(() => {})
+          .then(() => shard.remove());
+      }
+      // Eight hand-drawn Jinx faces / doodles bursting outward around the card.
+      for (let i = 0; i < 8; i++) {
+        const badge = document.createElement('div');
+        badge.className = 'jinx-doodle';
+        badge.innerHTML = miniDoodles[i % miniDoodles.length];
+        halo.append(badge);
+        const angle = i * 45 + (Math.random() - 0.5) * 22;
+        const range = Math.min(innerWidth, innerHeight) * (0.24 + Math.random() * 0.16);
+        const tilt = (Math.random() - 0.5) * 36;
+        const pos = (r, s) =>
+          'rotate(' +
+          angle +
+          'deg) translateX(' +
+          range * r +
+          'px) rotate(' +
+          (-angle + tilt) +
+          'deg) scale(' +
+          s +
+          ')';
+        badge
+          .animate(
+            [
+              { transform: pos(0.25, 0.3), opacity: 0 },
+              { transform: pos(0.82, 1.18), opacity: 1, offset: 0.2 },
+              { transform: pos(0.98, 1.0), opacity: 0.95, offset: 0.68 },
+              { transform: pos(1.08, 0.8), opacity: 0 },
+            ],
+            {
+              duration: 960 + Math.random() * 240,
+              delay: i * 22,
+              easing: 'cubic-bezier(.18,.82,.32,1)',
+              fill: 'both',
+            },
+          )
+          .finished.catch(() => {})
+          .then(() => badge.remove());
+      }
     }
     function create(post, i) {
       const el = document.createElement('button');
@@ -551,7 +643,7 @@
       post.style.visibility = 'hidden';
       const dx = innerWidth / 2 - r.x - r.width / 2,
         dy = innerHeight / 2 - r.y - r.height / 2;
-      const delay = posts.indexOf(post) * 55;
+      const delay = posts.indexOf(post) * 42;
       const end =
         'translate(' +
         dx +
@@ -566,20 +658,30 @@
         clone,
         [
           { transform: 'translateY(0)' },
-          { transform: 'translateY(-16px) scale(1.025)', boxShadow: '0 22px 42px #0004', offset: 0.35 },
+          { transform: 'translateY(-14px) scale(1.022)', boxShadow: '0 22px 44px #0004', offset: 0.32 },
           { transform: end },
         ],
-        650,
+        680,
         delay,
-        'cubic-bezier(.45,0,.64,1)',
+        'cubic-bezier(.38,.04,.58,1)',
       );
-      const b = move(el, [{ transform: pose(0, 0, 0, 1, -90) }, { transform: pile(i) }], 330, 650 + delay);
+      const b = move(
+        el,
+        [
+          { transform: pose(0, 0, 0, 1, -90), opacity: 0.85 },
+          { transform: pile(i), opacity: 1 },
+        ],
+        340,
+        680 + delay,
+        'cubic-bezier(.22,.78,.28,1)',
+      );
       await Promise.all([a, b]);
       clone.remove();
     }
     async function deal(first) {
       foley.stop();
       foley.prepare();
+      warm();
       foley.card('cut', 0.75, first ? 0.84 : 1.15);
       const motion = !reduced.matches;
       if (motion && first) foley.card('flip', 0.66, 1, 0.59);
@@ -589,9 +691,46 @@
       $('#halo').classList.remove('crowned');
       table.className = '';
       caption.textContent = '';
+      const showPip = () => {
+        if (run !== epoch) return;
+        caption.innerHTML =
+          '<span class="pip" aria-hidden="true"><svg viewBox="0 0 100 84" fill="currentColor"><path fill-rule="evenodd" d="M4 62C7 53 11 47 16 43L10 42C13 38 17 35 21 33L15 32C19 28 24 25 29 24L24 22C30 18 37 16 44 16C45 10 48 5 52 2C55 6 56 10 57 14C67 16 76 22 84 30C87 33 91 35 94 37C98 39 99 45 97 49C95 53 91 54 87 54C86 58 85 61 82 64C78 68 72 71 65 71C61 71 58 70 55 68C46 77 33 80 21 77C12 75 7 70 4 62ZM66 31C70 29 74 29 77 32C73 35 69 35 66 31ZM90 43C92 42 94 43 94 46C94 48 92 49 90 49C88 48 88 45 90 43ZM82 40C84 46 84 52 80 57C79 58 78 57 78 55C80 51 81 46 80 41C80 39 81 39 82 40Z"/></svg></span>';
+        move(caption, [{ opacity: 0 }, { opacity: 1 }], 350);
+      };
       $('#leave').focus();
-      if (first) move($('#felt'), [{ opacity: 0 }, { opacity: 1 }], 820, 120);
-      else
+      if (first) {
+        move(
+          $('#felt'),
+          [
+            { opacity: 0, transform: 'scale(1.04)' },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
+          680,
+          0,
+          'cubic-bezier(.22,.72,.24,1)',
+        ).then(showPip);
+        move(
+          $('#leave'),
+          [
+            { opacity: 0, transform: 'scale(.88)' },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
+          420,
+          240,
+          'cubic-bezier(.22,.72,.24,1)',
+        );
+        move(
+          $('#sound'),
+          [
+            { opacity: 0, transform: 'scale(.88)' },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
+          420,
+          240,
+          'cubic-bezier(.22,.72,.24,1)',
+        );
+      } else {
+        showPip();
         await Promise.all(
           cards.map((el, i) =>
             Promise.all([
@@ -601,6 +740,7 @@
             ]),
           ),
         );
+      }
       if (run !== epoch) return;
       result = null;
       pack.replaceChildren();
@@ -659,8 +799,6 @@
         el.disabled = false;
       });
       if (keyboard) cards[Math.floor(middle)].focus({ preventScroll: true });
-      caption.innerHTML = '<span class="pip" aria-hidden="true">♠</span>';
-      move(caption, [{ opacity: 0 }, { opacity: 1 }], 350);
     }
     function flip(el, back) {
       const rotate = (angle) => 'perspective(1100px) rotateY(' + angle + 'deg)';
@@ -711,12 +849,26 @@
       if (wild) {
         if (!reduced.matches) {
           foley.play('swell', 0.98, 0.84, 0.065);
+          // Charge-up mid point: flash the Jinx doodle face and glitch the card back.
+          setTimeout(() => {
+            if (run !== epoch) return;
+            jinxFlash('flash');
+          }, 280);
+          const royal = 'sepia(.58) brightness(1.23) saturate(1.45)';
           await move(
             el.querySelector('.reverse'),
             [
               { filter: 'none' },
-              { filter: 'brightness(.55) saturate(.7)' },
-              { filter: 'sepia(.58) brightness(1.23) saturate(1.45)' },
+              { filter: 'brightness(.55) saturate(.7)', offset: 0.4 },
+              {
+                filter: royal + ' drop-shadow(-4px 0 0 #3ef2ff) drop-shadow(4px 0 0 #ff2a85)',
+                offset: 0.45,
+              },
+              {
+                filter: royal + ' drop-shadow(5px 0 0 #ff2a85) drop-shadow(-4px 0 0 #3ef2ff)',
+                offset: 0.72,
+              },
+              { filter: royal },
             ],
             700,
           );
@@ -728,7 +880,14 @@
         foley.card('turn', wild ? 0.64 : 0.83, 1, wild ? 0.2 : 0.277);
         if (!wild) foley.card('tap', 0.39, 0.93, 0.617);
       }
-      if (wild) foley.reveal(reduced.matches);
+      if (wild) {
+        foley.reveal(reduced.matches);
+        if (!reduced.matches) {
+          setTimeout(() => {
+            if (run === epoch) jinxFlash('burst');
+          }, 285);
+        }
+      }
       cards
         .filter((c) => c !== el)
         .forEach((c) => move(c, [{ opacity: 1 }, { opacity: wild ? 0.09 : 0.18 }], 430));
@@ -804,9 +963,14 @@
       keyboard = e.detail === 0;
       deal(false);
     };
-    $('#draw').hidden = false;
-    $('#draw').onclick = (e) => {
+    const draw = $('#draw');
+    draw.addEventListener('pointerenter', warm, { once: true });
+    draw.addEventListener('focus', warm, { once: true });
+    draw.addEventListener('touchstart', warm, { once: true, passive: true });
+    draw.hidden = false;
+    draw.onclick = (e) => {
       keyboard = e.detail === 0;
+      warm();
       table.showModal();
       deal(true);
     };
@@ -831,18 +995,21 @@
       cards.forEach((el) => (el.disabled = true));
       const fade = (el, duration, delay = 0) =>
         el
-          .animate([{ opacity: 1 }, { opacity: 0 }], {
+          .animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], {
             duration,
             delay,
             fill: 'forwards',
-            easing: 'ease-in-out',
+            easing: 'cubic-bezier(.22,.61,.36,1)',
           })
           .finished.catch(() => {});
+      // If the Joker halo is up, fade it and any lingering doodles with the table.
+      if (table.classList.contains('royal')) fade($('#halo'), 420, 40);
+      $('#jinx-echo')?.classList.remove('flash', 'burst');
       if (gatherCards) {
         foley.card('cut', 0.46, 0.83, 0.055);
         await Promise.all(
           cards.map((el, i) => {
-            const delay = Math.abs(middle - i) * 14;
+            const delay = Math.abs(middle - i) * 16;
             if (el === result) flip(el, true);
             return move(
               el,
@@ -850,15 +1017,28 @@
                 { transform: el.style.transform, opacity: getComputedStyle(el).opacity },
                 { transform: pile(i), opacity: 1 },
               ],
-              el === result ? 425 : 305,
+              el === result ? 460 : 340,
               delay,
-              'cubic-bezier(.45,0,.2,1)',
+              'cubic-bezier(.22,.78,.24,1)',
             );
           }),
         );
         if (!table.open) return;
         foley.card('flip', 0.4, 1.1);
-        cards.forEach((el, i) => go(el, pose(0, -i * 0.5, 0, 0.84, 85), 185));
+        await Promise.all(
+          cards.map((el, i) =>
+            move(
+              el,
+              [
+                { transform: pile(i), opacity: 1 },
+                { transform: pose(0, -i * 0.5 - 6, 0, 0.84, 85), opacity: 0 },
+              ],
+              230,
+              i * 8,
+              'cubic-bezier(.38,.04,.64,1)',
+            ),
+          ),
+        );
       }
       const returns = [];
       for (const post of posts) {
@@ -880,24 +1060,24 @@
                     x +
                     'px,' +
                     y +
-                    'px) perspective(900px) rotateY(-78deg) scale(' +
+                    'px) perspective(900px) rotateY(-72deg) scale(' +
                     w / r.width +
-                    ',.9)',
+                    ',.88)',
                 },
-                { opacity: 1, transform: 'translateY(-5px) scale(1.006)', offset: 0.8 },
+                { opacity: 1, transform: 'translateY(-4px) scale(1.005)', offset: 0.78 },
                 { opacity: 1, transform: 'none' },
               ],
               {
-                duration: 385,
-                delay: 65 + returns.length * 24,
+                duration: 440,
+                delay: 45 + returns.length * 28,
                 fill: 'backwards',
-                easing: 'cubic-bezier(.23,.7,.28,1)',
+                easing: 'cubic-bezier(.2,.76,.24,1)',
               },
             )
             .finished.catch(() => {}),
         );
       }
-      await Promise.all([fade(table, gatherCards ? 300 : 190, gatherCards ? 45 : 0), ...returns]);
+      await Promise.all([fade(table, gatherCards ? 360 : 220, gatherCards ? 30 : 0), ...returns]);
       if (table.open) table.close();
     }
     $('#leave').form.onsubmit = dismiss;
@@ -912,6 +1092,17 @@
       cards = [];
       table.className = '';
       result = null;
+      const halo = $('#halo');
+      halo.classList.remove('crowned');
+      halo.querySelectorAll(':scope > i, :scope > .shard, :scope > .jinx-doodle').forEach((n) => n.remove());
+      $('#jinx-echo')?.classList.remove('flash', 'burst');
+      for (const el of [table, halo, caption, actions, $('#felt'), $('#leave'), $('#sound')]) {
+        el?.getAnimations().forEach((a) => a.cancel());
+      }
+      for (const el of [$('#felt'), $('#leave'), $('#sound')]) {
+        el.style.removeProperty('opacity');
+        el.style.removeProperty('transform');
+      }
       posts.forEach((c) => (c.style.visibility = ''));
       table.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     };

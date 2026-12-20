@@ -157,7 +157,7 @@
 .reverse {
   background:
     url(/assets/hogrush-logo-232.webp) center/31% auto no-repeat,
-    #fff6e3 url(back.svg) center/100% 100% no-repeat;
+    #fff6e3 url(back.svg?v=2) center/100% 100% no-repeat;
 }
 .face {
   opacity: 0;
@@ -210,7 +210,7 @@
   letter-spacing: 0.18em;
 }
 .wild {
-  background: url(crown.webp) center/100% 100%;
+  background: url(crown-wave.webp) center/100% 100%;
 }
 .wild:before {
   display: none;
@@ -235,6 +235,11 @@
   color: #e0bd79;
   font: 22px Georgia;
   letter-spacing: 0;
+}
+.pip svg {
+  width: 24px;
+  height: 20px;
+  display: block;
 }
 .pip:before,
 .pip:after {
@@ -326,7 +331,29 @@
 }
 #table.leaving *:is(#actions, #caption, #sound, #leave, #secret) {
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity 0.25s ease-out;
+}
+/* 博客页 → 牌桌的景深衔接 */
+body:has(#table[open]:not(.leaving)) *:is(header, .blog-hero, .drawrow, footer) {
+  opacity: 0;
+  transform: scale(0.98);
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+*:is(header, .blog-hero, .drawrow, footer) {
+  transition:
+    opacity 0.48s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(#table[open]:not(.leaving)) *:is(header, .blog-hero, .drawrow, footer) {
+    transform: none;
+    transition: none;
+  }
+  *:is(header, .blog-hero, .drawrow, footer) {
+    transition: none;
+  }
 }
 #secret {
   position: absolute;
@@ -409,16 +436,10 @@
   outline: 0;
   background: linear-gradient(112deg, transparent 36%, #fff3bb99 50%, transparent 64%);
   transform: translateX(150%);
-  animation: gild 1.1s 0.46s both;
 }
 @keyframes gild {
   from {
     transform: translateX(-150%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .royal .wild:before {
-    animation: none;
   }
 }
 #table #sound {
@@ -486,6 +507,9 @@
       transform: translate(-50%, -50%) rotate(9deg) scale(1.15);
     }
   }
+  .royal .wild:before {
+    animation: gild 1.1s 0.46s both;
+  }
 }
 #halo i {
   position: absolute;
@@ -527,5 +551,118 @@
       transform: translate(-50%, -50%) scale(1.68);
       opacity: 0;
     }
+  }
+}
+
+/* 双城之战2 金克丝：鬼脸涂鸦特效层 */
+#jinx-echo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 18;
+  opacity: 0;
+}
+#jinx-echo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#jinx-echo .doodle-pink {
+  fill: none;
+  stroke: #ff2a85;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 12px #ff2a85);
+}
+#jinx-echo .doodle-cyan {
+  fill: none;
+  stroke: #3ef2ff;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 12px #3ef2ff);
+}
+#jinx-echo .doodle-yellow {
+  fill: none;
+  stroke: #ffe64d;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 10px #ffe64d);
+}
+#jinx-echo .doodle-fill {
+  fill: #ff2a85;
+  filter: drop-shadow(0 0 8px #ff2a85);
+}
+#jinx-echo .doodle-fill-cyan {
+  fill: #3ef2ff;
+  filter: drop-shadow(0 0 8px #3ef2ff);
+}
+@keyframes jinx-flash {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.94) rotate(-3deg);
+  }
+  30% {
+    opacity: 0.85;
+    transform: scale(1.03) translate(8px, -6px) rotate(2deg);
+  }
+  62% {
+    opacity: 0.7;
+    transform: scale(1.05) translate(-6px, 4px) rotate(-2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+@keyframes jinx-burst {
+  0% {
+    opacity: 1;
+    transform: scale(0.88);
+  }
+  30% {
+    opacity: 0.92;
+    transform: scale(1.12) rotate(2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42) rotate(-2deg);
+  }
+}
+/* 翻开后卡牌四周炸出的碎片与小鬼脸涂鸦 */
+#halo .shard {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 12px;
+  height: 18px;
+  background: linear-gradient(135deg, #3ef2ff, #ff2a85 55%, #ffe64d);
+  clip-path: polygon(50% 0, 100% 38%, 68% 100%, 0 66%);
+  box-shadow: 0 0 12px #3ef2ffaa;
+}
+#halo .jinx-doodle {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  pointer-events: none;
+}
+#halo .jinx-doodle svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #jinx-echo.flash {
+    animation: jinx-flash 360ms linear forwards;
+  }
+  #jinx-echo.burst {
+    animation: jinx-burst 480ms cubic-bezier(0.15, 0.8, 0.25, 1) forwards;
   }
 }
