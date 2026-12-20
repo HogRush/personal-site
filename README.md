@@ -2,7 +2,7 @@
 
 [![check](https://github.com/HogRush/personal-site/actions/workflows/check.yml/badge.svg)](https://github.com/HogRush/personal-site/actions/workflows/check.yml)
 
-![HogRush — warm-paper editorial personal site](src/assets/branding/readme-banner.gif)
+![HogRush — 做点有意思的事 · hogrush.cc](src/assets/branding/readme-banner.gif)
 
 The personal website of **Stephen Lee (HogRush)** — a warm-paper editorial design:
 off-white paper texture, serif italic display type, caramel accent, and generous
@@ -11,8 +11,7 @@ Cloudflare Pages.
 
 A personal site with a warm-paper editorial feel — for projects, writing, and knowledge worth keeping.
 
-**Live:** <https://hogrush.pages.dev/> — also reachable at <https://hogrush.cc/>.
-Both hostnames serve the same Cloudflare Pages deployment.
+**Live:** <https://hogrush.cc/>.
 
 ## Stack
 

@@ -1,9 +1,9 @@
 # AGENTS.md — HogRush 个人站
 
-仓库 `HogRush/personal-site`（分支 `main`），Cloudflare Pages 项目名 **`hogrush`**，线上 https://hogrush.pages.dev （自定义域 https://hogrush.cc 服务同一份部署）。
+仓库 `HogRush/personal-site`（分支 `main`），Cloudflare Pages 项目名 **`hogrush`**，主域名 https://hogrush.cc ，Pages 测试入口 https://hogrush.pages.dev 服务同一份部署。
 旧的 `personal-site` Pages 项目已删除，**不要重建、不要把部署指回它**。
 
-**域名口径**：仓库入口与对外分享用 `hogrush.pages.dev`，`hogrush.cc` 作为自定义域同样可访问。站点里 `<link rel="canonical">`、`og:url`、`sitemap.xml` 目前写的是 `hogrush.cc`——改域名口径必须三处一起改，只改 README 会造成文档与代码不一致。
+**域名口径**：仓库入口与对外分享用 `hogrush.cc`，`hogrush.pages.dev` 用于测试。公开域名需与站点的 `<link rel="canonical">`、`og:url` 和 `sitemap.xml` 保持一致。
 
 ## 结构
 
