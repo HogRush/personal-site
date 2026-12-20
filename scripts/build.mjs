@@ -75,6 +75,7 @@ const routes = [
   ['effects/infinite-void/', 'assets/infinite-void-v1/'],
   ['effects/rift/', 'assets/rift-v1/'],
   ['effects/zero-minute/', 'assets/zero-minute-v1/'],
+  ['effects/compass/', 'assets/compass-v1/'],
   ['shared/', ''],
 ];
 

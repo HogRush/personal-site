@@ -1,0 +1,6 @@
+罗盘晃动音效由 Web Audio 实时合成，未使用下列录音的音频片段。
+听感参考
+Compass Case Component Rattle Open and Close — Mark Mangini, Richard L. Anderson
+https://www.prosoundeffects.com/sound-effects/PSE_OF/fc9ym/compass-case-component-rattle-open-and-close
+Source Metal Loop Rattle Compass Shake Ting 01 — ESMTeam
+https://elements.envato.com/source-metal-loop-rattle-compass-shake-ting-01-SPLG8P8

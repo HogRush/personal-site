@@ -1,0 +1,42 @@
+.po-hero-main.hanging{position:relative}
+.hanging .btn-primary{width:auto}
+.hanging #discover{
+ position:absolute;left:var(--pin);top:var(--pin-y);z-index:2;
+ width:76px;height:76px;margin:0 0 0 -38px;padding:0;
+ border:none;background:none;box-shadow:none;transform:none;
+ cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+ transform-origin:38px calc(38px - var(--length));
+ filter:drop-shadow(1px 3px 2px #30190640)
+}
+.hanging #discover:active{cursor:grabbing}
+.hanging #discover:focus-visible{outline:2px solid var(--hero-ink);outline-offset:1px}
+#discover .still,#discover canvas{width:100%;max-width:none;height:200%;position:absolute;top:-50%;left:0;pointer-events:none}
+#discover .tether{position:absolute;bottom:50%;left:30px;width:16px;height:var(--length);overflow:visible;pointer-events:none}
+@media(max-width:1050px){
+ .hanging .btn-primary{padding-inline:12px;font-size:13px;gap:4px}
+ .hanging .po-hero-actions{margin-top:32px}
+}
+@media(max-width:860px){
+ .hanging .btn-primary{padding-inline:10px;font-size:12px}
+ .hanging .btn-primary svg{display:none}
+}
+@media(max-width:360px){.hanging .po-h1{font-size:9.65vw;white-space:nowrap}}
+@media(max-width:860px){
+ .hanging #discover{width:60px;height:60px;margin-left:-30px;transform-origin:30px calc(30px - var(--length))}
+
+ .hanging #discover .tether{left:22px}
+}
+@media(max-width:350px){.hanging .btn-primary{padding-inline:6px}}
+
+#discover[aria-busy=true]{cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+ .hanging #discover{animation:compass-arrival 1.5s linear}
+ @keyframes compass-arrival{
+  0%{rotate:6.8deg;animation-timing-function:ease-in-out}
+  22%{rotate:-2.7deg;animation-timing-function:ease-in-out}
+  44%{rotate:1.05deg;animation-timing-function:ease-in-out}
+  66%{rotate:-.42deg;animation-timing-function:ease-in-out}
+  88%{rotate:.15deg}
+  100%{rotate:0deg}
+ }
+}
