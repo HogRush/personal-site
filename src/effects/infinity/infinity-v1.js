@@ -82,6 +82,7 @@
     if (pickPowerBtn) pickPowerBtn.setAttribute('aria-pressed', String(finaleIntent === 'power'));
     if (pickTimeBtn) pickTimeBtn.setAttribute('aria-disabled', String(finaleIntent === 'power'));
     if (powerLabel) powerLabel.textContent = finaleIntent === 'power' ? '力量宝石已唤醒，点击手套吧' : '算了，还是毁灭吧';
+    if (finaleIntent === 'power') warmPower();
     ui(finaleIntent === 'power' ? '紫色力量宝石已唤醒，点击手套吧。' : '已切换回时间宝石，点击手套恢复首页。');
   }
   function suppress(element, hidden) {
@@ -1183,146 +1184,8 @@
     ctx.restore();
   }
 
-  /* 紫色力量宝石重拳 48 帧动画（用于终幕「毁灭吧」摧毁网站） */
-  function renderPowerFrame(ctx, frameIdx) {
-    const f = clamp(frameIdx, 0, FRAME_COUNT - 1);
-    const lerp = (a, b, t) => a + (b - a) * t;
-    const rangeT = (v, a, b) => clamp((v - a) / (b - a));
-    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
-    const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-    const clench = clamp(f < 36 ? easeOutCubic(rangeT(f, 0, 7)) : 1 - easeInOutCubic(rangeT(f, 36, 46)), 0, 1);
-    const surge = clamp(f < 26 ? easeOutCubic(rangeT(f, 3, 13)) : 1 - smooth(rangeT(f, 26, 44)), 0, 1);
-    const recoil = f >= 9 && f <= 20 ? Math.sin(rangeT(f, 9, 20) * Math.PI) : 0;
-    const jitterX = surge > .25 ? Math.sin(f * 3.7) * 1.1 * surge : 0;
-    const jitterY = surge > .25 ? Math.cos(f * 4.3) * 1.1 * surge : 0;
-
-    const roundPath = (x, y, w, h, r) => {
-      const rr = Math.min(r, w / 2, h / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + rr, y);
-      ctx.arcTo(x + w, y, x + w, y + h, rr);
-      ctx.arcTo(x + w, y + h, x, y + h, rr);
-      ctx.arcTo(x, y + h, x, y, rr);
-      ctx.arcTo(x, y, x + w, y, rr);
-      ctx.closePath();
-    };
-    const drawGem = (cx, cy, rx, ry, c, gVal) => drawMetalGem(ctx, cx, cy, rx, ry, c, gVal);
-
-    ctx.save();
-    ctx.clearRect(0, 0, FRAME_SIZE, FRAME_SIZE);
-    ctx.translate(42 + jitterX - recoil * 1.2, 66 + jitterY - recoil * 2.8);
-    ctx.rotate((-3.5 * clench + recoil * 6) * Math.PI / 180);
-    ctx.translate(-42, -66);
-
-    /* 背景紫色力量气场 */
-    if (surge > .04) {
-      const aura = ctx.createRadialGradient(50, 34, 2, 46, 42, 34 * surge);
-      aura.addColorStop(0, 'rgba(240, 171, 252, .75)');
-      aura.addColorStop(.45, 'rgba(168, 85, 247, .35)');
-      aura.addColorStop(1, 'rgba(126, 34, 206, 0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath(); ctx.arc(46, 42, 34 * surge, 0, TAU); ctx.fill();
-    }
-
-    /* 握紧的力量重拳（优先直接复用常态真实贴图，全程与常态像素级同源零跳变） */
-    if (idleReady) {
-      if (clench <= .005) {
-        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
-      } else {
-        const fingerSlices = [
-          [24, 18, 7, 16, 33.5, 15.5, 5.8],
-          [31, 12, 8, 21, 32.5, 20.5, 6.4],
-          [39,  8, 8, 24, 31.5, 23.5, 6.6],
-          [47, 10, 9, 21, 30.5, 20.5, 6.4],
-        ];
-        for (const [sx, sy, sw, sh, yBase, fullH, fistH] of fingerSlices) {
-          const dh = lerp(fullH, fistH, clench);
-          const dy = yBase - dh;
-          ctx.drawImage(idleBitmap, sx, sy, sw, sh, sx, dy, sw, dh + 1.2);
-          if (clench > .18) {
-            ctx.save();
-            ctx.fillStyle = '#f6d86c';
-            ctx.globalAlpha = clench * .30;
-            ctx.fillRect(sx + 1.2, dy + .5, sw - 2.4, 1.0);
-            ctx.restore();
-          }
-        }
-        drawIdleThumbAndPalm(ctx, clench);
-      }
-      if (surge > .05) {
-        drawGem(51.4, 32.0, 2.55, 2.65, PEACE_STONES.power, surge);
-      }
-    } else {
-      for (const [fx, fy, fw, fl] of [[28.0, 34.5, 5.0, 15.5], [35.0, 33.5, 6.2, 20.5], [42.5, 32.5, 5.8, 23.5], [51.0, 31.5, 6.4, 20.5]]) {
-        const len = lerp(fl, 5.2, clench), x = fx - fw / 2, y = fy - len;
-        ctx.fillStyle = metalFingerFill(ctx, x, fw); roundPath(x, y, fw, len + 2.4, fw * .48); ctx.fill();
-        ctx.save(); roundPath(x, y, fw, len + 2.4, fw * .48); ctx.clip();
-        ctx.fillStyle = '#7e4e00';
-        if (clench < .65) ctx.fillRect(x - .5, y + len * .25, fw + 1, 1.35);
-        ctx.fillRect(x - .5, y + len * lerp(.59, .36, clench), fw + 1, len * .55);
-        ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = .72 * clench; ctx.fillRect(x + .7, y + .4, fw - 1.4, 1.2);
-        ctx.restore();
-      }
-      drawCuffArmor(ctx, 30.0, 54.0, 57.6, 26.0, 56.5, 75.5);
-      drawPalmArmor(ctx, recoil * 3.0);
-      drawGauntletThumb(ctx, clench);
-      drawGem(40.5, 45.5, 4.65, 4.65, PEACE_STONES.mind, surge * .35);
-      drawGem(27.6, 35.0, 2.1, 2.3, PEACE_STONES.soul, surge * .2);
-      drawGem(34.6, 34.0, 2.15, 2.25, PEACE_STONES.reality, surge * .3);
-      drawGem(43.0, 33.0, 2.35, 2.45, PEACE_STONES.space, surge * .45);
-      drawGem(51.4, 32.0, 2.65, 2.75, PEACE_STONES.power, surge);
-      drawGem(lerp(55.0, 53.4, clench), lerp(50.5, 49.0, clench), 2.65, 2.95, PEACE_STONES.time, surge * .2);
-    }
-
-    /* 力量宝石爆裂紫芒 + 缠绕护腕与拳面的紫色电弧 */
-    if (surge > .04) {
-      ctx.save();
-      ctx.translate(51.4, 32.0);
-      const drawRay = (deg, len, th) => {
-        ctx.save(); ctx.rotate(deg * Math.PI / 180);
-        const g = ctx.createLinearGradient(-len, 0, len, 0);
-        g.addColorStop(0, '#c026d300'); g.addColorStop(.25, '#d946efee'); g.addColorStop(.5, '#ffffff');
-        g.addColorStop(.75, '#d946efee'); g.addColorStop(1, '#c026d300');
-        ctx.globalAlpha = surge; ctx.fillStyle = g;
-        ctx.beginPath(); ctx.moveTo(-len, 0); ctx.quadraticCurveTo(0, -th, len, 0); ctx.quadraticCurveTo(0, th, -len, 0); ctx.closePath(); ctx.fill();
-        ctx.restore();
-      };
-      drawRay(-25, 25 * surge, 2.1);
-      drawRay(65, 18 * surge, 1.7);
-      drawRay(20, 14 * surge, 1.2);
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 2.6 * surge, 0, TAU); ctx.fill();
-      ctx.restore();
-
-      /* 缠绕拳头的紫色闪电折线 */
-      const arcs = [
-        [[51, 32], [44, 38], [38, 46], [30, 58]],
-        [[51, 32], [58, 40], [54, 52], [56, 65]],
-        [[51, 32], [42, 26], [31, 32], [23, 41]],
-      ];
-      ctx.save();
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      for (let aIdx = 0; aIdx < arcs.length; aIdx++) {
-        const pts = arcs[aIdx];
-        const j = (k) => Math.sin(f * 2.9 + aIdx * 4.1 + k * 2.3) * 3.2 * surge;
-        ctx.beginPath();
-        pts.forEach(([px, py], k) => {
-          const x = k === 0 ? px : px + j(k);
-          const y = k === 0 ? py : py + j(k + 5);
-          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.strokeStyle = '#c026d3'; ctx.lineWidth = 2.6; ctx.globalAlpha = surge * .55; ctx.stroke();
-        ctx.strokeStyle = '#fae8ff'; ctx.lineWidth = 1.0; ctx.globalAlpha = surge * .95; ctx.stroke();
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
   /* 电影级力量宝石合成音效（立体声粉噪倒吸内爆 → 0.08s 真空窒息 → 胸腔炮击重锤 + 翻涌黑火雷鸣 + 暗沉铜管 BRAAAM + 奇点回吸，彻底去除噼里啪啦） */
-  const sstep = (a, bv, x) => { const t = clamp((x - a) / (bv - a)); return t * t * (3 - 2 * t); };
-  function powerRng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; }; }
-  let powerReverb = null, powerSatCurve = null, powerMasterGain = null;
+  let powerReverb = null, powerSatCurve = null;
   function getPowerSatCurve() {
     if (powerSatCurve) return powerSatCurve;
     const n = 1024, c = new Float32Array(n), norm = Math.tanh(2.8);
@@ -1425,395 +1288,322 @@
     if (audio.state === 'suspended') audio.resume().then(trigger).catch(() => {});
     else trigger();
   }
+  /* ── 力量宝石新特效：纸面坍缩（power.frag 体积紫焰）+ 2D 碎片、尘屑与雷弧 ── */
+  const POWER_END = 3.97;
+  const POWER_HAND_URL = '/assets/infinity-power-hand-v1.webp';
+  const POWER_AUDIO_URL = '/assets/infinity-power-audio-v1.mp3';
+  const POWER_FRAG = `precision highp float;
+uniform sampler2D paper,grain;
+uniform vec2 size,source,fit;
+uniform float t;
+float n(vec2 p){
+ vec2 i=floor(p),u=fract(p);
+ return texture2D(grain,(i+u*u*(3.-2.*u)+.5)/256.).r;
+}
+float turbulence(vec2 p){
+ mat2 m=mat2(1.68,1.24,-1.24,1.68);
+ float a=.51*n(p);p=m*p+3.8;
+ a+=.26*n(p);p=m*p;
+ a+=.13*n(p);p=m*p;
+ return a+.07*n(p)+.035*n(m*p);
+}
+float bell(float x){return exp(-abs(x));}
+// Filmic shoulder keeps the hot white cores distinct from the cooler scatter.
+vec3 light(float x){
+ return vec3(.45,.14,1.)*x+vec3(.35,.39,.4)*x*x;
+}
+// Two neighbouring z slices share a filtered sample.
+float noise3(vec3 p){
+ vec3 i=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ vec2 uv=i.xy+vec2(37.,17.)*i.z+f.xy;
+ vec2 slices=texture2D(grain,(uv+.5)/256.).ra;
+ return mix(slices.x,slices.y,f.z)-.5;
+}
+float billow(vec3 q){
+ return noise3(q)+.51*noise3(q*2.07+9.)+.25*noise3(q*4.25)+.12*noise3(q*8.6)+.06*noise3(q*17.4);
+}
+vec3 plume(vec2 p,float a){
+ float expansion=.52+.61*(1.-exp(-a*1.9))+.081*a;
+ vec2 xy=p/expansion;
+ xy.y+=.042*a+.12*xy.x;
+ float radius=length(xy);
+ vec2 radial=xy/max(.001,radius);
+ float drift=log(1.+a*2.);
+ vec3 warp=vec3(xy*3.4,drift*.47);
+ vec2 roll=vec2(billow(warp),billow(warp+18.7));
+ vec2 q=xy+.178*roll;
+ float flicker=noise3(vec3(radial*7.,drift))*.5+noise3(vec3(radial*23.,drift))*.22;
+ float tongues=smoothstep(.08,.34,radius)*billow(vec3(radial*2.25,drift*.65));
+ float exposure=smoothstep(-.39,.37,tongues+.45*roll.y);
+ float jitter=.425+.15*texture2D(grain,gl_FragCoord.xy/256.).r;
+ float trans=1.,scatter=0.,hot=0.;
+ // Integrate extinction and single scattering from camera to far side.
+ for(int i=0;i<20;i++){
+  float z=(float(i)+jitter-10.)*.0372;
+  vec3 pos=vec3(q,z);
+  vec3 v=pos*7.4+vec3(0.,drift*.52,drift*.36);
+  v.xy+=.72*roll*sin(z*9.+drift);
+  float f=billow(v);
+  float h=length(pos*vec3(1.,1.,.83))-.405-.078*drift+.21*tongues+.235*f;
+  float density=smoothstep(-.09,.08,h)*smoothstep(-.13,.22,f+.12)*max(0.,1.-z*z*7.);
+  float alpha=1.-exp(-density*.63);
+  float rim=exp(-abs(h+.015)*19.);
+  float shade=clamp(.42+2.6*(f-noise3(v-pos/max(.001,length(pos))*.55)),.04,1.);
+  float energy=rim*(.42+shade*1.8)+.22*shade;
+  scatter+=trans*alpha*energy;
+  hot+=trans*alpha*rim*rim*shade;
+  trans*=1.-alpha;
+ }
+ float rays=exp(-radius*3.8)*(.67+flicker)*(.32+.55*exposure)*smoothstep(.04,.25,radius);
+ vec3 haze=vec3(.12,.052,.29)*scatter+vec3(.58,.19,1.48)*hot*(.28+4.2*exposure);
+ haze+=vec3(.68,.85,.98)*hot*hot*6.*exposure;
+ haze+=vec3(.36,.105,.95)*rays*(.42+trans)*exp(-a*.65);
+ haze*=.49+.87*exposure;
+ return haze+vec3(.017,.009,.035)*(1.-trans);
+}
+void main(){
+ vec2 uv=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size;
+ vec2 ratio=size/min(size.x,size.y);
+ vec2 p=(uv-.5)*ratio, s=(source-.5)*ratio;
+ float d=length(p),r=length(p-s),reach=length(ratio)*.5;
+ float age=t-1.48, a=max(0.,age);
+ vec2 dir=p/max(.001,d);
+ float charge=smoothstep(.06,1.08,t);
+ float power=charge*(1.-smoothstep(1.5,1.9,t));
+ float hit=smoothstep(-.022,.023,age);
+ float flash=bell(age*12.)*smoothstep(-.018,.007,age);
+ float flow=turbulence(p*3.7+vec2(-.11,.24)*t)-.5;
+ float detail=turbulence(p*14.+flow*3.6+vec2(.2,.45)*t);
+ float fog=turbulence(p*(4.8+4.*exp(-a*2.))+flow*3.+detail*1.5+vec2(.14,.45)*a);
+ float dist=d/reach+.22*flow+.12*(detail-.5);
+ float front=dist-a*1.86;
+ float wave=hit*bell(front*17.);
+ float shake=hit*exp(-a*6.);
+ vec2 jolt=shake*vec2(.008*sin(t*104.),.014*sin(t*81.));
+ vec2 coord=(uv-.5+jolt-dir*wave*.035)*(1.-.055*shake);
+ vec3 base=texture2D(paper,coord*fit+.5).rgb;
+ base*=mix(vec3(1.),vec3(.37,.35,.39),charge);
+ base*=1.-charge*.6*min(1.,d);
+ // Suspended ochre dust, rim-lit from within as the page splits.
+ float ash=smoothstep(.22,.82,fog*.7+flow*.4+.3*detail);
+ float pull=smoothstep(3.60,3.87,t);
+ float tail=(1.-smoothstep(.65,3.76,a))*(1.-smoothstep(.84,1.,pull));
+ vec3 smoke=vec3(0.);
+ if(age>0. && front<.035 && tail>0.)smoke=plume(p/max(.055,1.-pull*.96),a)*(1.+pull*2.6);
+ vec3 color=mix(base,smoke*tail+vec3(.024,.015,.042),hit*(1.-smoothstep(-.08,.035,front)));
+ float forks=bell((detail-.49)*31.);
+ float rolling=bell(front*7.)*hit;
+ color+=light(rolling*(.25+fog*.55+forks*.88)+wave*(.33+ash));
+ // Thin, irregular sheet of plasma racing along the horizontal plane.
+ float stripe=p.y+(flow*.115+.042*(detail-.5))*smoothstep(0.,.4,a);
+ float span=smoothstep(-.07,.08,a*3.3-abs(p.x));
+ float plane=span*hit*exp(-a*3.7);
+ color+=light(plane*(bell(stripe*112.)*(2.2+forks)+bell(stripe*8.)*(.65+ash)));
+ if(t<1.94){
+  float v=turbulence(10.*(p-s)+vec2(-1.,.83)*t+flow*2.);
+  float halo=bell((r-.115-.22*(v-.5))*25.);
+  color+=light(power*(.055/(r+.019)+halo*(.18+forks*.74)));
+  color+=vec3(.46,.25,.93)*bell((p.y-s.y)*320.)*power*bell((p.x-s.x)*1.6);
+  vec2 axis=normalize(-s);
+  float u=dot(p-s,axis)/length(s);
+  float h=dot(p-s,vec2(-axis.y,axis.x));
+  float k=clamp((t-1.245)/.235,0.,1.);
+  float jet=smoothstep(1.225,1.28,t)*(1.-smoothstep(1.57,1.82,t))*smoothstep(-.03,.02,u)*(1.-smoothstep(0.,.06,u-k));
+  float bend=sin(3.14159*clamp(u,0.,1.));
+  vec2 q=vec2(u*7.-t*6.,t*4.);
+  float axisH=h+bend*(turbulence(q)-.5)*.124;
+  float wisps=turbulence(vec2(u*10.-t*11.,h*14.+t*2.));
+  float core=bell((axisH+.026*(wisps-.5))*99.);
+  float thread=bell((axisH+bend*(wisps-.5)*.18)*175.);
+  color+=light(jet*(4.8*core+2.45*thread+bell(axisH*18.)*(.52+wisps)));
+  color+=light(2.1*bell(length(p-s*(1.-k))*18.)*jet);
+ }
+ color+=light(hit*bell(d*8.)*exp(-a*2.6)*(.9+2.*fog));
+ color+=vec3(1.55,1.38,2.05)*flash*(.38+.83*bell(d*2.));
+ color=mix(color,1.-exp(-color*1.32),charge);
+ color+=vec3(.12,.14,.15)*flash;
+ color+=.014*(texture2D(grain,gl_FragCoord.xy/256.).r-.5);
+ gl_FragColor=vec4(color,1.);
+}`;
+  let powerAudio = null;
+  let powerAtlas = null, powerAtlasTask = null;
+  let powerGL = null, powerProgram = null, powerTried = false, powerField = null;
+  let powerPlate = null, powerPlateKey = '', powerPlateTask = null;
+  let powerToken = 0, powerRun = null, powerWarmTimer = 0;
+
+  function powerGeometry() {
+    const W = Math.max(1, document.documentElement.clientWidth), H = Math.max(1, document.documentElement.clientHeight);
+    const box = glove.getBoundingClientRect();
+    const S = Math.max(1, Math.min(box.width, box.height));
+    const left = box.left + (box.width - S) * .5, top = box.bottom - S;
+    return { W, H, L: Math.min(W, H), S, left, top, X: left + 51.4 / 80 * S, Y: top + 32 / 80 * S };
+  }
+  function powerKey(geom) {
+    return geom.W + 'x' + geom.H + (document.documentElement.classList.contains('dark') ? 'd' : 'l');
+  }
+  function powerFieldScale(W, H) { return Math.min(1.25, Math.sqrt(1150000 / (W * H))); }
+  function ensurePowerAudio() {
+    if (!powerAudio) {
+      powerAudio = new Audio(POWER_AUDIO_URL);
+      powerAudio.preload = 'auto';
+    }
+    return powerAudio;
+  }
   function stopPowerAudio() {
-    if (powerMasterGain && audio) {
-      try {
-        const t = audio.currentTime;
-        powerMasterGain.gain.cancelScheduledValues(t);
-        powerMasterGain.gain.setTargetAtTime(0, t, .04);
-      } catch { /* Audio is optional. */ }
-    }
-    powerMasterGain = null;
+    if (!powerAudio) return;
+    try { powerAudio.pause(); powerAudio.currentTime = 0; } catch { /* Audio is optional. */ }
   }
-  function playPowerAudio() {
-    stopPowerAudio();
-    if (!audio || !bus) return;
-    const trigger = () => {
-      try {
-        const ac = audio, sr = ac.sampleRate, now = ac.currentTime + .01;
-        const comp = ac.createDynamicsCompressor();
-        comp.threshold.value = -13; comp.knee.value = 16; comp.ratio.value = 5.5;
-        comp.attack.value = .005; comp.release.value = .28;
-        const master = ac.createGain();
-        master.gain.value = .92;
-        comp.connect(master).connect(bus);
-        powerMasterGain = master;
-
-        const revSend = ac.createGain(); revSend.gain.value = .62;
-        const conv = ac.createConvolver(); conv.buffer = getPowerReverb(ac);
-        const revLP = ac.createBiquadFilter(); revLP.type = 'lowpass'; revLP.frequency.value = 1100;
-        revSend.connect(conv).connect(revLP).connect(comp);
-
-        /* 1. 0..1.04s 黑洞重力倒吸蓄能（纯滑顺低频暗流 + 粉噪倒吸，零噼里啪啦） */
-        const sucDur = 1.05, sucLen = Math.floor(sr * sucDur);
-        const sucBuf = ac.createBuffer(2, sucLen, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const d = sucBuf.getChannelData(ch);
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0;
-          for (let i = 0; i < sucLen; i++) {
-            const u = i / sucLen, w = Math.random() * 2 - 1;
-            b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759;
-            b2 = .96900 * b2 + w * .1538520; b3 = .86650 * b3 + w * .3104856;
-            b4 = .55000 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .0168980;
-            const pink = (b0 + b1 + b2 + b3 + b4 + b5 + w * .5362) * .11;
-            const env = Math.pow(u, 2.3) * (u > .96 ? (1 - u) / .04 : 1);
-            d[i] = pink * env;
-          }
-        }
-        const sucSrc = ac.createBufferSource(); sucSrc.buffer = sucBuf;
-        const sucLP = ac.createBiquadFilter(); sucLP.type = 'lowpass'; sucLP.Q.value = 1.1;
-        sucLP.frequency.setValueAtTime(110, now);
-        sucLP.frequency.exponentialRampToValueAtTime(640, now + 1.0);
-        const sucG = ac.createGain(); sucG.gain.value = 1.05;
-        sucSrc.connect(sucLP).connect(sucG);
-        sucG.connect(comp);
-        const sucRev = ac.createGain(); sucRev.gain.value = .32;
-        sucG.connect(sucRev).connect(revSend);
-        sucSrc.start(now);
-
-        const humOsc = ac.createOscillator(); humOsc.type = 'sine';
-        humOsc.frequency.setValueAtTime(42, now);
-        humOsc.frequency.exponentialRampToValueAtTime(66, now + 1.02);
-        const humG = ac.createGain();
-        humG.gain.setValueAtTime(.001, now);
-        humG.gain.exponentialRampToValueAtTime(.28, now + .96);
-        humG.gain.exponentialRampToValueAtTime(.001, now + 1.05);
-        humOsc.connect(humG).connect(comp);
-        humOsc.start(now); humOsc.stop(now + 1.08);
-
-        /* 2. 1.04..1.12s 0.08s 真空窒息空拍 → 1.12s 黑火爆发 */
-        const boomT = now + 1.12;
-
-        /* 3A. 胸腔炮击重锤 + 3.8 秒次声波宇宙地震 */
-        const subOsc = ac.createOscillator(); subOsc.type = 'sine';
-        subOsc.frequency.setValueAtTime(112, boomT);
-        subOsc.frequency.exponentialRampToValueAtTime(40, boomT + .06);
-        subOsc.frequency.exponentialRampToValueAtTime(25, boomT + 3.6);
-        const subSat = ac.createWaveShaper(); subSat.curve = getPowerSatCurve(); subSat.oversample = '2x';
-        const subLP = ac.createBiquadFilter(); subLP.type = 'lowpass'; subLP.frequency.value = 210;
-        const subG = ac.createGain();
-        subG.gain.setValueAtTime(.001, boomT - .005);
-        subG.gain.linearRampToValueAtTime(.92, boomT + .012);
-        subG.gain.exponentialRampToValueAtTime(.48, boomT + .55);
-        subG.gain.exponentialRampToValueAtTime(.22, boomT + 2.6);
-        subG.gain.exponentialRampToValueAtTime(.001, boomT + 4.1);
-        subOsc.connect(subSat).connect(subLP).connect(subG).connect(comp);
-        subOsc.start(boomT - .005); subOsc.stop(boomT + 4.2);
-
-        /* 3B. 厚重翻涌黑火等离子浪潮（柔化立体声粉噪，无爆裂杂音） */
-        const roarDur = 4.4, roarLen = Math.floor(sr * roarDur);
-        const roarBuf = ac.createBuffer(2, roarLen, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const d = roarBuf.getChannelData(ch);
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0;
-          const ph = ch * 1.9;
-          for (let i = 0; i < roarLen; i++) {
-            const t = i / sr, w = Math.random() * 2 - 1;
-            b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759;
-            b2 = .96900 * b2 + w * .1538520; b3 = .86650 * b3 + w * .3104856;
-            b4 = .55000 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .0168980;
-            const pink = (b0 + b1 + b2 + b3 + b4 + b5 + w * .5362) * .125;
-            const attack = 1 - Math.exp(-t * 28);
-            const tail = 1 - sstep(2.8, 4.35, t);
-            const billow = .72 + .28 * Math.sin(TAU * (2.2 - t * .32) * t + ph);
-            d[i] = pink * attack * tail * billow * 1.35;
-          }
-        }
-        const roarSrc = ac.createBufferSource(); roarSrc.buffer = roarBuf;
-        const roarLP = ac.createBiquadFilter(); roarLP.type = 'lowpass'; roarLP.Q.value = .85;
-        roarLP.frequency.setValueAtTime(1750, boomT);
-        roarLP.frequency.exponentialRampToValueAtTime(520, boomT + .45);
-        roarLP.frequency.exponentialRampToValueAtTime(160, boomT + 4.1);
-        const roarG = ac.createGain(); roarG.gain.value = .84;
-        roarSrc.connect(roarLP).connect(roarG);
-        roarG.connect(comp);
-        roarG.connect(revSend);
-        roarSrc.start(boomT);
-
-        /* 3C. 电影级暗沉宇宙铜管 "BRAAAM" 压迫和声 */
-        const braamBus = ac.createGain();
-        braamBus.gain.setValueAtTime(.001, boomT);
-        braamBus.gain.linearRampToValueAtTime(.52, boomT + .14);
-        braamBus.gain.exponentialRampToValueAtTime(.34, boomT + 1.8);
-        braamBus.gain.exponentialRampToValueAtTime(.001, boomT + 4.1);
-        const braamSat = ac.createWaveShaper(); braamSat.curve = getPowerSatCurve();
-        const braamLP = ac.createBiquadFilter(); braamLP.type = 'lowpass'; braamLP.Q.value = 1.25;
-        braamLP.frequency.setValueAtTime(460, boomT);
-        braamLP.frequency.exponentialRampToValueAtTime(220, boomT + 1.4);
-        braamLP.frequency.exponentialRampToValueAtTime(92, boomT + 3.9);
-        braamSat.connect(braamLP).connect(braamBus);
-        braamBus.connect(comp);
-        braamBus.connect(revSend);
-        for (const [freq, type, gainVal] of [[36.71, 'sawtooth', .36], [36.96, 'sawtooth', .36], [55.0, 'triangle', .30], [73.42, 'sawtooth', .22]]) {
-          const osc = ac.createOscillator(), og = ac.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq * 1.025, boomT);
-          osc.frequency.exponentialRampToValueAtTime(freq, boomT + .22);
-          og.gain.value = gainVal;
-          osc.connect(og).connect(braamSat);
-          osc.start(boomT); osc.stop(boomT + 4.2);
-        }
-
-        /* 4. 5.25..7.05s 终末奇点坍缩回吸 */
-        const colT = now + 5.25, colDur = 1.75, colLen = Math.floor(sr * colDur);
-        const colBuf = ac.createBuffer(2, colLen, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const d = colBuf.getChannelData(ch);
-          let lp = 0;
-          for (let i = 0; i < colLen; i++) {
-            const u = i / colLen, w = Math.random() * 2 - 1;
-            lp += (w - lp) * .045;
-            d[i] = lp * Math.sin(Math.PI * u) * 1.1;
-          }
-        }
-        const colSrc = ac.createBufferSource(); colSrc.buffer = colBuf;
-        const colLP = ac.createBiquadFilter(); colLP.type = 'lowpass';
-        colLP.frequency.setValueAtTime(420, colT);
-        colLP.frequency.exponentialRampToValueAtTime(110, colT + colDur);
-        const colG = ac.createGain(); colG.gain.value = .62;
-        colSrc.connect(colLP).connect(colG);
-        colG.connect(comp);
-        colG.connect(revSend);
-        colSrc.start(colT);
-      } catch { /* Audio is optional. */ }
-    };
-    if (audio.state === 'suspended') audio.resume().then(trigger).catch(() => {});
-    else trigger();
-  }
-
-  /* BLACK FIRE 域扭曲黑紫等离子场引擎（源自 v2.7，锚定到无限手套紫色力量宝石） */
-  function powerNoise(n, x, y) {
-    const ix = Math.floor(x), iy = Math.floor(y), u = x - ix, v = y - iy;
-    const a = u * u * (3 - 2 * u), bv = v * v * (3 - 2 * v);
-    const y0 = (iy & 255) * 256, y1 = ((iy + 1) & 255) * 256;
-    const x0 = ix & 255, x1 = (ix + 1) & 255;
-    return (n[y0 + x0] * (1 - a) + n[y0 + x1] * a) * (1 - bv)
-         + (n[y1 + x0] * (1 - a) + n[y1 + x1] * a) * bv;
-  }
-  function powerFbm(n, x, y, t) {
-    const a = powerNoise(n, x, y);
-    const bv = powerNoise(n, x * 2.13 + 19.2 + t * .24, y * 2.13 + 6.7);
-    const c = powerNoise(n, x * 4.41 - 11.1, y * 4.41 + 13.4 - t * .25);
-    return .55 * a + .29 * bv + .16 * c;
-  }
-  function powerFieldRadius(e) { return .035 + 1.22 * Math.pow(sstep(1.04, 4.48, e), .86); }
-  function makeBlackFireGeometry(w, h, origin, random) {
-    const fw = Math.round(Math.min(360, Math.max(220, w * .28)));
-    const fh = Math.round(fw * h / w);
-    const field = document.createElement('canvas'); field.width = fw; field.height = fh;
-    const fc = field.getContext('2d'), image = fc.createImageData(fw, fh);
-    const lut = new Float32Array(256 * 256);
-    for (let i = 0; i < lut.length; i++) lut[i] = random();
-    const maxDist = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(q => Math.hypot(q[0] - origin[0], q[1] - origin[1])));
-    const X = new Float32Array(fw * fh), Y = new Float32Array(X.length), R = new Float32Array(X.length), angles = new Float32Array(X.length);
-    for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
-      const k = j * fw + i, x = (i + .5) * w / fw, y = (j + .5) * h / fh;
-      X[k] = (x - origin[0]) / maxDist;
-      Y[k] = (y - origin[1]) / maxDist;
-      R[k] = Math.hypot(X[k], Y[k]);
-      angles[k] = Math.atan2(Y[k], X[k]);
-    }
-    const embers = [];
-    for (let i = 0; i < Math.min(1450, Math.round(w * h / 520)); i++) {
-      const x = random() * w, y = random() * h, dx = x - origin[0], dy = y - origin[1], r = Math.hypot(dx, dy) / maxDist;
-      const theta = Math.atan2(dy, dx) + (random() - .5) * 1.7;
-      embers.push({
-        x, y, r, theta, speed: 45 + random() * 240, life: .7 + random() * 2.05,
-        size: .65 + Math.pow(random(), 3) * 5.6, turn: (random() - .5) * 3,
-        phase: random() * TAU, depth: random(), lift: 24 + random() * 100,
-        seed: random(), jitter: (random() - .5) * .10,
-      });
-    }
-    const streams = [];
-    for (let i = 0; i < 21; i++) streams.push({
-      angle: i / 21 * TAU + (random() - .5) * .40, spin: (random() - .5) * 1.65,
-      phase: random() * TAU, len: .28 + random() * .82, width: .7 + random() * 2.3,
-      seed: random(), fork: .31 + random() * .39, tangle: .12 + random() * .29,
+  function ensurePowerAtlas() {
+    if (!powerAtlasTask) powerAtlasTask = new Promise(resolve => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.addEventListener('load', () => {
+        if (img.naturalWidth === 1600 && img.naturalHeight === 80) powerAtlas = img;
+        resolve(powerAtlas);
+      }, { once: true });
+      img.addEventListener('error', () => resolve(null), { once: true });
+      img.src = POWER_HAND_URL;
     });
-    const wisps = [];
-    for (let i = 0; i < 48; i++) wisps.push({ a: random() * TAU, r: .18 + random() * .82, w: random() * 1.5 + .3, phase: random() * TAU });
-    return { w, h, origin, field, fc, image, lut, fw, fh, X, Y, R, angles, maxDist, embers, streams, wisps };
+    return powerAtlasTask;
   }
-  function renderBlackFireField(p, e) {
-    const { X, Y, R, angles, lut: n, fc, image } = p, rgba = image.data;
-    const radius = powerFieldRadius(e), activation = sstep(.16, 1.12, e);
-    const fade = 1 - sstep(5.20, 6.62, e), surge = sstep(1.15, 2.05, e) * (1 - sstep(3.3, 5.25, e));
-    const ch = sstep(0, 1.05, e), dark = sstep(0, 1.3, e) * .42, inv = 1 - sstep(5.65, 6.72, e);
-    for (let i = 0, j = 0; i < R.length; i++, j += 4) {
-      const x = X[i], y = Y[i], r = R[i], theta = angles[i];
-      const tw = powerNoise(n, x * 5.8 + e * .30 + 40, y * 5.8 - e * .15 + 8) - .5;
-      const tx = x * 8.0 + tw * 1.85 - e * .43, ty = y * 8.0 + tw * 1.5 - e * .72;
-      const m = powerFbm(n, tx, ty, e);
-      const cloud = powerFbm(n, tx * 1.52 + 4.8 + m * 2.55, ty * 1.52 - 7.1 + m * 2.25, e);
-      const ridge = 1 - Math.abs(2 * cloud - 1);
-      const small = powerNoise(n, x * 45 + cloud * 3.4 - e * .72, y * 45 + m * 4.0 + e * .35);
-      const rough = (m - .5) * .22 + (small - .5) * .020 + .026 * Math.sin(theta * 8 + r * 11 - e * .83);
-      const delta = radius - r + rough;
-      const consumed = sstep(-.033, .024, delta) * sstep(.98, 1.55, e);
-      const wall = Math.exp(-Math.pow(delta / .048, 2)) * activation;
-      const corona = Math.exp(-Math.pow(delta / .119, 2)) * activation;
-      const heat = Math.max(0, 1 - Math.max(0, delta) / .51);
-      const hot = Math.pow(ridge, 7) * sstep(.38, .72, m);
-      const smoke = sstep(.29, .76, cloud);
-      const curl = Math.pow(Math.max(0, .5 + .5 * Math.sin((cloud * 3.8 + m * 1.7) * TAU)), 8);
-      const vein = hot * (.44 + .56 * small) + curl * .19;
-      const chargeCloud = Math.exp(-r * r / (.012 + ch * .046)) * (.25 + .75 * smoke) * ch * (1 - sstep(1.32, 2.4, e));
-      const fire = (wall * (.65 + .8 * vein) + corona * smoke * .42) * fade;
-      const interior = consumed * (.25 + heat * .74) * (.32 + .86 * smoke) * fade;
-      const filament = consumed * vein * (.43 + .85 * heat) * fade;
-      const arc = wall * Math.pow(ridge, 9) * sstep(.42, .72, small) * fade;
-      const rolling = consumed * Math.pow(ridge, 6) * sstep(.40, .67, m) * (.23 + .18 * surge) * fade;
-      const f0 = fire * .69 + filament * .71 + rolling + chargeCloud * .85;
-      const deep = interior * .55 + corona * .11 * fade + chargeCloud * .20;
-      const exposure = 1 + surge * .16;
-      const red = (7 + deep * 66 + f0 * 148 + arc * 94) * exposure;
-      const green = (3 + deep * 13 + f0 * 27 + arc * 117) * exposure;
-      const blue = (13 + deep * 111 + f0 * 238 + arc * 82) * exposure;
-      const haze = clamp(dark + corona * .23 * fade + chargeCloud * .48 + fire * .65);
-      const alpha = clamp(consumed + (1 - consumed) * haze);
-      rgba[j] = Math.min(255, red * inv);
-      rgba[j + 1] = Math.min(255, green * inv);
-      rgba[j + 2] = Math.min(255, blue * inv);
-      rgba[j + 3] = Math.round(alpha * 255);
+  function powerCanvas() {
+    if (!powerField) {
+      const canvas = document.createElement('canvas');
+      canvas.className = 'inf-fx';
+      canvas.hidden = true;
+      canvas.setAttribute('aria-hidden', 'true');
+      back.after(canvas);
+      powerField = canvas;
     }
-    fc.putImageData(image, 0, 0);
+    return powerField;
   }
-  function powerGlow(ctx, x, y, r, alpha, color = '160,64,255') {
-    if (r <= 0 || alpha <= 0) return;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(${color},${alpha})`);
-    g.addColorStop(.16, `rgba(${color},${alpha * .76})`);
-    g.addColorStop(.43, `rgba(${color},${alpha * .20})`);
-    g.addColorStop(1, `rgba(${color},0)`);
-    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  function sampleBlackFireArc(p, stream, e, reach, origin, spin = 0, branch = false) {
-    const [x, y] = origin, pts = [], N = branch ? 20 : 44, n = p.lut;
-    const phase = stream.phase, ang = stream.angle + spin, len = p.maxDist * reach * stream.len;
-    const sx = Math.cos(ang), sy = Math.sin(ang);
-    for (let i = 0; i <= N; i++) {
-      const u = i / N;
-      const wav = (powerNoise(n, stream.seed * 173 + u * 5.6, e * 1.3 + phase * 4) - .5) * 2;
-      const jag = (powerNoise(n, stream.seed * 211 + u * 23.1 + 7, e * 2.0 + phase) - .5) * 2;
-      const offset = (Math.sin(u * 8.7 + phase + e * 1.65) - Math.sin(phase + e * 1.65)) * len * .092
-        + wav * len * stream.tangle * Math.sin(u * Math.PI)
-        + jag * len * .045 * Math.sin(u * Math.PI * .88);
-      const curl = ang + stream.spin * u * .65, rad = len * u;
-      pts.push([x + Math.cos(curl) * rad - sy * offset, y + Math.sin(curl) * rad + sx * offset]);
-    }
-    return pts;
-  }
-  function drawBlackFireFilament(ctx, points, opacity, width) {
-    if (opacity < .002) return;
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
-    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
-    ctx.strokeStyle = `rgba(102,24,240,${opacity * .16})`; ctx.lineWidth = width * 10; ctx.stroke();
-    ctx.strokeStyle = `rgba(159,56,255,${opacity * .34})`; ctx.lineWidth = width * 4.3; ctx.stroke();
-    ctx.strokeStyle = `rgba(202,113,255,${opacity * .65})`; ctx.lineWidth = width * 1.6; ctx.stroke();
-    ctx.strokeStyle = `rgba(242,205,255,${opacity * .85})`; ctx.lineWidth = Math.max(.55, width * .42); ctx.stroke();
-  }
-  function drawBlackFireStreams(ctx, p, e) {
-    const [x, y] = p.origin;
-    const gather = sstep(.08, .95, e), burst = sstep(1.02, 1.75, e), disappear = 1 - sstep(3.8, 5.55, e);
-    const reach = (.045 + .82 * Math.pow(powerFieldRadius(e), .83)) * gather;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    powerGlow(ctx, x, y, 65 + gather * 145 + burst * 70, gather * (1 - sstep(1.7, 3.15, e)) * .58, '141,32,255');
-    powerGlow(ctx, x, y, 15 + gather * 35, gather * (1 - sstep(2.15, 3.70, e)) * .83, '222,147,255');
-    for (const s of p.streams) {
-      const on = sstep(.20 + s.seed * .46, .66 + s.seed * .56, e);
-      const alpha = on * disappear * (.35 + .31 * burst) * (.90 + .1 * Math.sin(e * 3.2 + s.phase));
-      if (alpha <= .002) continue;
-      const pts = sampleBlackFireArc(p, s, e, reach, p.origin, e * .09 * s.spin);
-      drawBlackFireFilament(ctx, pts, alpha, s.width * (.62 + burst * .55));
-      const idx = Math.min(pts.length - 2, Math.round(s.fork * (pts.length - 1)));
-      if (burst > .12) {
-        const br = { ...s, angle: s.angle + (s.seed > .5 ? 1 : -1) * (.58 + s.seed * .8), len: s.len * .40, spin: -s.spin };
-        drawBlackFireFilament(ctx, sampleBlackFireArc(p, br, e + .47, reach * .60, pts[idx], 0, true), alpha * .48, s.width * .57);
+  function ensurePowerGL() {
+    if (powerTried) return powerGL;
+    powerTried = true;
+    try {
+      const canvas = powerCanvas();
+      const gl = canvas.getContext('webgl', { alpha: false, antialias: false });
+      if (!gl) return null;
+      const program = gl.createProgram();
+      for (const [type, source] of [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, POWER_FRAG]]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader) || 'power shader');
+        gl.attachShader(program, shader);
       }
-    }
-    if (e > 1.10 && e < 4.95) {
-      const rad = powerFieldRadius(e) * p.maxDist, opacity = sstep(1.10, 1.60, e) * (1 - sstep(3.65, 4.95, e));
-      const contour = [];
-      for (let i = 0; i <= 170; i++) {
-        const th = i / 170 * TAU, ux = Math.cos(th), uy = Math.sin(th);
-        const jitter = (powerNoise(p.lut, ux * 4.8 + 17 + e * .35, uy * 4.8 + 45) - .5) * p.maxDist * .084;
-        const rr = rad + jitter + Math.sin(th * 11 + e * 3) * p.maxDist * .009;
-        contour.push([x + ux * rr, y + uy * rr]);
-      }
-      drawBlackFireFilament(ctx, contour, opacity * .44, 2.5);
-      for (const s of p.wisps) {
-        const th = s.a + e * .10;
-        const rr = rad + (powerNoise(p.lut, Math.cos(th) * 4.8 + 17 + e * .35, Math.sin(th) * 4.8 + 45) - .5) * p.maxDist * .084;
-        const xx = x + Math.cos(th) * rr, yy = y + Math.sin(th) * rr;
-        if (xx < -60 || xx > p.w + 60 || yy < -60 || yy > p.h + 60) continue;
-        powerGlow(ctx, xx, yy, 18 + s.r * 43, opacity * .085 * s.w, '187,65,255');
-      }
-    }
-    ctx.restore();
-  }
-  function drawBlackFireEmbers(ctx, p, e) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (const s of p.embers) {
-      const startT = 1.22 + 2.8 * Math.pow(clamp(s.r + s.jitter), .68), age = e - startT;
-      if (age < 0 || age >= s.life) continue;
-      const a = age / s.life, travel = (1 - Math.exp(-age * 1.9)) * s.speed, theta = s.theta + s.turn * age * .30;
-      const depth = 1 / (1 - Math.min(.82, s.depth * s.depth * a * .79));
-      const x = s.x + Math.cos(theta) * travel + Math.sin(age * 4 + s.phase) * 18 * a;
-      const y = s.y + Math.sin(theta) * travel - s.lift * age + Math.cos(age * 3 + s.phase) * 14 * a;
-      const sz = s.size * depth * (1 - .47 * a);
-      const opacity = sstep(0, .11, age) * (1 - sstep(.40, 1, a)) * (1 - sstep(5.4, 6.5, e));
-      if (x < -12 || x > p.w + 12 || y < -12 || y > p.h + 12 || opacity < .006) continue;
-      ctx.globalAlpha = opacity * .74;
-      const col = a < .31 ? (s.seed < .16 ? '#f0c6ff' : '#ce85ff') : '#8443d5';
-      if (sz > 2.3) {
-        ctx.strokeStyle = col; ctx.lineWidth = Math.max(.8, sz * .5);
-        ctx.beginPath(); ctx.moveTo(x - Math.cos(theta) * sz * 2.4, y - Math.sin(theta) * sz * 2.4); ctx.lineTo(x, y); ctx.stroke();
-        ctx.globalAlpha = opacity * .16; ctx.strokeStyle = '#9f4aff'; ctx.lineWidth = sz * 1.9;
-        ctx.beginPath(); ctx.moveTo(x - Math.cos(theta) * sz * 2.4, y - Math.sin(theta) * sz * 2.4); ctx.lineTo(x, y); ctx.stroke();
-      } else {
-        ctx.fillStyle = col; ctx.fillRect(x, y, sz, sz * .65);
-      }
-    }
-    ctx.globalAlpha = 1; ctx.restore();
-  }
-  function drawBlackFireCollapse(bgCtx, fgCtx, p, e) {
-    if (e < 5.25) return;
-    const [x, y] = p.origin;
-    const a = sstep(5.25, 6.65, e), dark = sstep(5.22, 6.35, e);
-    bgCtx.fillStyle = `rgba(3,1,7,${dark * .96})`; bgCtx.fillRect(0, 0, p.w, p.h);
-    const strength = Math.sin(Math.PI * clamp((e - 5.25) / 1.82));
-    if (strength > .002) {
-      fgCtx.save(); fgCtx.globalCompositeOperation = 'lighter';
-      for (const s of p.streams) {
-        const rad = p.maxDist * (1 - a) * (.25 + s.len * .75), pts = [];
-        for (let i = 0; i <= 20; i++) {
-          const u = i / 20, th = s.angle + u * (1.4 + s.seed * 2.1) * (1 - a) + e * .64;
-          const wobble = (powerNoise(p.lut, s.seed * 221 + u * 7, e * 1.6) - .5) * rad * .22 * Math.sin(Math.PI * u);
-          pts.push([x + Math.cos(th) * rad * u + Math.sin(th) * wobble, y + Math.sin(th) * rad * u * .85 - Math.cos(th) * wobble]);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program) || 'power program');
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const attrib = gl.getAttribLocation(program, 'p');
+      gl.enableVertexAttribArray(attrib);
+      gl.vertexAttribPointer(attrib, 2, gl.FLOAT, false, 0, 0);
+      for (let i = 1; i >= 0; i--) {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, i ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+        gl.uniform1i(gl.getUniformLocation(program, i ? 'grain' : 'paper'), i);
+        if (i) {
+          // 256×256 双通道噪声：与着色器 noise3 的 z 偏移重对齐，两轴各自回绕。
+          let seed = 721;
+          const noise = Uint8Array.from({ length: 65536 }, () => (seed = Math.imul(seed, 1664525) + 1013904223 | 0) >>> 24);
+          const data = new Uint8Array(131072);
+          for (let j = 0; j < 65536; j++) {
+            data[j * 2] = noise[j];
+            data[j * 2 + 1] = noise[(((j >> 8) + 17) & 255) * 256 + ((j + 37) & 255)];
+          }
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, 256, 256, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, data);
         }
-        drawBlackFireFilament(fgCtx, pts, strength * .30, 1.3 + s.seed);
       }
-      powerGlow(fgCtx, x, y, 48 + (1 - a) * 145, strength * .44, '119,31,255');
-      powerGlow(fgCtx, x, y, 7 + (1 - a) * 19, strength * .75, '227,168,255');
-      fgCtx.restore();
+      powerProgram = program;
+      powerGL = gl;
+      canvas.addEventListener('webglcontextlost', event => event.preventDefault());
+    } catch {
+      powerGL = null;
     }
-    if (e > 6.55) {
-      bgCtx.fillStyle = `rgba(5,4,8,${sstep(6.55, 7.05, e)})`;
-      bgCtx.fillRect(0, 0, p.w, p.h);
-    }
+    return powerGL;
   }
-
+  function powerPlateFill(plate) {
+    const curtain = root.querySelector('.inf-curtain');
+    const ctx = plate.getContext('2d');
+    ctx.fillStyle = (curtain && getComputedStyle(curtain).backgroundColor) || '#f5f5f0';
+    ctx.fillRect(0, 0, plate.width, plate.height);
+  }
+  /* 把当前终幕画面（帷幔 + 尘归尘土归土）拍成定格贴图，小心地去掉手套与撤退层。 */
+  function buildPowerPlate(W, H) {
+    const scale = powerFieldScale(W, H);
+    const plate = document.createElement('canvas');
+    plate.width = Math.max(1, Math.floor(W * scale));
+    plate.height = Math.max(1, Math.floor(H * scale));
+    return new Promise(resolve => {
+      let settled = false, image = null;
+      const finish = ok => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (ok) { try { plate.getContext('2d').drawImage(image, 0, 0, plate.width, plate.height); } catch { ok = false; } }
+        if (!ok) powerPlateFill(plate);
+        resolve(plate);
+      };
+      const timer = setTimeout(() => finish(false), 900);
+      try {
+        const copy = document.documentElement.cloneNode(true);
+        const links = document.querySelectorAll('link[rel~="stylesheet"]');
+        copy.querySelectorAll('link[rel~="stylesheet"]').forEach((link, i) => {
+          const source = links[i];
+          const sheet = source && source.sheet;
+          if (!sheet) { link.remove(); return; }
+          const inline = document.createElement('style');
+          inline.media = source.media;
+          try { inline.textContent = Array.from(sheet.cssRules, rule => rule.cssText).join('\n'); } catch { /* 跨域样式表跳过 */ }
+          link.replaceWith(inline);
+        });
+        copy.querySelectorAll('script,noscript,template,meta,title,link,#rift,#hog-stage,#zero-layer,#zero-shield,.paper-texture,.local-dev-badge,#takeoff,header,main,footer,.skip-link').forEach(node => node.remove());
+        const inf = copy.querySelector('[data-infinity]');
+        if (inf) inf.querySelectorAll('.inf-void,.inf-dock,.inf-fx,.inf-a11y').forEach(node => node.remove());
+        const freeze = document.createElement('style');
+        freeze.textContent = '*{animation:none!important;transition:none!important}';
+        const head = copy.querySelector('head');
+        if (head) head.append(freeze);
+        copy.style.cssText += `;display:block;width:${W}px;height:${H}px;overflow:hidden`;
+        const source = new XMLSerializer().serializeToString(copy);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${source}</foreignObject></svg>`;
+        image = new Image();
+        image.addEventListener('load', () => finish(true), { once: true });
+        image.addEventListener('error', () => finish(false), { once: true });
+        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      } catch { finish(false); }
+    });
+  }
+  function ensurePowerPlate() {
+    const geom = powerGeometry(), key = powerKey(geom);
+    if (powerPlate && powerPlateKey === key) return Promise.resolve(powerPlate);
+    if (powerPlateTask && powerPlateKey === key) return powerPlateTask;
+    powerPlateKey = key;
+    powerPlate = null;
+    powerPlateTask = buildPowerPlate(geom.W, geom.H).then(plate => {
+      if (powerPlateKey === key) powerPlate = plate;
+      return plate;
+    });
+    return powerPlateTask;
+  }
+  /* 「算了，还是毁灭吧」点亮力量宝石后先把音频、手套图集、着色器与定格贴图备好。 */
+  function warmPower() {
+    if (motion.matches) return;
+    try { ensurePowerAudio().load(); } catch { /* Audio is optional. */ }
+    ensurePowerAtlas();
+    clearTimeout(powerWarmTimer);
+    powerWarmTimer = setTimeout(() => {
+      if (destroying || root.dataset.finale !== 'ready' || root.dataset.finaleIntent !== 'power') return;
+      ensurePowerGL();
+      ensurePowerPlate();
+    }, 480);
+  }
   function stopVoid() {
     if (voidRaf) { cancelAnimationFrame(voidRaf); voidRaf = 0; }
     if (!run && !destroying) {
@@ -1823,12 +1613,15 @@
     }
   }
   function stopDestroy(resetPose = true) {
+    powerToken++;
     if (destroyRaf) { cancelAnimationFrame(destroyRaf); destroyRaf = 0; }
+    powerRun = null;
     stopPowerAudio();
     destroying = false;
     delete root.dataset.shake;
     root.style.removeProperty('--inf-sx');
     root.style.removeProperty('--inf-sy');
+    if (powerField) powerField.hidden = true;
     front.hidden = true;
     if (resetPose && !run) still();
   }
@@ -1885,111 +1678,306 @@
     root.dataset.finale = 'destroyed';
     ui('无法访问此网站。已被紫色力量宝石摧毁，页面底部藏有时间宝石恢复入口。');
   }
-  /* 精确计算第 frameIdx 帧（80×80 空间）紫色力量宝石实时中心，与 renderPowerFrame 变换完全一致 */
-  function powerStoneCoords(frameIdx) {
-    const f = clamp(frameIdx, 0, FRAME_COUNT - 1);
-    const rt = (v, a, bv) => clamp((v - a) / (bv - a));
-    const eoc = t => 1 - Math.pow(1 - t, 3);
-    const eioc = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const clench = clamp(f < 36 ? eoc(rt(f, 0, 7)) : 1 - eioc(rt(f, 36, 46)), 0, 1);
-    const surge = clamp(f < 26 ? eoc(rt(f, 3, 13)) : 1 - smooth(rt(f, 26, 44)), 0, 1);
-    const recoil = f >= 9 && f <= 20 ? Math.sin(rt(f, 9, 20) * Math.PI) : 0;
-    const jitterX = surge > .25 ? Math.sin(f * 3.7) * 1.1 * surge : 0;
-    const jitterY = surge > .25 ? Math.cos(f * 4.3) * 1.1 * surge : 0;
-    const rad = (-3.5 * clench + recoil * 6) * Math.PI / 180;
-    const dx = 51.4 - 42, dy = 32.0 - 66;
-    const c = Math.cos(rad), s = Math.sin(rad);
-    return [
-      42 + jitterX - recoil * 1.2 + dx * c - dy * s,
-      66 + jitterY - recoil * 2.8 + dx * s + dy * c,
-    ];
-  }
   function destroy() {
     if (run || destroying || stage !== 2 || root.dataset.finale !== 'ready') return;
     stopPeace(false);
     stopTypewriter();
     stopVoid();
     destroying = true;
-    delete root.dataset.finaleIntent;
-    root.dataset.finale = 'destroying';
-    ui('紫色力量宝石正在摧毁一切。');
-    if (motion.matches || !b || !f) { enterVoid(); return; }
-
-    unlock();
-    playPowerAudio();
-    back.hidden = front.hidden = false;
-    canvasSize();
-
-    /* 精准映射 <svg viewBox="0 0 80 80" preserveAspectRatio="xMidYMax meet"> 内紫色力量宝石的真实屏幕坐标 */
-    const cRect = front.getBoundingClientRect();
-    const gRect = glove.getBoundingClientRect();
-    const svgS = Math.min(gRect.width, gRect.height);
-    const svgLeft = gRect.left + (gRect.width - svgS) * .5 - cRect.left;
-    const svgTop = gRect.bottom - svgS - cRect.top;
-    const gemAt = (frameIdx) => {
-      const [gx, gy] = powerStoneCoords(frameIdx);
-      return [svgLeft + svgS * (gx / FRAME_SIZE), svgTop + svgS * (gy / FRAME_SIZE)];
-    };
-    const geom = makeBlackFireGeometry(width, height, gemAt(0), powerRng((Math.random() * 4294967296) >>> 0));
-    const start = performance.now();
-    const POWER_END = 7.15;
-
-    let lastPowerCell = -1;
-    const tickDestroy = now => {
-      if (!destroying) return;
-      const e = (now - start) / 1000;
-      if (e >= POWER_END) { enterVoid(); return; }
-
+    const token = ++powerToken;
+    if (motion.matches || !b || !f) {
+      root.dataset.finale = 'destroying';
+      delete root.dataset.finaleIntent;
+      ui('紫色力量宝石正在摧毁一切。');
+      enterVoid();
+      return;
+    }
+    const geom = powerGeometry();
+    const launch = () => {
+      if (!destroying || token !== powerToken) return;
+      if (motion.matches || !b || !f) { enterVoid(); return; }
+      root.dataset.finale = 'destroying';
+      delete root.dataset.finaleIntent;
+      ui('紫色力量宝石正在摧毁一切。');
+      unlock();
+      back.hidden = front.hidden = false;
       canvasSize();
-      b.clearRect(0, 0, width, height);
-      f.clearRect(0, 0, width, height);
-
-      /* 手套 48 帧力量重拳咬合黑火爆发与终末坍缩节奏 */
-      let cell;
-      if (e < 1.04) cell = Math.floor((e / 1.04) * 14);
-      else if (e < 5.25) cell = 14 + Math.floor(((e - 1.04) / 4.21) * 24);
-      else cell = 38 + Math.floor(((e - 5.25) / (POWER_END - 5.25)) * 9);
-      cell = Math.min(FRAME_COUNT - 1, Math.max(0, cell));
-      geom.origin = gemAt(cell);
-      if (cell !== lastPowerCell) {
-        renderPowerFrame(painter, cell);
-        if (lastPowerCell < 0) {
-          idleArt.setAttribute('visibility', 'hidden');
-          spriteLayer.setAttribute('visibility', 'visible');
-        }
-        lastPowerCell = cell;
-      }
-
-      /* 压力震颤作用于尘归尘文案（不露边） */
-      const kick = sstep(1.02, 1.22, e) * (1 - sstep(1.28, 2.75, e));
-      if (kick > .005) {
-        root.dataset.shake = '';
-        root.style.setProperty('--inf-sx', `${(Math.sin(e * 51) * kick * 5.2).toFixed(1)}px`);
-        root.style.setProperty('--inf-sy', `${(Math.sin(e * 39 + .7) * kick * 3.4).toFixed(1)}px`);
-      } else if (root.hasAttribute('data-shake')) {
-        delete root.dataset.shake;
-        root.style.removeProperty('--inf-sx');
-        root.style.removeProperty('--inf-sy');
-      }
-
-      /* 底层画布：实时域扭曲黑火等离子场 */
-      if (e < 6.65) {
-        renderBlackFireField(geom, e);
-        b.imageSmoothingEnabled = true;
-        b.drawImage(geom.field, 0, 0, width, height);
-      } else {
-        b.fillStyle = '#050408';
-        b.fillRect(0, 0, width, height);
-      }
-
-      /* 前景画布：21 道分叉紫焰丝线 + 滚涌压迫前沿 + 1450 枚纵深余烬 + 终末奇点回吸 */
-      drawBlackFireStreams(f, geom, e);
-      drawBlackFireEmbers(f, geom, e);
-      drawBlackFireCollapse(b, f, geom, e);
-
-      destroyRaf = requestAnimationFrame(tickDestroy);
+      startPower(powerGeometry());
     };
-    destroyRaf = requestAnimationFrame(tickDestroy);
+    if (powerPlate && powerPlateKey === powerKey(geom) && powerAtlas) launch();
+    else Promise.all([ensurePowerPlate(), ensurePowerAtlas()]).then(launch, launch);
+  }
+
+  function startPower(geom) {
+    const gl = ensurePowerGL();
+    const atlas = powerAtlas, plate = powerPlate;
+    const { W, H, L, S, X, Y } = geom;
+    const field = gl ? powerCanvas() : null;
+    if (field) {
+      const scale = powerFieldScale(W, H);
+      field.width = Math.floor(W * scale);
+      field.height = Math.floor(H * scale);
+      gl.viewport(0, 0, field.width, field.height);
+      gl.useProgram(powerProgram);
+      gl.activeTexture(gl.TEXTURE0);
+      if (plate) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, plate);
+      gl.uniform2f(gl.getUniformLocation(powerProgram, 'size'), field.width, field.height);
+      gl.uniform2f(gl.getUniformLocation(powerProgram, 'fit'), 1, 1);
+    } else if (b && plate) {
+      b.clearRect(0, 0, W, H);
+      b.drawImage(plate, 0, 0, W, H);
+    }
+    const loc = gl ? {
+      source: gl.getUniformLocation(powerProgram, 'source'),
+      t: gl.getUniformLocation(powerProgram, 't'),
+    } : null;
+
+    /* 碎裂网格与尘屑：按垂直平分线切出 Voronoi 碎片，越靠近冲击点越细。 */
+    const rand = Math.random, shards = [], dust = [];
+    {
+      const sites = Array.from({ length: 385 }, (_, i) => {
+        const a = rand() * TAU, r = L * .36 * rand() ** .75;
+        return i < 115 ? [Math.cos(a) * r, Math.sin(a) * r] : [(rand() - .5) * W, (rand() - .5) * H];
+      });
+      for (const [x, y] of sites) {
+        let cell = [[-W / 2, -H / 2], [W / 2, -H / 2], [W / 2, H / 2], [-W / 2, H / 2]];
+        for (const [u, v] of sites) {
+          const dx = u - x, dy = v - y;
+          if (!dx && !dy) continue;
+          const cut = (u * u + v * v - x * x - y * y) / 2;
+          const next = [];
+          let [a, bv] = cell[cell.length - 1], da = a * dx + bv * dy - cut;
+          for (const [c, d] of cell) {
+            const db = c * dx + d * dy - cut;
+            if ((da < 0) !== (db < 0)) {
+              const k = da / (da - db);
+              next.push([a + (c - a) * k, bv + (d - bv) * k]);
+            }
+            if (db <= 0) next.push([c, d]);
+            a = c; bv = d; da = db;
+          }
+          cell = next;
+        }
+        const path = new Path2D();
+        let [a, bv] = cell[cell.length - 1];
+        path.moveTo(a - x, bv - y);
+        for (const [u, v] of cell) {
+          const jag = .1 * Math.sin((a + u) * .4 + (bv + v) * .8) * Math.sign(u - a);
+          path.lineTo((a + u) / 2 - x + (v - bv) * jag, (bv + v) / 2 - y - (u - a) * jag);
+          path.lineTo(u - x, v - y);
+          a = u; bv = v;
+        }
+        path.closePath();
+        const radius = Math.ceil(Math.max(...cell.map(([u, v]) => Math.hypot(u - x, v - y))) * 1.2);
+        shards.push({
+          radius, path, x, y, a: Math.atan2(y, x) + (rand() - .5) * .7,
+          delay: Math.hypot(x, y) / Math.hypot(W, H) * 1.06 + rand() * .067,
+          spin: (rand() - .5) * 13, z: rand(), speed: .38 + rand() * 1.38,
+        });
+      }
+      shards.sort((a, b) => a.z - b.z);
+      for (let i = 0; i < 2050; i++) dust.push({ a: rand() * TAU, z: rand(), delay: rand() ** 3 * 1.45, life: .45 + rand() * 2.6 });
+    }
+
+    function drawGlow(x, y, r, alpha) {
+      if (alpha <= 0) return;
+      f.save();
+      f.translate(x, y);
+      f.scale(r, r);
+      f.globalCompositeOperation = 'lighter';
+      f.globalAlpha = clamp(alpha);
+      const g = f.createRadialGradient(0, 0, 0, 0, 0, 1);
+      for (const [s, c] of [[0, '#ffffff'], [.065, '#ffeaff'], [.18, '#f5dfff98'], [.42, '#c694ff38'], [1, '#c694ff00']]) g.addColorStop(s, c);
+      f.fillStyle = g;
+      f.fillRect(-1, -1, 2, 2);
+      f.scale(3, .012);
+      f.fillRect(-1, -1, 2, 2);
+      f.restore();
+    }
+    function drawArc(x, y, u, v, alpha, seed, bend) {
+      if (alpha <= 0) return;
+      let k = seed | 0;
+      const noise = () => ((k = Math.imul(1664525, k) + 1013904223 | 0) >>> 0) / 4294967296 - .5;
+      const path = new Path2D();
+      path.moveTo(x, y);
+      const split = (a, bv, c, d, n) => {
+        if (!n) { path.lineTo(c, d); return; }
+        const m = (a + c) / 2 + noise() * bend * 2 ** (n - 6), h = (bv + d) / 2 + noise() * bend * 2 ** (n - 6);
+        split(a, bv, m, h, n - 1);
+        split(m, h, c, d, n - 1);
+      };
+      split(x, y, u, v, 6);
+      for (const [w, c] of [[14, '#6f09ff38'], [5, '#b23cff99'], [1.35, '#fff3ff']]) {
+        f.globalAlpha = clamp(alpha);
+        f.lineWidth = w;
+        f.strokeStyle = c;
+        f.stroke(path);
+      }
+      f.globalAlpha = 1;
+    }
+    function drawDebris(t) {
+      const age = t - 1.48;
+      f.save();
+      f.translate(W / 2, H / 2);
+      for (const { radius, path, x, y, a, delay, spin, z, speed } of shards) {
+        const b = age - delay;
+        if (age < .02 || b < -.117 || b > 1.75) continue;
+        f.save();
+        const travel = Math.max(0, b), dist = travel * speed * L * (.32 + z);
+        f.translate(x + Math.cos(a) * dist, y + Math.sin(a) * dist + L * .48 * travel ** 2);
+        if (b > 0) {
+          f.rotate(spin * travel * .63);
+          const size = (1 + travel * (z * 3 - 1.04)) * (1 - clamp(travel / (.23 + z * 1.32))) ** .8;
+          if (size < .01) { f.restore(); continue; }
+          f.scale(size * Math.cos(spin * travel), size);
+          f.globalAlpha = clamp(1.35 - travel) * clamp(age * 7);
+          f.fillStyle = '#171318';
+          f.save(); f.translate(0, radius * .065); f.fill(path); f.restore();
+          const rock = f.createLinearGradient(-radius, 0, radius, radius * .26);
+          rock.addColorStop(0, '#c3a4ff'); rock.addColorStop(.19, '#493072'); rock.addColorStop(.42, '#221636'); rock.addColorStop(1, '#090712');
+          f.fillStyle = rock;
+          f.fill(path);
+          f.save();
+          f.clip(path);
+          f.globalAlpha *= (.14 + .59 * z) * Math.exp(-travel * 5.8);
+          if (plate) {
+            const k = plate.width / W;
+            f.drawImage(plate, (W / 2 + x - radius) * k, (H / 2 + y - radius) * k, 2 * radius * k, 2 * radius * k, -radius, -radius, 2 * radius, 2 * radius);
+          }
+          f.restore();
+          f.fillStyle = 'rgba(142,96,190,' + (.12 * Math.sin(spin * b) ** 2) + ')';
+          f.fill(path);
+        }
+        f.globalAlpha = clamp((b + .12) * 8) * clamp(1 - b * 3.2);
+        f.lineWidth = b < 0 ? 2.6 : 1;
+        f.strokeStyle = b < 0 ? '#995ee2' : '#edcfff';
+        f.stroke(path);
+        if (b < .08) { f.lineWidth = .8; f.strokeStyle = '#fff5ff'; f.stroke(path); }
+        f.restore();
+      }
+      f.globalCompositeOperation = 'lighter';
+      for (const { a, z, delay, life } of dust) {
+        const b = age - delay;
+        if (b < 0 || b > life) continue;
+        const d = L * ((.28 + z * z * 1.2) * Math.log(1 + b * 2) + delay * .21);
+        const x = Math.cos(a) * d, y = Math.sin(a) * d + L * .105 * b * b;
+        f.globalAlpha = clamp((life - b) * 1.5) * (.24 + .71 * z) * Math.exp(-b * .85);
+        f.strokeStyle = b < .24 ? '#eee3ff' : z > .89 ? '#ffc489' : '#b790ff';
+        f.lineWidth = .45 + z * z * .94;
+        const streak = .7 + z ** 3 * 26 * Math.exp(-b * 6);
+        const dx = Math.cos(a) * streak, dy = Math.sin(a) * streak;
+        f.beginPath(); f.moveTo(x, y); f.lineTo(x + dx, y + dy); f.stroke();
+        if (streak > 2) {
+          f.globalAlpha *= .24; f.lineWidth *= 2.6; f.stroke();
+          f.beginPath(); f.moveTo(x, y); f.lineTo(x - dx, y - dy); f.lineWidth *= .28; f.stroke();
+        }
+      }
+      f.restore();
+    }
+    function drawFrame(t) {
+      f.clearRect(0, 0, W, H);
+      const age = t - 1.48, c = clamp(t / 1.1), frame = Math.min(19, Math.floor(t * 11));
+      const kick = Math.exp(-Math.abs(t - 1.345) * 17);
+      // 只有宝石跟着原版指节帧动，手套本体由 20 帧图集直接落位。
+      const x = X - S * .022 * c, y = Y - S * .018 * c;
+      if (gl) {
+        gl.uniform2f(loc.source, x / W, y / H);
+        gl.uniform1f(loc.t, t);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      } else {
+        f.fillStyle = 'rgba(23,4,35,' + (.53 * c) + ')';
+        f.fillRect(0, 0, W, H);
+        if (age > 0) {
+          f.fillStyle = '#0a0411';
+          f.beginPath(); f.arc(W / 2, H / 2, age * Math.hypot(W, H) * .42, 0, TAU); f.fill();
+          drawGlow(W / 2, H / 2, L * age, 1 - age * .4);
+        }
+      }
+      if (t < 1.93) {
+        f.globalAlpha = clamp((1.91 - t) * 3.1);
+        if (atlas) f.drawImage(atlas, frame * 80, 0, 80, 80, geom.left, geom.top, S, S);
+        f.globalAlpha = 1;
+        const fl = c * clamp((1.83 - t) * 3.6), seed = Math.floor(t * 24);
+        drawGlow(x, y, S * (.15 + c * .44 + .3 * kick), fl);
+        for (let i = 0; i < 6; i++) {
+          const a = i * 2.4 + t * .66, d = S * (.17 + .23 * c + .12 * Math.sin(i * 94 + seed));
+          drawArc(x, y, x + d * Math.cos(a), y + d * Math.sin(a), fl * (.34 + .32 * Math.sin(seed + i)), seed * 117 + i, S * .32);
+        }
+        const k = clamp((t - 1.245) / .235);
+        if (k > 0) {
+          const u = x + (W / 2 - x) * k, v = y + (H / 2 - y) * k;
+          drawGlow(u, v, L * .15, fl);
+          for (let i = 0; i < (gl ? 2 : 5); i++) drawArc(x, y, u, v, fl * (gl ? .32 : 1), seed * 65 + i, L * (.045 + .05 * i) * k);
+        }
+      }
+      if (age > 0) {
+        drawDebris(t);
+        if (age < .88) {
+          drawGlow(W / 2, H / 2, L * (.39 + age), Math.exp(-age * 6));
+          for (let i = 0; i < 6; i++) {
+            const a = i * 2.4, r = Math.hypot(W, H) * age * .94;
+            drawArc(W / 2 + Math.cos(a) * r * .4, H / 2 + Math.sin(a) * r * .4, W / 2 + r * Math.cos(a), H / 2 + r * Math.sin(a), (.5 + .35 * Math.cos(i * 35 + t * 18)) * Math.exp(-age * 6) * .45, i * 87 + Math.floor(t * 12), r * .24);
+          }
+        }
+      }
+    }
+    function drawEnding(t) {
+      if (t < 3.6) return;
+      const pull = smooth((t - 3.6) / .27);
+      f.save();
+      f.fillStyle = 'rgba(5,4,8,' + smooth((t - 3.8) / .08) + ')';
+      f.fillRect(0, 0, W, H);
+      f.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 105; i++) {
+        const u = smooth((t - 3.6 - (i % 13) * .005) / .215);
+        const a = i * 2.4 + u * .56, r = L * (.36 + .29 * Math.sin(i * 51) ** 2) * (1 - u);
+        f.globalAlpha = Math.sin(Math.PI * u) * .62;
+        f.fillStyle = i % 5 ? '#b38bff' : '#fff8ff';
+        f.beginPath(); f.arc(W / 2 + r * Math.cos(a), H / 2 + r * Math.sin(a), .45 + i % 4 * .22, 0, TAU); f.fill();
+      }
+      if (pull < 1) {
+        const r = L * (.025 + .22 * (1 - pull));
+        const core = f.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, r);
+        core.addColorStop(0, '#f2deff'); core.addColorStop(.12, '#b773ff99'); core.addColorStop(1, '#661aff00');
+        f.globalAlpha = Math.sin(Math.PI * pull);
+        f.fillStyle = core;
+        f.fillRect(W / 2 - r, H / 2 - r, 2 * r, 2 * r);
+      }
+      f.restore();
+    }
+
+    const audio = ensurePowerAudio();
+    const run = powerRun = { started: performance.now(), offset: 0, syncing: false };
+    run.syncing = true;
+    try { audio.currentTime = 0; } catch { /* Audio is optional. */ }
+    try {
+      const playing = audio.play();
+      if (playing && playing.catch) playing.catch(err => { if (err && err.name !== 'AbortError' && powerRun === run) run.syncing = false; });
+    } catch { run.syncing = false; }
+    const tick = now => {
+      destroyRaf = 0;
+      if (powerRun !== run || !destroying) return;
+      const elapsed = Math.max(0, (now - run.started) / 1000);
+      if (run.syncing) {
+        if (!audio || audio.ended || audio.paused) run.syncing = false;
+        else {
+          const ct = audio.currentTime;
+          if (elapsed - ct > .8) run.syncing = false;
+          else run.offset = elapsed - ct;
+        }
+      }
+      const t = Math.max(0, elapsed - run.offset);
+      if (gl && gl.isContextLost && gl.isContextLost()) { enterVoid(); return; }
+      drawFrame(t);
+      drawEnding(t);
+      if (t < POWER_END) { destroyRaf = requestAnimationFrame(tick); return; }
+      enterVoid();
+    };
+    // 首帧同步落笔再显形，避免取消隐藏时闪一帧空画布。
+    drawFrame(0);
+    drawEnding(0);
+    if (field) field.hidden = false;
+    destroyRaf = requestAnimationFrame(tick);
   }
 
   let audioMedia = null, audioMediaPromise = null;
