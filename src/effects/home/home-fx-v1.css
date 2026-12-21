@@ -51,6 +51,7 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
 }
 .dark [data-finale="destroyed"] .inf-curtain { background: #202124; }
 [data-finale="destroyed"] .inf-dock { opacity: 0; visibility: hidden; pointer-events: none; }
+[data-finale="destroying"] .inf-dock { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .16s ease-out, visibility 0s linear .16s; }
 [data-finale="destroying"] .inf-end { visibility: visible; opacity: 1; }
 [data-infinity][data-shake] .inf-end { transform: translate3d(var(--inf-sx, 0px), var(--inf-sy, 0px), 0); }
 .inf-end > div { padding: 0 16px 30px; }
