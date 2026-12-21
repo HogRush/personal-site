@@ -162,52 +162,119 @@
 .face {
   opacity: 0;
   transform: rotateY(180deg);
-  background: #fff6e3;
-  color: #241917;
+  background:
+    radial-gradient(ellipse at 50% 34%, #fffbf0 0%, #faf0d9 68%, #f1e3c4 100%);
+  color: #231915;
+  font-family: 'Noto Serif SC Subset', 'Songti SC', 'Noto Serif SC', Georgia, serif;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 12%;
-  gap: 4cqw;
+  text-align: center;
+  padding: 18% 12% 20%;
+  gap: 0;
   box-shadow: 0 15px 42px #09020477;
 }
 .face:before {
   position: absolute;
   content: '';
-  inset: 4%;
-  border: 1px solid #b69057;
-  border-radius: 2%;
-  outline: 1px solid #caa674;
+  inset: 4.2%;
+  border: 1px solid #b9945a;
+  border-radius: 2.2%;
+  outline: 1px solid #d2b382;
   outline-offset: 3px;
+  pointer-events: none;
 }
 .face b {
-  font: bold 9cqw/1 Georgia;
+  font: 700 7.4cqw/1.08 Georgia, serif;
   position: absolute;
-  top: 6%;
-  left: 7%;
+  top: 5.8%;
+  left: 6.8%;
   color: var(--ink);
+  text-align: center;
+  letter-spacing: -0.02em;
 }
 .face b:last-child {
-  inset: auto 7% 6% auto;
+  inset: auto 6.8% 5.8% auto;
   transform: rotate(180deg);
 }
+.face em {
+  font: 400 12.2cqw/1 Georgia, serif;
+  color: var(--ink);
+  margin-bottom: 4.5cqw;
+  opacity: 0.92;
+}
+.face .face-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.8cqw;
+  width: 54%;
+  margin-bottom: 5.2cqw;
+  color: #b69057;
+  font-size: 3cqw;
+  line-height: 1;
+}
+.face .face-rule::before,
+.face .face-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c49f66 75%);
+}
+.face .face-rule::after {
+  transform: scaleX(-1);
+}
 .face strong {
-  font-size: 9cqw;
-  line-height: 1.45;
-  text-wrap: balance;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
+  font-size: 8.1cqw;
+  font-weight: 600;
+  line-height: 1.36;
+  letter-spacing: 0.06em;
+  color: #1f1612;
+  margin-bottom: 5cqw;
+  word-break: keep-all;
+}
+.face strong.is-single {
+  font-size: 7.5cqw;
+  letter-spacing: 0.05em;
+  margin-top: 1.4cqw;
+  margin-bottom: 6.2cqw;
+}
+.face strong .card-line {
+  display: block;
+  white-space: nowrap;
+}
+.face strong .card-en {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.08em;
+  letter-spacing: 0.02em;
 }
 .face small {
-  font-size: 5cqw;
-  line-height: 1.7;
-}
-.face em {
-  font: 19cqw/1 Georgia;
-  color: var(--ink);
+  display: block;
+  max-width: 84%;
+  font-size: 4.35cqw;
+  font-weight: 400;
+  line-height: 1.72;
+  letter-spacing: 0.03em;
+  color: #5d4d40;
+  text-wrap: balance;
 }
 .face i {
-  font: 4cqw Georgia;
-  letter-spacing: 0.18em;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8.4%;
+  font: 500 3.1cqw/1 Georgia, serif;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: #9b7a4a;
+  opacity: 0.85;
 }
 .wild {
   background: url(crown-wave.webp) center/100% 100%;

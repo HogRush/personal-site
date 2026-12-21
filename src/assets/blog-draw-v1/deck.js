@@ -450,7 +450,7 @@
         rank +
         '</b><em>' +
         suit +
-        '</em><strong></strong><small></small><i>HOGRUSH</i><b>' +
+        '</em><span class="face-rule" aria-hidden="true">◆</span><strong></strong><small></small><i>HOGRUSH</i><b>' +
         rank +
         '</b></div>'
       );
@@ -572,9 +572,56 @@
         '<div class="lift"><div class="turn"><div class="side reverse"></div>' +
         articleFace(post) +
         '</div></div>';
+      const CARD_COPY = {
+        'why-i-created-hogrush': {
+          lines: ['为何创建', '<span class="card-en">HogRush</span>'],
+          sub: '把想法做出来，把过程留下来。',
+        },
+        'recent-tools-and-workflow': {
+          lines: ['工具与工作流'],
+          sub: '缺的不是工具，是开始的地方。',
+        },
+        'content-in-the-ai-era': {
+          lines: ['AI 时代的', '内容价值'],
+          sub: '人人都能生成时，真实才稀缺。',
+        },
+        'traffic-rewards-the-wrong-direction': {
+          lines: ['当流量奖励', '错误的方向'],
+          sub: '最怕走错路时，一路都有掌声。',
+        },
+        'i-dont-prove-myself-by-difficulty': {
+          lines: ['不靠困难', '证明自己'],
+          sub: '事情变容易了，却没那么高兴。',
+        },
+        '220k-views-and-after': {
+          lines: ['22 万播放之后'],
+          sub: '脱离动机的增长，只是虚假繁荣。',
+        },
+        'ai-era-infinite-void': {
+          lines: ['AI 时代的', '无量空处'],
+          sub: '信息越来越便宜，筛选越来越贵。',
+        },
+        'a-snap-and-a-hello': {
+          lines: ['打个响指', '算认识了'],
+          sub: '亲手消掉介绍，反倒更懂我。',
+        },
+      };
       if (post) {
-        el.querySelector('strong').textContent = post.querySelector('h2').textContent.trim();
-        el.querySelector('small').textContent = post.querySelector('.blog-card-summary').textContent.trim();
+        const href = post.querySelector('a')?.getAttribute('href') || '';
+        const slug = href.split('/').filter(Boolean).pop()?.replace(/\.html$/, '') || '';
+        const preset = CARD_COPY[slug];
+        const strongEl = el.querySelector('strong');
+        const smallEl = el.querySelector('small');
+        if (preset) {
+          strongEl.classList.toggle('is-single', preset.lines.length === 1);
+          strongEl.innerHTML = preset.lines
+            .map((line) => '<span class="card-line">' + line + '</span>')
+            .join('');
+          smallEl.textContent = preset.sub;
+        } else {
+          strongEl.textContent = post.querySelector('h2').textContent.trim();
+          smallEl.textContent = post.querySelector('.blog-card-summary').textContent.trim();
+        }
       }
       el.onpointerenter = (e) => {
         if (e.pointerType === 'mouse' && !drag) trace(el);

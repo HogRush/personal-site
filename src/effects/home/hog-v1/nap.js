@@ -1,5 +1,5 @@
 // The same 960 × 640 artwork as the charge, with a fixed floor and a separate neck.
-export function mountNap(button, art, reduced) {
+export function mountNap(button, art, reduced, getCap) {
   const canvas = document.createElement('canvas');
   canvas.className = 'hog-nap';
   canvas.width = 690;
@@ -160,7 +160,9 @@ export function mountNap(button, art, reduced) {
     const angle = .305 * chin + .051 * kneel * (1 - roll);
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, 690, 540);
-    if (ms <= 620) button.style.setProperty('--nap-hat', 1 - phase(0, 240));
+    const hat = typeof getCap === 'function' ? getCap() : null;
+    if (hat) button.style.setProperty('--nap-hat', 0);
+    else if (ms <= 620) button.style.setProperty('--nap-hat', 1 - phase(0, 240));
     c.setTransform(.6, 0, 0, .6, 50, 81);
     c.globalAlpha = phase(190, 480);
     oval(486, 628, 438, 19, 'rgba(100,57,24,.105)');
@@ -195,6 +197,13 @@ export function mountNap(button, art, reduced) {
       c.rotate(angle);
       c.translate(-510, -266);
       patch(head);
+      if (hat) {
+        c.save();
+        c.translate(257, -68);
+        c.scale(2.46, 2.53);
+        c.drawImage(hat, 0, 0, 266, 266);
+        c.restore();
+      }
       const shut = phase(1110, 305);
       if (shut) {
         c.save();
@@ -218,6 +227,7 @@ export function mountNap(button, art, reduced) {
       c.globalAlpha = 1 - reveal;
       c.globalCompositeOperation = 'lighter';
       c.drawImage(mark, 260, -73, 665, 665);
+      if (hat) c.drawImage(hat, 260, -73, 665, 665);
       c.globalCompositeOperation = 'source-over';
     }
     if (rest && !reduced.matches) {

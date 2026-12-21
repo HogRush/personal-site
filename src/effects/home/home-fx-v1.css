@@ -160,6 +160,7 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
 /* The glass surface and the foreground are independent sibling layers. */
 .site-header[data-nav="dual"] .header-inner[data-inf-split-nav] {
   z-index: 0;
+  isolation: isolate;
   background-color: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -176,6 +177,7 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
   background-color: var(--nav-glass);
   -webkit-backdrop-filter: blur(18px) saturate(1.08);
   backdrop-filter: blur(18px) saturate(1.08);
+  transform: translateZ(0);
   pointer-events: none;
 }
 .site-header[data-nav="dual"][data-compact="true"] [data-inf-nav-part="surface"] {
@@ -255,6 +257,8 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
 
 /* Keep the original header grid and place the foreground above its sibling glass layer. */
 [data-inf-nav-part="foreground"] {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: inherit;
