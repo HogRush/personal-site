@@ -643,6 +643,53 @@
     ctx.restore(); ctx.restore();
   }
 
+  /* 常态真实贴图复用：手背视角下大拇指向掌心（手背后方）收拢，先画大拇指再画手背与时间宝石，杜绝穿模与直切缝 */
+  function drawIdleThumbAndPalm(ctx, curl) {
+    const lerp = (a, b, t) => a + (b - a) * t;
+    ctx.save();
+    ctx.translate(lerp(57.8, 54.6, curl), lerp(47.8, 47.4, curl));
+    ctx.rotate(-0.42 * curl);
+    ctx.scale(lerp(1, 0.88, curl), lerp(1, 0.78, curl));
+    ctx.translate(-57.8, -47.8);
+    ctx.beginPath();
+    ctx.moveTo(57.4, 29.5);
+    ctx.lineTo(70.0, 29.5);
+    ctx.lineTo(70.0, 54.0);
+    ctx.lineTo(58.4, 54.0);
+    ctx.lineTo(57.8, 47.2);
+    ctx.lineTo(56.6, 44.5);
+    ctx.lineTo(57.4, 41.5);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
+    if (curl > .05) {
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = `rgba(72, 38, 0, ${(curl * .22).toFixed(3)})`;
+      ctx.fillRect(55, 29, 16, 26);
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(22.0, 33.2);
+    ctx.lineTo(31.2, 32.4);
+    ctx.lineTo(39.2, 31.4);
+    ctx.lineTo(47.2, 30.4);
+    ctx.lineTo(57.1, 29.4);
+    ctx.lineTo(57.1, 42.0);
+    ctx.lineTo(57.3, 45.2);
+    ctx.lineTo(58.6, 47.4);
+    ctx.lineTo(59.8, 50.0);
+    ctx.lineTo(59.8, 53.8);
+    ctx.lineTo(59.0, 56.0);
+    ctx.lineTo(60.0, 79.0);
+    ctx.lineTo(22.0, 79.0);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
+    ctx.restore();
+  }
+
   /* 提示框弹出时的比耶（✌️）手势：沿用原版 80×80 配色与 48 帧节奏，直接绘制到 [data-inf-sprite] */
   let peaceRaf = 0, peaceStart = 0, lastPeaceCell = -1;
   const PEACE_STONES = {
@@ -772,81 +819,51 @@
       if (peace <= .005 && Math.abs(antic) <= .005 && curlPinky <= .005 && curlRing <= .005 && curlThumb <= .005 && spread <= .005) {
         ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
       } else {
-        /* 1. 小指与无名指：直接裁切常态真实像素向掌内卷曲 */
+        /* 1. 小指与无名指：归零时与原图坐标 1:1 严格对齐（零跳变），仅随 curl 平滑补齐根部遮挡 */
         ctx.save();
-        ctx.translate(27.5, 33.5);
+        ctx.translate(28.0, 34.0);
         ctx.rotate(10 * curlPinky * Math.PI / 180);
-        const pH = lerp(15.5, 5.8, curlPinky);
-        ctx.drawImage(idleBitmap, 24, 18, 7, 16, -3.5, -pH, 7, pH + 1.2);
+        const pH = lerp(16.0, 6.2, curlPinky);
+        ctx.drawImage(idleBitmap, 24, 18, 8, 16, -4.0, -pH, 8, pH + 1.2 * curlPinky);
         if (curlPinky > .22) { ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = curlPinky * .28; ctx.fillRect(-2.3, -pH + .5, 4.6, 1.0); }
         ctx.restore();
 
         ctx.save();
-        ctx.translate(35.0, 32.5);
+        ctx.translate(35.5, 33.0);
         ctx.rotate(6 * curlRing * Math.PI / 180);
-        const rH = lerp(20.5, 6.4, curlRing);
-        ctx.drawImage(idleBitmap, 31, 12, 8, 21, -4.0, -rH, 8, rH + 1.2);
-        if (curlRing > .22) { ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = curlRing * .28; ctx.fillRect(-2.8, -rH + .5, 5.6, 1.0); }
+        const rH = lerp(21.0, 6.8, curlRing);
+        ctx.drawImage(idleBitmap, 32, 12, 7, 21, -3.5, -rH, 7, rH + 1.4 * curlRing);
+        if (curlRing > .22) { ctx.fillStyle = '#f6d86c'; ctx.globalAlpha = curlRing * .28; ctx.fillRect(-2.6, -rH + .5, 5.2, 1.0); }
         ctx.restore();
 
-        /* 2. 中指与食指：直接裁切常态真实像素张开成 V 字比耶 */
+        /* 2. 中指与食指：归零时与原图坐标 1:1 严格对齐（零跳变），张开时平滑延展根部 */
         ctx.save();
-        ctx.translate(43.0, 31.5);
+        ctx.translate(43.0, 32.0);
         ctx.rotate(-15.0 * spread * Math.PI / 180);
-        const mH = lerp(23.5, 24.8, clamp(spread, 0, 1));
-        ctx.drawImage(idleBitmap, 39, 8, 8, 24, -4.0, -mH, 8, mH + 2.0);
+        const mS = clamp(spread, 0, 1);
+        const mH = lerp(24.0, 25.0, mS);
+        ctx.drawImage(idleBitmap, 39, 8, 8, 24, -4.0, -mH, 8, mH + 1.8 * mS);
         ctx.restore();
 
         ctx.save();
-        ctx.translate(51.5, 30.5);
+        ctx.translate(51.5, 31.0);
         ctx.rotate(16.5 * spread * Math.PI / 180);
-        const iH = lerp(20.5, 22.0, clamp(spread, 0, 1));
-        ctx.drawImage(idleBitmap, 47, 10, 9, 21, -4.5, -iH, 9, iH + 2.0);
+        const iS = clamp(spread, 0, 1);
+        const iH = lerp(21.0, 22.4, iS);
+        ctx.drawImage(idleBitmap, 47, 10, 9, 21, -4.5, -iH, 9, iH + 1.8 * iS);
         ctx.restore();
 
-        /* 3. 真实常态手背 + 心灵宝石 + 四指节宝石 + 细腰护腕 + 绿宝石底盘（100% 像素同源） */
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(22.0, 33.2);
-        ctx.lineTo(31.2, 32.4);
-        ctx.lineTo(39.2, 31.4);
-        ctx.lineTo(47.2, 30.4);
-        ctx.lineTo(56.5, 29.4);
-        ctx.lineTo(56.5, 42.0);
-        ctx.lineTo(58.2, 48.0);
-        ctx.lineTo(59.4, 54.0);
-        ctx.lineTo(60.0, 79.0);
-        ctx.lineTo(22.0, 79.0);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
-        ctx.restore();
-
-        /* 4. 真实常态大拇指向内微扣 */
-        ctx.save();
-        ctx.translate(lerp(56.4, 54.6, curlThumb), lerp(46.5, 45.8, curlThumb));
-        ctx.rotate(-0.56 * curlThumb);
-        ctx.scale(lerp(1, 0.86, curlThumb), lerp(1, 0.72, curlThumb));
-        ctx.translate(-56.4, -46.5);
-        ctx.beginPath();
-        ctx.moveTo(55.8, 30.0);
-        ctx.lineTo(70.0, 30.0);
-        ctx.lineTo(70.0, 48.4);
-        ctx.lineTo(57.2, 48.0);
-        ctx.lineTo(55.6, 42.5);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
-        ctx.restore();
+        /* 3. 大拇指先于手背绘制，向掌后自然收拢，再叠加手背与全部宝石遮挡，彻底消除穿模 */
+        drawIdleThumbAndPalm(ctx, curlThumb);
       }
     } else {
       drawCurled(28.0, 34.5, 5.0, 15.5, curlPinky, 10, .25, .60, .86);
       drawCurled(35.0, 33.5, 6.2, 20.5, curlRing, 6, .24, .58, .86);
       drawExtended(42.5, 32.5, 5.8, lerp(23.5, 24.8, clamp(spread, 0, 1)), -15.0 * spread * Math.PI / 180, .25, .59, .84);
       drawExtended(51.0, 31.5, 6.4, lerp(20.5, 22.2, clamp(spread, 0, 1)), 16.5 * spread * Math.PI / 180, .28, .62, .83);
+      drawGauntletThumb(ctx, curlThumb);
       drawCuffArmor(ctx, 30.0, 54.0, 57.6, 26.0, 56.5, 75.5);
       drawPalmArmor(ctx, clamp(peace, 0, 1) * 2.5);
-      drawGauntletThumb(ctx, curlThumb);
       const vBoost = clamp(flare * 1.15, 0, 1), oBoost = clamp(flare * .9, 0, 1);
       drawGem(40.5, 45.5, 4.65, 4.65, PEACE_STONES.mind, vBoost);
       drawGem(27.6, 35.0, 2.1, 2.3, PEACE_STONES.soul, oBoost);
@@ -1056,40 +1073,8 @@
           }
         }
 
-        /* 2. 真实常态手背 + 心灵宝石 + 四指节宝石 + 细腰护腕 + 绿宝石底盘（100% 像素复用常态图） */
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(22.0, 33.2);
-        ctx.lineTo(31.2, 32.4);
-        ctx.lineTo(39.2, 31.4);
-        ctx.lineTo(47.2, 30.4);
-        ctx.lineTo(56.5, 29.4);
-        ctx.lineTo(56.5, 42.0);
-        ctx.lineTo(58.2, 48.0);
-        ctx.lineTo(59.4, 54.0);
-        ctx.lineTo(60.0, 79.0);
-        ctx.lineTo(22.0, 79.0);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
-        ctx.restore();
-
-        /* 3. 真实常态大拇指（含两道 "\" 斜暗金甲片）向掌侧收拢握拳，避开底部绿宝石避免重影 */
-        ctx.save();
-        ctx.translate(lerp(56.4, 54.6, clench), lerp(46.5, 45.8, clench));
-        ctx.rotate(-0.56 * clench);
-        ctx.scale(lerp(1, 0.86, clench), lerp(1, 0.72, clench));
-        ctx.translate(-56.4, -46.5);
-        ctx.beginPath();
-        ctx.moveTo(55.8, 30.0);
-        ctx.lineTo(70.0, 30.0);
-        ctx.lineTo(70.0, 48.4);
-        ctx.lineTo(57.2, 48.0);
-        ctx.lineTo(55.6, 42.5);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
-        ctx.restore();
+        /* 2. 真实常态大拇指向掌后收拢 + 手背与宝石底盘在上层自然遮挡，避免穿模重影 */
+        drawIdleThumbAndPalm(ctx, clench);
       }
 
       if (ringAlpha > .05) {
@@ -1263,38 +1248,7 @@
             ctx.restore();
           }
         }
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(22.0, 33.2);
-        ctx.lineTo(31.2, 32.4);
-        ctx.lineTo(39.2, 31.4);
-        ctx.lineTo(47.2, 30.4);
-        ctx.lineTo(56.5, 29.4);
-        ctx.lineTo(56.5, 42.0);
-        ctx.lineTo(58.2, 48.0);
-        ctx.lineTo(59.4, 54.0);
-        ctx.lineTo(60.0, 79.0);
-        ctx.lineTo(22.0, 79.0);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
-        ctx.restore();
-
-        ctx.save();
-        ctx.translate(lerp(56.4, 54.6, clench), lerp(46.5, 45.8, clench));
-        ctx.rotate(-0.56 * clench);
-        ctx.scale(lerp(1, 0.86, clench), lerp(1, 0.72, clench));
-        ctx.translate(-56.4, -46.5);
-        ctx.beginPath();
-        ctx.moveTo(55.8, 30.0);
-        ctx.lineTo(70.0, 30.0);
-        ctx.lineTo(70.0, 48.4);
-        ctx.lineTo(57.2, 48.0);
-        ctx.lineTo(55.6, 42.5);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(idleBitmap, 0, 0, FRAME_SIZE, FRAME_SIZE);
-        ctx.restore();
+        drawIdleThumbAndPalm(ctx, clench);
       }
       if (surge > .05) {
         drawGem(51.4, 32.0, 2.55, 2.65, PEACE_STONES.power, surge);
