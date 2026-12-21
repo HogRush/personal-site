@@ -104,6 +104,9 @@ html[data-hog-ready] #hero-hog-btn .hero-logo {
 html[data-hog-ready] #hero-hog-btn:hover img {
   transform: none;
 }
+#hero-hog-btn {
+  position: relative;
+}
 .hog-face {
   display: none;
   position: absolute;
@@ -113,7 +116,8 @@ html[data-hog-ready] #hero-hog-btn:hover img {
   pointer-events: none;
   overflow: visible;
 }
-html[data-hog-ready] .hog-face {
+html[data-hog-ready] .hog-face,
+html[data-hog-night] .hog-face {
   display: block;
 }
 .hog-face g {

@@ -125,11 +125,17 @@ html[data-home-basic] .reveal {
   html:not([data-world]) .card-link:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 }
 /* 连续曲率圆角（superellipse）：Chrome 139+ 支持 corner-shape，其余浏览器自动回退为普通 border-radius 圆弧 */
+/* 桌面端导航项无圆角，移除 corner-shape 与点击高亮，避免合成层透明方块遮罩 */
+html:not([data-world]) .site-nav .nav-link {
+  -webkit-tap-highlight-color: transparent;
+}
 @supports (corner-shape: squircle) {
   html:not([data-world]) .card,
   html:not([data-world]) .btn-lg,
-  html:not([data-world]) .site-nav,
-  html:not([data-world]) .site-nav .nav-link,
   html:not([data-world]) .skip-link,
   html:not([data-world]) .tag { corner-shape: squircle; }
+  @media (max-width: 768px) {
+    html:not([data-world]) .site-nav,
+    html:not([data-world]) .site-nav .nav-link { corner-shape: squircle; }
+  }
 }

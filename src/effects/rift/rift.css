@@ -617,3 +617,10 @@ html[data-world=void] .home-footer-motto{color:#ffb477}
 .rift-sr{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;margin:-1px;padding:0;border:0;white-space:nowrap}
 
 @media(max-height:680px){[data-jumping] #earth{bottom:4%;padding:3px 12px;rotate:0deg}[data-jumping] #earth b{font-size:17px}}
+
+/* 平行宇宙下同步保留并风格化睡帽 */
+[data-world="crt"] .hog-face{filter:grayscale(1) sepia(1) hue-rotate(78deg) saturate(5)}
+[data-world="bit"] .hog-face{opacity:0}
+[data-world="ink"] .hog-face{filter:grayscale(1);mix-blend-mode:multiply}
+[data-world="manga"] .hog-face{filter:grayscale(1) contrast(2)}
+html[data-world=void] .hog-face{filter:sepia(1) brightness(.82) drop-shadow(0 0 14px #ff501944)}

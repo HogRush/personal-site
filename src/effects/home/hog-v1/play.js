@@ -46,7 +46,7 @@ let choice = 0,
   idle = Date.now(),
   lastPhase = 0,
   mem = [],
-  night = new Date().getHours() >= 23 || new Date().getHours() < 6;
+  night = /[?&]night=1(?:&|$)/.test(location.search) || new Date().getHours() >= 23 || new Date().getHours() < 6;
 let returning = false;
 try {
   returning = !!localStorage.hogPlaySeen;
@@ -127,7 +127,12 @@ function say(t, ms = 2600) {
   } else note.classList.add('is-show');
   timer = setTimeout(() => say(''), ms);
 }
-const nap = mountNap(btn, hogArt, reduce);
+window.__hogNightCap = cap;
+function syncNightAttr() {
+  root.toggleAttribute('data-hog-night', !!night);
+  show('hat', !!night);
+}
+const nap = mountNap(btn, hogArt, reduce, () => (night && cap.naturalWidth ? cap : null));
 function clearFace() {
   if (nap.active && choice === lines.length - 1) {
     choice = 0;
@@ -139,7 +144,7 @@ function clearFace() {
   asleep = false;
   btn.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   face.querySelectorAll('[data-part]').forEach((e) => e.removeAttribute('data-on'));
-  show('hat', night);
+  syncNightAttr();
 }
 function feel(type) {
   if (blocked() || run || drag) return;
@@ -197,7 +202,7 @@ function feel(type) {
   if (type == 'nod') move(['none', 'rotate(9deg) translateY(5px)', 'rotate(-4deg)', 'none'], 400);
   clean = setTimeout(clearFace, type == 'nod' ? 420 : 2050);
 }
-show('hat', night);
+syncNightAttr();
 btn.addEventListener(
   'click',
   (e) => {
@@ -262,12 +267,27 @@ const ear = mountHogEar(btn, face, () => !blocked() && !run && !drag && !asleep 
 const lines = [original[1], ...texts, lazy];
 
 let actions = [],
-  turn;
+  turn,
+  cueMode = 'idle', // 'idle' | 'auto' | 'hover' | 'focus'
+  cueHovering = false,
+  cueFocused = false,
+  autoCueTimer = null,
+  autoCueDone = false;
+
+const AUTO_CUE_FIRST_MS = 3000;
+
+function cancelAutoCueTimer() {
+  clearTimeout(autoCueTimer);
+  autoCueTimer = null;
+}
+
 function clearCues() {
   actions.forEach((a) => a?.cancel());
   actions = [];
   accent.classList.remove('cue-a');
+  cueMode = 'idle';
 }
+
 function tiles() {
   if (!accent.children.length) {
     let text = accent.textContent;
@@ -282,17 +302,15 @@ function tiles() {
   return [...accent.children];
 }
 
-function promptTitle() {
-  if (blocked() || run || drag) return;
-  clearCues();
+// holdEnd=true：悬停/聚焦态尾字停在微翻态；holdEnd=false：纯活字预翻，播完自然回正
+function runTileWave(holdEnd = true) {
+  actions.forEach((a) => a?.cancel());
+  actions = [];
   const letters = tiles();
-  accent.classList.add('cue-a');
   letters.forEach((el, i) => {
     const end = i === letters.length - 1;
-    actions.push(
-      anim(
-        el,
-        [
+    const frames = holdEnd
+      ? [
           { transform: 'none' },
           {
             transform: end
@@ -301,30 +319,148 @@ function promptTitle() {
             offset: 0.47,
           },
           { transform: end ? 'perspective(150px) translateY(-1px) rotateX(-9deg)' : 'none' },
-        ],
-        540,
-        { delay: i * 42, fill: 'forwards' },
-      ),
+        ]
+      : [
+          { transform: 'none' },
+          {
+            transform: end
+              ? 'perspective(150px) translateY(-3px) rotateX(-19deg) rotate(3deg)'
+              : 'translateY(-2px)',
+            offset: 0.47,
+          },
+          { transform: 'none' },
+        ];
+    actions.push(
+      anim(el, frames, 540, {
+        delay: i * 42,
+        fill: holdEnd ? 'forwards' : 'none',
+      }),
     );
   });
 }
+
+function isWaveRunning() {
+  return actions.some((a) => a && a.playState === 'running');
+}
+
+function scheduleFirstAutoCue() {
+  cancelAutoCueTimer();
+  if (autoCueDone || document.hidden || reduce.matches) return;
+  autoCueTimer = setTimeout(() => {
+    autoCueTimer = null;
+    autoCueDone = true;
+    const rect = h.getBoundingClientRect();
+    const inView = rect.bottom > 24 && rect.top < innerHeight - 24;
+    if (
+      blocked() ||
+      run ||
+      drag ||
+      nap.active ||
+      document.hidden ||
+      cueHovering ||
+      cueFocused ||
+      !inView ||
+      document.querySelector('#takeoff[open]')
+    ) {
+      return;
+    }
+    promptTitle('auto');
+  }, AUTO_CUE_FIRST_MS);
+}
+
+function promptTitle(source = 'hover') {
+  if (blocked() || run || drag) return;
+  if (source === 'auto') {
+    if (cueHovering || cueFocused || nap.active || document.hidden) return;
+    // 只播放纯活字预翻特效，绝对不加 .cue-a（不显示手绘下划线和刷新小箭头）
+    clearCues();
+    cueMode = 'auto';
+    runTileWave(false);
+    const lastAnim = actions[actions.length - 1];
+    if (lastAnim) {
+      lastAnim.onfinish = () => {
+        if (cueMode === 'auto' && !cueHovering && !cueFocused) {
+          actions = [];
+          cueMode = 'idle';
+        }
+      };
+    } else {
+      cueMode = 'idle';
+    }
+    return;
+  }
+
+  // hover / focus 触发：取消未触发的 3 秒首次自动播放
+  cancelAutoCueTimer();
+  autoCueDone = true;
+
+  // 防冲突：如果刚好在播放纯活字预翻（auto），无缝接管并补上悬停下划线/刷新箭头，不闪断
+  if (cueMode === 'auto') {
+    cueMode = source;
+    accent.classList.add('cue-a');
+    if (!isWaveRunning()) runTileWave(true);
+    return;
+  }
+
+  clearCues();
+  cueMode = source;
+  accent.classList.add('cue-a');
+  runTileWave(true);
+}
+
 h.addEventListener('pointerenter', (e) => {
-  if (e.pointerType === 'mouse') promptTitle();
+  if (e.pointerType === 'mouse') {
+    cueHovering = true;
+    promptTitle('hover');
+  }
 });
 h.addEventListener('pointerleave', () => {
+  cueHovering = false;
+  if (cueFocused) {
+    cueMode = 'focus';
+    return;
+  }
   clearCues();
 });
 accent.addEventListener('focus', () => {
-  if (accent.matches(':focus-visible')) promptTitle();
+  if (accent.matches(':focus-visible')) {
+    cueFocused = true;
+    promptTitle('focus');
+  }
 });
-accent.addEventListener('blur', clearCues);
+accent.addEventListener('blur', () => {
+  cueFocused = false;
+  if (cueHovering) {
+    cueMode = 'hover';
+    return;
+  }
+  clearCues();
+});
+
+const bootTakeoff = document.querySelector('#takeoff[open]');
+if (bootTakeoff) {
+  bootTakeoff.addEventListener('close', scheduleFirstAutoCue, { once: true });
+} else {
+  scheduleFirstAutoCue();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAutoCueTimer();
+    if (cueMode === 'auto') clearCues();
+  }
+});
 function onChange() {
   clearCues();
   clearTimeout(turn);
   accent.classList.remove('turn-arrow');
   void accent.offsetWidth;
   accent.classList.add('turn-arrow');
-  if (accent.matches(':hover,:focus-visible')) accent.classList.add('cue-a');
+  cancelAutoCueTimer();
+  autoCueDone = true;
+  if (cueHovering || cueFocused) {
+    cueMode = cueHovering ? 'hover' : 'focus';
+    accent.classList.add('cue-a');
+  }
   turn = setTimeout(() => accent.classList.remove('turn-arrow'), 700);
 }
 function restoreTitle() {
@@ -781,7 +917,7 @@ addEventListener(
   'scroll',
   () => {
     if (run && Math.abs(scrollY-originY)>32) reset();
-    else clearCues();
+    else if (!cueHovering && !cueFocused) clearCues();
   },
   { passive: true },
 );
@@ -895,7 +1031,7 @@ function installGuide() {
     auto = setTimeout(() => {
       if (!ready() || btn.getBoundingClientRect().bottom < 30 || asleep) return;
       if (teach) play();
-      else say('今天还冲吗？');
+      else say('今天还冲锋吗？');
     }, 5000);
   }
   const opening = document.querySelector('#takeoff[open]');

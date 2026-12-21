@@ -200,7 +200,10 @@ function world(n) {
   if (n === 4 && logo.complete && logo.naturalWidth) {
     const pix = document.createElement('canvas');
     pix.width = pix.height = 28;
-    pix.getContext('2d').drawImage(logo, 0, 0, 28, 28);
+    const pctx = pix.getContext('2d');
+    pctx.drawImage(logo, 0, 0, 28, 28);
+    const hatImg = root.hasAttribute('data-hog-night') ? window.__hogNightCap : null;
+    if (hatImg && hatImg.naturalWidth) pctx.drawImage(hatImg, 0, 0, 28, 28);
     logo.removeAttribute('srcset');
     logo.src = pix.toDataURL();
   } else if (n !== 4 && logo.src !== logo.dataset.original) {
@@ -395,6 +398,8 @@ function plates() {
     a.width = a.height = 340;
     let g = a.getContext('2d');
     if (logo.naturalWidth) g.drawImage(logo, 0, 0, 340, 340);
+    const hatImg = root.hasAttribute('data-hog-night') ? window.__hogNightCap : null;
+    if (hatImg && hatImg.naturalWidth) g.drawImage(hatImg, 0, 0, 340, 340);
     let img = g.getImageData(0, 0, 340, 340),
       d = img.data;
     for (let i = 0; i < d.length; i += 4) {
