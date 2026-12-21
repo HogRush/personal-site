@@ -21,20 +21,20 @@ test('the Joker reveal ships the Jinx layer without preview-only hooks', () => {
   expect(blog).not.toContain('draw-joker');
   expect(blog).not.toContain('crown-wave.png');
   expect(blog).not.toMatch(/rel="preload"[^>]*crown/);
-  expect(js).toContain('/assets/blog-draw-v1/crown-wave.webp');
+  expect(js).toContain('/assets/blog-draw-v1/crown-toon.webp');
   expect(js).not.toMatch(/draw-joker|forceJoker|URLSearchParams/);
   const css = read(dir + 'deck.css');
   expect(css).toContain('#jinx-echo');
   expect(css).not.toMatch(/infinite/);
-  expect(blog).toContain('/assets/blog-draw-v1/crown-wave.webp');
+  expect(blog).toContain('/assets/blog-draw-v1/crown-toon.webp');
 });
 
 test('the Joker art stays lazy and compressed for page speed', () => {
-  const art = readFileSync(new URL('../dist/' + dir + 'crown-wave.webp', import.meta.url));
+  const art = readFileSync(new URL('../dist/' + dir + 'crown-toon.webp', import.meta.url));
   expect(art.toString('ascii', 0, 4)).toBe('RIFF');
   expect(art.toString('ascii', 8, 12)).toBe('WEBP');
   expect(art.byteLength).toBeLessThan(600000);
-  expect(read(dir + 'deck.css')).toContain('crown-wave.webp');
+  expect(read(dir + 'deck.css')).toContain('crown-toon.webp');
 });
 
 test('built selectors still target controls inside the draw dialog', () => {

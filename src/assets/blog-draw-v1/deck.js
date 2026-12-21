@@ -379,7 +379,7 @@
       foley.load();
       if (warmed) return;
       warmed = true;
-      wildArt.src = '/assets/blog-draw-v1/crown-wave.webp';
+      wildArt.src = '/assets/blog-draw-v1/crown-toon.webp';
     }
     function jinxFlash(mode) {
       const echo = $('#jinx-echo');
@@ -507,7 +507,15 @@
           range = Math.min(innerWidth, innerHeight) * (0.3 + Math.random() * 0.4);
         const spin = (Math.random() - 0.5) * 460;
         const pos = (r, s) =>
-          'rotate(' + angle + 'deg) translateX(' + range * r + 'px) rotate(' + spin * r + 'deg) scale(' + s + ')';
+          'rotate(' +
+          angle +
+          'deg) translateX(' +
+          range * r +
+          'px) rotate(' +
+          spin * r +
+          'deg) scale(' +
+          s +
+          ')';
         shard
           .animate(
             [
@@ -608,7 +616,12 @@
       };
       if (post) {
         const href = post.querySelector('a')?.getAttribute('href') || '';
-        const slug = href.split('/').filter(Boolean).pop()?.replace(/\.html$/, '') || '';
+        const slug =
+          href
+            .split('/')
+            .filter(Boolean)
+            .pop()
+            ?.replace(/\.html$/, '') || '';
         const preset = CARD_COPY[slug];
         const strongEl = el.querySelector('strong');
         const smallEl = el.querySelector('small');
@@ -725,7 +738,95 @@
       await Promise.all([a, b]);
       clone.remove();
     }
+    function showcase(card, reduced) {
+      const lift = card.querySelector('.lift');
+      card.classList.add('minted');
+      const events = new AbortController();
+      const options = { signal: events.signal };
+      let x = 0,
+        y = 0,
+        tx = 0,
+        ty = 0,
+        frame = 0,
+        last = 0,
+        touch = null;
+      function paint() {
+        lift.style.setProperty('--pitch', -y * 11 + 'deg');
+        lift.style.setProperty('--yaw', x * 16 + 'deg');
+        lift.style.setProperty('--cast', -x * 30 + 'px');
+        lift.style.setProperty('--lx', 42 + x * 56 + '%');
+        lift.style.setProperty('--ly', 28 + y * 50 + '%');
+        lift.style.setProperty('--shine', 78 - x * 44 + y * 12 + '%');
+      }
+      function step(now) {
+        const k = 1 - Math.exp(-Math.min(40, now - last) / 85);
+        last = now;
+        x += (tx - x) * k;
+        y += (ty - y) * k;
+        if (Math.abs(tx - x) + Math.abs(ty - y) < 0.003) {
+          x = tx;
+          y = ty;
+          frame = 0;
+        } else frame = requestAnimationFrame(step);
+        paint();
+      }
+      function aim(a, b) {
+        tx = a;
+        ty = b;
+        if (!frame) {
+          last = performance.now();
+          frame = requestAnimationFrame(step);
+        }
+      }
+      function follow(e) {
+        if (reduced.matches || !e.isPrimary || (e.pointerType !== 'mouse' && touch !== e.pointerId)) return;
+        const r = card.getBoundingClientRect();
+        const norm = (v) => Math.max(-1, Math.min(1, 2 * v - 1));
+        aim(norm((e.clientX - r.left) / r.width), norm((e.clientY - r.top) / r.height));
+      }
+      function rest() {
+        touch = null;
+        aim(0, 0);
+      }
+      card.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (!e.isPrimary || reduced.matches) return;
+          touch = e.pointerId;
+          card.setPointerCapture(touch);
+          follow(e);
+        },
+        options,
+      );
+      card.addEventListener('pointermove', follow, options);
+      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave'])
+        card.addEventListener(name, rest, options);
+      reduced.addEventListener(
+        'change',
+        () => {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          x = y = tx = ty = 0;
+          paint();
+        },
+        options,
+      );
+      if (!reduced.matches) {
+        x = 0.75;
+        y = -0.45;
+        paint();
+        rest();
+      }
+      card.stopShowcase = () => {
+        events.abort();
+        cancelAnimationFrame(frame);
+        card.classList.remove('minted');
+        delete card.stopShowcase;
+      };
+    }
+
     async function deal(first) {
+      result?.stopShowcase?.();
       foley.stop();
       foley.prepare();
       warm();
@@ -958,6 +1059,7 @@
       el.style.transform = center();
       if (wild) {
         spark();
+        showcase(el, reduced);
         move($('#halo'), [{ filter: 'brightness(2.4)' }, { filter: 'brightness(1)' }], 980);
         move(
           el.querySelector('.face'),
@@ -1025,6 +1127,7 @@
     async function dismiss(event) {
       event.preventDefault();
       if (state === 'leaving' || !table.open) return;
+      result?.stopShowcase?.();
       const gatherCards = (state === 'fan' || state === 'result') && secret.hidden;
       ++epoch;
       state = 'leaving';
@@ -1130,6 +1233,7 @@
     $('#leave').form.onsubmit = dismiss;
     table.oncancel = dismiss;
     table.onclose = () => {
+      result?.stopShowcase?.();
       foley.stop();
       drag = null;
       traced = null;
