@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1536">
+ <defs>
+  <pattern id="silk" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+   <path stroke="#542009" stroke-opacity=".35" stroke-width="1.7" d="M2 0V8"/>
+   <path stroke="#fff3c0" stroke-opacity=".38" d="M4 0V8"/>
+  </pattern>
+  <pattern id="engrave" width="64" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-23)">
+   <path fill="none" stroke="#692a0e" stroke-opacity=".52" stroke-width="1.65" d="M0 3.5Q16 1 32 3.5T64 3.5"/>
+  </pattern>
+  <linearGradient id="shade" x2="0" y2="1">
+   <stop stop-color="#542114" stop-opacity=".35"/>
+   <stop offset=".22" stop-color="#fff0b6" stop-opacity=".14"/>
+   <stop offset=".55" stop-color="#9f4716" stop-opacity="0"/>
+   <stop offset="1" stop-color="#512008" stop-opacity=".46"/>
+  </linearGradient>
+  <radialGradient id="fade" cx=".55" cy=".23" r=".76">
+   <stop offset=".29" stop-color="black"/><stop offset="1" stop-color="white"/>
+  </radialGradient>
+  <mask id="edge"><rect width="1024" height="1536" fill="url(#fade)"/></mask>
+  <path id="face" d="M311 285 Q360 252 416 245L450 195 479 224 Q565 196 615 224L680 276 Q777 297 755 350L705 388Q597 541 350 476Q218 436 278 356L249 327 303 301Z"/>
+  <path id="lower" d="M296 1135 Q397 990 630 1063Q764 1103 697 1186L732 1203 698 1218 704 1240 Q556 1310 380 1271L314 1230Q191 1210 296 1135Z"/>
+  <g id="hand">
+   <path fill="url(#shade)" d="M771 436 Q750 380 804 391Q853 377 844 479Q831 498 797 486L797 435Z"/>
+   <path fill="url(#engrave)" d="M767 414Q785 442 803 409Q819 444 839 414Q834 466 801 434Q765 457 767 414Z"/>
+   <path fill="none" stroke="#ffd595" stroke-width="5" stroke-linecap="round" opacity=".68" d="M774 411Q779 397 791 396M810 404Q819 392 827 401"/>
+  </g>
+ </defs>
+ <path fill="url(#silk)" d="M147 472L239 418Q500 595 756 511L870 507Q999 690 943 826L812 1042 721 1118Q527 952 177 1037Q45 904 69 695Z"/>
+ <use href="#face" fill="url(#shade)"/><use href="#lower" fill="url(#shade)"/>
+ <g mask="url(#edge)"><use href="#face" fill="url(#engrave)"/></g>
+ <g transform="rotate(180 512 768)" mask="url(#edge)"><use href="#lower" transform="rotate(180 512 768)" fill="url(#engrave)"/></g>
+ <use href="#hand"/><use href="#hand" transform="rotate(180 504 770)"/>
+</svg>
