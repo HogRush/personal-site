@@ -12,7 +12,6 @@ html:not(.js) .inf-dock { display: none !important; }
 .inf-fx--front { z-index: 154; }
 .inf-dock button { border: 0; color: inherit; background: transparent; padding: 0; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
 .inf-dock button[aria-disabled="true"] { cursor: wait; }
-.inf-dock button:focus-visible { outline: 2px solid var(--hero-ink, #8d5d25); outline-offset: 3px; }
 .inf-dock .inf-trigger { width: var(--inf-size); aspect-ratio: 160 / 211; border-radius: 18px; }
 .inf-glove { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 4px 4px #26180843); }
 [data-inf-sprite] { display: block; width: 100%; height: 100%; }
@@ -25,6 +24,9 @@ html:not(.js) .inf-dock { display: none !important; }
 .inf-actions button[data-infinity-rewind]::before { background: #e7f4e9; border-color: #55906c92; }
 .dark .inf-actions button[data-infinity-rewind] { color: #9af1b8; }
 .dark .inf-actions button[data-infinity-rewind]::before { background: #192c24; }
+/* 键盘焦点只加深按钮本身，不画外圈；指针操作不触发 :focus-visible。 */
+.inf-actions button[data-infinity-rewind]:focus-visible::before { background: #d5ecdc; border-color: #136d48; }
+.dark .inf-actions button[data-infinity-rewind]:focus-visible::before { background: #254438; border-color: #9af1b8; }
 .inf-actions button[aria-disabled="true"] { opacity: .52; }
 .inf-actions svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; }
 /* The curtain covers the entire viewport while the homepage retains its layout. */
@@ -520,7 +522,7 @@ html[data-zero] .inf-dock,html[data-zero] .inf-fx{pointer-events:none}
 #zero-guide:disabled{pointer-events:none;cursor:default;opacity:1}
 #zero-guide:not(:disabled){pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #zero-guide:not(:disabled) #zero-tip,#zero-guide[data-state="after"] #zero-tip{border-color:#ba8b39a6}
-#zero-guide:focus-visible{outline:2px solid #ba8b39;outline-offset:3px}
+#zero-guide:focus-visible{transform:translateX(-50%) scale(1.08)}
 #zero-guide::before,#zero-guide::after{content:"";position:absolute;inset:9%;border-radius:50%;opacity:0;pointer-events:none;z-index:-1}
 #zero-guide::before{border:1px solid #fbc554;box-shadow:0 0 7px #d98b3770,inset 0 0 6px #ffce4f80}
 #zero-guide::after{background:radial-gradient(circle,#fff7ac 0%,#ffc34066 42%,transparent 72%)}
