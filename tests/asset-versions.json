@@ -28,12 +28,12 @@
     "sha256": "c2c8af1df1cc07cd79edb6c5ed08912f0c15b5e1ceecd3823340284aa0bf1f1e"
   },
   "assets/blog-draw-v1/deck.css": {
-    "version": "6",
-    "sha256": "9f774676429012222d3982ae5575bfc21a94e1b158030c1dff1eaffd6f7aa0de"
+    "version": "7",
+    "sha256": "de52a2c0b0c39fe3b9f9d405ab48fddc07b05545bad348b5d6d22388abbe7e24"
   },
   "assets/blog-draw-v1/deck.js": {
-    "version": "8",
-    "sha256": "c0c9ca853636caff7e32be78627d02c0de75b68ad3e8862a1ac384d7473de5d1"
+    "version": "9",
+    "sha256": "2449008c08ee5c3e0a3bc08e170d205b6bbaff06ef7ca34a0447232ea90fac37"
   },
   "assets/compass-v1/compass.js": {
     "version": "20261222-compass1",
