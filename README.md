@@ -11,7 +11,7 @@ Cloudflare Pages.
 
 A personal site with a warm-paper editorial feel — for projects, writing, and knowledge worth keeping.
 
-**Live:** <https://hogrush.cc/>.
+**Live:** <https://hogrush.cc/> · **Pages mirror:** <https://hogrush.pages.dev/>.
 
 ## Stack
 
