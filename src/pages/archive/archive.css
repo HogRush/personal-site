@@ -78,6 +78,10 @@ html { scrollbar-gutter: stable; }
 
 .archive-view[hidden] { display: none !important; }
 
+/* 子路由冷加载：archive.js 接管前不展示总览，也不提前露出会被推走的页脚 */
+html[data-archive-boot] #view-overview { display: none !important; }
+html[data-archive-boot] #archive-footer { display: none !important; }
+
 /* ---------------- 总览 ---------------- */
 .archive-kicker {
   display: flex;
@@ -1603,4 +1607,88 @@ body:has([data-shelf="reading"][aria-current="page"]) .reading-flow h3 {
 /* Leave room for the longer shelf back link while retaining the linked logo. */
 @media (max-width: 360px) {
   #archive-header.article-topbar .brand-name { display: none; }
+}
+
+/* ---------------- 子路由接管前的书架骨架 ---------------- */
+.archive-boot { display: none; }
+html[data-archive-boot] .archive-boot { display: block; }
+
+.archive-boot-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 12px 0 26px;
+}
+
+.archive-boot-shape {
+  display: block;
+  background: color-mix(in srgb, var(--arc-ink) 9%, var(--arc-card));
+  border-radius: var(--radius-full);
+}
+
+.archive-boot-title {
+  width: clamp(168px, 28vw, 260px);
+  height: clamp(42px, 5.2vw, 62px);
+  border-radius: 14px;
+}
+
+.archive-boot-pill { width: 162px; height: 44px; flex: none; }
+
+.archive-boot-count {
+  width: 88px;
+  height: 12px;
+  margin: 17px 0 18px auto;
+}
+
+.archive-boot-room { padding: 20px 26px 26px; }
+
+.archive-boot-books {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  min-height: 286px;
+  padding: 30px 18px 0;
+}
+
+.archive-boot-book {
+  display: block;
+  width: clamp(70px, 7vw, 92px);
+  height: clamp(170px, 17vw, 236px);
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--arc-wood-2) 22%, transparent);
+  border-radius: 2px 3px 3px 2px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.14) 12%, transparent 30%, transparent 78%, rgba(0, 0, 0, 0.16) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--arc-wood-2) 26%, var(--arc-card)), color-mix(in srgb, var(--arc-wood-2) 42%, var(--arc-card)));
+  box-shadow: 2px 3px 9px rgba(28, 25, 23, 0.12);
+}
+
+.archive-boot-book:nth-child(2) {
+  width: clamp(84px, 8.5vw, 108px);
+  height: clamp(190px, 19vw, 250px);
+}
+
+@keyframes archive-boot-pulse {
+  from { opacity: 0.58; }
+  to { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-archive-boot] .archive-boot-shape,
+  html[data-archive-boot] .archive-boot-book {
+    animation: archive-boot-pulse 1.3s ease-in-out infinite alternate;
+  }
+}
+
+@media (max-width: 760px) {
+  .archive-boot-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding-bottom: 20px;
+  }
+  .archive-boot-pill { width: 100%; }
+  .archive-boot-room { padding: 16px 12px 20px; }
+  .archive-boot-books { min-height: 0; padding: 24px 8px 0; gap: 5px; }
 }

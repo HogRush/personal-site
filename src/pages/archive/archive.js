@@ -200,6 +200,7 @@
 
     view = next;
     document.documentElement.dataset.archiveView = next;
+    document.documentElement.removeAttribute('data-archive-boot');
     var isOverview = next === 'overview';
     var isShelf = next === 'reading' || next === 'thought';
     var isCategory = next === 'ai' || next === 'tools';

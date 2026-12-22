@@ -46,10 +46,32 @@
       if (isReload) root.classList.add('is-reload');
     })();
   </script>
+  <script>
+    /* 子路由冷加载：首帧前收起总览，由 archive.js 接管视图 */
+    (function () {
+      var root = document.documentElement;
+      var path = location.pathname.replace(/\.html$/i, '').replace(/\/+$/, '');
+      var match = path.match(/^\/archive\/(reading|thought|ai|tools|book\/[a-z0-9]+)$/i);
+      if (!match) return;
+      root.setAttribute('data-archive-boot', match[1].split('/')[0].toLowerCase());
+      setTimeout(function () {
+        if (!root.hasAttribute('data-archive-boot')) return;
+        root.removeAttribute('data-archive-boot');
+        var header = document.getElementById('archive-header');
+        if (header) {
+          header.classList.remove('article-topbar');
+          header.setAttribute('data-nav', 'dual');
+          header.removeAttribute('data-compact');
+        }
+        var back = document.getElementById('archive-back');
+        if (back) back.hidden = true;
+      }, 4000);
+    })();
+  </script>
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/styles.css?v=20261217-pinbadge" />
-  <link rel="stylesheet" href="/archive.css?v=20261217-focusoff" />
+  <link rel="stylesheet" href="/archive.css?v=20261222-boot1" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -93,8 +115,38 @@
       </div>
     </div>
   </header>
+  <script>
+    (function () {
+      if (!document.documentElement.hasAttribute('data-archive-boot')) return;
+      var header = document.getElementById('archive-header');
+      if (header) {
+        header.classList.add('article-topbar');
+        header.removeAttribute('data-nav');
+        header.removeAttribute('data-compact');
+      }
+      var back = document.getElementById('archive-back');
+      if (back) back.hidden = false;
+    })();
+  </script>
 
   <main id="main" class="archive-page">
+    <section id="archive-boot" class="archive-boot" aria-hidden="true">
+      <div class="archive-wrap archive-wrap--shelf">
+        <div class="archive-boot-head">
+          <span class="archive-boot-shape archive-boot-title"></span>
+          <span class="archive-boot-shape archive-boot-pill"></span>
+        </div>
+        <span class="archive-boot-shape archive-boot-count"></span>
+        <div class="room archive-boot-room">
+          <div class="archive-boot-books">
+            <span class="archive-boot-book"></span>
+            <span class="archive-boot-book"></span>
+            <span class="archive-boot-book"></span>
+          </div>
+          <div class="shelf-board"></div>
+        </div>
+      </div>
+    </section>
     <!-- ================= 总览 ================= -->
     <section class="archive-view" id="view-overview">
       <div class="archive-wrap">
@@ -288,6 +340,6 @@
   <script src="/script.js?v=20261219-paper" defer></script>
   <script src="/archive-data.js?v=20261213-notes1" defer></script>
   <script src="/archive-grace.js?v=20261215-grace2" defer></script>
-  <script src="/archive.js?v=20261215-grace1" defer></script>
+  <script src="/archive.js?v=20261222-boot1" defer></script>
 </body>
 </html>
