@@ -164,8 +164,8 @@
     "sha256": "12d17ada0dfa20ff6bdf5ad60c8465b2792ec638a839219d46c4bc9c84ba153f"
   },
   "project.js": {
-    "version": "20261214-min",
-    "sha256": "ee766ae0c6ed4c4c0235c2177d1e19372d400cc272da09242beb3edfdd2a2688"
+    "version": "20261222-clean1",
+    "sha256": "2a8e6bf89f995310f8f4efe65b652e1b3a4e1e61dd1ec481d646763ae5481c7a"
   },
   "script.js": {
     "version": "20261219-paper",

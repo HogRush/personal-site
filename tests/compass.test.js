@@ -16,6 +16,9 @@ test('project page ships the hanging compass as a progressive enhancement', () =
   expect(html).toContain('/assets/compass-v1/compass.js?v=20261222-compass1');
   expect(html).toContain('/assets/compass-v1/compass-audio.txt');
   expect(html).not.toContain('po-random');
+  expect(html).toContain('/project.js?v=20261222-clean1');
+  expect(read('project.js')).not.toContain('po-random');
+  expect(read('project.js')).not.toContain('randomBtn');
   expect(html).not.toContain('three.js');
   expect(html).not.toContain('罗盘预览');
   expect(html).not.toContain('compass-06');
