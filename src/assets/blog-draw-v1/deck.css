@@ -284,7 +284,7 @@
 .wild {
   background:
     url(press.svg) center/100% 100%,
-    url(crown-toon.webp) center/100% 100%;
+    url(crown-toon-768.webp) center/100% 100%;
 }
 .wild:before {
   display: none;

@@ -379,7 +379,7 @@
       foley.load();
       if (warmed) return;
       warmed = true;
-      wildArt.src = '/assets/blog-draw-v1/crown-toon.webp';
+      wildArt.src = '/assets/blog-draw-v1/crown-toon-768.webp';
     }
     function jinxFlash(mode) {
       const echo = $('#jinx-echo');
