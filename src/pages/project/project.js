@@ -1,6 +1,6 @@
 /* ============================================================
    项目总览页 (/project) 交互脚本
-   分类筛选 / 随便逛逛 / 翻译演示 / 返回顶部显隐
+   分类筛选 / 翻译演示 / 返回顶部显隐
    ============================================================ */
 (function () {
   'use strict';
@@ -47,25 +47,7 @@
     });
   }
 
-  /* ---------- 2. 随便逛逛：在精选作品之间切换聚焦 ---------- */
-  var randomBtn = document.getElementById('po-random');
-  var lastPick = -1;
-  if (randomBtn) {
-    randomBtn.addEventListener('click', function () {
-      var targets = [
-        document.getElementById('work-thordata'),
-        document.getElementById('work-translate')
-      ].filter(Boolean);
-      if (!targets.length) return;
-      var pick = lastPick < 0 ? Math.floor(Math.random() * targets.length) : (lastPick + 1) % targets.length;
-      lastPick = pick;
-      targets[pick].scrollIntoView({ behavior: reduceMotion.matches ? 'instant' : 'smooth', block: 'center' });
-      var link = targets[pick].querySelector('.po-card-title-link');
-      if (link) link.focus({ preventScroll: true });
-    });
-  }
-
-  /* ---------- 3. 翻译扩展封面三击空格交互演示 ---------- */
+  /* ---------- 2. 翻译扩展封面三击空格交互演示 ---------- */
   var spaceBtn = document.getElementById('po-space');
   if (spaceBtn) {
     var taps = 0;
@@ -85,7 +67,7 @@
     });
   }
 
-  /* ---------- 4. 返回顶部按钮显隐与焦点回收 ---------- */
+  /* ---------- 3. 返回顶部按钮显隐与焦点回收 ---------- */
   var topBtn = document.getElementById('po-topbtn');
   if (topBtn) {
     var raf = 0;

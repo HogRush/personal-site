@@ -6,7 +6,7 @@
 
 The personal website of **Stephen Lee (HogRush)** — a warm-paper editorial design:
 off-white paper texture, serif italic display type, caramel accent, and generous
-whitespace. Plain static HTML/CSS/JS with a copy-only packaging step, deployed to
+whitespace. Plain static HTML/CSS/JS with a small Bun build step, deployed to
 Cloudflare Pages.
 
 A personal site with a warm-paper editorial feel — for projects, writing, and knowledge worth keeping.
@@ -35,8 +35,10 @@ Six top-level sections. Each is a static page; the archive uses client-side sub-
 
 ## Structure
 
-Edit [src/](src/). The packaging script copies files to their original URLs in
-`dist/` without changing their contents. Each build replaces `dist/`.
+Edit [src/](src/). Run `bun scripts/build.mjs` to rebuild `dist/`: CSS and
+JavaScript are minified, the homepage entry scripts get content-addressed
+names, and the remaining files are copied at their existing URLs. Each build
+replaces `dist/`.
 
 ```text
 src/
@@ -79,8 +81,10 @@ order — live in [AGENTS.md](AGENTS.md). Read it before touching anything under
 
 Three-state toggle: `light`, `dark`, and `system` (the default).
 
-- Clicking the toggle cycles `system → light → dark → system`. An explicit choice is
-  persisted in `localStorage.theme`, and `system` follows OS-level changes live.
+- Clicking the toggle cycles `system → light → dark → system` for the current page
+  only. Every new page load or visit starts from `system`; the choice is not
+  persisted in `localStorage`, and any legacy stored theme key is removed.
+- When the active choice is `system`, OS-level theme changes apply live.
 - An inline script in `<head>` resolves the theme before first paint, so there is no
   flash of the wrong theme.
 
