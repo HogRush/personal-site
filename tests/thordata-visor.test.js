@@ -13,7 +13,7 @@ test('Thordata case page ships the visor as a lazy, single-unlock enhancement', 
   expect(html).not.toContain('贾维斯面板待优化');
   expect(html).not.toContain('name="robots" content="noindex');
   expect(html).toContain('hogrush.thordata.refine.v2.unlocked');
-  expect(html).toContain('/work/thordata-visor.css?v=' + version);
+  expect(html).toContain('/work/thordata-visor.css?v=20261223-min1');
   expect(html).toContain('<link rel="preload" as="script" href="/work/thordata-visor-boot.js?v=' + version + '" />');
   expect(html).toContain('<div class="scan-slot">');
   expect(html).toContain('id="visorControls"');
@@ -26,7 +26,7 @@ test('Thordata case page ships the visor as a lazy, single-unlock enhancement', 
   // The existing document viewer / counter scripts stay wired.
   expect(html).toContain('/work/thordata-docs.js?v=20261217-envelope1');
   expect(html).toContain('/work/thordata-enhance.js?v=20261217-ench1');
-  expect(html).toContain('/work/thordata-enhance.css?v=20261217-ench3');
+  expect(html).toContain('/work/thordata-enhance.css?v=20261223-min1');
 });
 
 test('a replay URL re-arms the locked visor even after the unlock was remembered', () => {
@@ -55,14 +55,14 @@ test('the visor boot script masks first and loads the WebGL module only on inten
   expect(identity).toContain('measure(');
 });
 
-test('the visor stylesheet keeps trimmed selectors that survive the CSS minifier', () => {
+test('the visor stylesheet keeps descendant selectors intact after CSS minification', () => {
   const css = read('work/thordata-visor.css');
-  expect(css).toContain('[data-optics=locked] *:is(');
+  expect(css).toMatch(/\[data-optics=locked\] \*?:is\(/);
   expect(css).toContain('html[data-optics=locked] #visorControls{display:flex}');
-  expect(css).not.toMatch(/\[data-optics=locked\] :is\(/);
+  expect(css).not.toMatch(/\[data-optics=locked\]:is\(/);
   expect(css).not.toContain('thordata-preview');
   // The controls stay hidden for returning readers (open state) and without JS.
-  expect(css).toContain('#visorControls{display:none');
+  expect(css).toMatch(/#visorControls\{[^}]*display:none/);
 });
 
 test('visor assets ship locally with immutable caching and compressed audio', () => {

@@ -35,7 +35,7 @@ test('the Joker art stays lazy, compressed, and retires the old plates', () => {
   expect(art.toString('ascii', 8, 12)).toBe('WEBP');
   expect(art.byteLength).toBeLessThan(200000);
   expect(read('blog.html')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
-  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.css?v=7');
+  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.css?v=20261223-min1');
   expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.js?v=9');
   expect(read(dir + 'deck.js')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
   expect(read(dir + 'deck.css')).toContain('crown-toon-768.webp');
@@ -47,8 +47,8 @@ test('the Joker art stays lazy, compressed, and retires the old plates', () => {
 
 test('built selectors still target controls inside the draw dialog', () => {
   const css = read(dir + 'deck.css');
-  expect(css).toContain('#table *:focus-visible');
-  expect(css).toContain('#table.leaving *:is(');
+  expect(css).toMatch(/#table \*?:focus-visible/);
+  expect(css).toMatch(/#table\.leaving \*?:is\(/);
   expect(css).toMatch(/#table:has\(#secret:not\(\[hidden\]\)\)\s*>\s*:is\(#pack/);
 });
 
