@@ -13,10 +13,10 @@ test('project page ships the hanging compass as a progressive enhancement', () =
   expect(html).toContain('id="discover"');
   expect(html).toContain('/assets/compass-v1/compass-still.webp');
   expect(html).toContain('/assets/compass-v1/cord.css?v=20261223-min1');
-  expect(html).toContain('/assets/compass-v1/compass.js?v=20261222-compass1');
+  expect(html).toContain('/assets/compass-v1/compass.js?v=20261223-compass2');
   expect(html).toContain('/assets/compass-v1/compass-audio.txt');
   expect(html).not.toContain('po-random');
-  expect(html).toContain('/project.js?v=20261222-clean1');
+  expect(html).toMatch(/\/assets\/pilot\/project-[a-f0-9]{12}\.js/);
   expect(read('project.js')).not.toContain('po-random');
   expect(read('project.js')).not.toContain('randomBtn');
   expect(html).not.toContain('three.js');
@@ -28,10 +28,10 @@ test('project page ships the hanging compass as a progressive enhancement', () =
 test('the compass entry loads WebGL on intent and keeps its fallbacks', () => {
   const entry = read('assets/compass-v1/compass.js');
   expect(entry).not.toMatch(/from\s*["']\.\/cord\.js/);
-  expect(entry).toMatch(/import\(["']\.\/cord\.js\?v=20261220-compass["']\)/);
+  expect(entry).toMatch(/import\(["']\.\/cord\.js\?v=20261223-compass2["']\)/);
   expect(entry).toContain('prefers-reduced-motion');
-  for (const file of ['compass.js', 'cord.js', 'studio.js', 'model.js', 'sound.js', 'three.js', 'cord.css', 'compass-still.webp', 'compass-audio.txt', 'LICENSE-three']) {
+  for (const file of ['compass.js', 'cord.js', 'studio.js', 'model.js', 'sound.js', 'cord.css', 'compass-still.webp', 'compass-audio.txt', 'LICENSE-three']) {
     expect(has('assets/compass-v1/' + file)).toBe(true);
   }
-  expect(read('assets/compass-v1/three.js')).toContain('REVISION');
+  expect(read('assets/compass-v1/cord.js')).toMatch(/\/assets\/vendor\/three-[a-f0-9]{12}\.js/);
 });

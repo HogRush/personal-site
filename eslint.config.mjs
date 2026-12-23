@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['src/effects/compass/three.js', 'src/assets/thordata-visor/three.js'] },
+  { ignores: ['src/assets/vendor/three.js', 'src/assets/vendor/three-*.js', 'src/assets/pilot/*.css', 'src/assets/pilot/*.js'] },
   js.configs.recommended,
   {
     files: ['src/**/*.js'],

@@ -1,0 +1,192 @@
+/* ============================================================
+   工作项目页（/work）
+   沿用 .blog-list 的 720/20 节奏与共享的项目页首、
+   .card-index / .card-title / .card-tags / .tag / .card-link 的卡片语言。
+   没有新增任何颜色。
+   ============================================================ */
+/* 三个项目入口页共用页首：左边缘随各自的内容列。 */
+.page-intro {
+  padding-block: 32px;
+  text-align: start;
+}
+.page-intro > h1 {
+  margin: 0 0 12px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif SC Subset", SimSun, serif;
+  font-size: clamp(1.875rem, 0.75rem + 3vw, 2.625rem);
+  font-weight: 400;
+  line-height: 1.25;
+  font-synthesis: none;
+  color: var(--color-text);
+}
+.page-intro > p {
+  max-inline-size: 42.75rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+@media (max-width: 640px) {
+  .page-intro { padding-block: 28px 24px; }
+}
+
+.work-page {
+  --work-column: 720px;
+  --work-gutter: 24px;
+}
+.work-page > .page-intro {
+  inline-size: min(var(--work-column), calc(100% - 2 * var(--work-gutter)));
+  margin-inline: auto;
+}
+
+/* 保留案例列表原有的居中列宽和卡片间距。 */
+.work-list-section { padding: 0 var(--work-gutter) 40px; }
+.work-list-section .blog-list { max-width: var(--work-column); }
+
+/* 卡片：白底 / 1px 边框 / 16 圆角 / 28-32 内边距 / hover 上浮 2px（同 .blog-card、.card） */
+.work-card {
+  position: relative; /* 承载 stretched link 的定位上下文 */
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 28px 32px;
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out,
+    transform 0.2s ease-out, background-color 0.3s ease;
+}
+.work-card:hover,
+.work-card:focus-within {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* 整卡可点：链接本身不显示文案，遮罩铺满卡片（同 blog 卡片的 stretched link 方案），
+   文字层抬到遮罩之上，摘要/元信息仍可拖选复制 */
+.work-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.work-card > .card-index,
+.work-card > .card-title,
+.work-card > .work-tagline,
+.work-card > .work-meta,
+.work-card > .work-facts,
+.work-card > .card-tags {
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+}
+.work-card-link:focus-visible { outline: none; }
+/* 一句话定位：次级文字，紧接项目名 */
+.work-tagline {
+  margin: -2px 0 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* 元信息行：角色 / 时间 / 类型，13px 弱化 + 「·」分隔（同 .blog-meta 的节奏） */
+.work-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+.work-meta-item { display: inline-flex; align-items: baseline; gap: 6px; }
+.work-meta-label { color: var(--color-text-muted); letter-spacing: 0.04em; }
+.work-meta-value { color: var(--color-text-secondary); }
+.work-meta-sep { color: var(--color-border-hover); }
+
+/* 概述 / 结果：细线分隔的字段区，标签在左、正文在右 */
+.work-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+}
+.work-fact {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.work-fact-label {
+  margin: 0;
+  padding-top: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--color-text-muted);
+}
+.work-fact-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+/* 结果：一条 accent 竖线区分「带口径的结论」，标签用强调墨色 */
+.work-fact--result .work-fact-label { color: var(--hero-ink); }
+.work-fact--result .work-fact-text {
+  border-left: 2px solid var(--color-accent);
+  padding-left: 12px;
+  color: var(--color-text);
+}
+
+
+@media (max-width: 768px) {
+  .work-list-section { padding-block-end: 32px; }
+  .work-card { padding: 24px; }
+  .work-card .card-title { font-size: 18px; }
+}
+
+@media (max-width: 480px) {
+  .work-page { --work-gutter: 16px; }
+  .work-list-section { padding-block-end: 24px; }
+  .work-card { padding: 20px; }
+  /* 窄屏：字段标签折到正文上方 */
+  .work-fact { grid-template-columns: 1fr; gap: 4px; }
+  .work-fact-label { padding-top: 0; }
+}
+
+/* ---------- 首页「工作项目」卡：已上线，整卡可点 ---------- */
+.card--live { position: relative; cursor: pointer; }
+.card--live .card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.card--live > .card-index,
+.card--live > .card-title,
+.card--live > .card-desc,
+.card--live > .card-tags {
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+}
+.card--live .card-link:focus-visible { outline: none; }
+/* 首页占位卡（03 实验探索）：详情未上线，
+   照 /work 的写法 aria-disabled——去掉 hover 抬升与 pointer 光标 */
+.card:has(.card-link[aria-disabled="true"]) { cursor: default; }
+.card:has(.card-link[aria-disabled="true"]):hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+  border-color: var(--color-border);
+}
+.card > .card-link[aria-disabled="true"] { cursor: default; color: var(--color-text-muted); }
+.card > .card-link[aria-disabled="true"]:hover { color: var(--color-text-muted); }
+.card > .card-link[aria-disabled="true"]:hover svg { transform: none; }
+
+

@@ -1,0 +1,1 @@
+(function(){const video=document.querySelector(".ip-video");if(!video)return;const motion=window.matchMedia("(prefers-reduced-motion: reduce)");function syncPlayback(){if(motion.matches)video.pause();else video.play().catch(()=>{})}syncPlayback();if(motion.addEventListener)motion.addEventListener("change",syncPlayback);else motion.addListener(syncPlayback)})();

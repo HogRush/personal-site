@@ -68,16 +68,15 @@
         if (e.target instanceof Element && e.target.hasAttribute('data-archive-entry')) showLoadError();
       }, true);
       document.addEventListener('DOMContentLoaded', showLoadError, { once: true });
-      if (match) {
-        root.setAttribute('data-archive-boot', match[1].split('/')[0].toLowerCase());
-        setTimeout(showLoadError, 4000);
-      }
+      if (match) root.setAttribute('data-archive-boot', match[1].split('/')[0].toLowerCase());
+      // Also guard the overview: a stalled deferred entry must not leave search/random inert forever.
+      setTimeout(showLoadError, 4000);
     })();
   </script>
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261223-stage1" />
-  <link rel="stylesheet" href="/archive.css?v=20261223-stage1" />
+  <link rel="stylesheet" href="/styles.css?v=20261223-stage2" />
+  <link rel="stylesheet" href="/archive.css?v=20261223-stage2" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -348,12 +347,12 @@
     </div>
   </dialog>
 
-  <script src="/script.js?v=20261223-stage1" defer></script>
+  <script src="/script.js?v=20261223-stage2" defer></script>
   <script>
     document.getElementById('archive-retry').addEventListener('click', function () { location.reload(); });
   </script>
   <script src="/archive-data.js?v=20261213-notes1" defer data-archive-entry></script>
   <script src="/archive-grace.js?v=20261215-grace2" defer></script>
-  <script src="/archive.js?v=20261223-stage1" defer data-archive-entry></script>
+  <script src="/archive.js?v=20261223-stage2" defer data-archive-entry></script>
 </body>
 </html>

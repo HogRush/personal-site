@@ -1,0 +1,162 @@
+/* ---------- 页头 ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-h);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-bg-translucent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.header-inner {
+  position: relative;
+  /* 页头通栏：品牌区贴近视口左缘（参照 sitor.cc），内容区仍保持独立宽度 */
+  max-width: none;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 2.25vw, 40px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--color-text);
+}
+.brand-mark {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.brand-name {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-synthesis: none;
+}
+.site-nav {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+}
+.nav-link {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease-out;
+}
+.nav-link:hover { color: var(--color-text); }
+/* 当前页：正文色 + 2px 焦糖下划线（不改变字号，避免四个导航项重新排布） */
+.nav-link { position: relative; }
+.nav-link[aria-current="page"] { color: var(--color-text); font-weight: 500; }
+.nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--color-accent);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: end;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 10px 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out,
+    border-color 0.15s ease-out, box-shadow 0.15s ease-out, transform 0.15s ease-out;
+}
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+html.dark .btn-primary {
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+html.dark .btn-primary:hover { background-color: var(--color-accent-hover); }
+.btn-lg {
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+}
+.btn-ghost {
+  color: var(--color-text-secondary);
+  padding: 10px 12px;
+}
+.btn-ghost:hover { color: var(--color-text); }
+
+/* ---------- 图标按钮 ---------- */
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out,
+    border-color 0.15s ease-out;
+}
+.icon-btn:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* 主题切换图标：显示当前偏好（跟随系统 / 浅色 / 深色） */
+.theme-toggle svg { display: none; }
+.theme-toggle[data-mode="system"] .icon-monitor,
+.theme-toggle[data-mode="light"] .icon-sun,
+.theme-toggle[data-mode="dark"] .icon-moon { display: block; }
+
+/* 移动端导航按钮 */
+.nav-toggle { display: none; }
+.nav-toggle .icon-x { display: none; }
+.nav-toggle[aria-expanded="true"] .icon-x { display: block; }
+.nav-toggle[aria-expanded="true"] .icon-menu { display: none; }
+

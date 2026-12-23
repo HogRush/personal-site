@@ -1,0 +1,278 @@
+/* ---------- 页脚 ---------- */
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  padding: 48px 24px 36px;
+  transition: border-color 0.3s ease;
+}
+.footer-inner {
+  max-width: var(--content-w);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.footer-nav { display: flex; gap: 24px; }
+.footer-nav a {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 0.15s ease-out;
+}
+.footer-nav a:hover { color: var(--color-text); }
+.footer-social { display: flex; gap: 8px; }
+.footer-bottom {
+  max-width: var(--content-w);
+  margin: 36px auto 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* 首页与博客底行：等宽边列让中间文案不受两侧内容长度影响。 */
+.home-footer .footer-inner,
+.blog-footer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 16px;
+}
+.home-footer-copy,
+.home-footer-motto,
+.blog-footer-copy,
+.blog-footer-byline {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.home-footer-copy,
+.blog-footer-copy { text-align: start; }
+.home-footer-motto,
+.blog-footer-byline { text-align: center; }
+.home-footer .footer-social,
+.blog-footer-actions { justify-self: end; }
+
+/* ---------- 博客列表与文章共用页脚 ---------- */
+.blog-footer {
+  max-inline-size: 768px;
+  margin-inline: auto;
+  padding: 12px 20px 16px;
+}
+.blog-footer-byline {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.blog-footer-row {
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--color-border-hover);
+  color: var(--color-text-muted);
+}
+.blog-footer-actions {
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .home-footer .footer-inner,
+  .blog-footer-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .home-footer .footer-social,
+  .blog-footer-actions { grid-area: 1 / 2; }
+  .home-footer-motto,
+  .blog-footer-byline { grid-area: 2 / 1 / auto / -1; }
+}
+.blog-footer-actions a {
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  color: inherit;
+  transition: color 0.15s ease-out;
+}
+.blog-footer-actions a:hover,
+.blog-footer-actions a:focus-visible { color: var(--color-text); }
+.blog-footer-actions svg { inline-size: 14px; block-size: 14px; }
+@media (max-width: 480px) {
+  .blog-footer-actions a { inline-size: 32px; block-size: 32px; }
+}
+
+/* ---------- 页脚纸屑画布 ---------- */
+.paper-fx {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* 项目列表只有入场观察器注册成功后才允许隐藏内容。 */
+.js:where(:not(.guarded-reveal), .reveal-ready) .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.js .reveal.is-visible { opacity: 1; transform: none; }
+
+/* 首屏 Hero 内容直接立即可见，不等待 JS 观察器，保障首屏 FCP / LCP */
+.js .hero-inner .reveal,
+.js .po-hero.reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+
+
+/* 原生模态 dialog 阻止背景页面滚动穿透 */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* 博客内容不依赖滚动观察器，始终有可读的底态。 */
+.js .blog-page .reveal,
+.js .article-page .reveal { opacity: 1; transform: none; transition: none; }
+
+/* 参考 Sitor 分组上浮，但缩短时长、保留初始可见度，不拦截原生导航。 */
+@keyframes blog-enter {
+  from { opacity: .38; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.is-reload) .blog-page .reveal {
+    animation: blog-enter 420ms cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  .js:not(.is-reload) .article-page .reveal {
+    animation: blog-enter 420ms cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  .js:not(.is-reload) .blog-page .blog-hero-sub,
+  .js:not(.is-reload) .article-page .article-title { animation-delay: 35ms; }
+  .js:not(.is-reload) .blog-page .blog-item,
+  .js:not(.is-reload) .article-page .article-deck { animation-delay: 70ms; }
+  .js:not(.is-reload) .blog-page .blog-item:nth-child(2) { animation-delay: 110ms; }
+  .js:not(.is-reload) .blog-page .blog-item:nth-child(3) { animation-delay: 150ms; }
+  .js:not(.is-reload) .blog-page .blog-item:nth-child(n+4) { animation-delay: 190ms; }
+  .js:not(.is-reload) .article-page .article-rule,
+  .js:not(.is-reload) .article-page .article-body {
+    animation: blog-enter 420ms 90ms cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+}
+
+/* 刷新：首屏（含浏览器恢复到的滚动位置）直接以终态出现，不重播淡入 */
+.js.is-reload .reveal { opacity: 1; transform: none; }
+
+/* 刷新：整体极短淡入（首帧 0.55 → 160ms 回到 1），让“刷新”这个动作可被感知。
+   只作用于 main：body 背景不参与，因此不会出现白闪；只用 opacity，无位移、无布局变化 */
+.js.is-reload:where(:not(.guarded-reveal), .reload-fade) main { opacity: 0.55; }
+.js.is-reload main.is-fading-in { opacity: 1; transition: opacity 160ms ease-out; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1100px) {
+  .site-nav { gap: 20px; }
+  .section { padding: var(--space-section) 24px; }
+}
+
+@media (max-width: 768px) {
+  :root { --header-h: 56px; --space-section: 70px; --space-hero-bottom: 70px; --space-about-projects: 14px; }
+
+  .header-inner {
+    grid-template-columns: auto 1fr;
+    padding: 0 16px;
+  }
+  .brand-mark { width: 28px; height: 28px; }
+  .site-nav {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 16px;
+    right: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    /* 关闭时：先淡出，结束后再隐藏（visibility 延迟翻转） */
+    transition: opacity 0.15s ease-out, transform 0.15s ease-out, visibility 0s 0.15s;
+  }
+  .site-nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    /* 展开时：立即可见并淡入 */
+    transition: opacity 0.15s ease-out, transform 0.15s ease-out, visibility 0s;
+  }
+  .site-nav .nav-link {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+  }
+  .site-nav .nav-link:hover {
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+  .nav-toggle { display: inline-flex; }
+  .header-cta { display: none; }
+
+  .hero { --hero-top: 56px; }
+  .section { padding: var(--space-section) 24px; }
+  .section-head { margin-bottom: 32px; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .card { --card-inset: 24px; --card-glyph-size: 44px; }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-inner { padding: 0 16px; }
+  .hero-traits { gap: 16px 20px; }
+  .contact-actions { flex-direction: column; gap: 16px; }
+}
+
+@media (max-width: 480px) {
+  :root { --space-section: 56px; --space-hero-bottom: 56px; --space-about-projects: 10px; }
+  .hero { --hero-top: 40px; --hero-x: 16px; --hero-bottom: clamp(24px, 3.5vh, var(--space-hero-bottom)); }
+  .hero-mark-wrap { margin-bottom: 20px; }
+  .hero-logo { width: 80px; margin-bottom: 0; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 26px; height: 26px; }
+  .hero-actions { flex-direction: column; }
+  .hero-actions .btn { width: 100%; max-width: 280px; }
+  .section { padding: var(--space-section) 16px; }
+  .card { --card-inset: 20px; }
+}
+
+/* 矮屏保护：视口高度 < 640px（横屏手机、小窗口）时撤掉满屏，
+   hero 回到内容高度，免得矮屏只看到半个首屏。min-height 本身不裁切内容
+   （盒子会长高而不是溢出），这里只是不让矮屏被一屏占满。 */
+@media (max-height: 640px) {
+  /* 高度自适应时居中不再生效，上移量没有意义，一并归零 */
+  .hero { min-height: auto; --hero-lift: 0px; }
+}
+
+/* ---------- 动效降级 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .hero-inner .reveal { transition-delay: 0s !important; }
+  /* 刷新淡入也一并降级：直接终态，不闪 */
+  .js.is-reload main { opacity: 1; transition: none; }
+}
+
+

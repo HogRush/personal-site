@@ -35,15 +35,25 @@ Six top-level sections. Each is a static page; the archive uses client-side sub-
 
 ## Structure
 
-Edit [src/](src/). Run `bun scripts/build.mjs` to rebuild `dist/`: CSS and
-JavaScript are minified, the homepage entry scripts get content-addressed
-names, and the remaining files are copied at their existing URLs. Each build
-replaces `dist/`.
+Edit [src/](src/). Run `bun scripts/build.mjs` to rebuild `dist/`. The build
+expands the three `@layout` includes on `/project`, `/product` and `/work` and
+minifies CSS and JavaScript. The `@part` lists in `src/shared/` assemble the
+existing `/styles.css` and `/script.js` in the original order without adding
+browser requests. Blog HTML is still copied unchanged for the editor.
+
+The homepage entry scripts, the project/product CSS/JS pilot and the shared
+Three.js use filenames derived from their compiled bytes. Legacy project/product
+CSS/JS paths remain valid; old Three.js paths redirect to the shared build.
+When releasing a change to an existing fingerprinted file, retain the prior
+fingerprint files in the release artifact while cached pages can still refer to
+those URLs. Do not replace old fingerprint bytes with new content. Each local
+build replaces `dist/`.
 
 ```text
 src/
 ├── pages/     # Page templates, page styles, scripts and articles
-├── shared/    # Site-wide CSS and JavaScript
+├── shared/    # Ordered CSS/JS entry manifests and source parts
+├── layouts/   # Build-only fragments for the three non-blog pilot pages
 ├── effects/   # Home, Infinity, Rift and Zero Minute
 ├── assets/    # Branding, icons, images, fonts, rendered document pages and downloads
 └── config/    # Cloudflare Pages and SEO

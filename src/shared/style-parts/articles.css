@@ -1,0 +1,449 @@
+/* ============================================================
+   博客页（结构 / 层级 / 间距对标 sitor.ai/blog；
+   颜色、字体、深色适配走本站三态主题变量）
+   ============================================================ */
+.blog-page { min-height: calc(100vh - var(--header-h)); }
+
+/* 页首：居中的衬线斜体大标题 + 一行副文（sitor：80/32 内边距、36px/1.3） */
+.blog-hero {
+  padding: 64px 24px 28px;
+  text-align: center;
+}
+.blog-hero-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(28px, 4.6vw, 36px);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  font-synthesis: none;
+}
+.blog-hero-sub {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* 列表：单列 720px，卡间距 20px（sitor：max-width 720 / gap 20 / 上 32 下 80） */
+.blog-list-section { padding: 28px 24px 72px; }
+.blog-list {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.blog-item { margin: 0; }
+
+/* 卡片：720×auto、padding 28/32、圆角 16、1px 边框、hover 上浮 2px */
+.blog-card {
+  position: relative; /* 承载 stretched link 的定位上下文 */
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out,
+    transform 0.2s ease-out, background-color 0.3s ease;
+}
+.blog-card:hover,
+.blog-card:focus-within {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* 已上线文章：整张卡片可点（stretched link）。
+   遮罩是标题链接的 ::after，DOM 里仍只有一个链接，屏幕阅读器不会读到重复链接。
+   文字层抬到遮罩之上，保证摘要/元信息仍能拖选复制；这些区域的点击由脚本代理到标题链接 */
+.blog-card--live { cursor: pointer; }
+.blog-card--live .blog-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.blog-card--live .blog-meta,
+.blog-card--live .blog-card-title,
+.blog-card--live .blog-card-summary,
+.blog-card--live .blog-card-more {
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+}
+.blog-card--live .blog-card-link:focus-visible { outline: none; }
+/* 占位文章：正文未上线，保持不可点，视觉上明确区分 */
+.blog-card--soon:hover,
+.blog-card--soon:focus-within {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--color-border);
+}
+.blog-card--soon .blog-card-link { cursor: default; }
+.blog-card--soon .blog-card-more { color: var(--color-text-muted); }
+.blog-card--soon:hover .blog-card-more { gap: 4px; color: var(--color-text-muted); }
+
+/* 元信息行：置顶 → 分类 chip → 日期 → 阅读时长 */
+.blog-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.blog-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  background-color: var(--color-primary-soft);
+  color: var(--color-text-secondary);
+}
+.blog-tag--product {
+  background-color: var(--color-accent-soft);
+  color: var(--hero-ink);
+}
+.blog-tag--notes {
+  background-color: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+.blog-tag--essay {
+  background-color: var(--color-primary-soft);
+  color: var(--color-text-secondary);
+}
+/* 置顶：作为元信息行的一部分，与分类/日期/阅读时长同一基线 */
+.blog-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background-color: var(--color-accent-soft);
+  color: var(--hero-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.05em;
+}
+.blog-pin svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  transform: rotate(45deg);
+}
+/* 日期 + 阅读时长成组，换行时 · 不会孤零零掉到下一行行首 */
+.blog-when { display: inline-flex; align-items: center; }
+.blog-when .blog-time::before { margin-left: 12px; }
+.blog-date,
+.blog-time { font-size: 13px; color: var(--color-text-muted); }
+.blog-time::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--color-border-hover);
+}
+
+/* 标题：20px/600、行高 1.35、下距 8（sitor 同尺寸） */
+.blog-card-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-text);
+}
+.blog-card-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease-out;
+}
+/* 卡片标题：hover 只变颜色，不加下划线（整卡上浮 + 阴影已提供反馈） */
+.blog-card-link:hover,
+.blog-card-link:focus-visible {
+  color: var(--hero-ink);
+  text-decoration: none;
+}
+.blog-card-link[aria-disabled="true"] { cursor: default; }
+
+/* 摘要：15px / 1.7、次级色、下距 16 */
+.blog-card-summary {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+/* 阅读全文：14px/500 + 箭头，hover 时箭头右移 4px（同 sitor 的 gap 动画） */
+.blog-card-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-primary);
+  transition: gap 0.2s ease-out, color 0.2s ease-out;
+}
+.blog-card-more svg { width: 14px; height: 14px; }
+.blog-card:hover .blog-card-more {
+  gap: 8px;
+  color: var(--hero-ink);
+}
+
+@media (max-width: 768px) {
+  .blog-hero { padding: 48px 24px 20px; }
+  .blog-list-section { padding: 20px 24px 56px; }
+  .blog-card { padding: 24px; }
+  .blog-card-title { font-size: 18px; }
+  /* 移动端下拉菜单里，当前页用底色标识（下划线在竖向列表里不合适） */
+  .nav-link[aria-current="page"] { font-weight: 600; }
+  .site-nav .nav-link[aria-current="page"]::after { display: none; }
+  .site-nav .nav-link[aria-current="page"] { background-color: var(--color-primary-soft); }
+}
+
+@media (max-width: 480px) {
+  .blog-hero { padding: 40px 16px 16px; }
+  .blog-list-section { padding: 16px 16px 48px; }
+  .blog-card { padding: 20px; }
+  .blog-list { gap: 16px; }
+  .blog-pin { padding: 3px 8px; gap: 3px; }
+  .blog-card--pinned .blog-meta { column-gap: 8px; }
+}
+
+
+/* ============================================================
+   博客文章详情页（尺度逐项对标 sitor.ai 文章页：
+   720 容器 / 672 正文、16px·1.75 正文、22px h2、上游 64 下游 80；
+   颜色与字体走本站三态主题变量）
+   ============================================================ */
+.article-page { padding: 48px 0 var(--space-article-end); min-height: calc(100vh - var(--header-h)); }
+
+.article { display: block; }
+
+.article-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* 返回博客：18px 箭头 + 14px/500、次级色（sitor「Back to blog」同尺度） */
+.article-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 36px;
+  padding: 8px 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 0.15s ease-out;
+}
+.article-back svg { width: 18px; height: 18px; }
+.article-back:hover { color: var(--color-text); }
+
+/* 文章页采用独立轻导航：返回入口在左，品牌与原有控件在右。 */
+.article-topbar { position: relative; height: 65px; }
+.article-topbar .header-inner {
+  max-width: 1200px;
+  padding: 0 24px;
+  display: flex;
+  gap: 12px;
+}
+.article-topbar .article-back { margin: 0 auto 0 0; white-space: nowrap; }
+.article-topbar .brand { flex: none; }
+.article-topbar .header-actions { gap: 4px; }
+.article-topbar .header-cta { display: none; }
+.article-topbar .nav-toggle { display: inline-flex; }
+.article-topbar .site-nav {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: auto;
+  right: 24px;
+  width: min(260px, calc(100vw - 48px));
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out, visibility 0s 0.15s;
+}
+.article-topbar .site-nav.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out, visibility 0s;
+}
+.article-topbar .site-nav .nav-link { padding: 10px 12px; border-radius: var(--radius-sm); font-size: 15px; }
+.article-topbar .site-nav .nav-link:hover,
+.article-topbar .site-nav .nav-link[aria-current="page"] { background-color: var(--color-primary-soft); }
+.article-topbar .site-nav .nav-link[aria-current="page"]::after { display: none; }
+@media (max-width: 480px) {
+  .article-topbar .header-inner { padding: 0 16px; gap: 6px; }
+  .article-topbar .site-nav { right: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .article-topbar .site-nav, .article-topbar .site-nav.is-open { transition: none; }
+}
+
+/* 元信息行：分类 chip → 日期 → 阅读时长（sitor：gap 12 / 下距 20） */
+.article-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.article-meta time,
+.article-time {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+/* 标题：32px / 1.3 / 宋体直立 / 字距 -0.02em / 下距 40。
+   2026-12-10：不用 Playfair 斜体——拉丁斜体 + 汉字直立会像两种字体拼在一起；
+   标题统一走系统宋体，Playfair 只留给首页 H1。 */
+.article-title {
+  margin: 0 0 40px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC Subset", serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  font-synthesis: none;
+  text-wrap: pretty;
+}
+
+/* 引言：sitor 用引言块承接副标题；本站副标题仅一行，改用衬线引题（见汇报）。
+   2026-12-10：同样改为宋体直立，与标题保持同一套字。 */
+.article-deck {
+  margin: 0 0 40px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC Subset", serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  color: var(--color-text-secondary);
+  font-synthesis: none;
+}
+
+.article-rule {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+/* 正文：16px / 28px（1.75）/ 段距 16（sitor 实测） */
+.article-body { padding: 0 0 8px; }
+.article-body p {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+.article-body p:last-child { margin-bottom: 0; }
+/* 首段直接跟在分隔线后时补上上间距；只针对 <p>，不碰老文章开头的 h2 */
+.article-body > p:first-child { margin-top: 32px; }
+
+/* 正文配图（2026-11-24）：与正文同宽 672，无边框、无阴影，圆角与卡片一致（16）。
+   上下外边距 24 与引文块同一节奏；不加图注——画面自带字幕，再写一行就是重复。 */
+.article-body figure { margin: 24px 0; }
+/* 单张插画不铺满正文栏，缩到 440px 居中，避免压过正文 */
+.article-body .article-figure--inset { max-width: 440px; margin-inline: auto; }
+.article-body figure img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+
+/* 正文引文：左侧 3px 细线 + 略大字号，不用斜体
+   （中文没有真斜体，且 font-synthesis 已关）；无底色、无阴影、无圆角。
+   竖线取 accent-hover（浅色 #b8906a，纸底 2.58:1），暗色压到 accent 混 border，
+   避免整条线在深底上发白抢视线。 */
+.article-body .article-quote {
+  margin: 24px 0;
+  padding: 0 0 0 20px;
+  border-left: 3px solid var(--color-accent-hover);
+  font-size: 1.05em;
+  line-height: 1.75;
+  font-style: normal;
+  color: var(--color-text);
+  text-wrap: pretty;
+}
+html.dark .article-body .article-quote {
+  border-left-color: color-mix(in srgb, var(--color-accent) 70%, var(--color-border));
+}
+
+/* 小节标题：22px / 600 / 行高 1.75 / 上 48 下 16（sitor 实测） */
+.article-body h2 {
+  margin: 48px 0 16px;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.75;
+  letter-spacing: 0;
+  color: var(--color-text);
+  text-wrap: pretty;
+}
+
+/* 段首小标题（03 节的三处并列）：17px / 600，上 28 下 8 */
+.article-body h3 {
+  margin: 28px 0 8px;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0;
+  color: var(--color-text);
+}
+
+.article-body a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .article-page { padding-block: 32px var(--space-article-end); }
+  .article-page { --space-article-end: 104px; }
+  .article-back { margin-bottom: 28px; }
+  .article-title { font-size: 26px; margin-bottom: 32px; }
+  .article-deck { font-size: 17px; margin-bottom: 32px; }
+  .article-body p { font-size: 15px; line-height: 1.75; }
+  .article-body .article-quote { font-size: 15.75px; }
+  .article-body h2 { font-size: 20px; margin: 36px 0 12px; }
+  .article-body h3 { font-size: 16px; margin: 24px 0 8px; }
+}
+
+@media (max-width: 640px) {
+  .article-body > p:first-child { margin-top: 24px; }
+}
+
+@media (max-width: 480px) {
+  .article-shell { padding: 0 20px; }
+  .article-page { --space-article-end: 88px; }
+  .article-title { font-size: 26px; }
+}
+
+

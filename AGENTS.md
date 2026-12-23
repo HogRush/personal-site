@@ -9,7 +9,7 @@
 
 编辑 src/ 下的 pages/、shared/、effects/、assets/、config/。scripts/build.mjs 按原网址复制到 dist/，每次重新生成该目录。新增路径时检查映射。在仓库根目录运行 bun run test 或 bun run check 会先生成 dist/ 再测试。
 
-子页面有自己的样式表：改样式前先 grep 该页的 CSS，不要假设规则都在 `styles.css`。
+子页面有自己的样式表：改样式前先查页面专属 CSS 和 `src/shared/style-parts/`。`src/shared/styles.css` 与 `script.js` 的 `@part` 行按序组装，勿重排或将片段作为浏览器入口。`src/layouts/` 只供 `/project`、`/product`、`/work` 构建复用；博客 HTML 保持逐字节直出。
 
 ## 首页发布回归
 
@@ -38,7 +38,7 @@ bun scripts/build.mjs && bunx wrangler pages deploy dist --project-name=hogrush 
 
 - `src/assets/docs/pages/` 只放渲染后的逐页 WebP；原始文档放仓库外被 git 忽略的 `private-originals/`。**只删 HTML 里的下载链接不会让文件下线**，文件仍在 `src/assets/docs/` 里公网可下。
 - 两条退役的 Office 路由由 `_worker.js` 处理，返回空 body 的 HTTP 410 + `Cache-Control: no-store`；`_worker.js` 与 `_routes.json` 必须同时发布，部署后不带缓存参数验这两条路径。
-- 共享 CSS/JS 以 `immutable` 缓存一年，改文件必须同步改全站 HTML 里的 `?v=` 值，否则老访客拿旧文件。
+- 共享 CSS/JS 以 `immutable` 缓存一年，改文件须同步更新 HTML 的 `?v=` 和版本清单。`/project`、`/product` 自有 CSS/JS 由 `@@ASSET:…@@` 生成带内容指纹的地址；构建仍保留原路径供旧 HTML 使用。更新任何已发布指纹资源前，核对旧版本仍能被缓存 HTML 请求，必要时在待发布产物中保留旧指纹文件。罗盘、面甲共用 `/assets/vendor/three-<hash>.js`，保持动态加载与预加载指向同一地址。
 - 首屏时间停止脚本必须排在 Infinity 之前（`script.js` 里的顺序契约）。
 - 改共享 CSS 或页面专属 CSS 前先 grep 该页的样式表，不要假设规则都在 `styles.css`。
 

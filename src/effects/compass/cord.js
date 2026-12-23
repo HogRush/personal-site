@@ -1,6 +1,6 @@
 import {armRattle,motion} from './sound.js?v=20261220-compass'
-import * as T from './three.js'
-import {studio} from './studio.js?v=20261220-compass'
+import * as T from '@@ASSET:assets/vendor/three.js@@'
+import {studio} from './studio.js?v=20261223-compass2'
 
 export function mount(button){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
