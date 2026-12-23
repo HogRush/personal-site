@@ -1695,7 +1695,7 @@ html.dark .article-body .article-quote {
   transform: translateY(-2px);
 }
 
-/* 整卡可点：遮罩挂在「查看案例」上（同 blog 卡片的 stretched link 方案），
+/* 整卡可点：链接本身不显示文案，遮罩铺满卡片（同 blog 卡片的 stretched link 方案），
    文字层抬到遮罩之上，摘要/元信息仍可拖选复制 */
 .work-card-link::after {
   content: "";
@@ -1744,7 +1744,7 @@ html.dark .article-body .article-quote {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin: 0 0 20px;
+  margin: 0;
 }
 .work-fact {
   display: grid;
