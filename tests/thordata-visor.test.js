@@ -29,6 +29,15 @@ test('Thordata case page ships the visor as a lazy, single-unlock enhancement', 
   expect(html).toContain('/work/thordata-enhance.css?v=20261217-ench3');
 });
 
+test('a replay URL re-arms the locked visor even after the unlock was remembered', () => {
+  const html = read('work/thordata.html');
+  expect(html).toContain("params.get('once') === '1'");
+  expect(html).toContain("params.get('visor') === '1'");
+  expect(html).toContain('localStorage.removeItem(key)');
+  expect(html).toContain('sessionStorage.removeItem(key)');
+  expect(html).toContain('if (replay) return false;');
+});
+
 test('the visor boot script masks first and loads the WebGL module only on intent', () => {
   const boot = read('work/thordata-visor-boot.js');
   expect(boot).toContain('prefers-reduced-motion');
