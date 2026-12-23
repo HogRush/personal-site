@@ -2,6 +2,8 @@ import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, 
 import { dirname, join, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minifyCss } from './minify-css.mjs';
+import { assembleShared, isBuildSource, renderPage } from './site-sources.mjs';
+import { fingerprintAssets } from './site-assets.mjs';
 
 const jsTranspiler = new Bun.Transpiler({
   loader: 'js',
@@ -40,7 +42,7 @@ function destination(path) {
 const files = new Map();
 for (const entry of readdirSync(source, { recursive: true })) {
   const path = entry.split(sep).join('/');
-  if (path.split('/').some(part => part.startsWith('.'))) continue;
+  if (isBuildSource(path) || path.split('/').some(part => part.startsWith('.'))) continue;
   const urlPath = join(source, path);
   const stat = lstatSync(urlPath);
   if (!stat.isFile()) continue;
@@ -56,27 +58,35 @@ for (const required of ['index.html', '404.html', '_headers', '_redirects', '_ro
   if (!files.has(required)) throw new Error('Missing ' + required);
 }
 rmSync(output, {recursive: true, force: true});
+const compile = (path, text) => path.endsWith('.css') ? minifyCss(text, path) : jsTranspiler.transformSync(text);
+const fingerprints = fingerprintAssets(files, output, compile);
 let rawBytes = 0;
 let minBytes = 0;
 for (const [path, input] of files) {
   const target = join(output, path);
   mkdirSync(dirname(target), {recursive: true});
-  if (path.endsWith('.css')) {
-    const src = readFileSync(input, 'utf8');
-    const min = minifyCss(src, path);
+  if (fingerprints.retained.includes(path)) {
+    copyFileSync(input, target);
+    continue;
+  }
+  if (path.endsWith('.css') || (path.endsWith('.js') && path !== '_worker.js')) {
+    const src = path === 'styles.css' || path === 'script.js' ? assembleShared(path) : readFileSync(input, 'utf8');
+    const code = fingerprints.rewrite(path, src);
+    const min = fingerprints.compiled.get(path) ?? compile(path, code);
     rawBytes += Buffer.byteLength(src);
     minBytes += Buffer.byteLength(min);
-    writeFileSync(target, min, 'utf8');
-  } else if (path.endsWith('.js') && path !== '_worker.js') {
-    const src = readFileSync(input, 'utf8');
-    const min = jsTranspiler.transformSync(src);
-    rawBytes += Buffer.byteLength(src);
-    minBytes += Buffer.byteLength(min);
-    writeFileSync(target, min, 'utf8');
+    if (!fingerprints.isVendorSource(path)) writeFileSync(target, min, 'utf8');
+  } else if (path.endsWith('.html')) {
+    const html = readFileSync(input, 'utf8');
+    const rendered = fingerprints.rewrite(path, renderPage(html, path));
+    if (rendered === html) copyFileSync(input, target);
+    else writeFileSync(target, rendered, 'utf8');
   } else {
     copyFileSync(input, target);
   }
 }
+fingerprints.appendLegacyRedirects();
+
 // A single content-addressed entry prevents mixed module versions while
 // different edges are still serving the previous deployment.
 const hogDir = 'assets/hog-v1/';
@@ -123,5 +133,5 @@ writeFileSync(home, html
   .replace(/\/assets\/hog-v1\/flight\.js\?v=[\w-]+/, flight));
 const savedPct = rawBytes ? Math.round((1 - minBytes / rawBytes) * 100) : 0;
 console.log(
-  `Built ${files.size + 2} files in dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`
+  `Built ${files.size + fingerprints.additionalFiles + 2} files in dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`
 );

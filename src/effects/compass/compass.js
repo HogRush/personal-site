@@ -12,7 +12,7 @@ function init() {
   function ready() {
     if (pendant) return Promise.resolve(pendant)
     if (failed) return Promise.resolve(null)
-    if (!load) load = import('./cord.js?v=20261220-compass').then(cord => {
+    if (!load) load = import('./cord.js?v=20261223-compass2').then(cord => {
       try { pendant = cord.mount(button) } catch (error) { console.warn(error); failed = true }
       const canvas = button.querySelector('canvas')
       if (canvas) canvas.setAttribute('aria-hidden', 'true')

@@ -1,0 +1,21 @@
+<script>
+    /* 防止主题闪烁：首屏渲染前应用偏好（light / dark / system） */
+    (function () {
+      var pref = 'system';
+      try { localStorage.removeItem('theme'); } catch (e) {}
+      var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var root = document.documentElement;
+      var csMeta = document.querySelector('meta[name="color-scheme"]');
+      if (csMeta) csMeta.content = pref === 'system' ? 'light dark' : pref;
+      if (dark) root.classList.add('dark');
+      root.setAttribute('data-theme', pref);
+      /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
+      root.classList.add('js'@@GUARDED_REVEAL@@);
+      /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
+         避免恢复到的位置先空白、再淡入 */
+      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var isReload = navEntry ? navEntry.type === 'reload'
+        : !!(performance.navigation && performance.navigation.type === 1);
+      if (isReload) root.classList.add('is-reload');
+    })();
+  </script>

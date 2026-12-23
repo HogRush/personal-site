@@ -1,0 +1,30 @@
+/* ---------- 404 错误页排版 ---------- */
+/* 仅本页需要的排版：不新增全局样式，也不改 styles.css */
+    .error-page {
+      display: flex;
+      align-items: center;
+      min-height: calc(100vh - var(--header-h) - 232px);
+      min-height: calc(100svh - var(--header-h) - 232px);
+      padding: 88px 24px;
+    }
+    .error-page .section-inner { width: 100%; }
+    .error-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(38px, 6.4vw, 64px);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0 0 32px;
+      color: var(--color-text);
+      font-synthesis: none;
+    }
+    .error-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .error-page { padding: 64px 20px; }
+      .error-title { font-size: clamp(32px, 9vw, 44px); }
+    }

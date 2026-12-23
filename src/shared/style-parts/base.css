@@ -1,0 +1,214 @@
+/* ============================================================
+   你的名字 · 个人主页
+   暖纸极简 + 编辑部衬线斜体风格（参考 sitor.cc）
+   ============================================================ */
+
+/* ---------- 自托管拉丁字体（替代 Google Fonts 外部阻塞请求） ---------- */
+@font-face {
+  font-family: "Inter";
+  src: url("/assets/fonts/inter-latin-var.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/assets/fonts/playfair-display-italic-latin-var.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- 自托管中文衬线子集 ----------
+   只含站点现有衬线标题用到的 197 个汉字 + ASCII + 常用标点（见 assets/fonts/），
+   取代 Google Fonts 的完整 Noto Serif SC（按 unicode-range 分片下载，字形仍是 Noto）。
+   font-display:swap：子集未到时先用 Songti 显示，不阻塞首屏。 */
+@font-face {
+  font-family: "Noto Serif SC Subset";
+  src: url("/assets/fonts/noto-serif-sc-serif-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC Subset";
+  src: url("/assets/fonts/noto-serif-sc-serif-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- 设计变量（浅色） ---------- */
+:root {
+  color-scheme: light dark;
+  --color-bg: #f5f5f0;               /* 暖纸底 */
+  --color-bg-translucent: rgba(245, 245, 240, 0.85);
+  --color-surface: #ffffff;          /* 卡片 */
+  --color-text: #1c1917;             /* 主文字 */
+  --color-text-secondary: #57534e;   /* 次级文字 */
+  --color-text-muted: #6f6862;       /* 弱化文字（纸底 5.01:1 / 白卡 5.48:1） */
+  --color-border: #e7e5e4;
+  --color-border-hover: #d6d3d1;
+  --color-primary: #44403c;
+  --color-primary-hover: #292524;
+  --color-primary-soft: #eceae7;
+  --color-accent: #d4a574;           /* 焦糖强调 */
+  --color-accent-hover: #b8906a;
+  --color-accent-foreground: #2c2118;
+  --color-accent-soft: #fdf6ee;
+  /* 首屏 H1 专用墨色：与 sitor #E0B88A 同色相(H32)/同饱和(S58%)，仅压明度到 35%，
+     对纸底 #f5f5f0 对比度 5.15:1（sitor 原色在纸底仅 1.69:1，不可读） */
+  --hero-ink: #8d5d25;
+  /* 描边按钮 hover 墨色：亮色压深一档（#6f4a1e），暗色提到 --color-accent-hover */
+  --hero-ink-hover: #6f4a1e;
+  /* 焦点环：--color-accent 作描边仅 2.04:1，达不到 WCAG 3:1，
+     改用与 hero-ink 同值的墨色（纸底 5.15:1 / 暗色 10.72:1） */
+  --color-focus: #8d5d25;
+  /* 阅读区底色：浅色用暖灰 #F2F0EC，暗色在 html.dark 里给等价层次 */
+  --doc-view-bg: #f2f0ec;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  /* 拉丁仍走 Playfair/Georgia；中文优先自托管子集，缺字再回退系统宋体 */
+  --font-serif: "Playfair Display", Georgia, "Noto Serif SC Subset", "Songti SC", SimSun, serif;
+
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  --header-h: 72px;
+  --content-w: 1080px;
+
+  /* 区块垂直节奏：区块上下内边距，相邻两块合计 = 180px（≈ 原 240px 的 75%，
+     比上一版 96px 松一些；hero→关于 由 72 + 90 组成）。
+     统一走变量，避免“上一块 padding-bottom + 下一块 padding-top”两个大数相加。 */
+  --space-section: 90px;
+  --space-hero-bottom: 90px;
+
+  /* 仅 About → Projects 这一处边界额外加的一点空气（单侧值，两块各加一次，
+     合计 +40px）；其余区块间距保持 --space-section 不变。 */
+  --space-about-projects: 20px;
+  /* 文章末尾到页脚的留白：独立 token，改它不影响区块节奏 */
+  --space-article-end: 160px;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* ---------- 设计变量（暗色） ---------- */
+html.dark {
+  --color-bg: #0c0a09;
+  --color-bg-translucent: rgba(12, 10, 9, 0.8);
+  --color-surface: #1c1917;
+  --color-text: #f5f5f4;
+  --color-text-secondary: #a8a29e;
+  --color-text-muted: #a8a29e;       /* 暗色弱化文字（#1c1917 面 6.93:1） */
+  --color-border: #292524;
+  --color-border-hover: #44403c;
+  --color-primary: #d6d3d1;
+  --color-primary-hover: #f5f5f4;
+  --color-primary-soft: #292524;
+  --color-accent: #e0b88a;
+  --color-accent-hover: #ecd2ac;
+  --color-accent-foreground: #2c2118;
+  --color-accent-soft: #2a2118;
+  /* 深色下直接用 sitor 实测强调色，对 #0c0a09 对比度 10.72:1 */
+  --hero-ink: #e0b88a;
+  --hero-ink-hover: #ecd2ac;
+  --color-focus: #e0b88a;
+  --doc-view-bg: #171412;
+
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 2px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- 基础 ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+html.dark { color-scheme: dark; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+::selection { background: var(--color-accent); color: var(--color-accent-foreground); }
+
+/* 2026-12-17：去掉焦点描边（含弹层关闭归还焦点时的褐色边框） */
+:focus-visible { outline: none; }
+
+img, svg { display: block; }
+
+/* 仅屏幕阅读器可见：给列表区一个可读标题，但不进入视觉排版 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+section[id] { scroll-margin-top: calc(var(--header-h) + 24px); }
+
+/* ---------- 纸噪点层 ---------- */
+.paper-texture {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.015;
+  background-image: url("/assets/paper-noise-v1.webp");
+  background-size: 128px 128px;
+  background-repeat: repeat;
+}
+html.dark .paper-texture { opacity: 0.03; }
+
+/* ---------- 跳转链接 ---------- */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 200;
+  background: var(--color-primary);
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  text-decoration: none;
+  transition: top 0.15s ease-out;
+}
+.skip-link:focus { top: 12px; }
+html.dark .skip-link { background: var(--color-accent); color: var(--color-accent-foreground); }
+

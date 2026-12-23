@@ -3,15 +3,18 @@ import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { previewRedirects } from './preview-redirects.mjs';
 import { chromium, firefox, webkit } from 'playwright-core';
 
 const root = process.env.SITE_DIST ? resolve(process.env.SITE_DIST) : fileURLToPath(new URL('../dist', import.meta.url));
+const redirects = previewRedirects(root);
 assert.ok(existsSync(resolve(root, 'index.html')), 'Run bun run build before the browser checks');
 const server = Bun.serve({
   hostname: '127.0.0.1', port: 0,
   fetch(request) {
     const url = new URL(request.url);
     if (url.pathname === '/Archive') return new Response(null, { status: 301, headers: { Location: '/archive' + url.search } });
+    if (redirects.has(url.pathname)) return new Response(null, { status: 302, headers: { Location: redirects.get(url.pathname) } });
     let route = url.pathname.replace(/\/+$/, '') || '/index';
     if (route.startsWith('/archive/')) route = '/archive';
     if (route.startsWith('/_')) return new Response(null, { status: 404 });
@@ -237,9 +240,57 @@ async function archiveTouch(browser) {
   });
 }
 
+async function sharedGraphics(browser) {
+  const chromiumGPU = browser.browserType().name() === 'chromium';
+  await scenario(browser, 'shared graphics URL and loading timing', {}, async page => {
+    const requests = [];
+    page.on('request', request => {
+      const name = new URL(request.url()).pathname;
+      if (/\/three(?:-[a-f0-9]{12})?\.js$/.test(name)) requests.push(name);
+    });
+    assert.equal((await page.goto(site + '/project')).status(), 200);
+    await page.waitForTimeout(1050); // Longer than both feature preload delays.
+    assert.deepEqual(requests, []);
+    const compass = page.locator('#discover');
+    await compass.hover();
+    await page.waitForFunction(() => performance.getEntriesByType('resource').some(entry => /\/assets\/vendor\/three-[a-f0-9]{12}\.js$/.test(entry.name)));
+    if (chromiumGPU) {
+      await compass.locator('canvas').waitFor({ state: 'visible' });
+      await compass.press('ArrowRight');
+      await compass.click();
+      await page.waitForFunction(() => document.querySelector('#discover').ariaBusy === 'true');
+      await page.keyboard.press('Escape');
+      assert.equal(await compass.getAttribute('aria-busy'), 'false');
+    }
+    assert.equal(new Set(requests).size, 1);
+    const threeURL = requests[0];
+    for (const old of ['/assets/compass-v1/three.js', '/assets/thordata-visor/three.js']) {
+      const redirect = await page.request.get(site + old, { maxRedirects: 0 });
+      assert.equal(redirect.status(), 302);
+      assert.equal(redirect.headers().location, threeURL);
+    }
+    const visor = await page.goto(site + '/visor');
+    assert.equal(visor.status(), 200);
+    assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, '/work/thordata?visor=1');
+    await page.waitForSelector('#visorControls .hog-key');
+    await page.waitForFunction(() => [...document.querySelectorAll('link[rel="modulepreload"]')].some(link => /\/assets\/vendor\/three-[a-f0-9]{12}\.js$/.test(link.href)));
+    assert.equal(await page.locator('link[rel="modulepreload"][href="' + threeURL + '"]').count(), 1);
+    await page.keyboard.press('r');
+    if (chromiumGPU) await page.waitForFunction(() => document.querySelectorAll('canvas').length > 0);
+    await page.waitForFunction(() => document.documentElement.dataset.optics === 'open', null, { timeout: 15000 });
+    assert.equal(new Set(requests).size, 1);
+  });
+  await scenario(browser, 'shared graphics fallbacks in reduced motion', { reducedMotion: 'reduce' }, async page => {
+    await page.goto(site + '/work/thordata?visor=1');
+    await page.keyboard.press('r');
+    await page.waitForFunction(() => document.documentElement.dataset.optics === 'open');
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => entry.name.includes('/assets/vendor/three-'))), false);
+  });
+}
+
 try {
   for (const engine of process.argv.includes('--all') ? [chromium, webkit, firefox] : [chromium]) {
-    const browser = await engine.launch();
+    const browser = await engine.launch(engine === chromium ? { args: ['--enable-webgl', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
     try {
       console.log(engine.name(), browser.version());
       await projectPages(browser);
@@ -247,6 +298,7 @@ try {
       await archiveHistory(browser);
       await archiveRecovery(browser);
       await archiveTouch(browser);
+      await sharedGraphics(browser);
     } finally {
       await browser.close();
     }

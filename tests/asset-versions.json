@@ -16,12 +16,12 @@
     "sha256": "81900c84efff59ac9584b539e1183e9808d5971fbaf7ca5f191f9f71de4cd8ea"
   },
   "archive.css": {
-    "version": "20261223-stage1",
+    "version": "20261223-stage2",
     "sha256": "e89094b7e70a9c33e376b90d7938d29156123c8dff2eac0677842789787eabe5"
   },
   "archive.js": {
-    "version": "20261223-stage1",
-    "sha256": "3559ebccda977a94ca82a34e81291655b9d8b09475bec2ee2228c8b7b0a6d127"
+    "version": "20261223-stage2",
+    "sha256": "4c3dc9b97f8b3594bdd603fac60cc26fc4cdafaaa072716d114368eaa1cc217d"
   },
   "assets/blog-draw-v1/back.svg": {
     "version": "3",
@@ -36,28 +36,28 @@
     "sha256": "2449008c08ee5c3e0a3bc08e170d205b6bbaff06ef7ca34a0447232ea90fac37"
   },
   "assets/compass-v1/compass.js": {
-    "version": "20261222-compass1",
-    "sha256": "b50c786b644e553988827a89ef4db21bc3f618dc638885ca349d5de8c678b915"
+    "version": "20261223-compass2",
+    "sha256": "51fd05d5d5c9b090b33697006d108dba00f50d6cdc08b10f25d3383550789d1b"
   },
   "assets/compass-v1/cord.css": {
     "version": "20261223-min1",
     "sha256": "6ca03d9368fa567063700e19f044c5bbe4aa7af3a146e89de2d539b7d96aa4fa"
   },
   "assets/compass-v1/cord.js": {
-    "version": "20261220-compass",
-    "sha256": "908d601ebd924b3c5aa0d17d0334e92f2d19ca0a34e0bb28e732b813d7940b21"
+    "version": "20261223-compass2",
+    "sha256": "a11533bd7606ae4e52ddb340ac85abbfbb595a00441a4f4c5b5a09a2fe543d01"
   },
   "assets/compass-v1/model.js": {
-    "version": "20261220-compass",
-    "sha256": "9a2cce9c86617808e4b9ef60dddf08192571e503cf79c1eea41c4d0fcea0ded2"
+    "version": "20261223-compass2",
+    "sha256": "aee23d150bda991d5005861df5e0db0f422ca9d5cad6cff55f31e693365e129e"
   },
   "assets/compass-v1/sound.js": {
     "version": "20261220-compass",
     "sha256": "29240da0cec79442c918603065cc437d5b8efb4621807ded346f4d0ac58db2e1"
   },
   "assets/compass-v1/studio.js": {
-    "version": "20261220-compass",
-    "sha256": "0db11c217d0f52a9d11f758a2f12e7e9866d793e615de1f6c502978209b7182d"
+    "version": "20261223-compass2",
+    "sha256": "5e75d215e07d366865d8b6c0ec110da45c80aa1383d85c16fa7599b0da85c918"
   },
   "assets/hog-v1/ear.js": {
     "version": "20261215",
@@ -151,28 +151,12 @@
     "version": "20261223-min1",
     "sha256": "24417e97e5a2492eb327c01dfc6d8517c8710cb10015033ba3810663797a2392"
   },
-  "product.css": {
-    "version": "20261223-min1",
-    "sha256": "388437da2e1cf2cf90753f075abf0cfc5d7c6ee2a9ec27aa873d888a6622eb0c"
-  },
-  "product.js": {
-    "version": "20261213-audit1",
-    "sha256": "eccc463dbf3e223e7530f945f3099039bc21beada06baa02667d7168bfa7efdc"
-  },
-  "project.css": {
-    "version": "20261223-stage1",
-    "sha256": "42fb5521174ff4acf2f806030dda0ebff34a842e0ed913750307bbf93771a053"
-  },
-  "project.js": {
-    "version": "20261222-clean1",
-    "sha256": "2a8e6bf89f995310f8f4efe65b652e1b3a4e1e61dd1ec481d646763ae5481c7a"
-  },
   "script.js": {
-    "version": "20261223-stage1",
+    "version": "20261223-stage2",
     "sha256": "ee7ee352aa588e63e0e5a04a401d02d0142f70ba37338a45b1b1bdce46e38e28"
   },
   "styles.css": {
-    "version": "20261223-stage1",
+    "version": "20261223-stage2",
     "sha256": "19afa096e3060e00c2269a59242f88b44dc35a33c9c133591d0e00be86cd67f8"
   },
   "work/case.css": {
@@ -196,16 +180,16 @@
     "sha256": "ce0bcca517eb479110947b4f38dc0fe12b57cacafa8163ce9ea3bef9c1905d91"
   },
   "work/thordata-visor-boot.js": {
-    "version": "20261223-visor3",
-    "sha256": "b969923b020e670480c31f67a17bae92fb8e2e91c5c885cb3f8b24a2cef7dfb3"
+    "version": "20261223-visor4",
+    "sha256": "1618669787b7c49e49c4b0ea44989f5214249e44fe47a46e8f394104976c3af1"
   },
   "work/thordata-visor.css": {
     "version": "20261223-min1",
     "sha256": "96051de61fab1a1f12e4a2f7d14f160dcf7d7274db9d9536c4221062d4f20c28"
   },
   "work/thordata-visor.js": {
-    "version": "20261223-visor3",
-    "sha256": "3e4e4b23be196ce2e8d066ca8ad8619d80c2d3846c794adfb9f6cb55269ceaf6"
+    "version": "20261223-visor4",
+    "sha256": "ce0bdbb0d593b2dedf9e3a091ace3bc89911e40c52eb1a989867f402ab5d8784"
   },
   "work/thordata.js": {
     "version": "20261213-audit1",

@@ -9,7 +9,7 @@
   const key = window.__visorKey || 'hogrush.thordata.refine.v2.unlocked'
   const main = document.querySelector('#main')
   const title = main ? main.querySelector('#case-title') : null
-  const FX_URL = '/work/thordata-visor.js?v=20261223-visor3'
+  const FX_URL = '/work/thordata-visor.js?v=20261223-visor4'
   const AUDIO = {
     scan: '/assets/thordata-visor/readhead.mp3',
     helmet: '/assets/thordata-visor/visor-lock.mp3',
@@ -225,7 +225,7 @@
     if (loadStarted || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const conn = navigator.connection
     if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return
-    for (const url of [FX_URL, '/work/thordata-identity.js?v=20261223-visor3', '/assets/thordata-visor/three.js']) {
+    for (const url of [FX_URL, '/work/thordata-identity.js?v=20261223-visor3', '@@ASSET:assets/vendor/three.js@@']) {
       if (document.querySelector('link[rel="modulepreload"][href="' + url + '"]')) continue
       const link = document.createElement('link')
       link.rel = 'modulepreload'

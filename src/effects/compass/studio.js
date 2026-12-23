@@ -1,5 +1,5 @@
-import * as T from './three.js'
-import {model} from './model.js?v=20261220-compass'
+import * as T from '@@ASSET:assets/vendor/three.js@@'
+import {model} from './model.js?v=20261223-compass2'
 export function studio(scene,pendant=false){
  const env=document.createElement('canvas');env.width=1024;env.height=512
  const c=env.getContext('2d');c.fillStyle='#272222';c.fillRect(0,0,1024,512)

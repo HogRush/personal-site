@@ -1577,6 +1577,7 @@
 
     if (animate && trigger && !REDUCE.matches) {
       createTravel();
+      if (trigger) trigger.classList.add('is-departed');
       measureMotion(rest, initial);
       var hovered = Math.abs(motion.entry.dx) > 0.4 || Math.abs(motion.entry.dy) > 0.4 || Math.abs(motion.entry.angle) > 0.1;
       paintMotion(hovered ? HOVER_AT : 0);
@@ -1587,7 +1588,6 @@
       els.reader.inert = false;
       els.reader.classList.add('is-ready');
       timing.open = 0;
-      if (trigger) trigger.classList.remove('is-departed');
     }
   }
 

@@ -1,5 +1,5 @@
 import {projectReader} from './thordata-identity.js?v=20261223-visor3'
-import * as T from '../assets/thordata-visor/three.js'
+import * as T from '@@ASSET:assets/vendor/three.js@@'
 
 const root=document.documentElement
 const capture=window.__visorCapture||{}

@@ -1,4 +1,4 @@
-import * as T from './three.js'
+import * as T from '@@ASSET:assets/vendor/three.js@@'
 const pi=Math.PI,tau=2*pi,{sin,cos}=Math
 let seed=85241
 const rand=()=> (seed=16807*seed%2147483647)/2147483647

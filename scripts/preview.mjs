@@ -2,8 +2,10 @@ import './build.mjs';
 import { readdirSync, statSync } from 'node:fs';
 import { sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { previewRedirects } from './preview-redirects.mjs';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
+const redirects = previewRedirects(root);
 const files = new Set(readdirSync(root, { recursive: true })
   .map(path => path.split(sep).join('/'))
   .filter(path => !path.startsWith('_') && statSync(root + path).isFile()));
@@ -14,6 +16,7 @@ const server = Bun.serve({
   fetch(request) {
     const { pathname, search } = new URL(request.url);
     if (pathname === '/Archive') return new Response(null, { status: 301, headers: { Location: '/archive' + search } });
+    if (redirects.has(pathname)) return new Response(null, { status: 302, headers: { Location: redirects.get(pathname) } });
     let path = pathname.slice(1) || 'index.html';
     if (path.startsWith('archive/')) path = 'archive.html';
     if (files.has(path + '.html')) path += '.html';

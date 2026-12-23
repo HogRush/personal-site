@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 const dist = new URL('../dist/', import.meta.url);
 const read = path => readFileSync(new URL(path, dist), 'utf8');
 const has = path => existsSync(fileURLToPath(new URL(path, dist)));
-const version = '20261223-visor3';
+const version = '20261223-visor4';
+const identityVersion = '20261223-visor3';
 
 test('Thordata case page ships the visor as a lazy, single-unlock enhancement', () => {
   const html = read('work/thordata.html');
@@ -49,8 +50,8 @@ test('the visor boot script masks first and loads the WebGL module only on inten
   expect(boot).toContain('openAll');
   expect(boot).not.toContain('thordata-preview');
   const fx = read('work/thordata-visor.js');
-  expect(fx).toContain('thordata-identity.js?v=' + version);
-  expect(fx).toContain('../assets/thordata-visor/three.js');
+  expect(fx).toContain('thordata-identity.js?v=' + identityVersion);
+  expect(fx).toMatch(/\/assets\/vendor\/three-[a-f0-9]{12}\.js/);
   expect(fx).not.toContain('thordata-preview');
   expect(fx).not.toContain('repeatPreview');
   expect(fx).toContain('startVisor');
@@ -92,7 +93,7 @@ test('the visor stylesheet keeps descendant selectors intact after CSS minificat
 test('visor assets ship locally with immutable caching and compressed audio', () => {
   for (const file of [
     'work/thordata-visor.css', 'work/thordata-visor-boot.js', 'work/thordata-visor.js', 'work/thordata-identity.js',
-    'assets/thordata-visor/three.js', 'assets/thordata-visor/readhead.mp3',
+    'assets/vendor/LICENSE-three', 'assets/thordata-visor/readhead.mp3',
     'assets/thordata-visor/visor-lock.mp3', 'assets/thordata-visor/voice-release.mp3',
     'assets/thordata-visor/scan-sources.txt', 'assets/thordata-visor/LICENSE-three',
   ]) expect(has(file)).toBe(true);
@@ -100,7 +101,6 @@ test('visor assets ship locally with immutable caching and compressed audio', ()
   for (const path of ['/work/thordata-visor.css', '/work/thordata-visor-boot.js', '/work/thordata-visor.js', '/work/thordata-identity.js']) {
     expect(headers).toContain(path + '\n  Cache-Control: public, max-age=31536000, immutable');
   }
-  expect(read('assets/thordata-visor/three.js')).toContain('REVISION');
   for (const file of ['readhead.mp3', 'visor-lock.mp3', 'voice-release.mp3']) {
     expect(read('assets/thordata-visor/' + file).length).toBeGreaterThan(5000);
   }

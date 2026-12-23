@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,8 +51,14 @@ test('rendered markup has valid local links, image attributes, IDs and cache ver
         const version = url.searchParams.get('v');
         const rule = target.startsWith('assets/') ? '/assets/*' : '/' + target;
         if (!headers.includes(rule + '\n  Cache-Control: public, max-age=31536000, immutable')) problem(rule);
-        if (!version || (versions.has(target) && versions.get(target) !== version)) problem(value);
-        versions.set(target, version);
+        const fingerprint = target.match(/^assets\/pilot\/[a-z]+-([a-f0-9]{12})\.(css|js)$/);
+        if (fingerprint) {
+          const bytes = files.has(target) ? readFileSync(dist + target) : '';
+          if (createHash('sha256').update(bytes).digest('hex').slice(0, 12) !== fingerprint[1]) problem(value);
+        } else {
+          if (!version || (versions.has(target) && versions.get(target) !== version)) problem(value);
+          versions.set(target, version);
+        }
       }
     };
     const parser = new HTMLRewriter().on('*', {
