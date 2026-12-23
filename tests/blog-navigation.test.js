@@ -37,10 +37,10 @@ test('published blog articles are prefetched with short-lived browser freshness'
 
 test('blog entry is animated without waiting for scroll observers', () => {
   expect(css).toMatch(/@keyframes blog-enter/);
-  expect(/\.blog-page[^{}]*\.reveal\s*\{[^}]*animation:\s*blog-enter/s.test(css)).toBe(true);
-  expect(/\.article-page[^{}]*\.reveal\s*\{[^}]*animation:\s*blog-enter/s.test(css)).toBe(true);
+  expect(/\.blog-page[^{}]*\.reveal[^{}]*\{[^}]*animation:[^}]*blog-enter/s.test(css)).toBe(true);
+  expect(/\.article-page[^{}]*\.reveal[^{}]*\{[^}]*animation:[^}]*blog-enter/s.test(css)).toBe(true);
   expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*no-preference\)/);
-  expect(/\.blog-item:nth-child\(2\)\s*\{\s*animation-delay:\s*110ms/.test(css)).toBe(true);
+  expect(/\.blog-item:nth-child\(2\)\s*\{\s*animation-delay:\s*(?:110ms|\.11s)/.test(css)).toBe(true);
 });
 
 test('blog listing and published articles share a compact footer with a native return-to-top link', () => {

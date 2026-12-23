@@ -9,7 +9,7 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
   const riftJs = read('assets/rift-v1/rift.js');
   const playJs = read('assets/hog-v1/play.js');
 
-  expect(html).toContain('/assets/rift-v1/rift.css?v=20261221-polish');
+  expect(html).toContain('/assets/rift-v1/rift.css?v=20261223-min1');
   expect(html).toContain('/assets/rift-v1/rift.js?v=20261221-polish');
   expect(riftJs).toContain('./discovery.js?v=20261217-riftcopy');
 
@@ -47,8 +47,8 @@ test('new-rift follows modern performance, accessibility, and reduced-motion pra
 
   // Reduced-motion gentle jump path & motion-safe CSS gating
   expect(riftJs).toContain('gentleTick');
-  expect(riftCss).toContain('@media(prefers-reduced-motion:no-preference)');
-  expect(riftCss).toContain('@media(prefers-reduced-motion:reduce)');
+  expect(riftCss).toMatch(/@media\s*\(prefers-reduced-motion:no-preference\)/);
+  expect(riftCss).toMatch(/@media\s*\(prefers-reduced-motion:reduce\)/);
 
   // Clean animation cancellation in discovery
   expect(discoveryJs).toContain('oncancel');

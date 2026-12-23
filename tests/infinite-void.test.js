@@ -9,7 +9,7 @@ const exists = file => statSync(dist + file).isFile();
 test('infinite-void ships only on its article with versioned same-origin assets', () => {
   const html = read('blog/ai-era-infinite-void.html');
   expect(html).toContain('最近越来越觉得，我们正在经历某种现实意义上的<button type="button" class="iv-term" aria-haspopup="dialog"');
-  expect(html).toContain('/assets/infinite-void-v1/infinite-void.css?v=20261217-iv4');
+  expect(html).toContain('/assets/infinite-void-v1/infinite-void.css?v=20261223-min1');
   expect(html).toContain('/assets/infinite-void-v1/infinite-void.js?v=20261217-iv3');
   expect(read('index.html')).not.toContain('infinite-void-v1');
   for (const asset of [
@@ -47,6 +47,6 @@ test('domain overlay uses a native dialog with reduced-motion and background-pau
   expect(js).toContain('AbortController');
   expect(js).not.toContain('role="button"');
   expect(css).toContain('@media (prefers-reduced-motion:reduce)');
-  expect(css).toContain('@media (max-width:640px)');
+  expect(css).toMatch(/@media \((?:max-width:\s*640px|width<=640px)\)/);
   expect(css).not.toContain('outline:none');
 });
