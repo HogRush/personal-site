@@ -76,7 +76,5 @@ export function fingerprintAssets(files, output, compile) {
       const rules = legacy.map(path => `${path} ${urls.get(vendorSource)} 302`);
       appendFileSync(join(output, '_redirects'), '\n# Old effect modules can still reach the shared Three.js.\n' + rules.join('\n') + '\n');
     },
-    // Four pilot aliases are additional files; the vendor output replaces its source URL.
-    additionalFiles: compiled.size - 1,
   };
 }
