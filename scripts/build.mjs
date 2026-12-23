@@ -132,6 +132,8 @@ writeFileSync(home, html
   .replace(/\/assets\/hog-v1\/play\.js\?v=[\w-]+/, play)
   .replace(/\/assets\/hog-v1\/flight\.js\?v=[\w-]+/, flight));
 const savedPct = rawBytes ? Math.round((1 - minBytes / rawBytes) * 100) : 0;
+const builtFiles = readdirSync(output, { recursive: true })
+  .filter(path => lstatSync(join(output, path)).isFile()).length;
 console.log(
-  `Built ${files.size + fingerprints.additionalFiles + 2} files in dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`
+  `Built ${builtFiles} files in dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`
 );
