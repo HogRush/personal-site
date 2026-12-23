@@ -29,6 +29,10 @@ test('Thordata case page ships the visor as a lazy, single-unlock enhancement', 
   expect(html).toContain('/work/thordata-enhance.css?v=20261223-min1');
 });
 
+test('a short /visor redirect re-arms the locked visor for repeat testing', () => {
+  expect(read('_redirects')).toContain('/visor /work/thordata?visor=1 302');
+});
+
 test('a replay URL re-arms the locked visor even after the unlock was remembered', () => {
   const html = read('work/thordata.html');
   expect(html).toContain("params.get('once') === '1'");
