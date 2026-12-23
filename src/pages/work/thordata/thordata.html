@@ -22,19 +22,20 @@
   <link rel="canonical" href="https://hogrush.cc/work/thordata" />
   <style>html[data-optics="boot"] body{opacity:0!important}</style>
   <script>
-    /* 面甲首帧：未解锁 → 暂隐正文，等锁定脚本套上遮蔽；解锁过 → 直接显示
+    /* 面甲首帧：未解锁 → 暂隐正文，等锁定脚本套上遮蔽；本标签页解锁过 → 直接显示
+       解锁记录只放 sessionStorage：每次新开标签/新无痕窗口都重新播放一次，刷新同窗口不重播。
+       旧版 localStorage 记录会跨无痕窗口共享，这里顺手清掉。
        ?once=1 / ?visor=1 强制重播：清掉解锁记录，重新走锁定与面甲扫描 */
     (function () {
       var key = 'hogrush.thordata.refine.v2.unlocked';
       var params = new URLSearchParams(window.location.search);
       var replay = params.get('once') === '1' || params.get('visor') === '1';
+      try { localStorage.removeItem(key); } catch (e) {}
       if (replay) {
-        try { localStorage.removeItem(key); } catch (e) {}
         try { sessionStorage.removeItem(key); } catch (e) {}
       }
       function used() {
         if (replay) return false;
-        try { if (localStorage.getItem(key) === '1') return true; } catch (e) {}
         try { return sessionStorage.getItem(key) === '1'; } catch (e) { return false; }
       }
       window.__visorKey = key;
@@ -75,7 +76,7 @@
   <link rel="stylesheet" href="/work/case.css?v=20261223-min1" />
   <link rel="stylesheet" href="/work/thordata-enhance.css?v=20261223-min1" />
   <link rel="stylesheet" href="/work/thordata-visor.css?v=20261223-min1" />
-  <link rel="preload" as="script" href="/work/thordata-visor-boot.js?v=20261223-visor2" />
+  <link rel="preload" as="script" href="/work/thordata-visor-boot.js?v=20261223-visor3" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -1237,7 +1238,7 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
     </div>
   </footer>
 
-  <script src="/work/thordata-visor-boot.js?v=20261223-visor2"></script>
+  <script src="/work/thordata-visor-boot.js?v=20261223-visor3"></script>
   <script src="/script.js?v=20261219-paper" defer></script>
   <script src="/work/thordata.js?v=20261213-audit1" defer></script>
 

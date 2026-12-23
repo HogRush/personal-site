@@ -9,7 +9,7 @@
   const key = window.__visorKey || 'hogrush.thordata.refine.v2.unlocked'
   const main = document.querySelector('#main')
   const title = main ? main.querySelector('#case-title') : null
-  const FX_URL = '/work/thordata-visor.js?v=20261223-visor2'
+  const FX_URL = '/work/thordata-visor.js?v=20261223-visor3'
   const AUDIO = {
     scan: '/assets/thordata-visor/readhead.mp3',
     helmet: '/assets/thordata-visor/visor-lock.mp3',
@@ -17,13 +17,10 @@
   }
 
   function readUsed() {
-    try { if (localStorage.getItem(key) === '1') return true } catch {}
     try { return sessionStorage.getItem(key) === '1' } catch { return false }
   }
   function markUsed() {
-    try { localStorage.setItem(key, '1') } catch {
-      try { sessionStorage.setItem(key, '1') } catch {}
-    }
+    try { sessionStorage.setItem(key, '1') } catch {}
   }
 
   const numeric = /([+−-]?\d+(?:[.,:/–-]\d+)*(?:\s?[万亿%+kK篇个家年月日])?|十位数|零|[一二三四五六七八九十两]+(?=[类份处层个篇轮簇]))/g
@@ -228,7 +225,7 @@
     if (loadStarted || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const conn = navigator.connection
     if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return
-    for (const url of [FX_URL, '/work/thordata-identity.js?v=20261223-visor2', '/assets/thordata-visor/three.js']) {
+    for (const url of [FX_URL, '/work/thordata-identity.js?v=20261223-visor3', '/assets/thordata-visor/three.js']) {
       if (document.querySelector('link[rel="modulepreload"][href="' + url + '"]')) continue
       const link = document.createElement('link')
       link.rel = 'modulepreload'
