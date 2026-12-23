@@ -20,6 +20,23 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://hogrush.cc/assets/og-image-1200x630.png" />
   <link rel="canonical" href="https://hogrush.cc/work/thordata" />
+  <style>html[data-optics="boot"] body{opacity:0!important}</style>
+  <script>
+    /* 面甲首帧：未解锁 → 暂隐正文，等锁定脚本套上遮蔽；解锁过 → 直接显示 */
+    (function () {
+      var key = 'hogrush.thordata.refine.v2.unlocked';
+      function used() {
+        try { if (localStorage.getItem(key) === '1') return true; } catch (e) {}
+        try { return sessionStorage.getItem(key) === '1'; } catch (e) { return false; }
+      }
+      window.__visorKey = key;
+      document.documentElement.dataset.optics = used() ? 'open' : 'boot';
+      /* 锁定脚本没跑起来（被拦截 / 报错）时，解析完成即恢复正文 */
+      document.addEventListener('DOMContentLoaded', function () {
+        if (document.documentElement.dataset.optics === 'boot') document.documentElement.dataset.optics = 'open';
+      });
+    })();
+  </script>
   <link rel="icon" href="../favicon.ico?v=20261028b" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png?v=20261028b" />
   <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png?v=20261028b" />
@@ -49,6 +66,8 @@
   <link rel="stylesheet" href="/styles.css?v=20261217-pinbadge" />
   <link rel="stylesheet" href="/work/case.css?v=20261217-focusoff" />
   <link rel="stylesheet" href="/work/thordata-enhance.css?v=20261217-ench3" />
+  <link rel="stylesheet" href="/work/thordata-visor.css?v=20261223-visor1" />
+  <link rel="preload" as="script" href="/work/thordata-visor-boot.js?v=20261223-visor1" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -128,7 +147,80 @@
       <div class="cs-stats">
         <div class="cs-stat">
           <span class="cs-stat-label">官网单月流量</span>
-          <span class="cs-stat-num"><span class="cs-count" data-trigger="load" data-from="0" data-to="12" data-delay="0">12</span><span class="cs-arrow">→</span><span class="cs-count" data-trigger="load" data-from="12" data-to="25" data-delay="120">25</span><span class="cs-unit">万</span></span>
+          <div class="scan-slot">
+            <span class="cs-stat-num"><span class="cs-count" data-trigger="load" data-from="0" data-to="12" data-delay="0">12</span><span class="cs-arrow">→</span><span class="cs-count" data-trigger="load" data-from="12" data-to="25" data-delay="120">25</span><span class="cs-unit">万</span></span>
+            <div id="visorControls">
+            <button type="button" class="hog-key" aria-keyshortcuts="R" title="开启面甲，解锁全部数据 · R">
+             <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs>
+               <linearGradient id="hogGold" x2=".38" y2="1">
+                <stop stop-color="#9b5520"/><stop offset=".22" stop-color="#ffda84"/><stop offset=".38" stop-color="#fff6ce"/><stop offset=".58" stop-color="#e3a444"/><stop offset=".83" stop-color="#81431c"/><stop offset="1" stop-color="#ffd784"/>
+               </linearGradient>
+               <linearGradient id="hogRuby" x2=".24" y2="1">
+                <stop stop-color="#ffb16e"/><stop offset=".15" stop-color="#df4827"/><stop offset=".48" stop-color="#861717"/><stop offset=".74" stop-color="#410e14"/><stop offset="1" stop-color="#b63c1d"/>
+               </linearGradient>
+               <linearGradient id="hogSteel" x2=".12" y2="1">
+                <stop stop-color="#91afc1"/><stop offset=".2" stop-color="#314558"/><stop offset=".55" stop-color="#07111d"/><stop offset="1" stop-color="#537288"/>
+               </linearGradient>
+               <linearGradient id="hogIvory" x2="1" y2=".25">
+                <stop stop-color="#956137"/><stop offset=".38" stop-color="#fff0c2"/><stop offset=".6" stop-color="#fffefa"/><stop offset="1" stop-color="#c68c55"/>
+               </linearGradient>
+               <radialGradient id="hogSnout" cx=".4" cy=".18" r=".84">
+                <stop stop-color="#ffe1b6"/><stop offset=".4" stop-color="#f5ac7b"/><stop offset=".77" stop-color="#c26543"/><stop offset=".94" stop-color="#803124"/><stop offset="1" stop-color="#cc6c3b"/>
+               </radialGradient>
+               <radialGradient id="hogGlow"><stop stop-color="#00dfff"/><stop offset="1" stop-color="#00bdff" stop-opacity="0"/></radialGradient>
+               <linearGradient id="hogLight"><stop stop-color="#fff9cf" stop-opacity=".24"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset=".9" stop-color="#180405" stop-opacity=".28"/><stop offset="1" stop-color="#8fdcff" stop-opacity=".4"/></linearGradient>
+               <g id="hogHalf" stroke-linejoin="round">
+                <!-- Ear shell and recessed lining -->
+                <path fill="url(#hogGold)" stroke="#30181a" stroke-width="1.6" d="M16 36Q9 20 18 6L36 19Z"/>
+                <path fill="#4c1b19" d="M18 30Q15 20 20 12L31 21Z"/>
+                <path fill="url(#hogRuby)" d="M19 29L20 16L28 22Z"/>
+                <path fill="#fff0bd" d="M14 23Q14 14 18 6L31 16L18 9Z"/>
+                <!-- Jaw and cheek plates -->
+                <path fill="url(#hogRuby)" stroke="#200f14" stroke-width="1.4" d="M51 15L35 16L14 31L7 46L12 45L5 59Q10 79 33 86L51 91Z"/>
+                <path fill="url(#hogGold)" d="M13 44L6 59L13 71L11 60L17 51Z"/>
+                <path fill="#ff8a47" d="M7 60L16 74L33 84L17 77Z"/>
+                <path fill="#290d12" d="M14 48L38 55L51 81L30 80L17 70Z"/>
+                <path fill="url(#hogRuby)" d="M16 47L37 54L31 72L20 65Z"/>
+                <path fill="url(#hogIvory)" stroke="#532d1a" d="M21 53Q22 65 36 65L37 75Q13 81 21 53Z"/>
+                <!-- Brow bevel, eye socket and luminous lens -->
+                <path fill="url(#hogGold)" stroke="#3a1e18" stroke-width="1.4" d="M14 35L18 29L37 17L51 30V50L38 42Z"/>
+                <path fill="#fff5c2" d="M16 33L37 18L35 22Z"/>
+                <path fill="#783e1c" d="M37 19L45 36L50 39V46L41 37Z"/>
+                <path fill="url(#hogSteel)" stroke="#090e18" stroke-width="1.8" d="M13 34L39 39L51 46V55L42 60L22 53Z"/>
+                <path fill="#fff1b3" d="M14 33L39 37L49 45L38 39Z"/>
+                <path fill="#020912" d="M17 38L39 42L46 52L25 49Z"/>
+                <path fill="#7c98a7" d="M19 47L25 52L39 56L23 53Z"/>
+               </g>
+               <g id="hogLens">
+                <ellipse cx="32" cy="45" rx="20" ry="9" fill="url(#hogGlow)" opacity=".68" transform="rotate(14 32 45)"/>
+                <path fill="#00cdff" d="M18 39L39 43L44 51L26 48Z"/>
+                <path class="hog-eye" fill="#eeffff" d="M20 40L38 44L41 49L27 46Z"/>
+               </g>
+              </defs>
+              <use href="#hogHalf"/><use href="#hogHalf" transform="translate(100 0) scale(-1 1)"/>
+              <path fill="url(#hogRuby)" stroke="#491415" stroke-width="1.4" d="M36 17L50 13L64 17L58 31L50 37L42 31Z"/>
+              <path fill="#ffa66a" d="M37 17L50 13L63 17L50 15Z"/>
+              <path fill="#ff7141" opacity=".55" d="M38 18L50 23V36L43 30Z"/>
+              <path fill="url(#hogGold)" d="M43 19L50 17L57 19L50 24Z"/>
+              <path fill="url(#hogLight)" d="M15 33L18 29L36 17L50 13L64 17L82 29L86 34L76 53L50 58L24 53Z"/>
+              <use href="#hogLens"/><use href="#hogLens" transform="translate(100 0) scale(-1 1)"/>
+              <path fill="url(#hogSteel)" stroke="#240e0e" stroke-width="2" d="M30 67H70L61 82L50 87L39 82Z"/>
+              <path fill="#0c0a0c" d="M35 72H65Q50 91 35 72"/>
+              <ellipse cx="50" cy="66" rx="21" ry="16" fill="url(#hogGold)" stroke="#351511" stroke-width="2"/>
+              <ellipse cx="50" cy="66" rx="18.6" ry="13.6" fill="url(#hogSnout)" stroke="#8b4025"/>
+              <path fill="#fff4d6" opacity=".8" d="M35 61Q42 50 58 56Q44 54 35 61"/>
+              <g fill="#200f11" stroke="#ffb175" stroke-width="1.1">
+               <ellipse cx="42" cy="66" rx="4.3" ry="6.1" transform="rotate(12 42 66)"/>
+               <ellipse cx="58" cy="66" rx="4.3" ry="6.1" transform="rotate(-12 58 66)"/>
+              </g>
+              <path fill="#743a27" d="M38 66Q39 57 46 62Q41 61 38 66M54 65Q56 56 62 65Q57 61 54 65"/>
+             </svg>
+             <span>解锁数据</span>
+             <svg class="scan-arrow" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M2.5 8h10.5m-4-4 4 4-4 4"/></svg>
+            </button>
+            </div>
+          </div>
           <span class="cs-stat-basis"><span>从十位数起步到峰值</span><span class="cs-sb-o">项目整体</span></span>
         </div>
         <div class="cs-stat">
@@ -1137,6 +1229,7 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
     </div>
   </footer>
 
+  <script src="/work/thordata-visor-boot.js?v=20261223-visor1"></script>
   <script src="/script.js?v=20261219-paper" defer></script>
   <script src="/work/thordata.js?v=20261213-audit1" defer></script>
 

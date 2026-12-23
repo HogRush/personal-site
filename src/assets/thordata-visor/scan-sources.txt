@@ -1,0 +1,8 @@
+Local Thordata HUD scan sound edits, 1.85 seconds. Source sounds are CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+All edits use trimmed, retimed and mixed layers from
+Data Reveal Sound by Sky_Motion https://freesound.org/people/Sky_Motion/sounds/511418/
+newagesoup_FX_GUI_36.wav by newagesoup https://freesound.org/people/newagesoup/sounds/428067/
+readhead and deep-scan also use a filtered, reversed excerpt from
+Scanner Sci-Fi by smokinghotdog https://freesound.org/people/smokinghotdog/sounds/584918/
+deep-scan also uses sci-fi scan by pyth0n11 https://freesound.org/people/pyth0n11/sounds/706445/

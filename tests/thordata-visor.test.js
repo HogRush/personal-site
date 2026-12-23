@@ -1,0 +1,75 @@
+import { expect, test } from 'bun:test';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const dist = new URL('../dist/', import.meta.url);
+const read = path => readFileSync(new URL(path, dist), 'utf8');
+const has = path => existsSync(fileURLToPath(new URL(path, dist)));
+const version = '20261223-visor1';
+
+test('Thordata case page ships the visor as a lazy, single-unlock enhancement', () => {
+  const html = read('work/thordata.html');
+  expect(html).not.toContain('thordata-preview');
+  expect(html).not.toContain('贾维斯面板待优化');
+  expect(html).not.toContain('name="robots" content="noindex');
+  expect(html).toContain('hogrush.thordata.refine.v2.unlocked');
+  expect(html).toContain('/work/thordata-visor.css?v=' + version);
+  expect(html).toContain('<link rel="preload" as="script" href="/work/thordata-visor-boot.js?v=' + version + '" />');
+  expect(html).toContain('<div class="scan-slot">');
+  expect(html).toContain('id="visorControls"');
+  expect(html).toContain('解锁数据');
+  const boot = html.indexOf('/work/thordata-visor-boot.js?v=' + version + '"');
+  const deferred = html.indexOf('/script.js?v=');
+  expect(boot).toBeGreaterThan(0);
+  expect(boot).toBeLessThan(deferred);
+  expect(html).not.toContain('/work/thordata-visor.js?v=' + version + '"');
+  // The existing document viewer / counter scripts stay wired.
+  expect(html).toContain('/work/thordata-docs.js?v=20261217-envelope1');
+  expect(html).toContain('/work/thordata-enhance.js?v=20261217-ench1');
+  expect(html).toContain('/work/thordata-enhance.css?v=20261217-ench3');
+});
+
+test('the visor boot script masks first and loads the WebGL module only on intent', () => {
+  const boot = read('work/thordata-visor-boot.js');
+  expect(boot).toContain('prefers-reduced-motion');
+  expect(boot).toContain("import(FX_URL)");
+  expect(boot).toContain('openAll');
+  expect(boot).not.toContain('thordata-preview');
+  const fx = read('work/thordata-visor.js');
+  expect(fx).toContain('thordata-identity.js?v=' + version);
+  expect(fx).toContain('../assets/thordata-visor/three.js');
+  expect(fx).not.toContain('thordata-preview');
+  expect(fx).not.toContain('repeatPreview');
+  expect(fx).toContain('startVisor');
+  const identity = read('work/thordata-identity.js');
+  expect(identity).toContain('export function projectReader');
+  expect(identity).toContain('measure(');
+});
+
+test('the visor stylesheet keeps trimmed selectors that survive the CSS minifier', () => {
+  const css = read('work/thordata-visor.css');
+  expect(css).toContain('[data-optics=locked] *:is(');
+  expect(css).toContain('html[data-optics=locked] #visorControls{display:flex}');
+  expect(css).not.toMatch(/\[data-optics=locked\] :is\(/);
+  expect(css).not.toContain('thordata-preview');
+  // The controls stay hidden for returning readers (open state) and without JS.
+  expect(css).toContain('#visorControls{display:none');
+});
+
+test('visor assets ship locally with immutable caching and compressed audio', () => {
+  for (const file of [
+    'work/thordata-visor.css', 'work/thordata-visor-boot.js', 'work/thordata-visor.js', 'work/thordata-identity.js',
+    'assets/thordata-visor/three.js', 'assets/thordata-visor/readhead.mp3',
+    'assets/thordata-visor/visor-lock.mp3', 'assets/thordata-visor/voice-release.mp3',
+    'assets/thordata-visor/scan-sources.txt', 'assets/thordata-visor/LICENSE-three',
+  ]) expect(has(file)).toBe(true);
+  const headers = read('_headers');
+  for (const path of ['/work/thordata-visor.css', '/work/thordata-visor-boot.js', '/work/thordata-visor.js', '/work/thordata-identity.js']) {
+    expect(headers).toContain(path + '\n  Cache-Control: public, max-age=31536000, immutable');
+  }
+  expect(read('assets/thordata-visor/three.js')).toContain('REVISION');
+  for (const file of ['readhead.mp3', 'visor-lock.mp3', 'voice-release.mp3']) {
+    expect(read('assets/thordata-visor/' + file).length).toBeGreaterThan(5000);
+  }
+  expect(has('assets/thordata-visor/readhead.wav')).toBe(false);
+});
