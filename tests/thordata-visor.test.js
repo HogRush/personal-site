@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const dist = new URL('../dist/', import.meta.url);
 const read = path => readFileSync(new URL(path, dist), 'utf8');
 const has = path => existsSync(fileURLToPath(new URL(path, dist)));
-const version = '20261223-visor2';
+const version = '20261223-visor3';
 
 test('Thordata case page ships the visor as a lazy, single-unlock enhancement', () => {
   const html = read('work/thordata.html');
@@ -57,6 +57,19 @@ test('the visor boot script masks first and loads the WebGL module only on inten
   const identity = read('work/thordata-identity.js');
   expect(identity).toContain('export function projectReader');
   expect(identity).toContain('measure(');
+});
+
+test('visor unlock memory is per-tab so every new incognito window replays once', () => {
+  const html = read('work/thordata.html');
+  expect(html).not.toContain("localStorage.getItem(key)");
+  const boot = read('work/thordata-visor-boot.js');
+  expect(boot).toContain('sessionStorage.getItem(key)');
+  expect(boot).not.toContain('localStorage.getItem');
+  expect(boot).not.toContain('localStorage.setItem');
+  const fx = read('work/thordata-visor.js');
+  expect(fx).toContain('sessionStorage.getItem(scanKey)');
+  expect(fx).not.toContain('localStorage.getItem');
+  expect(fx).not.toContain('localStorage.setItem');
 });
 
 test('the central project readout HUD exits with the surrounding HUD', () => {

@@ -1,4 +1,4 @@
-import {projectReader} from './thordata-identity.js?v=20261223-visor2'
+import {projectReader} from './thordata-identity.js?v=20261223-visor3'
 import * as T from '../assets/thordata-visor/three.js'
 
 const root=document.documentElement
@@ -17,11 +17,10 @@ const trigger=dock&&dock.querySelector('button')
 const slot=dock&&dock.closest('.scan-slot')
 const firstValue=slot&&slot.querySelector('.cs-stat-num')
 function scanUsed(){
- try{if(localStorage.getItem(scanKey)==='1')return true}catch{}
  try{return sessionStorage.getItem(scanKey)==='1'}catch{return false}
 }
 function markUsed(){
- try{localStorage.setItem(scanKey,'1')}catch{try{sessionStorage.setItem(scanKey,'1')}catch{}}
+ try{sessionStorage.setItem(scanKey,'1')}catch{}
 }
 const lifetime=new AbortController()
 let ac,bus,raf=0,start=0,fast=false,sfxRun=0,sfxNodes=[]
