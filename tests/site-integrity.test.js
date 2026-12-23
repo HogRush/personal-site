@@ -108,16 +108,19 @@ test('Thordata preview cards offer a lock interaction only, without badge labels
   expect(html).not.toContain('cs-doc-badge');
 });
 
-test('only retired document URLs use the non-cacheable Gone response', async () => {
+test('only retired document and unpublished blog URLs use the non-cacheable Gone response', async () => {
   const routes = JSON.parse(read('_routes.json'));
-  expect(routes).toEqual({
-    version: 1,
-    include: ['/assets/docs/seo-social-tools.xlsx', '/assets/docs/thordata-blog-handbook.docx'],
-    exclude: [],
-  });
+  const retiredDocs = ['/assets/docs/seo-social-tools.xlsx', '/assets/docs/thordata-blog-handbook.docx'];
+  expect(routes.version).toBe(1);
+  expect(routes.exclude).toEqual([]);
+  expect(routes.include).toEqual(expect.arrayContaining(retiredDocs));
+  for (const path of routes.include) {
+    expect(retiredDocs.includes(path) || /^\/blog\/[a-z0-9-]+$/.test(path)).toBe(true);
+  }
   const worker = (await import('../dist/_worker.js')).default;
   for (const path of routes.include) {
     expect(files.has(path.slice(1))).toBe(false);
+    expect(files.has(path.slice(1) + '.html')).toBe(false);
     for (const method of ['GET', 'HEAD']) {
       const response = await worker.fetch(new Request(origin + path, { method }));
       expect(response.status).toBe(410);
