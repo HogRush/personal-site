@@ -191,6 +191,22 @@
     "version": "20261217-ench1",
     "sha256": "f6145d318ec9ab5fa45f61891960e5d43bf14ce909a470bdd085390e014ce70c"
   },
+  "work/thordata-identity.js": {
+    "version": "20261223-visor1",
+    "sha256": "6bb0204a33559a132d5e5b3b63ddd18cb3a44d00e5e03a4673ce35fafe9a9379"
+  },
+  "work/thordata-visor-boot.js": {
+    "version": "20261223-visor1",
+    "sha256": "60ec8be21d85517714d2fbbebafddbf7d440788d537456f6221b8fae35aece64"
+  },
+  "work/thordata-visor.css": {
+    "version": "20261223-visor1",
+    "sha256": "2c2cb81df224a7cf021b45d21d50bb7f0f5fca8275ba084d833a5d64e024fcd9"
+  },
+  "work/thordata-visor.js": {
+    "version": "20261223-visor1",
+    "sha256": "404fe8969b542deafe80505ac2318a5949c8790fd846470f5457516bc6a8f1de"
+  },
   "work/thordata.js": {
     "version": "20261213-audit1",
     "sha256": "4430b121a7b3b54ac30d24f434c92b240c1ef475eb16b5a85c7961fd7a561023"

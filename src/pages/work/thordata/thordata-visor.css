@@ -1,0 +1,174 @@
+/* ==========================================================================
+   Thordata 面甲（JARVIS visor）扫描特效
+   - 首访：标题、数字与证据媒体先在「锁定」态遮蔽，点击成果带的「解锁数据」后播放面甲扫描。
+   - 解锁过一次即写入独立存储键，后续访问直接展示正文；本样式始终加载，静态态不得改变既有版式。
+   - 结构：遮蔽态 / 标题解封 / 面甲与按钮（原预览内联样式）/ 成果带首格容器。
+   ========================================================================== */
+
+/* ---------- 锁定态：遮蔽尚未扫描到的数据 ---------- */
+[data-optics=locked] *:is(visor-value,.cs-stat-num,.cs-res-value,.cs-count,#year):not([data-scanned]){
+  color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;
+  user-select:none;background:repeating-linear-gradient(115deg,#869bab26 0 3px,#869bab11 3px 6px)!important;
+  border-radius:3px;box-shadow:inset 2px 0 #899dae65
+}
+[data-optics=locked] *:is(.cs-stat-num,.cs-res-value,.cs-feature-media,.cs-doc-view):not([data-scanned]) *{visibility:hidden!important}
+[data-optics=locked] *:is(.cs-feature-media,.cs-doc-view):not([data-scanned]){
+  background:repeating-linear-gradient(115deg,#869bab26 0 3px,#869bab11 3px 6px)!important;pointer-events:none;position:relative
+}
+[data-optics=locked] *:is(.cs-feature-media,.cs-doc-view):not([data-scanned])::after{
+  content:"开启面甲查看";position:absolute;inset:0;display:grid;place-items:center;font:500 14px system-ui
+}
+[data-optics=locked] [data-scanned]{
+  position:relative;border-radius:3px;
+  animation:visor-decode-box .52s cubic-bezier(.16,.84,.3,1) both
+}
+@keyframes visor-decode-box{
+  0%{background:#62d6ff30;box-shadow:inset 2px 0 #b8f3ff,0 0 14px #56ccff44}
+  42%{background:#62d6ff14;box-shadow:inset 2px 0 #ffcf87aa,0 0 8px #56ccff22}
+  100%{background:transparent;box-shadow:none}
+}
+[data-optics=locked] li::marker{color:transparent}
+#visorContour{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483645}
+
+:root{--id-ready:1}
+/* 对齐官网首屏垂直构图：加大眉标与标题间距（红框1），顺势收紧成果带下方视口留白（红框2） */
+.cs-hero{padding-top:clamp(34px,4.5vw,60px)}
+.cs-hero .cs-eyebrow{margin-bottom:48px}
+.cs-stats{margin-top:clamp(42px,5vw,58px)}
+@media(max-width:699px){
+  .cs-hero .cs-eyebrow{margin-bottom:34px}
+}
+/* Intrinsic width keeps both theme variants in the original text run. */
+#case-title{width:fit-content;max-width:100%;position:relative}
+[data-optics=locked] #case-title:not([data-identified]){
+  color:transparent!important;-webkit-text-fill-color:transparent!important;
+  user-select:none;text-shadow:none;forced-color-adjust:none;
+}
+[data-optics=locked] #case-title:not([data-identified]) img{visibility:hidden!important}
+[data-optics=locked] #case-title:not([data-identified])::before{
+  content:"";position:absolute;inset:16% 0 13%;border-radius:3px;
+  background:linear-gradient(90deg,#869bab17,transparent 73%),repeating-linear-gradient(115deg,#869bab30 0 3px,#869bab12 3px 6px);
+  box-shadow:inset 2px 0 #899dae80,inset -1px 0 #899dae44;
+}
+[data-optics=locked] #case-title:not([data-identified])::after{
+  content:"";position:absolute;top:16%;bottom:13%;left:calc(.7046em + clamp(4px,.105em,6px));width:5px;
+  background:var(--color-bg,#f5f5f0)
+}
+html.dark[data-optics=locked] #case-title:not([data-identified])::after{background:var(--color-bg,#0c0a09)}
+@media(prefers-reduced-motion:no-preference){
+  #case-title[data-identified]{
+    animation:id-text-focus .62s cubic-bezier(.16,.84,.3,1) both;
+  }
+  #case-title[data-identified] img{
+    animation:id-logo-reveal .52s cubic-bezier(.16,.84,.3,1) both;
+  }
+  /* 遮蔽斜纹随光刃从左向右擦除退散，呈现真实“从遮盖到解锁”的过渡 */
+  #case-title[data-identified]::before{
+    content:"";position:absolute;inset:16% -2px 13%;z-index:2;border-radius:3px;pointer-events:none;
+    background:
+      linear-gradient(90deg,#62d6ff24 0%,transparent 28%),
+      repeating-linear-gradient(115deg,#869bab36 0 3px,#869bab16 3px 6px),
+      var(--color-bg,#f5f5f0);
+    box-shadow:inset 2px 0 #7ce8ffaa,inset -1px 0 #899dae44;
+    animation:id-veil-wipe .64s cubic-bezier(.22,.82,.32,1) forwards;
+  }
+  html.dark #case-title[data-identified]::before{
+    background:
+      linear-gradient(90deg,#62d6ff2b 0%,transparent 30%),
+      repeating-linear-gradient(115deg,#869bab34 0 3px,#869bab14 3px 6px),
+      var(--color-bg,#0c0a09);
+  }
+  /* 跟随擦除前沿的细锐光学解封光刃（冰蓝 -> 暖琥珀金） */
+  #case-title[data-identified]::after{
+    content:"";position:absolute;top:6%;bottom:7%;left:0;width:3px;z-index:3;pointer-events:none;border-radius:2px;
+    background:linear-gradient(180deg,transparent,#d8fbff 22%,#ffffff 50%,#ffcf86 78%,transparent);
+    box-shadow:0 0 12px #7ce8ffdd,-14px 0 18px #62d6ff55;
+    animation:id-scan-blade .64s cubic-bezier(.22,.82,.32,1) forwards;
+  }
+  @keyframes id-text-focus{
+    0%{filter:blur(2.4px) brightness(1.45) drop-shadow(0 0 8px #7ce8ff70)}
+    48%{filter:blur(.4px) brightness(1.16) drop-shadow(0 0 4px #ffcf8648)}
+    100%{filter:none}
+  }
+  @keyframes id-logo-reveal{
+    0%{opacity:.2;transform:scale(.92);filter:blur(2.5px) brightness(1.7) drop-shadow(0 0 8px #7ce8ffaa)}
+    55%{opacity:1;transform:scale(1.02);filter:blur(.2px) brightness(1.18) drop-shadow(0 0 4px #ffcf8655)}
+    100%{opacity:1;transform:none;filter:none}
+  }
+  @keyframes id-veil-wipe{
+    0%{clip-path:inset(0 0 0 0);opacity:1}
+    82%{clip-path:inset(0 0 0 96%);opacity:.92}
+    100%{clip-path:inset(0 0 0 100%);opacity:0}
+  }
+  @keyframes id-scan-blade{
+    0%{left:0%;opacity:0;transform:scaleY(.75)}
+    12%{opacity:1;transform:scaleY(1.06)}
+    72%{opacity:.95;box-shadow:0 0 14px #ffbe6ecc,-12px 0 16px #ffae5248}
+    100%{left:100%;opacity:0;transform:scaleY(.8)}
+  }
+}
+/* 仅紧贴顶部 PROJECT ID 识别仪背后的柔和光学暗晕，不向下溢出覆盖 Thordata 标题 */
+.id-optical-well{
+  position:absolute;pointer-events:none;
+  background:radial-gradient(ellipse 52% 48% at 50% 50%,#031022a6 0%,#03112458 46%,transparent 72%);
+}
+.id-optical-well[hidden]{display:none!important}
+html:not(.dark) .id-optical-well{
+  background:radial-gradient(ellipse 54% 50% at 50% 50%,#041226d6 0%,#05162e96 44%,transparent 72%);
+}
+/* 浅色模式下为标题锁定准星与牵引线提供极细腻的偏振投影衬底，深色模式下完全隐藏 */
+.id-light-reticle{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;display:none}
+html:not(.dark) .id-light-reticle:not([hidden]){display:block}
+
+/* ---------- 面甲外壳与光斑（原为脚本注入） ---------- */
+#helmet[hidden]{display:block!important;opacity:.0001}
+#helmet{position:fixed;inset:0;pointer-events:none;z-index:2147483644}
+#helmet.gold{background:radial-gradient(ellipse 59% 75% at 50% 45%,#10182918 25%,#0c192948 50%,#040f23c9 80%,#020611fa),linear-gradient(90deg,#030a1aeb,transparent 28% 72%,#030a1aeb)}
+@media(max-width:700px){
+  #helmet.gold{background:radial-gradient(ellipse 69% 53% at 50% 50%,transparent 47%,#05213d45 79%,#061123dc 100%),linear-gradient(#051636ab,transparent 30% 73%,#051636a8)}
+}
+#helmet canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend:screen;pointer-events:none}
+#helmet::before,#helmet::after{content:"";position:absolute;inset:0;background:linear-gradient(#05090f,#222c35 32%,#080e14 45%,#627982 47%,#101722 51%);clip-path:polygon(0 0,100% 0,100% 48%,83% 38%,60% 34%,53% 42%,47% 42%,40% 34%,17% 38%,0 48%);transform:translateY(var(--brow-shift,-44%))}
+#helmet::after{rotate:180deg;transform:translateY(var(--jaw-shift,-44%))}
+#helmet.gold{background-position:center;background-repeat:no-repeat}
+
+/* ---------- 成果带首格：解锁按钮容器（静态 HTML，锁定态显示） ---------- */
+.scan-slot{position:relative;container-type:inline-size}
+.scan-slot .cs-stat-num{display:block}
+html[data-optics=locked] .scan-slot .cs-stat-num{visibility:hidden}
+#visorControls{display:none;position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:40px;align-items:stretch;color:var(--color-focus);font:550 13.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.02em;isolation:isolate}
+html[data-optics=locked] #visorControls{display:flex}
+#visorControls::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 26%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--color-accent) 13%,transparent),color-mix(in srgb,var(--color-accent) 6%,transparent));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 48%,transparent),0 1px 2px color-mix(in srgb,var(--color-accent) 12%,transparent)}
+html.dark #visorControls::before{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 12%,transparent),0 1px 3px rgba(0,0,0,.35)}
+#visorControls button{display:flex;align-items:center;justify-content:center;appearance:none;background:none;border:none;padding:0 14px;cursor:pointer;font:inherit;white-space:nowrap;color:inherit;touch-action:manipulation;border-radius:8px}
+#visorControls .hog-key{gap:7px;flex:1}
+.hog-key svg:first-child{width:22px;height:22px;flex-shrink:0;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.2))}
+.hog-key .scan-arrow{width:13px;height:13px;flex-shrink:0;opacity:.78}
+#visorControls button:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+#visorControls[data-loading] button{opacity:.72;cursor:progress}
+@container (max-width:150px){
+  #visorControls{font-size:12.5px;height:38px}
+  #visorControls button{padding:0 10px}
+  #visorControls .hog-key{gap:5px}
+  .hog-key .scan-arrow{display:none}
+  .hog-key svg:first-child{width:19px;height:19px}
+}
+@container (max-width:108px){
+  #visorControls{font-size:11.5px;height:36px}
+  #visorControls button{padding:0 6px}
+  #visorControls .hog-key{gap:4px}
+  .hog-key svg:first-child{width:16px;height:16px}
+}
+@media(hover:hover){
+  #visorControls button:hover{color:var(--color-text)}
+  #visorControls:has(button:hover)::before{border-color:color-mix(in srgb,var(--color-accent-hover) 58%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--color-accent) 20%,transparent),color-mix(in srgb,var(--color-accent) 11%,transparent));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),0 3px 10px -2px color-mix(in srgb,var(--color-accent) 22%,transparent)}
+  html.dark #visorControls:has(button:hover)::before{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 18%,transparent),0 3px 12px -2px rgba(0,0,0,.45)}
+  #visorControls:has(button:hover) .scan-arrow{opacity:1;transform:translateX(2.5px)}
+}
+#visorControls:has(button:active){transform:translateY(-50%) scale(.985)}
+@media(prefers-reduced-motion:no-preference){
+  #visorControls{transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+  #visorControls::before{transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
+  .hog-key .scan-arrow{transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s ease;animation:pointToScan .85s .8s 2}
+  @keyframes pointToScan{50%{transform:translateX(3px)}}
+}

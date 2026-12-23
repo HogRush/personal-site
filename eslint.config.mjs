@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['src/effects/compass/three.js'] },
+  { ignores: ['src/effects/compass/three.js', 'src/assets/thordata-visor/three.js'] },
   js.configs.recommended,
   {
     files: ['src/**/*.js'],
@@ -10,7 +10,7 @@ export default [
     rules: { 'no-empty': ['error', { allowEmptyCatch: true }] },
   },
   {
-    files: ['src/effects/rift/*.js', 'src/effects/home/hog-v1/*.js', 'src/effects/compass/*.js', 'src/config/cloudflare/_worker.js'],
+    files: ['src/effects/rift/*.js', 'src/effects/home/hog-v1/*.js', 'src/effects/compass/*.js', 'src/pages/work/thordata/thordata-visor.js', 'src/pages/work/thordata/thordata-identity.js', 'src/config/cloudflare/_worker.js'],
     languageOptions: { sourceType: 'module' },
   },
   {
