@@ -16,12 +16,12 @@
     "sha256": "81900c84efff59ac9584b539e1183e9808d5971fbaf7ca5f191f9f71de4cd8ea"
   },
   "archive.css": {
-    "version": "20261223-min1",
-    "sha256": "3bb6f4e0a15edcea00b59fb7485da7757cdd1b1ad18b0593117e92d5cae1f7dc"
+    "version": "20261223-stage1",
+    "sha256": "e89094b7e70a9c33e376b90d7938d29156123c8dff2eac0677842789787eabe5"
   },
   "archive.js": {
-    "version": "20261222-boot1",
-    "sha256": "5fdbc76d70ff0f348b1b7b95859531297f5875172341144d186dba907eeb9943"
+    "version": "20261223-stage1",
+    "sha256": "3559ebccda977a94ca82a34e81291655b9d8b09475bec2ee2228c8b7b0a6d127"
   },
   "assets/blog-draw-v1/back.svg": {
     "version": "3",
@@ -160,20 +160,20 @@
     "sha256": "eccc463dbf3e223e7530f945f3099039bc21beada06baa02667d7168bfa7efdc"
   },
   "project.css": {
-    "version": "20261223-min1",
-    "sha256": "7443ceeb0f806517d4a6d8c97d792cf8bce3cf64543b4a0176ceff1842a6493b"
+    "version": "20261223-stage1",
+    "sha256": "42fb5521174ff4acf2f806030dda0ebff34a842e0ed913750307bbf93771a053"
   },
   "project.js": {
     "version": "20261222-clean1",
     "sha256": "2a8e6bf89f995310f8f4efe65b652e1b3a4e1e61dd1ec481d646763ae5481c7a"
   },
   "script.js": {
-    "version": "20261219-paper",
-    "sha256": "6a9e8a6c70ded7108ac21145c07433b93c2a79d83ae4088c913e19a717f27f99"
+    "version": "20261223-stage1",
+    "sha256": "ee7ee352aa588e63e0e5a04a401d02d0142f70ba37338a45b1b1bdce46e38e28"
   },
   "styles.css": {
-    "version": "20261223-min3",
-    "sha256": "0e4040b952f3f9be2fec7a272974034990aa87b915daa1f6474325292b69562e"
+    "version": "20261223-stage1",
+    "sha256": "19afa096e3060e00c2269a59242f88b44dc35a33c9c133591d0e00be86cd67f8"
   },
   "work/case.css": {
     "version": "20261223-min1",

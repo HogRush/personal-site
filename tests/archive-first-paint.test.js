@@ -9,6 +9,7 @@ test('archive subroutes settle the view before first paint', () => {
   const head = html.slice(0, html.indexOf('</head>'));
   expect(head).toContain('data-archive-boot');
   expect(head).toContain('/^\\/archive\\/(reading|thought|ai|tools|book\\/[a-z0-9]+)$/i');
+  expect(head).toContain('data-archive-ready');
   expect(head).toMatch(/removeAttribute\(["']data-archive-boot["']\)/);
   expect(head).toContain('4000');
 
@@ -16,8 +17,8 @@ test('archive subroutes settle the view before first paint', () => {
   expect(afterHeader).toMatch(/^[\s\S]{0,700}article-topbar/);
   expect(afterHeader).toMatch(/^[\s\S]{0,900}archive-back/);
 
-  expect(html).toContain('/archive.css?v=20261223-min1');
-  expect(html).toContain('/archive.js?v=20261222-boot1');
+  expect(html).toContain('/archive.css?v=20261223-stage1');
+  expect(html).toContain('/archive.js?v=20261223-stage1');
   expect(html).toContain('id="archive-boot"');
   expect(html).toContain('class="archive-boot-book"');
 

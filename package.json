@@ -8,7 +8,8 @@
     "lint": "bun --bun eslint src scripts tests eslint.config.mjs",
     "test": "bun run build && bun test",
     "check": "bun run lint && bun run test",
-    "check:home": "bun run check && bun scripts/home-regression.mjs --all"
+    "check:home": "bun run check && bun scripts/home-regression.mjs --all",
+    "check:pages": "bun run build && bun scripts/site-regression.mjs --all"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

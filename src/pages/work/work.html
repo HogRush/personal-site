@@ -37,7 +37,7 @@
       if (dark) root.classList.add('dark');
       root.setAttribute('data-theme', pref);
       /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
-      root.classList.add('js');
+      root.classList.add('js', 'guarded-reveal');
       /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
          避免恢复到的位置先空白、再淡入 */
       var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -48,7 +48,7 @@
   </script>
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261223-min3" />
+  <link rel="stylesheet" href="/styles.css?v=20261223-stage1" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -148,6 +148,6 @@
     </div>
   </footer>
 
-  <script src="/script.js?v=20261219-paper" defer></script>
+  <script src="/script.js?v=20261223-stage1" defer></script>
 </body>
 </html>
