@@ -1,4 +1,4 @@
-window.createArchiveGrace = function (readBookmark, resumeBook) {
+window.createArchiveGrace = function (readBookmark, resumeBook, store) {
   const $ = (s) => document.querySelector(s),
     root = document.documentElement,
     reduced = matchMedia('(prefers-reduced-motion:reduce)');
@@ -48,9 +48,7 @@ window.createArchiveGrace = function (readBookmark, resumeBook) {
     if (!used) return play();
     if (start !== null) return;
     mark = readBookmark();
-    const book = [...window.ARCHIVE_DATA.books, ...window.ARCHIVE_DATA.thoughts].find(
-      (b) => b.id === mark?.id,
-    );
+    const book = store ? store.getBook(mark?.id) : null;
     $('#memory').disabled = !book;
     $('#memory small').textContent = book ? '继续读《' + book.title + '》' : '尚无阅读记录';
     $('#time small').textContent = root.classList.contains('dark') ? '等到早晨' : '等到夜晚';

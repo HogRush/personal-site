@@ -7,12 +7,10 @@
 (function () {
   'use strict';
 
-  var DATA = window.ARCHIVE_DATA;
-  if (!DATA) return;
+  var STORE = window.ArchiveStore && window.ArchiveStore.create(window.ARCHIVE_DATA);
+  if (!STORE) return;
 
-  var BOOKS = DATA.books.concat(DATA.thoughts);
-  var BY_ID = {};
-  BOOKS.forEach(function (b) { BY_ID[b.id] = b; });
+  var BOOKS = STORE.listBooks();
 
   var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -152,8 +150,11 @@
     }
     var m = p.match(/^\/archive\/book\/([a-z0-9]+)$/i);
     if (m) {
-      var id = m[1].toUpperCase();
-      if (BY_ID[id]) return { view: BY_ID[id].group, book: id };
+      var id = STORE.resolveBookId(m[1]);
+      if (id) {
+        var book = STORE.getBook(id);
+        return { view: book.group, book: book.id };
+      }
     }
     m = p.match(/^\/archive\/(reading|thought|ai|tools)$/i);
     if (m) {
@@ -244,7 +245,7 @@
   }
 
   function bookNumber(book) {
-    var shelf = book.group === 'reading' ? DATA.books : DATA.thoughts;
+    var shelf = STORE.listBooks(book.group);
     return num(shelf.indexOf(book) + 1);
   }
 
@@ -281,7 +282,7 @@
   function renderShelfBooks() {
     var focused = document.activeElement;
     var focusedBook = els.shelves.contains(focused) ? focused.dataset.bookLink : null;
-    var shown = shelfGroup === 'reading' ? DATA.books : DATA.thoughts;
+    var shown = STORE.listBooks(shelfGroup);
     var unit = VIEW_META[shelfGroup].unit;
 
     els.shelfCount.textContent = shown.length + ' ' + unit;
@@ -310,7 +311,7 @@
       els.shelves.append(buildShelfRow(shown.slice(i, i + per)));
     }
     if (shelfGroup === 'reading' && window.createArchiveGrace) {
-      if (!graceButton) graceButton = window.createArchiveGrace(readBookmark, resumeBook);
+      if (!graceButton) graceButton = window.createArchiveGrace(readBookmark, resumeBook, STORE);
       els.shelves.firstElementChild.append(graceButton);
     }
     if (focusedBook) {
@@ -361,7 +362,7 @@
     els.catTitle.textContent = meta.title;
     els.resourceList.replaceChildren();
 
-    DATA.resources.filter(function (r) { return r.group === group; }).forEach(function (r, index) {
+    STORE.listResources(group).forEach(function (r, index) {
       var li = document.createElement('li');
       li.className = 'resource-row';
 
@@ -401,7 +402,7 @@
         meta: b.author + ' · ' + b.status + ' · ' + (b.group === 'thought' ? '个人思考' : '读书笔记')
       };
     });
-    DATA.resources.forEach(function (r) {
+    STORE.listResources().forEach(function (r) {
       items.push({
         kind: 'resource', resource: r, title: r.title, author: '',
         tag: r.tag, status: '', intro: r.intro, typeLabel: r.tag, meta: VIEW_META[r.group].title
@@ -1670,7 +1671,7 @@
         }
         return;
       }
-      var book = BY_ID[route.book];
+      var book = STORE.getBook(route.book);
       if (!book) return;
       if (currentBook) closeInstant();
       pendingFocusId = null;
@@ -1703,7 +1704,7 @@
       else history.pushState({ archive: true }, '', pathFor(route));
       openedViaPush = !opts.replace;
       var spine = $('a[data-book-link="' + route.book + '"]');
-      openReader(BY_ID[route.book], spine, false);
+      openReader(STORE.getBook(route.book), spine, false);
       return;
     }
 
@@ -1723,7 +1724,7 @@
   function openBookFromSpine(link) {
     if (motion.phase !== PHASE.IDLE || preparing) return;
     var id = link.dataset.bookLink;
-    var book = BY_ID[id];
+    var book = STORE.getBook(id);
     if (!book) return;
     history.pushState({ archive: true, book: id }, '', '/archive/book/' + id);
     openedViaPush = true;
@@ -1732,7 +1733,7 @@
 
   function openBookById(id, opts) {
     if (motion.phase !== PHASE.IDLE || preparing) return;
-    var book = BY_ID[id];
+    var book = STORE.getBook(id);
     if (!book) return;
     opts = opts || {};
     setView(book.group);
@@ -1761,7 +1762,7 @@
      资源详情
      --------------------------------------------------------- */
   function openResource(id) {
-    var r = DATA.resources.filter(function (x) { return x.id === id; })[0];
+    var r = STORE.getResource(id);
     if (!r) return;
     els.resourceTitle.textContent = r.title;
     els.resourceIntro.textContent = r.intro;
@@ -2009,10 +2010,11 @@
      初始化
      --------------------------------------------------------- */
   function initCounts() {
+    var totals = STORE.counts();
     var counts = {
-      reading: DATA.books.length + ' 本读书笔记',
-      ai: DATA.resources.filter(function (r) { return r.group === 'ai'; }).length + ' 件',
-      tools: DATA.resources.filter(function (r) { return r.group === 'tools'; }).length + ' 件'
+      reading: totals.reading + ' 本读书笔记',
+      ai: totals.ai + ' 件',
+      tools: totals.tools + ' 件'
     };
     Object.keys(counts).forEach(function (k) {
       $$('[data-hall-count="' + k + '"]').forEach(function (el) { el.textContent = counts[k]; });

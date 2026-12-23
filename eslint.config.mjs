@@ -19,7 +19,7 @@ export default [
     languageOptions: { globals: { clockBank: 'readonly', makeZero: 'readonly', frozenPlate: 'readonly' } },
   },
   {
-    files: ['scripts/*.mjs', 'tests/*.js'],
+    files: ['scripts/**/*.mjs', 'tests/*.js'],
     languageOptions: { globals: { ...globals.node, Bun: 'readonly', HTMLRewriter: 'readonly' } },
   },
 ];

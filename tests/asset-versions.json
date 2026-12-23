@@ -12,16 +12,20 @@
     "sha256": "a76920628a5a1482fa0d6c53c22119dbe35ded02ef2472d594c336aeda2cc250"
   },
   "archive-grace.js": {
-    "version": "20261215-grace2",
-    "sha256": "81900c84efff59ac9584b539e1183e9808d5971fbaf7ca5f191f9f71de4cd8ea"
+    "version": "20261223-stage3",
+    "sha256": "726219758eebcafd59a621430b0e3066255a25a5835d9161f30ba55f5d2cc02a"
+  },
+  "archive-store.js": {
+    "version": "20261223-stage3",
+    "sha256": "539abcc8802b3249fda3517cac90d7ae96b487ad864ed7f6add8272fa63f0779"
   },
   "archive.css": {
     "version": "20261223-stage2",
     "sha256": "e89094b7e70a9c33e376b90d7938d29156123c8dff2eac0677842789787eabe5"
   },
   "archive.js": {
-    "version": "20261223-stage2",
-    "sha256": "4c3dc9b97f8b3594bdd603fac60cc26fc4cdafaaa072716d114368eaa1cc217d"
+    "version": "20261223-stage3",
+    "sha256": "8894f8327ed83569b6866ce607045365ab703837f8fcafe6037ea86319db8c86"
   },
   "assets/blog-draw-v1/back.svg": {
     "version": "3",
