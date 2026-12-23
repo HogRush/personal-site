@@ -479,11 +479,11 @@ export function projectReader(shell, title, ctx3d) {
  }
 
  function frame(t, beamY, end, mx, my, onLock) {
-  if (t < 0.42 || t > 3.54) {
-   if (t > 3.54 && !identified) { identified = true; onLock() }
+  if (t < 0.42 || t > 4.30) {
+   if (t > 4.30 && !identified) { identified = true; onLock() }
    root.visible = false; reticleGroup.visible = false; well.hidden = true; lightSvg.hidden = true; return
   }
-  const deploy = smooth((t - 0.44) / 0.34), fade = 1 - smooth((t - 3.06) / 0.42), vis = deploy * fade
+  const deploy = smooth((t - 0.44) / 0.34), fade = 1 - smooth((t - 3.70) / 0.55), vis = deploy * fade
   root.visible = vis > 0.002; reticleGroup.visible = vis > 0.002; well.hidden = vis <= 0.002
   well.style.opacity = String(vis * (light ? 0.92 : 0.72))
   const due = Math.min(end - 0.72, 1.42)

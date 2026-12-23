@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const dist = new URL('../dist/', import.meta.url);
 const read = path => readFileSync(new URL(path, dist), 'utf8');
 const has = path => existsSync(fileURLToPath(new URL(path, dist)));
-const version = '20261223-visor1';
+const version = '20261223-visor2';
 
 test('Thordata case page ships the visor as a lazy, single-unlock enhancement', () => {
   const html = read('work/thordata.html');
@@ -57,6 +57,13 @@ test('the visor boot script masks first and loads the WebGL module only on inten
   const identity = read('work/thordata-identity.js');
   expect(identity).toContain('export function projectReader');
   expect(identity).toContain('measure(');
+});
+
+test('the central project readout HUD exits with the surrounding HUD', () => {
+  const identity = read('work/thordata-identity.js');
+  expect(identity).toContain('fade=1-smooth((t-3.7)/0.55)');
+  expect(identity).toContain('if(t<0.42||t>4.3)');
+  expect(identity).not.toContain('smooth((t-3.06)/0.42)');
 });
 
 test('the visor stylesheet keeps descendant selectors intact after CSS minification', () => {
