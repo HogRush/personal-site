@@ -1,4 +1,4 @@
-import {projectReader} from './thordata-identity.js?v=20261223-visor1'
+import {projectReader} from './thordata-identity.js?v=20261223-visor2'
 import * as T from '../assets/thordata-visor/three.js'
 
 const root=document.documentElement
