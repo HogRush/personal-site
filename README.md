@@ -62,8 +62,10 @@ bun run check  # ESLint, then bun test (rebuilds dist/)
 bun scripts/preview.mjs
 ```
 
-The site has no runtime package dependencies. GitHub Actions runs the same checks on
-pushes and pull requests.
+The site has no runtime package dependencies. GitHub Actions runs `bun run check` on
+pushes and pull requests. Run `bun run check:pages` for three-engine project and
+archive browser checks, or `bun run check:home` for the homepage. Both use the built
+site on a temporary local port and require the Playwright browsers listed in AGENTS.md.
 
 ## Deploy
 

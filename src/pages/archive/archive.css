@@ -81,6 +81,11 @@ html { scrollbar-gutter: stable; }
 /* 子路由冷加载：archive.js 接管前不展示总览，也不提前露出会被推走的页脚 */
 html[data-archive-boot] #view-overview { display: none !important; }
 html[data-archive-boot] #archive-footer { display: none !important; }
+html[data-archive-error] .archive-view { display: none !important; }
+
+.archive-load-error { padding-block: 32px; }
+.archive-load-error p { margin: 0 0 12px; }
+#archive-retry:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* ---------------- 总览 ---------------- */
 .archive-kicker {

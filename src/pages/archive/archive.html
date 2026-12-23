@@ -52,26 +52,32 @@
       var root = document.documentElement;
       var path = location.pathname.replace(/\.html$/i, '').replace(/\/+$/, '');
       var match = path.match(/^\/archive\/(reading|thought|ai|tools|book\/[a-z0-9]+)$/i);
-      if (!match) return;
-      root.setAttribute('data-archive-boot', match[1].split('/')[0].toLowerCase());
-      setTimeout(function () {
-        if (!root.hasAttribute('data-archive-boot')) return;
-        root.removeAttribute('data-archive-boot');
-        var header = document.getElementById('archive-header');
-        if (header) {
-          header.classList.remove('article-topbar');
-          header.setAttribute('data-nav', 'dual');
-          header.removeAttribute('data-compact');
+      function showLoadError() {
+        if (root.hasAttribute('data-archive-ready') || root.hasAttribute('data-archive-error')) return;
+        var panel = document.getElementById('archive-error');
+        if (!panel) {
+          document.addEventListener('DOMContentLoaded', showLoadError, { once: true });
+          return;
         }
-        var back = document.getElementById('archive-back');
-        if (back) back.hidden = true;
-      }, 4000);
+        root.setAttribute('data-archive-error', '');
+        root.removeAttribute('data-archive-boot');
+        panel.hidden = false;
+        panel.querySelector('[role="status"]').textContent = '馆藏未能加载。';
+      }
+      window.addEventListener('error', function (e) {
+        if (e.target instanceof Element && e.target.hasAttribute('data-archive-entry')) showLoadError();
+      }, true);
+      document.addEventListener('DOMContentLoaded', showLoadError, { once: true });
+      if (match) {
+        root.setAttribute('data-archive-boot', match[1].split('/')[0].toLowerCase());
+        setTimeout(showLoadError, 4000);
+      }
     })();
   </script>
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261223-min3" />
-  <link rel="stylesheet" href="/archive.css?v=20261223-min1" />
+  <link rel="stylesheet" href="/styles.css?v=20261223-stage1" />
+  <link rel="stylesheet" href="/archive.css?v=20261223-stage1" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -130,6 +136,11 @@
   </script>
 
   <main id="main" class="archive-page">
+    <section id="archive-error" class="archive-wrap archive-load-error" aria-label="馆藏加载" hidden>
+      <p role="status"></p>
+      <button class="btn btn-primary" id="archive-retry" type="button">重试</button>
+    </section>
+    <noscript><p class="archive-wrap archive-load-error">启用 JavaScript 后可查看馆藏。</p></noscript>
     <section id="archive-boot" class="archive-boot" aria-hidden="true">
       <div class="archive-wrap archive-wrap--shelf">
         <div class="archive-boot-head">
@@ -337,9 +348,12 @@
     </div>
   </dialog>
 
-  <script src="/script.js?v=20261219-paper" defer></script>
-  <script src="/archive-data.js?v=20261213-notes1" defer></script>
+  <script src="/script.js?v=20261223-stage1" defer></script>
+  <script>
+    document.getElementById('archive-retry').addEventListener('click', function () { location.reload(); });
+  </script>
+  <script src="/archive-data.js?v=20261213-notes1" defer data-archive-entry></script>
   <script src="/archive-grace.js?v=20261215-grace2" defer></script>
-  <script src="/archive.js?v=20261222-boot1" defer></script>
+  <script src="/archive.js?v=20261223-stage1" defer data-archive-entry></script>
 </body>
 </html>

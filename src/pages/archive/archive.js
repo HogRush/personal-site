@@ -279,6 +279,8 @@
   }
 
   function renderShelfBooks() {
+    var focused = document.activeElement;
+    var focusedBook = els.shelves.contains(focused) ? focused.dataset.bookLink : null;
     var shown = shelfGroup === 'reading' ? DATA.books : DATA.thoughts;
     var unit = VIEW_META[shelfGroup].unit;
 
@@ -310,6 +312,10 @@
     if (shelfGroup === 'reading' && window.createArchiveGrace) {
       if (!graceButton) graceButton = window.createArchiveGrace(readBookmark, resumeBook);
       els.shelves.firstElementChild.append(graceButton);
+    }
+    if (focusedBook) {
+      var replacement = $('a[data-book-link="' + focusedBook + '"]', els.shelves);
+      if (replacement) replacement.focus({ preventScroll: true });
     }
   }
 
@@ -1396,8 +1402,9 @@
     motion.phase = target === 1 ? PHASE.OPENING : PHASE.CLOSING;
     motion.last = performance.now();
 
-    if (REDUCE.matches) {
-      paintMotion(target);
+    if (REDUCE.matches || !motion.geometry) {
+      if (motion.geometry) paintMotion(target);
+      else if (target === 1) paintStaticOpen();
       if (target === 1) finishOpen();
       else finishReturn();
       return;
@@ -1507,7 +1514,8 @@
         requestAnimationFrame(focusPendingSpine);
       }
     } else {
-      requestAnimationFrame(focusPendingSpine);
+      applyRoute(parseRoute(location.pathname));
+      if (!currentBook && !preparing) requestAnimationFrame(focusPendingSpine);
     }
   }
 
@@ -1523,10 +1531,14 @@
     await fontsReady();
 
     // 字体就绪前用户可能已从深链接返回总览。
-    if (parseRoute(location.pathname).book !== book.id) {
+    var latest = parseRoute(location.pathname);
+    if (latest.book !== book.id) {
       preparing = false;
+      if (recall && recall.id === book.id) recall = null;
+      applyRoute(latest);
       return;
     }
+    pendingFocusId = null;
     if (trigger && !trigger.isConnected) trigger = $('a[data-book-link="' + book.id + '"]');
 
     var initial = null;
@@ -1580,6 +1592,7 @@
   }
 
   function paintStaticOpen() {
+    motion.p = 1;
     els.scrim.style.opacity = '1';
     els.reader.style.setProperty('--reader-shift', '0px');
     els.reader.classList.add('is-ready');
@@ -1643,28 +1656,41 @@
      路由
      --------------------------------------------------------- */
   function applyRoute(route) {
+    // popstate 只协调当前地址，不增加或替换历史项。
+    if (preparing) return; // openReader 在字体就绪后会重新核对地址。
     if (route.book) {
-      if (motion.phase !== PHASE.IDLE || preparing) return;
+      if (currentBook && currentBook.id === route.book) {
+        openedViaPush = history.state?.archive === true && history.state.book === route.book;
+        if (motion.phase === PHASE.CLOSING) {
+          // 快速前进时原地反向，沿用已有几何和时序，而不是重建书。
+          cancelAnimationFrame(motion.raf);
+          motion.generation += 1;
+          motion.startedAt = performance.now();
+          runMotion(1);
+        }
+        return;
+      }
       var book = BY_ID[route.book];
       if (!book) return;
-      setView(book.group);
+      if (currentBook) closeInstant();
+      pendingFocusId = null;
+      if (view !== book.group) setView(book.group);
       var spine = $('a[data-book-link="' + book.id + '"]');
-      openedViaPush = false;
+      openedViaPush = history.state?.archive === true && history.state.book === route.book;
       openReader(book, spine, false);
       return;
     }
 
     if (currentBook) {
-      var sameShelf = (route.view === 'reading' || route.view === 'thought') && route.view === shelfGroup;
-      if (sameShelf && motion.phase === PHASE.OPEN) requestClose({ historySync: false });
-      else closeInstant();
-      if (motion.phase !== PHASE.IDLE) {
-        // 反向合书时先让书架停在原位，动画结束再切视图
+      if (route.view === shelfGroup) {
+        if (motion.phase === PHASE.CLOSING) closeSync = false;
+        else requestClose({ historySync: false });
         return;
       }
+      closeInstant();
     }
 
-    setView(route.view);
+    if (view !== route.view || !document.documentElement.dataset.archiveView) setView(route.view);
   }
 
   function navigateTo(path, opts) {
@@ -1897,18 +1923,8 @@
 
   window.addEventListener('popstate', function () {
     var route = parseRoute(location.pathname);
-    if (route.book) {
-      if (currentBook && currentBook.id === route.book) return;
-      if (motion.phase !== PHASE.IDLE) return;
-      var book = BY_ID[route.book];
-      if (!book) return;
-      setView(book.group);
-      var spine = $('a[data-book-link="' + book.id + '"]');
-      openedViaPush = false;
-      openReader(book, spine, false);
-      return;
-    }
     applyRoute(route);
+    if (!route.book && !currentBook && pendingFocusId) requestAnimationFrame(focusPendingSpine);
   });
 
   /* ---------------------------------------------------------
@@ -2006,6 +2022,10 @@
   function boot() {
     initCounts();
     applyRoute(parseRoute(location.pathname));
+    var root = document.documentElement;
+    root.setAttribute('data-archive-ready', '');
+    root.removeAttribute('data-archive-error');
+    document.getElementById('archive-error').hidden = true;
   }
 
   boot();

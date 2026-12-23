@@ -325,6 +325,7 @@
 
   /* ---------- 滚动入场动效 ---------- */
   var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var guardedReveal = root.classList.contains('guarded-reveal');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* 刷新时：浏览器会恢复滚动位置，先把视口内（含恢复位置上方）的元素
@@ -343,8 +344,9 @@
        若首帧因字体/样式而推迟，动画可能已经跑完，刷新就感知不到 */
     var mainEl = document.getElementById('main');
     var fading = !!(mainEl && !reduceMotion);
-    var releaseReload = function () { root.classList.remove('is-reload'); };
+    var releaseReload = function () { root.classList.remove('is-reload', 'reload-fade'); };
     if (fading) {
+      if (guardedReveal) root.classList.add('reload-fade');
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { mainEl.classList.add('is-fading-in'); });
       });
@@ -370,7 +372,27 @@
         }
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    revealEls.forEach(function (el) { io.observe(el); });
+    if (guardedReveal) {
+      // 首屏已绘制才跳过补播，慢网不闪回；未绘制时保留原有入场。
+      var hasPainted = !window.PerformancePaintTiming ||
+        performance.getEntriesByName('first-contentful-paint', 'paint').length > 0;
+      var initialHeight = window.innerHeight || root.clientHeight;
+      document.addEventListener('focusin', function (e) {
+        for (var el = e.target; el && el !== root; el = el.parentElement) {
+          if (el.classList.contains('reveal')) el.classList.add('is-visible');
+        }
+      });
+      revealEls.forEach(function (el) {
+        if ((hasPainted && el.getBoundingClientRect().top < initialHeight) || el.contains(document.activeElement)) {
+          el.classList.add('is-visible');
+        } else {
+          io.observe(el);
+        }
+      });
+      root.classList.add('reveal-ready');
+    } else {
+      revealEls.forEach(function (el) { io.observe(el); });
+    }
 
     /* 兜底：若 3 秒后仍有元素未入场，手动视口检查一次
        （某些无头/异常环境 IntersectionObserver 回调不触发） */
