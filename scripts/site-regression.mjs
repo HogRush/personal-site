@@ -188,6 +188,7 @@ async function archiveRecovery(browser) {
   for (const { path, asset } of [
     { path: '/archive/reading', asset: '/archive-data.js' },
     { path: '/archive', asset: '/archive.js' },
+    { path: '/archive/reading', asset: '/archive-store.js' },
   ]) {
     await scenario(browser, `archive retry: ${asset}`, { viewport: { width: 390, height: 844 } }, async page => {
       let blocks = 0;
@@ -212,6 +213,16 @@ async function archiveRecovery(browser) {
       }
     });
   }
+  await scenario(browser, 'archive invalid data shows retry', { viewport: { width: 390, height: 844 } }, async page => {
+    await page.route(url => url.pathname === '/archive-data.js', route => route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.ARCHIVE_DATA = { books: [], thoughts: [] };',
+    }));
+    await page.goto(site + '/archive/reading');
+    await page.getByRole('button', { name: '重试', exact: true }).waitFor({ state: 'visible' });
+    assert.equal(new URL(page.url()).pathname, '/archive/reading');
+    assert.equal(await page.locator('#archive-boot').isVisible(), false);
+  });
 }
 
 async function archiveTouch(browser) {

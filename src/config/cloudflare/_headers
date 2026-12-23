@@ -50,6 +50,9 @@
 /archive-data.js
   Cache-Control: public, max-age=31536000, immutable
 
+/archive-store.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /work/case.css
   Cache-Control: public, max-age=31536000, immutable
 

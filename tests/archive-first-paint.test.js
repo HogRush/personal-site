@@ -18,7 +18,8 @@ test('archive subroutes settle the view before first paint', () => {
   expect(afterHeader).toMatch(/^[\s\S]{0,900}archive-back/);
 
   expect(html).toContain('/archive.css?v=20261223-stage2');
-  expect(html).toContain('/archive.js?v=20261223-stage2');
+  expect(html).toContain('/archive-store.js?v=20261223-stage3');
+  expect(html).toContain('/archive.js?v=20261223-stage3');
   expect(html).toContain('id="archive-boot"');
   expect(html).toContain('class="archive-boot-book"');
 
