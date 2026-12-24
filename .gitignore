@@ -2,6 +2,8 @@ node_modules/
 .DS_Store
 .env
 dist/
+.dist-staging/
+.dist-previous/
 .wrangler/
 
 # Local case-study originals, never part of the site

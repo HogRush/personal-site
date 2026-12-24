@@ -1,19 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findElement, findElements, hasClass, stripTags } from './html.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const defaults = {
-  projectFile: join(root, 'src/pages/project/project.html'),
-  workFile: join(root, 'src/pages/work/work.html'),
-};
+const defaultDataFile = join(root, 'src/data/projects.json');
 const hubCategories = new Set(['work', 'product', 'lab', 'archive']);
 const rowCategories = new Set(['work', 'product', 'lab', 'archive']);
 
-function hubCopy(inner) {
-  const match = inner.match(/<strong[^>]*>([\s\S]*?)<\/strong>\s*<span[^>]*>([\s\S]*?)<\/span>/);
-  return { title: stripTags(match?.[1] || ''), summary: stripTags(match?.[2] || '') };
+function isText(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isRecord(value) {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
 function linkCategory(href) {
@@ -21,85 +20,6 @@ function linkCategory(href) {
   if (href === '/product') return 'product';
   if (href === '/archive') return 'archive';
   return '';
-}
-
-function buttonCategory(id) {
-  return id === 'po-hub-lab' ? 'lab' : '';
-}
-
-function parseProjectPage(html) {
-  const errors = [];
-  const rows = findElements(html, 'a')
-    .filter(element => hasClass(element.attrs, 'po-row'))
-    .map(element => ({
-      kind: 'index',
-      number: stripTags(findElement(element.inner, 'span', 'po-row-no')?.inner || ''),
-      cat: element.attrs['data-cat'] || '',
-      href: element.attrs.href || '',
-      title: stripTags(element.inner.match(/<strong[^>]*>([\s\S]*?)<\/strong>/)?.[1] || ''),
-      summary: stripTags(element.inner.match(/<small[^>]*>([\s\S]*?)<\/small>/)?.[1] || ''),
-      type: stripTags(findElement(element.inner, 'span', 'po-row-type')?.inner || ''),
-    }));
-
-  const hubElements = [
-    ...findElements(html, 'a').filter(element => hasClass(element.attrs, 'po-hub-item')),
-    ...findElements(html, 'button').filter(element => hasClass(element.attrs, 'po-hub-item')),
-  ].sort((a, b) => a.index - b.index);
-  const hubs = hubElements.map(element => {
-    const isLink = element.attrs.href !== undefined;
-    const target = isLink ? (element.attrs.href || '') : (element.attrs.id || '');
-    const category = isLink ? linkCategory(target) : buttonCategory(target);
-    if (!category) errors.push(`unknown project hub target: ${target || '(empty)'}`);
-    const copy = hubCopy(element.inner);
-    return {
-      kind: 'hub',
-      type: isLink ? 'link' : 'button',
-      category,
-      target,
-      ...copy,
-    };
-  });
-  return { rows, hubs, errors };
-}
-
-function parseWorkPage(html) {
-  const errors = [];
-  const cases = [];
-  const cards = findElements(html, 'article').filter(element => hasClass(element.attrs, 'work-card'));
-  if (!cards.length) errors.push('work page has no work-card items');
-  for (const card of cards) {
-    const metaSpans = findElements(card.inner, 'span')
-      .filter(element => hasClass(element.attrs, 'work-meta-label') || hasClass(element.attrs, 'work-meta-value'));
-    const meta = [];
-    for (let i = 0; i < metaSpans.length; i += 2) {
-      const label = metaSpans[i];
-      const value = metaSpans[i + 1];
-      if (!hasClass(label.attrs, 'work-meta-label') || !value || !hasClass(value.attrs, 'work-meta-value')) {
-        errors.push('work card has unpaired meta labels and values');
-        break;
-      }
-      meta.push({ label: stripTags(label.inner), value: stripTags(value.inner) });
-    }
-    const facts = findElements(card.inner, 'div')
-      .filter(element => hasClass(element.attrs, 'work-fact'))
-      .map(element => ({
-        label: stripTags(findElement(element.inner, 'p', 'work-fact-label')?.inner || ''),
-        text: stripTags(findElement(element.inner, 'p', 'work-fact-text')?.inner || ''),
-        result: hasClass(element.attrs, 'work-fact--result'),
-      }));
-    const link = findElement(card.inner, 'a', 'work-card-link');
-    cases.push({
-      kind: 'work-case',
-      number: stripTags(findElement(card.inner, 'p', 'card-index')?.inner || ''),
-      title: stripTags(findElement(card.inner, 'h2', 'card-title')?.inner || ''),
-      tagline: stripTags(findElement(card.inner, 'p', 'work-tagline')?.inner || ''),
-      href: link?.attrs.href || '',
-      live: hasClass(card.attrs, 'work-card--live'),
-      meta,
-      facts,
-    });
-  }
-  return { workCases: cases, errors };
 }
 
 function sourcePageFor(pathname) {
@@ -110,112 +30,185 @@ function sourcePageFor(pathname) {
   return join(root, 'src/pages', ...segments, base + '.html');
 }
 
-function readFileSafe(file, errors, label) {
-  try {
-    return readFileSync(file, 'utf8');
-  } catch {
-    errors.push(`missing ${label}: ${file}`);
-    return '';
+function validateHub(raw, index, errors) {
+  if (!isRecord(raw)) {
+    errors.push(`project hub[${index}]: expected an object`);
+    return null;
   }
+  const label = `project hub ${raw.href || raw.id || index + 1}`;
+  const isLink = raw.type === 'link';
+  if (!isLink && raw.type !== 'button') errors.push(`${label}: type must be link or button`);
+  if (!hubCategories.has(raw.category)) errors.push(`${label}: unknown project hub category ${raw.category || '(empty)'}`);
+  if (!isText(raw.title)) errors.push(`${label}: missing title`);
+  if (!isText(raw.summary)) errors.push(`${label}: missing summary`);
+
+  let target;
+  if (isLink) {
+    target = raw.href || '';
+    if (!isText(raw.href) || !raw.href.startsWith('/')) errors.push(`${label}: href must be a site path`);
+    const derived = linkCategory(target);
+    if (target && !derived) errors.push(`${label}: unknown project hub target: ${target}`);
+    else if (derived && raw.category !== derived) errors.push(`${label}: category ${raw.category || '(empty)'} does not match target ${target}`);
+    const source = sourcePageFor(target);
+    if (!target || !source || !existsSync(source)) errors.push(`${label}: missing page source for ${target || '(empty)'}`);
+  } else {
+    target = raw.id || '';
+    if (!isText(target)) errors.push(`${label}: missing button id`);
+    else if (target !== 'po-hub-lab') errors.push(`${label}: unknown project hub target: ${target}`);
+    if (raw.category !== 'lab') errors.push(`${label}: button hub must use category lab`);
+  }
+  return {
+    kind: 'hub',
+    type: isLink ? 'link' : 'button',
+    category: raw.category || '',
+    target,
+    title: raw.title || '',
+    summary: raw.summary || '',
+  };
+}
+
+function validateRow(raw, index, errors) {
+  if (!isRecord(raw)) {
+    errors.push(`project index[${index}]: expected an object`);
+    return null;
+  }
+  const label = `project row ${raw.number || index + 1}`;
+  if (!/^\d{2}$/.test(raw.number || '')) errors.push(`${label}: number must be two digits`);
+  if (!rowCategories.has(raw.cat)) errors.push(`${label}: unknown category ${raw.cat || '(empty)'}`);
+  if (!isText(raw.href) || !raw.href.startsWith('/')) errors.push(`${label}: href must be a site path`);
+  if (!isText(raw.title)) errors.push(`${label}: missing title`);
+  if (!isText(raw.summary)) errors.push(`${label}: missing summary`);
+  if (!isText(raw.type)) errors.push(`${label}: missing type`);
+  const source = sourcePageFor(raw.href || '');
+  if (!raw.href || !source || !existsSync(source)) errors.push(`${label}: missing page source for ${raw.href || '(empty)'}`);
+  return {
+    kind: 'index',
+    number: raw.number || '',
+    cat: raw.cat || '',
+    href: raw.href || '',
+    title: raw.title || '',
+    summary: raw.summary || '',
+    type: raw.type || '',
+  };
+}
+
+function validateWorkCase(raw, index, errors) {
+  if (!isRecord(raw)) {
+    errors.push(`work-case[${index}]: expected an object`);
+    return null;
+  }
+  const label = `work case ${raw.number || index + 1}`;
+  if (!/^\d{2}$/.test(raw.number || '')) errors.push(`${label}: number must be two digits`);
+  if (!isText(raw.title)) errors.push(`${label}: missing title`);
+  if (!isText(raw.tagline)) errors.push(`${label}: missing tagline`);
+  if (!isText(raw.href) || !raw.href.startsWith('/work/') || raw.href === '/work') errors.push(`${label}: href must point to a work case`);
+  else if (!existsSync(sourcePageFor(raw.href) || '')) errors.push(`${label}: missing page source for ${raw.href}`);
+  if (raw.live !== true) errors.push(`${label}: work card must be live`);
+
+  const meta = [];
+  if (!Array.isArray(raw.meta) || !raw.meta.length) errors.push(`${label}: missing meta items`);
+  else {
+    for (const item of raw.meta) {
+      if (!isRecord(item) || !isText(item.label) || !isText(item.value)) errors.push(`${label}: incomplete meta item`);
+      else meta.push({ label: item.label, value: item.value });
+    }
+  }
+  const facts = [];
+  if (!Array.isArray(raw.facts) || !raw.facts.length) errors.push(`${label}: missing facts`);
+  else {
+    for (const item of raw.facts) {
+      if (!isRecord(item) || !isText(item.label) || !isText(item.text)) errors.push(`${label}: incomplete fact`);
+      else facts.push({ label: item.label, text: item.text, result: item.result === true });
+    }
+  }
+  return {
+    kind: 'work-case',
+    number: raw.number || '',
+    title: raw.title || '',
+    tagline: raw.tagline || '',
+    href: raw.href || '',
+    live: raw.live === true,
+    meta,
+    facts,
+  };
 }
 
 export function loadProjectsData(options = {}) {
-  const projectFile = options.projectFile || defaults.projectFile;
-  const workFile = options.workFile || defaults.workFile;
+  const dataFile = options.dataFile || defaultDataFile;
   const errors = [];
-  const projectHtml = readFileSafe(projectFile, errors, 'project page');
-  const workHtml = readFileSafe(workFile, errors, 'work page');
-  if (!projectHtml || !workHtml) return { report: { ok: false, errors }, rows: [], hubs: [], workCases: [] };
+  let raw;
+  try {
+    raw = JSON.parse(readFileSync(dataFile, 'utf8'));
+  } catch (error) {
+    return {
+      report: { ok: false, errors: [`invalid project data (${dataFile}): ${error.message}`] },
+      rows: [],
+      hubs: [],
+      workCases: [],
+    };
+  }
+  if (!isRecord(raw)) {
+    return { report: { ok: false, errors: ['project data: expected an object'] }, rows: [], hubs: [], workCases: [] };
+  }
+  for (const key of ['hubs', 'index', 'workCases']) {
+    if (!Array.isArray(raw[key])) errors.push(`${key}: expected an array`);
+  }
+  if (errors.length) return { report: { ok: false, errors }, rows: [], hubs: [], workCases: [] };
 
-  const project = parseProjectPage(projectHtml);
-  const work = parseWorkPage(workHtml);
-  errors.push(...project.errors, ...work.errors);
+  const hubs = raw.hubs.map((hub, index) => validateHub(hub, index, errors)).filter(Boolean);
+  const rows = raw.index.map((row, index) => validateRow(row, index, errors)).filter(Boolean);
+  const workCases = raw.workCases.map((item, index) => validateWorkCase(item, index, errors)).filter(Boolean);
 
-  if (!project.rows.length) errors.push('project page has no po-row entries');
+  if (!rows.length) errors.push('project index has no entries');
+  if (!hubs.length) errors.push('project data has no hub entries');
+  if (!workCases.length) errors.push('work page has no cards');
+
   const rowNumbers = new Set();
   const rowHrefs = new Set();
-  for (const [index, row] of project.rows.entries()) {
-    const label = `project row ${row.number || index + 1}`;
-    if (!/^\d{2}$/.test(row.number)) errors.push(`${label}: number must be two digits`);
-    if (rowNumbers.has(row.number)) errors.push(`${label}: duplicate number ${row.number}`);
-    rowNumbers.add(row.number);
-    if (!rowCategories.has(row.cat)) errors.push(`${label}: unknown category ${row.cat || '(empty)'}`);
-    if (!row.href.startsWith('/')) errors.push(`${label}: href must be a site path`);
-    if (rowHrefs.has(row.href)) errors.push(`${label}: duplicate href ${row.href}`);
-    rowHrefs.add(row.href);
-    if (!row.title) errors.push(`${label}: missing title`);
-    if (!row.summary) errors.push(`${label}: missing summary`);
-    if (!row.type) errors.push(`${label}: missing type`);
-    const source = sourcePageFor(row.href);
-    if (!source || !existsSync(source)) errors.push(`${label}: missing page source for ${row.href || '(empty)'}`);
+  for (const [index, rawRow] of raw.index.entries()) {
+    if (!isRecord(rawRow)) continue;
+    const label = `project row ${rawRow.number || index + 1}`;
+    if (rowNumbers.has(rawRow.number)) errors.push(`${label}: duplicate number ${rawRow.number}`);
+    rowNumbers.add(rawRow.number);
+    if (rowHrefs.has(rawRow.href)) errors.push(`${label}: duplicate href ${rawRow.href}`);
+    rowHrefs.add(rawRow.href);
   }
 
-  if (!project.hubs.length) errors.push('project page has no po-hub items');
   const hubTargets = new Set();
   const hubCategorySet = new Set();
-  for (const hub of project.hubs) {
-    if (!hubCategories.has(hub.category) || !hub.category) {
-      errors.push(`project hub ${hub.target || '(empty)'}: unknown category ${hub.category || '(empty)'}`);
+  for (const hub of hubs) {
+    if (hubCategories.has(hub.category)) {
+      if (hubCategorySet.has(hub.category)) errors.push(`project hub ${hub.category}: duplicate category`);
+      hubCategorySet.add(hub.category);
     }
-    if (hub.category && hubCategorySet.has(hub.category)) errors.push(`project hub ${hub.category}: duplicate category`);
-    if (hub.category) hubCategorySet.add(hub.category);
-    if (!hub.target) errors.push('project hub is missing its target');
-    if (hubTargets.has(hub.target)) errors.push(`project hub: duplicate target ${hub.target}`);
-    hubTargets.add(hub.target);
-    if (!hub.title) errors.push(`project hub ${hub.target}: missing title`);
-    if (!hub.summary) errors.push(`project hub ${hub.target}: missing summary`);
-    if (hub.type === 'link') {
-      if (!hub.target.startsWith('/')) errors.push(`project hub ${hub.target}: link target must be a site path`);
-      const source = sourcePageFor(hub.target);
-      if (!source || !existsSync(source)) errors.push(`project hub ${hub.target}: missing page source`);
-    }
+    if (hub.target && hubTargets.has(hub.target)) errors.push(`project hub: duplicate target ${hub.target}`);
+    if (hub.target) hubTargets.add(hub.target);
   }
   for (const category of hubCategories) {
     if (!hubCategorySet.has(category)) errors.push(`project hub is missing category ${category}`);
   }
-  for (const row of project.rows) {
+  for (const row of rows) {
     if (row.cat && !hubCategorySet.has(row.cat)) errors.push(`project row ${row.number}: category ${row.cat} has no hub`);
   }
 
   const caseNumbers = new Set();
   const caseHrefs = new Set();
-  for (const [index, item] of work.workCases.entries()) {
-    const label = `work case ${item.number || index + 1}`;
-    if (!/^\d{2}$/.test(item.number)) errors.push(`${label}: number must be two digits`);
-    if (caseNumbers.has(item.number)) errors.push(`${label}: duplicate number ${item.number}`);
+  for (const item of workCases) {
+    if (caseNumbers.has(item.number)) errors.push(`work case ${item.number}: duplicate number ${item.number}`);
     caseNumbers.add(item.number);
-    if (!item.title) errors.push(`${label}: missing title`);
-    if (!item.tagline) errors.push(`${label}: missing tagline`);
-    if (!item.href.startsWith('/work/') || item.href === '/work') errors.push(`${label}: href must point to a work case`);
-    if (caseHrefs.has(item.href)) errors.push(`${label}: duplicate href ${item.href}`);
+    if (caseHrefs.has(item.href)) errors.push(`work case ${item.number}: duplicate href ${item.href}`);
     caseHrefs.add(item.href);
-    if (!item.live) errors.push(`${label}: work card must be live`);
-    const source = sourcePageFor(item.href);
-    if (!source || !existsSync(source)) errors.push(`${label}: missing page source for ${item.href || '(empty)'}`);
-    if (!item.meta.length) errors.push(`${label}: missing meta items`);
-    for (const meta of item.meta) {
-      if (!meta.label || !meta.value) errors.push(`${label}: incomplete meta item`);
-    }
-    if (!item.facts.length) errors.push(`${label}: missing facts`);
-    for (const fact of item.facts) {
-      if (!fact.label || !fact.text) errors.push(`${label}: incomplete fact`);
-    }
   }
-  for (const row of project.rows.filter(entry => entry.cat === 'work')) {
+  for (const row of rows.filter(entry => entry.cat === 'work')) {
     if (!caseHrefs.has(row.href)) errors.push(`work index row ${row.number} has no work case for ${row.href}`);
   }
-  for (const item of work.workCases) {
-    if (!project.rows.some(row => row.cat === 'work' && row.href === item.href)) {
+  for (const item of workCases) {
+    if (!rows.some(row => row.cat === 'work' && row.href === item.href)) {
       errors.push(`work case ${item.number} is missing from the project index: ${item.href}`);
     }
   }
 
-  return {
-    report: { ok: errors.length === 0, errors },
-    rows: project.rows,
-    hubs: project.hubs,
-    workCases: work.workCases,
-  };
+  return { report: { ok: errors.length === 0, errors }, rows, hubs, workCases };
 }
 
 export function validateProjectsData(options) {

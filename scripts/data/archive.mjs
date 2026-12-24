@@ -11,8 +11,16 @@ export function loadArchiveData({ storeFile = defaultStore, dataFile = defaultDa
   const sandbox = {};
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(readFileSync(storeFile, 'utf8'), sandbox, { filename: storeFile });
-  vm.runInContext(readFileSync(dataFile, 'utf8'), sandbox, { filename: dataFile });
+  try {
+    vm.runInContext(readFileSync(storeFile, 'utf8'), sandbox, { filename: storeFile });
+    vm.runInContext(readFileSync(dataFile, 'utf8'), sandbox, { filename: dataFile });
+  } catch (error) {
+    return {
+      raw: null,
+      report: { ok: false, errors: [`invalid archive data (${dataFile}): ${error.message}`] },
+      store: null,
+    };
+  }
   const raw = sandbox.ARCHIVE_DATA;
   const report = sandbox.ArchiveStore.validate(raw);
   return {

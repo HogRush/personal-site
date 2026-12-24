@@ -9,7 +9,7 @@ const sharedEntries = {
 };
 
 export function isBuildSource(path) {
-  return /^(?:layouts|shared\/(?:script|style)-parts)\//.test(path);
+  return /^(?:data|layouts|shared\/(?:script|style)-parts)\//.test(path);
 }
 
 export function assembleShared(file) {

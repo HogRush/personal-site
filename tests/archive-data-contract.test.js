@@ -73,6 +73,19 @@ test('build-side archive validation reads the shared contract module', () => {
     expect(result.report.ok).toBe(false);
     expect(result.store).toBe(null);
     expect(result.report.errors.join('\n')).toContain('missing text field title');
+
+    const empty = join(dir, 'archive-empty.js');
+    writeFileSync(empty, 'window.ARCHIVE_DATA = { books: [], thoughts: [], resources: [] };');
+    const emptyResult = loadArchiveData({ dataFile: empty });
+    expect(emptyResult.report).toEqual({ ok: true, errors: [] });
+    expect(emptyResult.store.counts()).toEqual({ reading: 0, thought: 0, ai: 0, tools: 0 });
+
+    const unparsable = join(dir, 'archive-broken.js');
+    writeFileSync(unparsable, 'window.ARCHIVE_DATA = {');
+    const brokenResult = loadArchiveData({ dataFile: unparsable });
+    expect(brokenResult.report.ok).toBe(false);
+    expect(brokenResult.store).toBe(null);
+    expect(brokenResult.report.errors.join('\n')).toMatch(/invalid archive data/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
