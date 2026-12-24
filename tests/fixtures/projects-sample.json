@@ -1,0 +1,53 @@
+{
+  "row": {
+    "kind": "index",
+    "number": "01",
+    "cat": "work",
+    "href": "/work/thordata",
+    "title": "Thordata",
+    "summary": "ToB SaaS 官网 SEO 内容体系从 0 到 1",
+    "type": "工作项目 · 案例详情"
+  },
+  "hub": {
+    "kind": "hub",
+    "type": "link",
+    "category": "work",
+    "target": "/work",
+    "title": "工作项目",
+    "summary": "真实项目从需求到落地"
+  },
+  "workCase": {
+    "kind": "work-case",
+    "number": "01",
+    "title": "Thordata",
+    "tagline": "代理 IP · 网页数据采集 · SERP API 官网的 SEO 内容体系从 0 到 1",
+    "href": "/work/thordata",
+    "live": true,
+    "meta": [
+      {
+        "label": "角色",
+        "value": "高级内容运营"
+      },
+      {
+        "label": "时间",
+        "value": "2024.12.20 – 2026.2.25"
+      },
+      {
+        "label": "类型",
+        "value": "ToB SaaS"
+      }
+    ],
+    "facts": [
+      {
+        "label": "概述",
+        "text": "接手时官网只有产品页与几个功能页，自然搜索几乎没有入口。从关键词与内容集群规划、生产与验收 SOP 起手，交付 100+ 篇 Blog 与专题页，再用 GSC / GA4 / Clarity 持续迭代。",
+        "result": false
+      },
+      {
+        "label": "结果",
+        "text": "官网单月流量 12 到 25 万（口径：项目整体，GSC / GA4 单月峰值）。",
+        "result": true
+      }
+    ]
+  }
+}
