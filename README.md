@@ -40,8 +40,9 @@ expands the three `@layout` includes on `/project`, `/product` and `/work` and
 minifies CSS and JavaScript. The `@part` lists in `src/shared/` assemble the
 existing `/styles.css` and `/script.js` in the original order without adding
 browser requests. Blog HTML is still copied unchanged for the editor. Archive
-data is validated through `src/pages/archive/archive-store.js`; see
-`docs/data-access-boundary.md` for the domain inventory and contract.
+data is validated through `src/pages/archive/archive-store.js`, and blog and
+project data are validated by `scripts/data/blog.mjs` / `projects.mjs` during
+build; see `docs/data-access-boundary.md` for the domain inventory and contract.
 
 The homepage entry scripts, the project/product CSS/JS pilot and the shared
 Three.js use filenames derived from their compiled bytes. Legacy project/product

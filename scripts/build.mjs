@@ -5,6 +5,8 @@ import { minifyCss } from './minify-css.mjs';
 import { assembleShared, isBuildSource, renderPage } from './site-sources.mjs';
 import { fingerprintAssets } from './site-assets.mjs';
 import { validateArchiveData } from './data/archive.mjs';
+import { validateBlogData } from './data/blog.mjs';
+import { validateProjectsData } from './data/projects.mjs';
 
 const jsTranspiler = new Bun.Transpiler({
   loader: 'js',
@@ -59,6 +61,8 @@ for (const required of ['index.html', '404.html', '_headers', '_redirects', '_ro
   if (!files.has(required)) throw new Error('Missing ' + required);
 }
 validateArchiveData();
+validateBlogData();
+validateProjectsData();
 rmSync(output, {recursive: true, force: true});
 const compile = (path, text) => path.endsWith('.css') ? minifyCss(text, path) : jsTranspiler.transformSync(text);
 const fingerprints = fingerprintAssets(files, output, compile);
