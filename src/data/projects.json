@@ -1,0 +1,93 @@
+{
+  "hubs": [
+    {
+      "type": "link",
+      "category": "work",
+      "href": "/work",
+      "title": "工作项目",
+      "summary": "真实项目从需求到落地"
+    },
+    {
+      "type": "link",
+      "category": "product",
+      "href": "/product",
+      "title": "独立项目",
+      "summary": "个人创意的实现与打磨"
+    },
+    {
+      "type": "button",
+      "category": "lab",
+      "id": "po-hub-lab",
+      "title": "实验探索",
+      "summary": "尝试新技术与更多可能"
+    },
+    {
+      "type": "link",
+      "category": "archive",
+      "href": "/archive",
+      "title": "知识藏馆",
+      "summary": "值得反复翻阅的笔记与素材"
+    }
+  ],
+  "index": [
+    {
+      "number": "01",
+      "cat": "work",
+      "href": "/work/thordata",
+      "title": "Thordata",
+      "summary": "ToB SaaS 官网 SEO 内容体系从 0 到 1",
+      "type": "工作项目 · 案例详情"
+    },
+    {
+      "number": "02",
+      "cat": "product",
+      "href": "/product",
+      "title": "点击三下空格快速翻译",
+      "summary": "轻量级浏览器翻译扩展 v0.1.3",
+      "type": "独立项目 · 浏览器扩展"
+    },
+    {
+      "number": "03",
+      "cat": "archive",
+      "href": "/archive",
+      "title": "知识藏馆",
+      "summary": "读书笔记、AI 与工作流、工作与资源展厅",
+      "type": "知识藏馆 · 展厅总览"
+    }
+  ],
+  "workCases": [
+    {
+      "number": "01",
+      "title": "Thordata",
+      "tagline": "代理 IP · 网页数据采集 · SERP API 官网的 SEO 内容体系从 0 到 1",
+      "href": "/work/thordata",
+      "live": true,
+      "meta": [
+        {
+          "label": "角色",
+          "value": "高级内容运营"
+        },
+        {
+          "label": "时间",
+          "value": "2024.12.20 – 2026.2.25"
+        },
+        {
+          "label": "类型",
+          "value": "ToB SaaS"
+        }
+      ],
+      "facts": [
+        {
+          "label": "概述",
+          "text": "接手时官网只有产品页与几个功能页，自然搜索几乎没有入口。从关键词与内容集群规划、生产与验收 SOP 起手，交付 100+ 篇 Blog 与专题页，再用 GSC / GA4 / Clarity 持续迭代。",
+          "result": false
+        },
+        {
+          "label": "结果",
+          "text": "官网单月流量 12 到 25 万（口径：项目整体，GSC / GA4 单月峰值）。",
+          "result": true
+        }
+      ]
+    }
+  ]
+}

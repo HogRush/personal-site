@@ -40,9 +40,12 @@ expands the three `@layout` includes on `/project`, `/product` and `/work` and
 minifies CSS and JavaScript. The `@part` lists in `src/shared/` assemble the
 existing `/styles.css` and `/script.js` in the original order without adding
 browser requests. Blog HTML is still copied unchanged for the editor. Archive
-data is validated through `src/pages/archive/archive-store.js`, and blog and
-project data are validated by `scripts/data/blog.mjs` / `projects.mjs` during
-build; see `docs/data-access-boundary.md` for the domain inventory and contract.
+data is read through `src/pages/archive/archive-store.js`; blog data is validated
+and derives its prefetch/sitemap expectations in `scripts/data/blog.mjs`; project
+data lives in build-only `src/data/projects.json` and is rendered into `/project`
+and `/work` by `scripts/data/project-render.mjs`. See
+`docs/data-access-boundary.md` for the domain contracts. Build output is staged
+and swapped into `dist/` only after every page and asset succeeds.
 
 The homepage entry scripts, the project/product CSS/JS pilot and the shared
 Three.js use filenames derived from their compiled bytes. Legacy project/product
@@ -57,6 +60,7 @@ src/
 ├── pages/     # Page templates, page styles, scripts and articles
 ├── shared/    # Ordered CSS/JS entry manifests and source parts
 ├── layouts/   # Build-only fragments for the three non-blog pilot pages
+├── data/      # Build-only project data rendered into /project and /work
 ├── effects/   # Home, Infinity, Rift and Zero Minute
 ├── assets/    # Branding, icons, images, fonts, rendered document pages and downloads
 └── config/    # Cloudflare Pages and SEO

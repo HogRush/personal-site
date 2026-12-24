@@ -31,11 +31,18 @@ test('blog adapter lists published posts and resolves article paths', () => {
   expect(adapter.get('/blog/why-i-created-hogrush/')).toEqual(sample);
   expect(adapter.get('missing')).toBe(null);
   expect(adapter.get('/blog/missing')).toBe(null);
+  expect(adapter.get('a-snap-and-a-hello')).toBe(null);
   expect(adapter.resolve('/blog')).toBe('/blog');
   expect(adapter.resolve('/blog/')).toBe('/blog');
   expect(adapter.resolve('/blog/why-i-created-hogrush/')).toBe('/blog/why-i-created-hogrush');
   expect(adapter.resolve('/blog/missing')).toBe(null);
   expect(adapter.resolve('/project')).toBe(null);
+  expect(new Set(adapter.prefetchPaths())).toEqual(new Set(list.map(item => item.path)));
+  expect(adapter.sitemapUrls()).toEqual([
+    'https://hogrush.cc/blog',
+    ...list.map(item => 'https://hogrush.cc' + item.path),
+  ]);
+  expect(loadBlogData().derived.prefetchPaths).toHaveLength(7);
 });
 
 test('blog data contract accepts real content and reports broken source data', () => {
@@ -84,4 +91,10 @@ test('blog data contract accepts real content and reports broken source data', (
     'blog.html': pageHtml().replace('<a class="blog-card-link" href="/blog/why-i-created-hogrush">', '<a class="blog-card-link" href="/blog/Not-Valid">'),
   }, dir => loadBlogData({ pageFile: join(dir, 'blog.html') }));
   expect(result.report.errors.join('\n')).toMatch(/href must be \/blog\/<slug>/);
+
+  result = withTemp({ 'blog.html': '<html><body></body></html>' }, dir => loadBlogData({ pageFile: join(dir, 'blog.html') }));
+  expect(result.report.ok).toBe(false);
+  expect(result.report.errors.join('\n')).toMatch(/blog page has no blog-card items/);
+
+  expect(readFileSync(join(root, 'src/config/cloudflare/_routes.json'), 'utf8')).toContain('/blog/a-snap-and-a-hello');
 });

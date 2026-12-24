@@ -90,12 +90,16 @@ export function loadBlogData(options = {}) {
   const routesFile = options.routesFile || defaults.routesFile;
   const errors = [];
   const pageHtml = readFileSafe(pageFile, errors, 'blog page');
-  if (!pageHtml) return { report: { ok: false, errors }, records: [] };
+  if (!pageHtml) return { report: { ok: false, errors }, records: [], derived: { prefetchPaths: [], sitemapUrls: [] } };
 
   const parsed = parseBlogPage(pageHtml);
   errors.push(...parsed.errors);
   const records = parsed.records;
   const slugs = new Set(records.map(record => record.slug).filter(Boolean));
+  const derived = {
+    prefetchPaths: records.filter(record => record.slug).map(record => `/blog/${record.slug}`),
+    sitemapUrls: [`${origin}/blog`, ...records.filter(record => record.slug).map(record => `${origin}/blog/${record.slug}`)],
+  };
 
   let files = [];
   try {
@@ -131,7 +135,7 @@ export function loadBlogData(options = {}) {
     .filter(tag => tag.attrs.rel === 'prefetch' && (tag.attrs.href || '').startsWith('/blog/'))
     .map(tag => tag.attrs.href);
   if (new Set(prefetch).size !== prefetch.length) errors.push('blog page has duplicate prefetch links');
-  const listedPaths = new Set(records.filter(record => record.slug).map(record => `/blog/${record.slug}`));
+  const listedPaths = new Set(derived.prefetchPaths);
   const prefetched = new Set(prefetch);
   for (const path of listedPaths) {
     if (!prefetched.has(path)) errors.push(`blog card is missing prefetch: ${path}`);
@@ -143,7 +147,7 @@ export function loadBlogData(options = {}) {
   const sitemap = readFileSafe(sitemapFile, errors, 'sitemap');
   if (sitemap) {
     const locs = [...sitemap.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map(match => decodeHtml(match[1].trim()));
-    const expected = new Set([`${origin}/blog`, ...[...listedPaths].map(path => origin + path)]);
+    const expected = new Set(derived.sitemapUrls);
     const actual = new Set(locs.filter(loc => loc === `${origin}/blog` || loc.startsWith(`${origin}/blog/`)));
     if (locs.length !== new Set(locs).size) errors.push('sitemap has duplicate URLs');
     for (const loc of expected) {
@@ -169,7 +173,7 @@ export function loadBlogData(options = {}) {
     }
   }
 
-  return { report: { ok: errors.length === 0, errors }, records };
+  return { report: { ok: errors.length === 0, errors }, records, derived };
 }
 
 export function validateBlogData(options) {
@@ -181,14 +185,18 @@ export function validateBlogData(options) {
 }
 
 export function createBlogAdapter(options) {
-  const { records, report } = loadBlogData(options);
+  const { records, report, derived } = loadBlogData(options);
   if (!report.ok) {
     throw new Error('Blog data contract failed:\n' + report.errors.map(error => '  - ' + error).join('\n'));
   }
   const frozen = Object.freeze(records.map(record => Object.freeze({ ...record })));
   const bySlug = new Map(frozen.map(record => [record.slug, record]));
+  const prefetchPaths = Object.freeze(derived.prefetchPaths.slice());
+  const sitemapUrls = Object.freeze(derived.sitemapUrls.slice());
   return Object.freeze({
     list: () => frozen.slice(),
+    prefetchPaths: () => prefetchPaths.slice(),
+    sitemapUrls: () => sitemapUrls.slice(),
     get(input) {
       if (typeof input !== 'string') return null;
       let value = input.trim().split(/[?#]/)[0].replace(/\/+$/, '');

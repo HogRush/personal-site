@@ -33,8 +33,17 @@ test('page includes are opt-in, allowlisted and never published as files', () =>
     expect(html.includes('罗盘音效署名')).toBe(name === 'project');
   }
   expect(existsSync(new URL('layouts/', dist))).toBe(false);
+  expect(existsSync(new URL('data/', dist))).toBe(false);
+  expect(readdirSync(dist)).not.toContain('projects.json');
   expect(() => renderPage('<!-- @layout ../config/seo/robots.txt -->', 'project.html')).toThrow(/layout/i);
   expect(() => renderPage('<!-- @layout page-header -->', 'blog/post.html')).toThrow(/layout/i);
+});
+
+test('project data source is build-only and absent from the published tree', () => {
+  expect(existsSync(new URL('data/projects.json', src))).toBe(true);
+  expect(existsSync(new URL('data/projects.json', dist))).toBe(false);
+  const published = readdirSync(dist, { recursive: true }).map(path => String(path).replaceAll('\\', '/'));
+  expect(published.filter(path => path.includes('projects.json') || path.startsWith('data/'))).toEqual([]);
 });
 
 test('blog index and article HTML are still copied byte for byte', () => {

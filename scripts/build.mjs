@@ -1,4 +1,4 @@
-import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minifyCss } from './minify-css.mjs';
@@ -6,7 +6,8 @@ import { assembleShared, isBuildSource, renderPage } from './site-sources.mjs';
 import { fingerprintAssets } from './site-assets.mjs';
 import { validateArchiveData } from './data/archive.mjs';
 import { validateBlogData } from './data/blog.mjs';
-import { validateProjectsData } from './data/projects.mjs';
+import { createProjectAdapter } from './data/projects.mjs';
+import { renderProjectMarkup } from './data/project-render.mjs';
 
 const jsTranspiler = new Bun.Transpiler({
   loader: 'js',
@@ -17,6 +18,8 @@ const jsTranspiler = new Bun.Transpiler({
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = join(root, 'src');
 const output = join(root, 'dist');
+const staging = join(root, '.dist-staging');
+const previous = join(root, '.dist-previous');
 
 // Map source folders to existing public URLs. More specific rules come first.
 const routes = [
@@ -62,14 +65,16 @@ for (const required of ['index.html', '404.html', '_headers', '_redirects', '_ro
 }
 validateArchiveData();
 validateBlogData();
-validateProjectsData();
-rmSync(output, {recursive: true, force: true});
+const projectAdapter = createProjectAdapter();
+rmSync(staging, {recursive: true, force: true});
+rmSync(previous, {recursive: true, force: true});
+try {
 const compile = (path, text) => path.endsWith('.css') ? minifyCss(text, path) : jsTranspiler.transformSync(text);
-const fingerprints = fingerprintAssets(files, output, compile);
+const fingerprints = fingerprintAssets(files, staging, compile);
 let rawBytes = 0;
 let minBytes = 0;
 for (const [path, input] of files) {
-  const target = join(output, path);
+  const target = join(staging, path);
   mkdirSync(dirname(target), {recursive: true});
   if (fingerprints.retained.includes(path)) {
     copyFileSync(input, target);
@@ -84,7 +89,7 @@ for (const [path, input] of files) {
     if (!fingerprints.isVendorSource(path)) writeFileSync(target, min, 'utf8');
   } else if (path.endsWith('.html')) {
     const html = readFileSync(input, 'utf8');
-    const rendered = fingerprints.rewrite(path, renderPage(html, path));
+    const rendered = fingerprints.rewrite(path, renderProjectMarkup(renderPage(html, path), path, projectAdapter));
     if (rendered === html) copyFileSync(input, target);
     else writeFileSync(target, rendered, 'utf8');
   } else {
@@ -114,20 +119,20 @@ if (!bundle.success || bundle.outputs.length !== 1) throw new AggregateError(bun
 function versionedScript(name, code) {
   const hash = Bun.SHA256.hash(code, 'hex').slice(0, 12);
   const file = hogDir + name + '-' + hash + '.js';
-  writeFileSync(join(output, file), code);
+  writeFileSync(join(staging, file), code);
   return '/' + file + '?v=' + hash;
 }
 const play = versionedScript('play', await bundle.outputs[0].text());
-const flight = versionedScript('flight', readFileSync(join(output, hogDir + 'flight.js'), 'utf8'));
+const flight = versionedScript('flight', readFileSync(join(staging, hogDir + 'flight.js'), 'utf8'));
 
 // Preserve cascade order while removing two homepage-only render blockers.
 // Read the compiled files so inline and external styles always match.
-const home = join(output, 'index.html');
+const home = join(staging, 'index.html');
 const html = readFileSync(home, 'utf8').replace(
   /<link rel="stylesheet" data-inline href="\/([^"?]+\.css)(?:\?[^"]*)?"\s*\/?>/g,
   (_, path) => {
     if (!files.has(path)) throw new Error('Missing inline style: ' + path);
-    const css = readFileSync(join(output, path), 'utf8');
+    const css = readFileSync(join(staging, path), 'utf8');
     if (/<\/style|@import|url\((?!['"]?(?:data:|\/|https?:|#))/i.test(css)) {
       throw new Error('Unsafe or relative reference in inline style: ' + path);
     }
@@ -138,8 +143,23 @@ writeFileSync(home, html
   .replace(/\/assets\/hog-v1\/play\.js\?v=[\w-]+/, play)
   .replace(/\/assets\/hog-v1\/flight\.js\?v=[\w-]+/, flight));
 const savedPct = rawBytes ? Math.round((1 - minBytes / rawBytes) * 100) : 0;
-const builtFiles = readdirSync(output, { recursive: true })
-  .filter(path => lstatSync(join(output, path)).isFile()).length;
+const builtFiles = readdirSync(staging, { recursive: true })
+  .filter(path => lstatSync(join(staging, path)).isFile()).length;
+
+// Swap only after every asset and page has been produced. A failed build leaves
+// the previous dist/ intact and removes its staging tree.
+if (existsSync(output)) renameSync(output, previous);
+try {
+  renameSync(staging, output);
+} catch (error) {
+  if (existsSync(previous) && !existsSync(output)) renameSync(previous, output);
+  throw error;
+}
+rmSync(previous, {recursive: true, force: true});
 console.log(
   `Built ${builtFiles} files in dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`
 );
+} catch (error) {
+  rmSync(staging, {recursive: true, force: true});
+  throw error;
+}
