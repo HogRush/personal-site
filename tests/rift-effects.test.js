@@ -10,7 +10,7 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
   const playJs = read('assets/hog-v1/play.js');
 
   expect(html).toContain('/assets/rift-v1/rift.css?v=20261225-rift5');
-  expect(html).toContain('/assets/rift-v1/rift.js?v=20261225-rift5');
+  expect(html).toContain('/assets/rift-v1/rift.js?v=20261225-collapse1');
   expect(riftJs).toContain('./discovery.js?v=20261217-riftcopy');
 
   expect(riftJs).not.toMatch(/hogrush:demo-(aftershock|reset-crack|jump)/);
@@ -66,4 +66,20 @@ test('six-shard shatter and returning-world transitions ship without preview hoo
   expect(riftJs).toContain('shard-tm');
   expect(riftJs).toContain('shard-bm');
   expect(riftJs).toContain('data-returning');
+});
+
+test('timeline collapse engine ships with synchronized versions and no preview hooks', () => {
+  const html = read('index.html');
+  const riftJs = read('assets/rift-v1/rift.js');
+  const collapseJs = read('assets/rift-v1/rift-collapse.js');
+  const collapseCss = read('assets/rift-v1/rift-collapse.css');
+
+  expect(html).toContain('/assets/rift-v1/rift-collapse.css?v=20261225-collapse1');
+  expect(riftJs).toContain('./rift-collapse.js?v=20261225-collapse1');
+  expect(riftJs).not.toMatch(/lab-1225|__rift1225|peak=1/);
+  expect(collapseJs).not.toMatch(/__rift1225|home-1225|lab-1225/);
+  expect(collapseCss).not.toMatch(/lab-1225-dock|lab1225/);
+  expect(collapseCss).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  expect(collapseJs).toContain('prefers-reduced-motion');
+  expect(collapseJs).not.toMatch(/\/home-1225\//);
 });

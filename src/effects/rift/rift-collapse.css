@@ -1,0 +1,815 @@
+/* ==========================================================================
+   HogRush 首页改版 1225 · 全局时空裂痕（V5：双层 3D 纵深视差 + 滚动应力蔓延）
+   性能红线：
+   - 整页裂纹使用双层极轻原生 <svg>（零巨型 Canvas、零全页 SVG filter、零 backdrop-filter）
+   - 深层 0.84x 纵深视差由 Chrome 原生 animation-timeline: scroll() 合成器线程驱动（0 JS 回调）
+   - 瞬态 Canvas 仅在 200~420ms 脉冲/新裂瞬间唤醒，平时 100% 休眠 0% GPU
+   ========================================================================== */
+
+/* 文档级双层 3D 裂纹总容器：锚定整页文档空间，1:1 随网页滚动 */
+#rift-world-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--rift-doc-h, 100vh);
+  pointer-events: none;
+  z-index: 9978;
+  overflow: hidden;
+  display: none;
+  contain: layout style paint;
+}
+
+#rift-world-layer.is-active {
+  display: block;
+}
+
+#rift-world-layer.is-shattering-out {
+  opacity: 0;
+  transition: opacity 0.24s ease-out;
+}
+
+.rift-svg-plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 表层（1.0x 锚定文档）：表层锐利刀口 + 银锋 + 羽裂 + 微晶贝壳崩口 */
+#rift-svg-surface {
+  z-index: 2;
+}
+
+/* 深层玻璃厚度视差层（3D 玻璃倾斜内壁 + 后折射双影 + 棱镜微色散）：
+   随滚动产生精准 -10px → +16px 的真实 3D 玻璃厚度错层视差，滚到底部也绝不与表层刀口脱节！ */
+#rift-svg-depth {
+  z-index: 1;
+  will-change: transform;
+  animation: rift-glass-thickness-parallax linear both;
+  animation-timeline: scroll(root block);
+}
+
+@keyframes rift-glass-thickness-parallax {
+  from {
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+/* 幽深时空背景裂隙层（0.84x 大幅慢速纵深视差）：独立极淡远景时空细裂，滑动时呈现多维空间错层感 */
+#rift-svg-abyss {
+  z-index: 0;
+  opacity: 0.42;
+  will-change: transform;
+  animation: rift-abyss-parallax linear both;
+  animation-timeline: scroll(root block);
+}
+
+@keyframes rift-abyss-parallax {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, var(--rift-abyss-shift, 240px), 0);
+  }
+}
+
+/* 裂纹生长与滚动应力蔓延的平滑 GPU 描边展开过渡 */
+.rift-crack-stroke {
+  transition:
+    stroke-dashoffset 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.22s ease-out;
+}
+
+.rift-crack-wall {
+  transition: opacity 0.24s ease-out;
+}
+
+.rift-chip-node {
+  transition: opacity 0.2s ease-out;
+}
+
+/* 视口级瞬态特效舞台（仅装静态暗角、静态扫描线、以及脉冲期短暂唤醒的轻量瞬态 Canvas） */
+#rift-collapse-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9980;
+  overflow: hidden;
+  display: none;
+  contain: strict;
+}
+
+#rift-collapse-layer.is-active {
+  display: block;
+}
+
+#rift-collapse-layer.is-shattering-out {
+  opacity: 0;
+  transition: opacity 0.24s ease-out;
+}
+
+#rift-transient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 静态临界暗角（无全屏无限动画，零持续 GPU 合成消耗） */
+#rift-collapse-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      transparent 54%,
+      rgba(14, 12, 24, 0.14) 85%,
+      rgba(8, 6, 18, 0.3) 100%
+    ),
+    radial-gradient(circle at 14% 22%, rgba(0, 198, 232, 0.07) 0%, transparent 34%),
+    radial-gradient(circle at 86% 74%, rgba(255, 36, 122, 0.07) 0%, transparent 36%);
+}
+
+html.dark #rift-collapse-vignette {
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      transparent 46%,
+      rgba(4, 3, 14, 0.4) 82%,
+      rgba(0, 0, 8, 0.68) 100%
+    ),
+    radial-gradient(circle at 14% 22%, rgba(52, 238, 255, 0.12) 0%, transparent 36%),
+    radial-gradient(circle at 86% 74%, rgba(255, 42, 134, 0.12) 0%, transparent 36%);
+}
+
+#rift-collapse-layer[data-stage="3"] #rift-collapse-vignette {
+  opacity: 0.4;
+}
+
+#rift-collapse-layer[data-stage="4"] #rift-collapse-vignette {
+  opacity: 0.92;
+}
+
+/* 静态扫描线（零动画） */
+#rift-collapse-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  display: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(12, 16, 28, 0.032) 2px,
+    rgba(12, 16, 28, 0.032) 3px
+  );
+}
+
+html.dark #rift-collapse-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(120, 240, 255, 0.036) 2px,
+    rgba(120, 240, 255, 0.036) 3px
+  );
+}
+
+#rift-collapse-layer[data-stage="4"] #rift-collapse-scanlines {
+  display: block;
+}
+
+/* 顶峰瞬间白青爆闪（平时 display: none，仅爆闪 220ms 出现） */
+#rift-collapse-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9992;
+  pointer-events: none;
+  display: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(180, 248, 255, 0.34) 44%,
+    transparent 80%
+  );
+}
+
+#rift-collapse-flash.is-flashing {
+  display: block;
+}
+
+/* 震动阶段锁住横向溢出，同时保留滚动容器（否则 sticky 导航会失效） */
+html[data-rift-stage]:not([data-jumping]) {
+  overflow-x: hidden;
+}
+
+html[data-rift-stage]:not([data-jumping]) body {
+  overflow-x: clip;
+}
+
+/* 防止强力时空抖动晃出水平滚动条 */
+/* 顶峰态：静态光学微色散基线（零重算） */
+html[data-rift-stage="4"]:not([data-jumping]) .hero-title,
+html[data-rift-stage="4"]:not([data-jumping]) .section-title {
+  text-shadow:
+    -1.6px 0 rgba(0, 204, 238, 0.52),
+    1.6px 0 rgba(255, 32, 118, 0.48);
+}
+
+html[data-rift-stage="4"]:not([data-jumping]) .hero-logo {
+  filter:
+    drop-shadow(-1.5px 0 0 rgba(0, 214, 245, 0.4))
+    drop-shadow(1.5px 0 0 rgba(255, 36, 128, 0.36));
+}
+
+html[data-rift-stage="4"]:not([data-jumping]) .card {
+  box-shadow:
+    -1px 0 0 rgba(0, 204, 238, 0.24),
+    1px 0 0 rgba(255, 36, 122, 0.2);
+}
+
+/* 1 级故障脉冲 / 高频信号微抽搐（65~180ms：轻度错位、卡片反向偏移、字幕拉扯） */
+html[data-rift-spasm="1"]:not([data-jumping]) .hero-title,
+html[data-rift-spasm="1"]:not([data-jumping]) .section-title {
+  text-shadow:
+    -5.5px 0 rgba(0, 226, 255, 0.88),
+    5.5px 0 rgba(255, 28, 122, 0.86);
+  transform: translate3d(-4px, 0, 0) skewX(-4.5deg);
+}
+
+html[data-rift-spasm="1"]:not([data-jumping]) .hero-sub,
+html[data-rift-spasm="1"]:not([data-jumping]) .hero-traits {
+  text-shadow:
+    -2.5px 0 rgba(0, 214, 248, 0.55),
+    2.5px 0 rgba(255, 34, 122, 0.5);
+  transform: translate3d(3.5px, 0, 0);
+}
+
+html[data-rift-spasm="1"]:not([data-jumping]) .hero-logo {
+  transform: translate3d(4px, -1px, 0) skewX(4deg);
+  filter:
+    drop-shadow(-5px 0 0 rgba(0, 224, 255, 0.72))
+    drop-shadow(5px 0 0 rgba(255, 30, 122, 0.68));
+}
+
+html[data-rift-spasm="1"]:not([data-jumping]) .project-entry:nth-child(odd) .card {
+  transform: translate3d(-4px, 0, 0) skewX(-1.4deg);
+  box-shadow: -3px 0 0 rgba(0, 220, 255, 0.55), 3px 0 0 rgba(255, 34, 122, 0.52);
+}
+
+html[data-rift-spasm="1"]:not([data-jumping]) .project-entry:nth-child(even) .card {
+  transform: translate3d(4px, 0, 0) skewX(1.4deg);
+  box-shadow: 3px 0 0 rgba(0, 220, 255, 0.55), -3px 0 0 rgba(255, 34, 122, 0.52);
+}
+
+/* 2 级重度故障脉冲 & 3 级顶峰过载爆发：步进式跳帧撕裂 + 全域元素强色散 */
+@keyframes rift-dom-glitch-step {
+  0% { transform: translate3d(-7px, 1px, 0) skewX(-7deg); opacity: 0.94; }
+  25% { transform: translate3d(8px, -1.5px, 0) skewX(6.5deg); opacity: 0.78; }
+  50% { transform: translate3d(-5px, 2px, 0) skewX(-3.5deg); opacity: 1; }
+  75% { transform: translate3d(6px, -1px, 0) skewX(8deg); opacity: 0.84; }
+  100% { transform: translate3d(-3px, 0, 0) skewX(-4deg); opacity: 0.96; }
+}
+
+@keyframes rift-card-glitch-step {
+  0% { transform: translate3d(6px, -1px, 0) skewX(2.2deg); }
+  33% { transform: translate3d(-7px, 1px, 0) skewX(-2.6deg); }
+  66% { transform: translate3d(4px, 0, 0) skewX(1.5deg); }
+  100% { transform: translate3d(-3px, 0, 0); }
+}
+
+html[data-rift-spasm="2"]:not([data-jumping]) .hero-title,
+html[data-rift-spasm="3"]:not([data-jumping]) .hero-title,
+html[data-rift-spasm="2"]:not([data-jumping]) .section-title,
+html[data-rift-spasm="3"]:not([data-jumping]) .section-title {
+  text-shadow:
+    -9px 1px rgba(0, 234, 255, 0.95),
+    9px -1px rgba(255, 22, 118, 0.95);
+  animation: rift-dom-glitch-step 0.14s steps(4, end) infinite;
+}
+
+html[data-rift-spasm="2"]:not([data-jumping]) .hero-logo,
+html[data-rift-spasm="3"]:not([data-jumping]) .hero-logo {
+  filter:
+    drop-shadow(-8px 1px 0 rgba(0, 232, 255, 0.85))
+    drop-shadow(8px -1px 0 rgba(255, 24, 120, 0.85))
+    contrast(1.14);
+  animation: rift-dom-glitch-step 0.12s steps(3, end) infinite reverse;
+}
+
+html[data-rift-spasm="2"]:not([data-jumping]) .hero-sub,
+html[data-rift-spasm="3"]:not([data-jumping]) .hero-sub,
+html[data-rift-spasm="2"]:not([data-jumping]) .hero-traits,
+html[data-rift-spasm="3"]:not([data-jumping]) .hero-traits,
+html[data-rift-spasm="2"]:not([data-jumping]) .contact-line,
+html[data-rift-spasm="3"]:not([data-jumping]) .contact-line {
+  text-shadow:
+    -4.5px 0 rgba(0, 226, 255, 0.72),
+    4.5px 0 rgba(255, 26, 122, 0.68);
+  transform: translate3d(-5px, 0, 0) skewX(2.5deg);
+}
+
+html[data-rift-spasm="2"]:not([data-jumping]) .btn-primary,
+html[data-rift-spasm="3"]:not([data-jumping]) .btn-primary {
+  box-shadow:
+    -5px 0 0 rgba(0, 230, 255, 0.78),
+    5px 0 0 rgba(255, 28, 124, 0.78);
+  transform: translate3d(5px, -1px, 0) skewX(-5deg);
+}
+
+html[data-rift-spasm="2"]:not([data-jumping]) .card,
+html[data-rift-spasm="3"]:not([data-jumping]) .card {
+  box-shadow:
+    -5px 0 0 rgba(0, 226, 255, 0.68),
+    5px 0 0 rgba(255, 28, 122, 0.64);
+  animation: rift-card-glitch-step 0.15s steps(3, end) infinite;
+}
+
+html[data-rift-spasm="2"]:not([data-jumping]) .site-header .brand-name,
+html[data-rift-spasm="3"]:not([data-jumping]) .site-header .brand-name {
+  text-shadow: -4px 0 rgba(0, 230, 255, 0.85), 4px 0 rgba(255, 26, 120, 0.85);
+}
+
+/* 3 级顶峰瞬时过载爆帧（仅爆发 260ms 触发，极致视觉冲击！） */
+html[data-rift-spasm="3"]:not([data-jumping]) #main {
+  filter: contrast(1.16) saturate(1.26);
+}
+
+html[data-rift-spasm="2"]:not([data-jumping]) #rift-collapse-scanlines,
+html[data-rift-spasm="3"]:not([data-jumping]) #rift-collapse-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 206, 240, 0.075) 2px,
+    rgba(255, 32, 122, 0.055) 3px
+  );
+}
+
+/* 导航栏置顶于裂痕层之上，确保「时间线正在崩塌。。。」气泡锐利清晰 */
+html[data-rift-stage]:not([data-jumping]) .site-header {
+  z-index: 9990;
+}
+
+html[data-rift-stage="4"]:not([data-jumping]) .site-header {
+  border-bottom-color: rgba(0, 198, 232, 0.3);
+}
+
+/* 强化右上角「时间线正在崩塌。。。」气泡 — 融合方案 C×D（维度串台 × 逐字失重崩塌 × 跨宇宙微粒剥落） */
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world] {
+  --th-glitch-a: #00e5ff;
+  --th-glitch-b: #ff2978;
+  --th-arrow-bg: #17122a;
+  --th-arrow-border: rgba(255, 62, 138, 0.82);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 13px 9px 14px;
+  border-radius: 10px;
+  color: #ffffff;
+  background: #17122a;
+  font: 600 13.5px/1 system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(255, 62, 138, 0.82);
+  box-shadow:
+    -2px 1px #00e5ff,
+    2px -1px #ff2978,
+    0 8px 20px rgba(0, 0, 0, 0.34);
+  white-space: nowrap;
+  overflow: visible;
+  text-shadow: none;
+  transform: none;
+  transition: transform 0.07s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.07s;
+}
+
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world]::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 14px;
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  background: var(--th-arrow-bg);
+  border-left: 1px solid var(--th-arrow-border);
+  border-top: 1px solid var(--th-arrow-border);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* 串台瞬间的横切信号干扰条（覆盖旧版红色闪烁方块 ::after） */
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world]::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 46%;
+  width: auto;
+  height: 3px;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, var(--th-glitch-a) 22%, #fff 50%, var(--th-glitch-b) 78%, transparent);
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleX(0.4);
+  animation: none;
+  transition: opacity 0.05s, transform 0.06s;
+}
+
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world].is-tearing {
+  transform: translate3d(-6px, 0, 0) skewX(-10deg) scaleY(0.9);
+  filter: contrast(1.3) saturate(1.25);
+}
+
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world].is-tearing::after {
+  opacity: 0.95;
+  transform: scaleX(1.08);
+}
+
+/* 逐字失重崩塌骨架 */
+#timeline-hint .th-chars {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+#timeline-hint .th-ch {
+  display: inline-block;
+  will-change: transform;
+  transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1), text-shadow 0.12s;
+}
+
+#timeline-hint .th-tail {
+  display: inline-block;
+  opacity: 0.85;
+}
+#timeline-hint .th-tail:empty {
+  display: none;
+}
+
+#timeline-hint .th-dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 1px;
+  align-items: center;
+}
+#timeline-hint .th-dots.is-hidden {
+  display: none;
+}
+#timeline-hint .th-dots i {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+#timeline-hint .th-badge {
+  display: inline-block;
+  margin-left: 2px;
+}
+#timeline-hint .th-badge.is-hidden {
+  display: none;
+}
+
+/* 跨宇宙专属剥落微粒层 */
+#timeline-hint .th-particles {
+  position: absolute;
+  right: 4px;
+  bottom: -3px;
+  width: 82px;
+  height: 44px;
+  pointer-events: none;
+}
+
+#timeline-hint .th-p {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  pointer-events: none;
+  animation: th-fall var(--dur, 0.85s) ease-in forwards;
+}
+#timeline-hint .th-p.shape-drop {
+  width: 4px;
+  height: 5px;
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+}
+#timeline-hint .th-p.shape-bit {
+  width: 4px;
+  height: 4px;
+  border-radius: 0;
+  animation-timing-function: steps(6, end);
+}
+#timeline-hint .th-p.shape-streak {
+  width: 2px;
+  height: 6px;
+  border-radius: 0;
+  box-shadow: 0 0 5px currentColor;
+}
+#timeline-hint .th-p.shape-shard {
+  width: 5px;
+  height: 3px;
+  border-radius: 0;
+  transform-origin: center;
+  animation-name: th-fall-spin;
+}
+#timeline-hint .th-p.shape-ember {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  box-shadow: 0 0 7px currentColor;
+  animation-name: th-ember-drift;
+  animation-timing-function: ease-out;
+}
+
+/* --- 7 大平行宇宙原生串台皮肤 --- */
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="crt"] {
+  --th-glitch-a: #68ff94;
+  --th-glitch-b: #00ffd5;
+  --th-arrow-bg: #03150b;
+  --th-arrow-border: #2ce878;
+  border-radius: 2px;
+  background: repeating-linear-gradient(to bottom, #03150b 0 2px, #052212 2px 4px);
+  color: #5dff9e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  border-color: #2ce878;
+  box-shadow: 0 0 18px rgba(44, 232, 120, 0.4), inset 0 0 10px rgba(44, 232, 120, 0.16);
+}
+#timeline-hint[data-cd-world="crt"] .th-badge {
+  width: 7px;
+  height: 12px;
+  background: #68ff94;
+}
+
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="win"] {
+  --th-glitch-a: #000080;
+  --th-glitch-b: #008080;
+  --th-arrow-bg: #000080;
+  --th-arrow-border: #ffffff;
+  border-radius: 0;
+  padding-top: 12px;
+  background: linear-gradient(to bottom, #000080 0 5px, #ffffdc 5px 100%);
+  color: #101020;
+  font: 700 13px/1 Tahoma, "PingFang SC", system-ui, sans-serif;
+  border: 2px outset #ffffff;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.65);
+}
+#timeline-hint[data-cd-world="win"] .th-badge {
+  padding: 1px 4px;
+  background: #c0c0c0;
+  color: #101020;
+  border: 1px outset #ffffff;
+  font: 700 10px/1 Tahoma, monospace;
+}
+
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="neo"] {
+  --th-glitch-a: #29f6ff;
+  --th-glitch-b: #ff2a9d;
+  --th-arrow-bg: #171038;
+  --th-arrow-border: #29f6ff;
+  border-radius: 4px;
+  background: linear-gradient(110deg, #0d1236 0%, #340c45 100%);
+  color: #e6ffff;
+  border: 1px solid #29f6ff;
+  border-left: 3.5px solid #29f6ff;
+  box-shadow: 3px 3px 0 #ff2a9d, 0 0 16px rgba(41, 246, 255, 0.42);
+  transform: skewX(-6deg);
+}
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="neo"].is-tearing {
+  transform: translate3d(-6px, 0, 0) skewX(-14deg) scaleY(0.9);
+}
+#timeline-hint[data-cd-world="neo"] .th-badge {
+  width: 7px;
+  height: 12px;
+  background: #29f6ff;
+  box-shadow: 0 0 8px #29f6ff;
+}
+
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="ink"] {
+  --th-glitch-a: #2b3c3f;
+  --th-glitch-b: #a83324;
+  --th-arrow-bg: #f2ecdc;
+  --th-arrow-border: #2b3c3f;
+  border-radius: 3px;
+  background: #f2ecdc;
+  color: #1f2a2c;
+  font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+  font-weight: 700;
+  border: 1.5px solid #2b3c3f;
+  box-shadow: 3px 3px 0 rgba(31, 42, 44, 0.28);
+}
+#timeline-hint[data-cd-world="ink"] .th-badge {
+  padding: 2px 4px;
+  background: #a83324;
+  color: #fff6e5;
+  font: 700 11px/1 "Songti SC", "Noto Serif SC", serif;
+  border-radius: 1px;
+  transform: rotate(-8deg);
+}
+
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="manga"] {
+  --th-glitch-a: #111111;
+  --th-glitch-b: #ff2464;
+  --th-arrow-bg: #fffdf8;
+  --th-arrow-border: #111111;
+  border-radius: 0;
+  background: #fffdf8;
+  color: #111111;
+  font-weight: 900;
+  border: 2.5px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+  transform: skewX(-6deg);
+}
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="manga"]::before {
+  border-left-width: 2px;
+  border-top-width: 2px;
+}
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="manga"].is-tearing {
+  transform: translate3d(-6px, 0, 0) skewX(-14deg) scaleY(0.9);
+}
+#timeline-hint[data-cd-world="manga"] .th-badge {
+  width: 6px;
+  height: 12px;
+  background: #111111;
+  transform: skewX(14deg);
+}
+
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="bit"] {
+  --th-glitch-a: #5ef4ff;
+  --th-glitch-b: #ff5ea8;
+  --th-arrow-bg: #241658;
+  --th-arrow-border: #ffe866;
+  border-radius: 0;
+  background: #241658;
+  color: #ffe866;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 800;
+  border: 2.5px solid #ffe866;
+  box-shadow: 4px 4px 0 #0e0826;
+}
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="bit"]::before {
+  border-left-width: 2px;
+  border-top-width: 2px;
+}
+#timeline-hint[data-cd-world="bit"] .th-badge {
+  width: 8px;
+  height: 8px;
+  background: #ffe866;
+}
+
+html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world="void"] {
+  --th-glitch-a: #ff9436;
+  --th-glitch-b: #ff2644;
+  --th-arrow-bg: #2d0c0d;
+  --th-arrow-border: #ff6a2b;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #1b070a 0%, #5c1810 100%);
+  color: #ffd89b;
+  border-color: #ff6a2b;
+  box-shadow: 0 0 20px rgba(255, 82, 28, 0.5);
+}
+#timeline-hint[data-cd-world="void"] .th-badge {
+  width: 7px;
+  height: 12px;
+  border-radius: 1.5px;
+  background: #ff9436;
+  box-shadow: 0 0 8px #ff5418;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #timeline-hint .th-ch.is-tense {
+    animation: th-jitter 1.85s steps(2, end) infinite;
+  }
+  #timeline-hint .th-ch.is-sag-1 {
+    animation: th-drop-1 2.2s ease-in-out infinite;
+  }
+  #timeline-hint .th-ch.is-sag-2 {
+    animation: th-drop-2 2.2s ease-in-out infinite;
+  }
+  #timeline-hint .th-ch.is-sag-3 {
+    animation: th-drop-3 2.2s ease-in-out infinite;
+  }
+  #timeline-hint.is-impact .th-ch {
+    animation: none !important;
+    transform: translate3d(var(--px, 0px), var(--py, 6px), 0) rotate(var(--pr, 10deg));
+    text-shadow: -3px 0 var(--th-glitch-a), 3px 0 var(--th-glitch-b);
+  }
+  #timeline-hint .th-dots i {
+    animation: th-dot-fade 1.15s infinite;
+  }
+  #timeline-hint .th-dots i:nth-child(2) { animation-delay: 0.18s; }
+  #timeline-hint .th-dots i:nth-child(3) { animation-delay: 0.36s; }
+  #timeline-hint[data-cd-world="crt"] .th-badge,
+  #timeline-hint[data-cd-world="neo"] .th-badge,
+  #timeline-hint[data-cd-world="manga"] .th-badge,
+  #timeline-hint[data-cd-world="bit"] .th-badge,
+  #timeline-hint[data-cd-world="void"] .th-badge {
+    animation: rift-hint-blink 0.65s steps(2, start) infinite;
+  }
+  #timeline-hint[data-cd-world="ink"] .th-badge {
+    animation: th-stamp-tremble 1.6s ease-in-out infinite;
+  }
+}
+
+@media (max-width: 480px) {
+  html #theme-toggle[data-charge="3"] #timeline-hint[data-cd-world] {
+    font-size: 12.5px;
+    padding: 8px 11px 8px 12px;
+  }
+}
+
+@keyframes th-jitter {
+  0%, 86%, 100% { transform: translate(0, 0); text-shadow: none; }
+  89% { transform: translate(-1.5px, 0.6px); text-shadow: -2px 0 var(--th-glitch-a), 2px 0 var(--th-glitch-b); }
+  94% { transform: translate(1.3px, -0.5px); }
+}
+@keyframes th-drop-1 {
+  0%, 38%, 85%, 100% { transform: translate(0, 0) rotate(0deg); text-shadow: none; }
+  55% { transform: translate(0.5px, 3.8px) rotate(-9deg); text-shadow: -2px 1px var(--th-glitch-a), 2px -1px var(--th-glitch-b); }
+  72% { transform: translate(1.2px, 6px) rotate(-14deg); text-shadow: -3px 1px var(--th-glitch-a), 3px -1px var(--th-glitch-b); }
+  79% { transform: translate(-1.5px, -1.2px) rotate(3.5deg); }
+}
+@keyframes th-drop-2 {
+  0%, 42%, 87%, 100% { transform: translate(0, 0) rotate(0deg); text-shadow: none; }
+  59% { transform: translate(1px, 4.8px) rotate(11deg); text-shadow: -2px 1px var(--th-glitch-a), 2px -1px var(--th-glitch-b); }
+  76% { transform: translate(2.2px, 7.6px) rotate(19deg); text-shadow: -3px 2px var(--th-glitch-a), 3px -1px var(--th-glitch-b); }
+  82% { transform: translate(-1.2px, -1.6px) rotate(-4deg); }
+}
+@keyframes th-drop-3 {
+  0%, 46%, 89%, 100% { transform: translate(0, 0) rotate(0deg); text-shadow: none; }
+  63% { transform: translate(-0.8px, 4.2px) rotate(-12deg); text-shadow: -2px 1px var(--th-glitch-a), 2px -1px var(--th-glitch-b); }
+  79% { transform: translate(1.6px, 6.8px) rotate(15deg); text-shadow: -3px 1.5px var(--th-glitch-a), 3px -1.5px var(--th-glitch-b); }
+  84% { transform: translate(0.8px, -1.4px) rotate(-3deg); }
+}
+@keyframes th-stamp-tremble {
+  0%, 74%, 100% { transform: rotate(-8deg) translate(0, 0); }
+  82% { transform: rotate(-16deg) translate(1px, 2.5px); }
+  90% { transform: rotate(-4deg) translate(-1px, -0.5px); }
+}
+@keyframes th-dot-fade {
+  0%, 100% { opacity: 1; }
+  55% { opacity: 0.25; }
+}
+@keyframes th-fall {
+  0% { opacity: 0.96; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 30px)) scale(0.28); }
+}
+@keyframes th-fall-spin {
+  0% { opacity: 0.95; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 32px)) rotate(var(--rot, 140deg)) scale(0.35); }
+}
+@keyframes th-ember-drift {
+  0% { opacity: 1; transform: translate(0, 0) scale(1.1); }
+  45% { opacity: 0.9; transform: translate(calc(var(--dx, 8px) * 0.5), 10px) scale(0.85); }
+  100% { opacity: 0; transform: translate(var(--dx, 14px), var(--dy, 26px)) scale(0.2); }
+}
+@keyframes rift-hint-blink {
+  0% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+
+/* 系统「减少动态效果」：不呈现全屏裂痕、闪屏与故障抖动 */
+@media (prefers-reduced-motion: reduce) {
+  #rift-world-layer,
+  #rift-collapse-layer,
+  #rift-collapse-flash {
+    display: none !important;
+  }
+  html[data-rift-stage] .site-header {
+    z-index: auto;
+  }
+  html[data-rift-stage] .hero-title,
+  html[data-rift-stage] .section-title,
+  html[data-rift-stage] .hero-logo,
+  html[data-rift-stage] .card,
+  html[data-rift-spasm] .hero-title,
+  html[data-rift-spasm] .section-title,
+  html[data-rift-spasm] .hero-logo,
+  html[data-rift-spasm] .hero-sub,
+  html[data-rift-spasm] .hero-traits,
+  html[data-rift-spasm] .card,
+  html[data-rift-spasm] .btn-primary,
+  html[data-rift-spasm] .brand-name,
+  html[data-rift-spasm] .contact-line {
+    animation: none !important;
+    transform: none !important;
+    text-shadow: none !important;
+  }
+}

@@ -22,7 +22,7 @@ const worlds = [
   ['manga', 'MANGA', '漫画世界', '#fff', '#000', '#111'],
 ];
 
-let W, H, D, c, k, current = 0, mode = '', raf, track;
+let W, H, D, c, k, current = 0, mode = '', raf, track, collapse = null;
 const { PI, sin, cos, min, max, floor, abs, hypot } = Math,
   tau = PI * 2,
   cl = (x) => max(0, min(1, x)),
@@ -303,6 +303,7 @@ function stop(reset = true, heal = false) {
 
 function begin() {
   const shouldHeal = crackLevel > 0 && !reduced.matches;
+  collapse?.shatterIntoJump();
   stop(false, shouldHeal);
   savedY = scrollY;
   landed = false;
@@ -1240,11 +1241,285 @@ function announce(msg) {
 const toggle = $('theme-toggle'),
   reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+/* 裂痕引擎按需加载：静态裂纹引擎失败时，主题键充能、提示与穿越仍正常工作。 */
+import('./rift-collapse.js?v=20261225-collapse1')
+  .then(({ createCollapseEngine }) => {
+    collapse = createCollapseEngine();
+    if (!mode) {
+      const st = crackLevel === 0 ? 0 : charge === 0 ? 1 : min(4, charge + 1);
+      collapse.setStage(st);
+    }
+  })
+  .catch(() => {});
+
 const timelineHint = document.createElement('span');
 timelineHint.id = 'timeline-hint';
-timelineHint.textContent = '时间线正在崩塌。。。';
 timelineHint.setAttribute('aria-hidden', 'true');
+timelineHint.dataset.cdWorld = 'prime';
+
+const thCharsEl = document.createElement('span');
+thCharsEl.className = 'th-chars';
+const thTailEl = document.createElement('span');
+thTailEl.className = 'th-tail';
+const thDotsEl = document.createElement('span');
+thDotsEl.className = 'th-dots';
+thDotsEl.innerHTML = '<i></i><i></i><i></i>';
+const thBadgeEl = document.createElement('span');
+thBadgeEl.className = 'th-badge is-hidden';
+const thParticlesEl = document.createElement('span');
+thParticlesEl.className = 'th-particles';
+timelineHint.append(thCharsEl, thTailEl, thDotsEl, thBadgeEl, thParticlesEl);
 toggle.appendChild(timelineHint);
+
+/* 融合方案 C×D 控制器：常驻逐字失重崩塌 + 跨宇宙微粒剥落 + 与全屏故障脉冲同步的 7 宇宙维度串台 */
+const TH_WORLDS = {
+  prime: {
+    id: 'prime',
+    lead: '时间线正在',
+    collapse: '崩塌',
+    tail: '',
+    dots: true,
+    badge: '',
+    showBadge: false,
+    colors: ['#00e8ff', '#ff3388', '#ffffff'],
+    shape: '',
+  },
+  crt: {
+    id: 'crt',
+    lead: '> TIMELINE_',
+    collapse: 'COLLAPSE',
+    tail: '...',
+    dots: false,
+    badge: '',
+    showBadge: true,
+    colors: ['#5dff9e', '#2ce878', '#baffd6'],
+    shape: 'shape-streak',
+  },
+  win: {
+    id: 'win',
+    lead: 'ERR: ',
+    collapse: '时间线崩塌',
+    tail: '...',
+    dots: false,
+    badge: '×',
+    showBadge: true,
+    colors: ['#000080', '#008080', '#808080'],
+    shape: 'shape-bit',
+  },
+  neo: {
+    id: 'neo',
+    lead: 'TIMELINE//',
+    collapse: '崩塌',
+    tail: '',
+    dots: true,
+    badge: '',
+    showBadge: true,
+    colors: ['#29f6ff', '#ff2a9d', '#ffffff'],
+    shape: 'shape-shard',
+  },
+  ink: {
+    id: 'ink',
+    lead: '时序将',
+    collapse: '崩',
+    tail: '……',
+    dots: false,
+    badge: '危',
+    showBadge: true,
+    colors: ['#1f2a2c', '#425356', '#a83324'],
+    shape: 'shape-drop',
+  },
+  manga: {
+    id: 'manga',
+    lead: '时间线正在',
+    collapse: '崩塌！！',
+    tail: '',
+    dots: false,
+    badge: '',
+    showBadge: true,
+    colors: ['#111111', '#383838', '#ff2464'],
+    shape: 'shape-shard',
+  },
+  bit: {
+    id: 'bit',
+    lead: 'TIME_ERR::',
+    collapse: '404',
+    tail: '',
+    dots: false,
+    badge: '',
+    showBadge: true,
+    colors: ['#ffe866', '#5ef4ff', '#ff5ea8'],
+    shape: 'shape-bit',
+  },
+  void: {
+    id: 'void',
+    lead: '时间线正在',
+    collapse: '崩塌',
+    tail: '',
+    dots: true,
+    badge: '',
+    showBadge: true,
+    colors: ['#ff9436', '#ff4518', '#ffe28a'],
+    shape: 'shape-ember',
+  },
+};
+const TH_ALT_IDS = ['crt', 'win', 'ink', 'manga', 'bit', 'void'];
+let thCurWorld = TH_WORLDS.prime;
+let thAltIdx = 0;
+let thParticleTimer = 0;
+let thResetTimer = 0;
+let thTearTimer = 0;
+let thImpactTimer = 0;
+let thFallbackTimer = 0;
+let thLastPulseAt = 0;
+
+function getThBaseWorld() {
+  const activeId = root.dataset.world;
+  return (activeId && TH_WORLDS[activeId]) || TH_WORLDS.prime;
+}
+
+function renderTimelineHintWorld(w) {
+  thCurWorld = w;
+  timelineHint.dataset.cdWorld = w.id;
+  thCharsEl.textContent = '';
+
+  const leadArr = [...w.lead];
+  leadArr.forEach((ch, idx) => {
+    const sp = document.createElement('span');
+    sp.className = 'th-ch is-tense';
+    sp.textContent = ch === ' ' ? '\u00A0' : ch;
+    sp.style.animationDelay = `${(idx * 0.21).toFixed(2)}s`;
+    thCharsEl.appendChild(sp);
+  });
+
+  const sagClasses = ['is-sag-1', 'is-sag-2', 'is-sag-3'];
+  [...w.collapse].forEach((ch, idx) => {
+    const sp = document.createElement('span');
+    sp.className = `th-ch ${sagClasses[idx % sagClasses.length]}`;
+    sp.textContent = ch;
+    sp.style.animationDelay = `${(idx * 0.11).toFixed(2)}s`;
+    thCharsEl.appendChild(sp);
+  });
+
+  thTailEl.textContent = w.tail;
+  thDotsEl.classList.toggle('is-hidden', !w.dots);
+  thBadgeEl.textContent = w.badge;
+  thBadgeEl.classList.toggle('is-hidden', !w.showBadge);
+}
+
+function emitTimelineParticle(w = thCurWorld, burst = false) {
+  if (reduced.matches || document.hidden || charge < 3 || mode) return;
+  const p = document.createElement('i');
+  p.className = w.shape ? `th-p ${w.shape}` : 'th-p';
+  const color = w.colors[Math.floor(Math.random() * w.colors.length)];
+  p.style.background = color;
+  p.style.color = color;
+  p.style.left = `${4 + Math.random() * 72}px`;
+  p.style.top = `${burst ? (Math.random() * 6 - 3) : 0}px`;
+  const dx = w.id === 'void'
+    ? (Math.random() * 24 - 6)
+    : (Math.random() - 0.5) * (burst ? 30 : 18);
+  const dy = (burst ? 24 : 20) + Math.random() * 18;
+  p.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+  p.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+  p.style.setProperty('--rot', `${((Math.random() - 0.5) * 280).toFixed(0)}deg`);
+  p.style.setProperty('--dur', `${(0.68 + Math.random() * 0.34).toFixed(2)}s`);
+  thParticlesEl.appendChild(p);
+  setTimeout(() => p.remove(), 1060);
+}
+
+function triggerTimelineImpact(strength = 1) {
+  if (reduced.matches) return;
+  clearTimeout(thImpactTimer);
+  const spans = thCharsEl.querySelectorAll('.th-ch');
+  const leadLen = [...thCurWorld.lead].length;
+  spans.forEach((sp, i) => {
+    const isTail = i >= leadLen;
+    const px = (Math.random() - 0.5) * (isTail ? 8 : 4) * strength;
+    const py = ((isTail ? 6.5 : 2.2) + Math.random() * (isTail ? 7.5 : 3.5)) * strength;
+    const pr = (Math.random() - 0.5) * (isTail ? 34 : 10) * strength;
+    sp.style.setProperty('--px', `${px.toFixed(1)}px`);
+    sp.style.setProperty('--py', `${py.toFixed(1)}px`);
+    sp.style.setProperty('--pr', `${pr.toFixed(1)}deg`);
+  });
+  timelineHint.classList.add('is-impact');
+  const burstCount = Math.round(6 * strength);
+  for (let i = 0; i < burstCount; i++) {
+    setTimeout(() => emitTimelineParticle(thCurWorld, true), i * 32);
+  }
+  thImpactTimer = setTimeout(() => {
+    timelineHint.classList.remove('is-impact');
+  }, 260);
+}
+
+function pulseTimelineHintCD(heavy = false) {
+  if (charge < 3 || mode || document.hidden || reduced.matches) return;
+  const now = performance.now();
+  if (!heavy && now - thLastPulseAt < 900) return;
+  thLastPulseAt = now;
+
+  clearTimeout(thResetTimer);
+  clearTimeout(thTearTimer);
+  const baseW = getThBaseWorld();
+  const pool = TH_ALT_IDS.filter((id) => id !== baseW.id);
+  const nextW = TH_WORLDS[pool[thAltIdx++ % pool.length]];
+
+  timelineHint.classList.add('is-tearing');
+  for (let i = 0; i < 4; i++) emitTimelineParticle(thCurWorld, true);
+
+  thTearTimer = setTimeout(() => {
+    if (charge < 3 || mode) return;
+    renderTimelineHintWorld(nextW);
+    timelineHint.classList.remove('is-tearing');
+    triggerTimelineImpact(heavy ? 1.15 : 0.95);
+  }, 68);
+
+  thResetTimer = setTimeout(() => {
+    if (charge < 3 || mode) return;
+    timelineHint.classList.add('is-tearing');
+    for (let i = 0; i < 4; i++) emitTimelineParticle(thCurWorld, true);
+    thTearTimer = setTimeout(() => {
+      renderTimelineHintWorld(getThBaseWorld());
+      timelineHint.classList.remove('is-tearing');
+      triggerTimelineImpact(0.65);
+    }, 65);
+  }, heavy ? 1120 : 960);
+}
+
+function stopTimelineHintFX() {
+  clearInterval(thParticleTimer);
+  clearInterval(thFallbackTimer);
+  clearTimeout(thResetTimer);
+  clearTimeout(thTearTimer);
+  clearTimeout(thImpactTimer);
+  thParticleTimer = 0;
+  thFallbackTimer = 0;
+  timelineHint.classList.remove('is-tearing', 'is-impact');
+  thParticlesEl.textContent = '';
+  renderTimelineHintWorld(getThBaseWorld());
+}
+
+function syncTimelineHintFX(justEnteredPeak = false) {
+  const active = charge >= 3 && !mode && !document.hidden;
+  if (!active || reduced.matches) {
+    stopTimelineHintFX();
+    return;
+  }
+  if (!thParticleTimer) {
+    renderTimelineHintWorld(getThBaseWorld());
+    thParticleTimer = setInterval(() => emitTimelineParticle(thCurWorld, false), 360);
+    thFallbackTimer = setInterval(() => {
+      if (performance.now() - thLastPulseAt > 3600) pulseTimelineHintCD(false);
+    }, 1800);
+  }
+  if (justEnteredPeak) {
+    for (let i = 0; i < 5; i++) setTimeout(() => emitTimelineParticle(thCurWorld, true), i * 38);
+  }
+}
+
+renderTimelineHintWorld(TH_WORLDS.prime);
+document.addEventListener('hogrush:rift-spasm', (e) => {
+  pulseTimelineHintCD(Boolean(e.detail?.heavy));
+});
 
 /* 轻故障引导气泡：野猪心虚台词播完后依次柔和逐字浮现三段文案，点击第 1 下即收起 */
 const cueBubble = document.createElement('span');
@@ -1664,38 +1939,6 @@ function crackSound(level = 1) {
   } catch {}
 }
 
-function sizzle() {
-  try {
-    source?.stop();
-    ctx ??= new AudioContext();
-    ctx.resume().catch(() => {});
-    const rate = ctx.sampleRate,
-      samples = ctx.createBuffer(1, Math.ceil(rate * 0.13), rate),
-      out = samples.getChannelData(0);
-    for (const [start, duration, level] of [
-      [0, 0.065, 0.072],
-      [0.073, 0.05, 0.033],
-    ]) {
-      for (let i = 0; i < rate * duration; i++) {
-        const t = i / rate,
-          u = t / duration;
-        const env = (1 - Math.exp(-t / 0.002)) * Math.exp(-u * 5) * (1 - u);
-        out[floor(start * rate) + i] =
-          level * (0.55 + 0.22 * charge) * env * (0.7 * (Math.random() * 2 - 1) + 0.36 * sin(tau * t * (680 - 190 * u)));
-      }
-    }
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 2600;
-    filter.Q.value = 0.38;
-    source = ctx.createBufferSource();
-    source.buffer = samples;
-    source.connect(filter).connect(ctx.destination);
-    source.onended = () => filter.disconnect();
-    source.start();
-  } catch {}
-}
-
 const sparks = document.createElement('canvas');
 sparks.width = sparks.height = 136;
 sparks.setAttribute('aria-hidden', 'true');
@@ -1978,9 +2221,14 @@ function setCrack(level) {
   syncShatterIcon();
   toggle.dispatchEvent(new Event('rift:sync'));
   document.dispatchEvent(new CustomEvent('hogrush:rift-state', { detail: { crack: crackLevel, charge, current } }));
+  if (!mode) {
+    const st = crackLevel === 0 ? 0 : charge === 0 ? 1 : min(4, charge + 1);
+    collapse?.setStage(st);
+  }
 }
 
 function setCharge(level) {
+  const prevCharge = charge;
   charge = level;
   if (level > 0) stopCue();
   toggle.dataset.charge = String(level);
@@ -1988,6 +2236,11 @@ function setCharge(level) {
   syncShatterIcon();
   toggle.dispatchEvent(new Event('rift:sync'));
   document.dispatchEvent(new CustomEvent('hogrush:rift-state', { detail: { crack: crackLevel, charge, current } }));
+  if (!mode) {
+    const st = crackLevel === 0 ? 0 : level === 0 ? 1 : min(4, level + 1);
+    collapse?.setStage(st);
+  }
+  syncTimelineHintFX(prevCharge < 3 && level === 3);
   sparkFrame();
 }
 
@@ -2228,6 +2481,7 @@ function discharge(heal = false) {
   postCueSplitTimer = null;
   clearPeakSplit();
   toggle.classList.remove('is-aftershock', 'is-jolt');
+  if (!mode) collapse?.setStage(0);
   if (!charge && !crackLevel) return;
   source?.stop();
   source = null;
@@ -2310,13 +2564,7 @@ toggle.addEventListener('click', () => {
     joltTimer = setTimeout(() => toggle.classList.remove('is-jolt'), 210);
   }
   spawnShards(nextCrack >= 4 ? 5 : 3, 0.78 + nextCharge * 0.14);
-  const fallback = document.dispatchEvent(new CustomEvent('hogrush:glass-split', {
-    cancelable: true, detail: { level: nextCrack },
-  }));
-  if (fallback) {
-    crackSound(nextCrack);
-    sizzle();
-  }
+  /* 真实物理玻璃裂纹声场已由 collapse.setStage 统一多轨播放，避免叠音 */
   clues.leak(charge);
 });
 
@@ -2328,10 +2576,12 @@ document.addEventListener('visibilitychange', () => {
     clearPeakSplit();
   }
   syncBgLoop();
+  syncTimelineHintFX(false);
   sparkFrame();
 });
 reduced.addEventListener('change', () => {
   syncBgLoop();
+  syncTimelineHintFX(false);
   sparkFrame();
 });
 setCrack(0);
