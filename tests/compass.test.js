@@ -13,7 +13,7 @@ test('project page ships the hanging compass as a progressive enhancement', () =
   expect(html).toContain('id="discover"');
   expect(html).toContain('/assets/compass-v1/compass-still.webp');
   expect(html).toContain('/assets/compass-v1/cord.css?v=20261224-compass3');
-  expect(html).toContain('/assets/compass-v1/compass.js?v=20261225-physics1');
+  expect(html).toContain('/assets/compass-v1/compass.js?v=20261225-physics2');
   expect(html).toContain('/assets/compass-v1/compass-audio.txt');
   expect(html).not.toContain('po-random');
   expect(html).toMatch(/\/assets\/pilot\/project-[a-f0-9]{12}\.js/);
@@ -28,18 +28,28 @@ test('project page ships the hanging compass as a progressive enhancement', () =
 test('the compass entry loads WebGL on intent and keeps its fallbacks', () => {
   const entry = read('assets/compass-v1/compass.js');
   expect(entry).not.toMatch(/from\s*["']\.\/cord\.js/);
-  expect(entry).toMatch(/import\(["']\.\/cord\.js\?v=20261225-physics1["']\)/);
+  expect(entry).toMatch(/import\(["']\.\/cord\.js\?v=20261225-physics2/);
+  expect(entry).toMatch(/from\s*["']\.\/gesture\.js\?v=20261225-physics2["']/);
+  const cord = read('assets/compass-v1/cord.js');
+  expect(cord).toMatch(/async function mount/);
+  expect(cord).toContain('compileAsync');
   expect(entry).toContain('prefers-reduced-motion');
-  for (const file of ['compass.js', 'cord.js', 'studio.js', 'model.js', 'sound.js', 'cord.css', 'compass-still.webp', 'compass-audio.txt', 'LICENSE-three']) {
+  for (const file of ['compass.js', 'cord.js', 'gesture.js', 'studio.js', 'model.js', 'sound.js', 'cord.css', 'compass-still.webp', 'compass-audio.txt', 'LICENSE-three']) {
     expect(has('assets/compass-v1/' + file)).toBe(true);
   }
   expect(read('assets/compass-v1/cord.js')).toMatch(/\/assets\/vendor\/three-[a-f0-9]{12}\.js/);
+  // Input must not wait for Three.js: the gesture module is local-only and
+  // cord.js is the only module that drags the renderer in.
+  const gesture = read('assets/compass-v1/gesture.js');
+  expect(gesture).not.toContain('assets/vendor/three');
+  expect(gesture).toContain('pointerdown');
+  expect(gesture).toContain('keydown');
 });
 
 test('compass pendulum physics keeps bounded torque and realistic damping', () => {
-  const cord = read('assets/compass-v1/cord.js');
+  const gesture = read('assets/compass-v1/gesture.js');
   for (const token of ['PITCH_MIN', 'PITCH_MAX', 'SWING_MAX', 'gOverL=34', 'swingVel', 'yawVel']) {
-    expect(cord).toContain(token);
+    expect(gesture).toContain(token);
   }
-  expect(cord).toMatch(/1\.68\*swingVel/);
+  expect(gesture).toMatch(/1\.68\*swingVel/);
 });

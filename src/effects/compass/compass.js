@@ -1,24 +1,49 @@
 import { audio, armRattle, fx } from './sound.js?v=20261220-compass'
+import { createGesture } from './gesture.js?v=20261225-physics2'
 
 const button = document.querySelector('#discover')
 if (button) init()
 
 function init() {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  let pendant, pick = -1, angle = .73, job = 0, load = null, failed = false
+  let pendant, pick = -1, angle = .73, job = 0, load = null, attempts = 0, failed = false
 
-  // The WebGL compass (≈135 KB of three.js plus model painting) is only
-  // imported on intent so it never blocks the first render of /project.
+  // The gesture controller lives outside the WebGL module so pointer/keyboard
+  // input is accepted from the first frame, while cord.js (Three.js, textures,
+  // model) loads and builds in short, yielding chunks.
+  const gesture = createGesture(button, {
+    change(state) {
+      if (pendant) pendant.pose(state)
+      else button.style.rotate = state.swing + 'rad'
+    },
+    ensure() { ready() },
+    interrupt() { cancelSpin() },
+  })
+
+  // The WebGL compass (Three.js plus model painting) is only imported on
+  // intent so it never blocks the first render of /project.
   function ready() {
     if (pendant) return Promise.resolve(pendant)
     if (failed) return Promise.resolve(null)
-    if (!load) load = import('./cord.js?v=20261225-physics1').then(cord => {
-      try { pendant = cord.mount(button) } catch (error) { console.warn(error); failed = true }
-      const canvas = button.querySelector('canvas')
-      if (canvas) canvas.setAttribute('aria-hidden', 'true')
-      return pendant || null
-    }).catch(error => { console.warn(error); load = null; return null })
+    if (!load) {
+      const retry = attempts++
+      load = import('./cord.js?v=20261225-physics2' + (retry ? '&retry=' + retry : '')).then(async cord => {
+        try { pendant = await cord.mount(button, gesture.state) } catch (error) { console.warn(error); failed = true }
+        const canvas = button.querySelector('canvas')
+        if (canvas) canvas.setAttribute('aria-hidden', 'true')
+        if (pendant) gesture.sync()
+        return pendant || null
+      }).catch(error => { console.warn(error); load = null; return null })
+    }
     return load
+  }
+
+  function cancelSpin() {
+    if (button.ariaBusy !== 'true') return
+    job++
+    button.ariaBusy = 'false'
+    button.title = '点击随机探索项目 · 拖动旋转'
+    if (pendant) pendant.render(0, angle, gesture.state)
   }
 
   function finish(go) {
@@ -27,7 +52,7 @@ function init() {
     button.title = '点击随机探索项目 · 拖动旋转'
     if (pendant) {
       pendant.obj.latch.rotation.x = 0
-      pendant.render(0, angle)
+      pendant.render(0, angle, gesture.state)
     }
     if (!go) return
     const target = document.getElementById(pick ? 'work-translate' : 'work-thordata')
@@ -53,7 +78,7 @@ function init() {
     }
     button.ariaBusy = 'true'
     button.title = '再次点击跳过 · Esc 取消'
-    pendant.release()
+    gesture.reset()
     try { audio(true) } catch {}
     fx('snap')
     const id = ++job, start = performance.now(), from = angle, tau = 2 * Math.PI
@@ -71,7 +96,7 @@ function init() {
       const rotation = delta * (1 - (1 - k) ** 3 * (1 + 3 * k)) + 1.04 * Math.sin(u * 4.6 * Math.PI) * (1 - u) ** 2
       if (Math.abs(rotation - previous) > .29) { fx('tick', .58); previous = rotation }
       angle = from + rotation
-      pendant.render(open, angle)
+      pendant.render(open, angle, gesture.state)
       requestAnimationFrame(step)
     }
     requestAnimationFrame(step)
@@ -93,7 +118,6 @@ function init() {
   })
   button.addEventListener('pointerleave', () => clearTimeout(hoverTimer))
   button.addEventListener('pointercancel', () => clearTimeout(hoverTimer))
-  button.addEventListener('pointerdown', warm, { once: true })
   button.addEventListener('focus', warm, { once: true })
   // A click that lands before this module has executed is queued by the inline
   // bootstrap in project.html; replay it as soon as the handlers are bound.
