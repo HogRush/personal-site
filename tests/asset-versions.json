@@ -108,8 +108,8 @@
     "sha256": "7e15ae640a1f4de5721e093a8b9f22b773a7e8f3c84c50683b59e253b821f5fb"
   },
   "assets/rift-v1/rift-collapse.css": {
-    "version": "20261225-collapse1",
-    "sha256": "6c33ebff286b6503a6de60f8a9de8096061f785a83968d0c21635700a5fbce23"
+    "version": "20261225-collapse2",
+    "sha256": "7303e5abe50ca64b6b9f80940f3b098b0d824acc177ce81cad2d392ffd79aacc"
   },
   "assets/rift-v1/rift-collapse.js": {
     "version": "20261225-collapse1",
@@ -120,8 +120,8 @@
     "sha256": "213442fdb27e53fe72faf38d214bd334dd1383e7e3f31a10a2a2b79d34d29a7c"
   },
   "assets/rift-v1/rift.js": {
-    "version": "20261225-collapse1",
-    "sha256": "f1ffb87637128ad3a9a6ba87a0c4e9afccf553cd92206c2140014674a9827f42"
+    "version": "20261225-collapse2",
+    "sha256": "e0a790f333c3cd0bd4e532af02063a86ed3cb094a6541f260d2d2541df5cdab1"
   },
   "assets/rift-v1/ruins.js": {
     "version": "ember2",

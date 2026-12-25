@@ -1363,13 +1363,18 @@ const TH_WORLDS = {
   },
 };
 const TH_ALT_IDS = ['crt', 'win', 'ink', 'manga', 'bit', 'void'];
+/* 文案节奏：每个世界至少完整播完一轮「逐字失重崩塌」（约 2.9s），再切到下一个提示。 */
+const TH_BASE_HOLD = 3300;
+const TH_ALT_HOLD = 3300;
+const TH_TEAR_MS = 70;
 let thCurWorld = TH_WORLDS.prime;
 let thAltIdx = 0;
 let thParticleTimer = 0;
-let thResetTimer = 0;
+let thSwitchTimer = 0;
 let thTearTimer = 0;
 let thImpactTimer = 0;
 let thFallbackTimer = 0;
+let thShownAt = 0;
 let thLastPulseAt = 0;
 
 function getThBaseWorld() {
@@ -1380,23 +1385,27 @@ function getThBaseWorld() {
 function renderTimelineHintWorld(w) {
   thCurWorld = w;
   timelineHint.dataset.cdWorld = w.id;
+  thShownAt = performance.now();
   thCharsEl.textContent = '';
 
   const leadArr = [...w.lead];
+  const leadStep = leadArr.length > 1 ? Math.min(0.21, 0.8 / (leadArr.length - 1)) : 0.21;
   leadArr.forEach((ch, idx) => {
     const sp = document.createElement('span');
     sp.className = 'th-ch is-tense';
     sp.textContent = ch === ' ' ? '\u00A0' : ch;
-    sp.style.animationDelay = `${(idx * 0.21).toFixed(2)}s`;
+    sp.style.animationDelay = `${(idx * leadStep).toFixed(2)}s`;
     thCharsEl.appendChild(sp);
   });
 
   const sagClasses = ['is-sag-1', 'is-sag-2', 'is-sag-3'];
-  [...w.collapse].forEach((ch, idx) => {
+  const sagArr = [...w.collapse];
+  const sagStep = sagArr.length > 1 ? Math.min(0.11, 0.5 / (sagArr.length - 1)) : 0.11;
+  sagArr.forEach((ch, idx) => {
     const sp = document.createElement('span');
     sp.className = `th-ch ${sagClasses[idx % sagClasses.length]}`;
     sp.textContent = ch;
-    sp.style.animationDelay = `${(idx * 0.11).toFixed(2)}s`;
+    sp.style.animationDelay = `${(idx * sagStep).toFixed(2)}s`;
     thCharsEl.appendChild(sp);
   });
 
@@ -1451,48 +1460,68 @@ function triggerTimelineImpact(strength = 1) {
   }, 260);
 }
 
-function pulseTimelineHintCD(heavy = false) {
-  if (charge < 3 || mode || document.hidden || reduced.matches) return;
-  const now = performance.now();
-  if (!heavy && now - thLastPulseAt < 900) return;
-  thLastPulseAt = now;
+function thHoldFor(w) {
+  return w.id === getThBaseWorld().id ? TH_BASE_HOLD : TH_ALT_HOLD;
+}
 
-  clearTimeout(thResetTimer);
-  clearTimeout(thTearTimer);
+function thNextWorld() {
   const baseW = getThBaseWorld();
+  if (thCurWorld.id !== baseW.id) return baseW;
   const pool = TH_ALT_IDS.filter((id) => id !== baseW.id);
-  const nextW = TH_WORLDS[pool[thAltIdx++ % pool.length]];
+  return TH_WORLDS[pool[thAltIdx++ % pool.length]];
+}
 
+function scheduleTimelineSwitch(delay, heavy = false) {
+  clearTimeout(thSwitchTimer);
+  thSwitchTimer = setTimeout(() => {
+    thSwitchTimer = 0;
+    switchTimelineHintWorld(heavy);
+  }, Math.max(50, delay));
+}
+
+function switchTimelineHintWorld(heavy = false) {
+  if (charge < 3 || mode || document.hidden || reduced.matches) return;
+  const nextW = thNextWorld();
+  const returning = nextW.id === getThBaseWorld().id;
+  clearTimeout(thTearTimer);
+  clearTimeout(thImpactTimer);
   timelineHint.classList.add('is-tearing');
   for (let i = 0; i < 4; i++) emitTimelineParticle(thCurWorld, true);
-
   thTearTimer = setTimeout(() => {
-    if (charge < 3 || mode) return;
+    thTearTimer = 0;
+    if (charge < 3 || mode || document.hidden || reduced.matches) return;
     renderTimelineHintWorld(nextW);
     timelineHint.classList.remove('is-tearing');
-    triggerTimelineImpact(heavy ? 1.15 : 0.95);
-  }, 68);
+    triggerTimelineImpact(returning ? 0.65 : heavy ? 1.15 : 0.95);
+    thLastPulseAt = performance.now();
+    scheduleTimelineSwitch(thHoldFor(nextW), false);
+  }, returning ? 66 : TH_TEAR_MS);
+}
 
-  thResetTimer = setTimeout(() => {
-    if (charge < 3 || mode) return;
-    timelineHint.classList.add('is-tearing');
-    for (let i = 0; i < 4; i++) emitTimelineParticle(thCurWorld, true);
-    thTearTimer = setTimeout(() => {
-      renderTimelineHintWorld(getThBaseWorld());
-      timelineHint.classList.remove('is-tearing');
-      triggerTimelineImpact(0.65);
-    }, 65);
-  }, heavy ? 1120 : 960);
+function pulseTimelineHintCD(heavy = false) {
+  if (charge < 3 || mode || document.hidden || reduced.matches) return;
+  if (thTearTimer) return;
+  /* 当前世界的「逐字失重崩塌」还没播完时只顺延切换，绝不半途挤压换文案。 */
+  const remain = thHoldFor(thCurWorld) - (performance.now() - thShownAt);
+  if (remain > 80) {
+    scheduleTimelineSwitch(remain, heavy);
+    return;
+  }
+  clearTimeout(thSwitchTimer);
+  thSwitchTimer = 0;
+  switchTimelineHintWorld(heavy);
 }
 
 function stopTimelineHintFX() {
   clearInterval(thParticleTimer);
   clearInterval(thFallbackTimer);
-  clearTimeout(thResetTimer);
+  clearTimeout(thSwitchTimer);
   clearTimeout(thTearTimer);
   clearTimeout(thImpactTimer);
   thParticleTimer = 0;
   thFallbackTimer = 0;
+  thSwitchTimer = 0;
+  thTearTimer = 0;
   timelineHint.classList.remove('is-tearing', 'is-impact');
   thParticlesEl.textContent = '';
   renderTimelineHintWorld(getThBaseWorld());
@@ -1508,8 +1537,10 @@ function syncTimelineHintFX(justEnteredPeak = false) {
     renderTimelineHintWorld(getThBaseWorld());
     thParticleTimer = setInterval(() => emitTimelineParticle(thCurWorld, false), 360);
     thFallbackTimer = setInterval(() => {
-      if (performance.now() - thLastPulseAt > 3600) pulseTimelineHintCD(false);
+      if (!thSwitchTimer && !thTearTimer && performance.now() - thLastPulseAt > 4200) pulseTimelineHintCD(false);
     }, 1800);
+    thLastPulseAt = performance.now();
+    scheduleTimelineSwitch(TH_BASE_HOLD, false);
   }
   if (justEnteredPeak) {
     for (let i = 0; i < 5; i++) setTimeout(() => emitTimelineParticle(thCurWorld, true), i * 38);
