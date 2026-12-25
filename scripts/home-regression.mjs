@@ -218,7 +218,7 @@ async function effects(browser) {
     await page.waitForSelector('[data-infinity][data-mode="idle"][data-stage="1"]', {
       state: 'attached', timeout: 45000,
     });
-    assert.equal(await page.locator('[data-snap-gone]').count(), 10);
+    assert.equal(await page.locator('[data-snap-target][data-snap-gone]').count(), 10);
     await page.click('[data-infinity-rewind]');
     await page.waitForSelector('[data-infinity][data-mode="idle"][data-stage="0"]', {
       state: 'attached', timeout: 35000,
@@ -231,7 +231,7 @@ async function effects(browser) {
     const gone = page.locator('[data-snap-gone]');
     const original = await page.locator('[data-snap-target]').elementHandles();
     await glove.click();
-    assert.equal(await gone.count(), Math.round(original.length / 2));
+    assert.equal(await page.locator('[data-snap-target][data-snap-gone]').count(), Math.round(original.length / 2));
     await page.click('[data-infinity-rewind]');
     assert.equal(await gone.count(), 0);
     await glove.click();
