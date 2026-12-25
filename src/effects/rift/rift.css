@@ -109,6 +109,8 @@ html[data-world] #theme-toggle{
  position:absolute;
  width:18px;
  height:18px;
+ inset:0;
+ margin:auto;
  overflow:visible;
  pointer-events:none;
  transition:scale .52s cubic-bezier(.22,1,.36,1),color .48s ease,filter .48s ease;
@@ -116,72 +118,175 @@ html[data-world] #theme-toggle{
 #theme-toggle[data-crack] > svg:not(.rift-shatter-svg){opacity:0}
 #theme-toggle[data-crack] > svg.rift-shatter-svg{display:block}
 
-/* 4 块碎片的默认态与旋转锚点 */
-.rift-shatter-svg .rift-shard-piece{
+.rift-shatter-svg .rift-shard-piece {
  transform-origin:12px 12px;
  transition:transform .16s cubic-bezier(.2,.8,.3,1);
 }
-.rift-shatter-svg .shard-tr{transform-origin:17px 7px}
-.rift-shatter-svg .shard-tl{transform-origin:7px 7px}
-.rift-shatter-svg .shard-bl{transform-origin:7px 16px}
-.rift-shatter-svg .shard-br{transform-origin:17px 16px}
-
-/* 内生发丝裂纹（严格裁切在图标轮廓内，继承图标 currentColor，浅深模式原生协调） */
-.rift-shatter-svg .rift-inner-cracks{
- stroke:currentColor;
- transition:opacity .48s ease,stroke .45s ease,filter .45s ease;
+/* 6 块物理碎片与裂纹/崩片演进的默认态与旋转锚点 */
+.rift-shatter-svg .shard-tr {
+  transform-origin: 17px 7px;
 }
-.rift-shatter-svg .rift-inner-cracks :is(.ic-l1,.ic-l2,.ic-l3,.ic-l4){
- opacity:0;
- transition:opacity .46s ease;
+.rift-shatter-svg .shard-tm {
+  transform-origin: 11px 5px;
 }
-
-/* 穿越释放能量后的优雅磁吸复原过渡：4 块碎片平滑合拢归零、裂纹柔缓消隐 */
-#theme-toggle[data-healing] > svg.rift-shatter-svg{
- scale:1;
- color:currentColor;
- filter:none;
+.rift-shatter-svg .shard-tl {
+  transform-origin: 6px 10px;
 }
-#theme-toggle[data-healing] .rift-shatter-svg .rift-shard-piece{
- transform:translate(0,0) rotate(0deg)!important;
- transition:transform .68s cubic-bezier(.22,1,.36,1);
+.rift-shatter-svg .shard-bl {
+  transform-origin: 7px 17px;
+}
+.rift-shatter-svg .shard-bm {
+  transform-origin: 14px 18px;
+}
+.rift-shatter-svg .shard-br {
+  transform-origin: 18px 14px;
+}
+.rift-shatter-svg .rift-inner-cracks {
+  stroke: currentColor;
+  transition:
+    opacity 0.48s,
+    stroke 0.45s,
+    filter 0.45s;
+}
+.rift-shatter-svg .rift-chips {
+  fill: currentColor;
+  transition:
+    opacity 0.48s,
+    fill 0.45s,
+    filter 0.45s;
+}
+.rift-shatter-svg .rift-inner-cracks :is(.ic-l1, .ic-l2, .ic-l3, .ic-l4),
+.rift-shatter-svg .rift-chips :is(.chip-l1, .chip-l2, .chip-l3, .chip-l4) {
+  opacity: 0;
+  transition: opacity 0.42s;
+}
+#theme-toggle[data-healing] > svg.rift-shatter-svg {
+  color: currentColor;
+  filter: none;
+  scale: 1;
+}
+#theme-toggle[data-healing] .rift-shatter-svg .rift-shard-piece {
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate(0) rotate(0) !important;
 }
 #theme-toggle[data-healing] .rift-shatter-svg .rift-inner-cracks,
-#theme-toggle[data-healing] .rift-shatter-svg .rift-inner-cracks :is(.ic-l1,.ic-l2,.ic-l3,.ic-l4){
- opacity:0!important;
- filter:none;
+#theme-toggle[data-healing]
+  .rift-shatter-svg
+  .rift-inner-cracks
+  :is(.ic-l1, .ic-l2, .ic-l3, .ic-l4),
+#theme-toggle[data-healing] .rift-shatter-svg .rift-chips,
+#theme-toggle[data-healing]
+  .rift-shatter-svg
+  .rift-chips
+  :is(.chip-l1, .chip-l2, .chip-l3, .chip-l4) {
+  filter: none;
+  opacity: 0 !important;
 }
-
-/* Level 1：余波震碎初裂 — 仅右上角物理裂开微错位 + 图标内部初生细裂纹 */
-#theme-toggle[data-crack="1"] .rift-shatter-svg .shard-tr{transform:translate(.8px,-.65px) rotate(3.2deg)}
-#theme-toggle[data-crack="1"] .rift-shatter-svg .ic-l1{opacity:.72}
-
-/* Level 2：第 1 次点击 — 右上断口拉开，左下开始明显裂出第 2 道缝 */
-#theme-toggle[data-crack="2"] .rift-shatter-svg .shard-tr{transform:translate(1.5px,-1.2px) rotate(6.8deg)}
-#theme-toggle[data-crack="2"] .rift-shatter-svg .shard-bl{transform:translate(-.85px,.7px) rotate(-4deg)}
-#theme-toggle[data-crack="2"] .rift-shatter-svg :is(.ic-l1,.ic-l2){opacity:.84}
-
-/* Level 3：第 2 次点击 — 四块全数裂开错位，蛛网蔓延，断口渗出青色微光 */
-#theme-toggle[data-crack="3"] .rift-shatter-svg .shard-tr{transform:translate(2.15px,-1.7px) rotate(11deg)}
-#theme-toggle[data-crack="3"] .rift-shatter-svg .shard-tl{transform:translate(-1.05px,-.75px) rotate(-5.5deg)}
-#theme-toggle[data-crack="3"] .rift-shatter-svg .shard-bl{transform:translate(-1.3px,1.1px) rotate(-7.2deg)}
-#theme-toggle[data-crack="3"] .rift-shatter-svg .shard-br{transform:translate(.85px,1px) rotate(5.2deg)}
-#theme-toggle[data-crack="3"] .rift-shatter-svg :is(.ic-l1,.ic-l2,.ic-l3){opacity:.92}
-#theme-toggle[data-crack="3"] .rift-shatter-svg .rift-inner-cracks{
- filter:drop-shadow(0 0 1.8px var(--crack-glow-a));
+#theme-toggle[data-crack="1"] .rift-shatter-svg .shard-tr {
+  transform: translate(1.45px, -1.15px) rotate(7.5deg);
 }
-
-/* Level 4：第 3 次点击 — 裂痕最大，四块大幅错位濒临解体 + 青粉能量渗光 */
-#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-tr{transform:translate(2.85px,-2.3px) rotate(15.5deg)}
-#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-tl{transform:translate(-1.6px,-1.15px) rotate(-9deg)}
-#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-bl{transform:translate(-1.85px,1.6px) rotate(-11.5deg)}
-#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-br{transform:translate(1.45px,1.75px) rotate(10deg)}
-#theme-toggle[data-crack="4"] .rift-shatter-svg :is(.ic-l1,.ic-l2,.ic-l3,.ic-l4){opacity:1}
-#theme-toggle[data-crack="4"] .rift-shatter-svg .rift-inner-cracks{
- stroke:var(--crack-glow-a);
- filter:drop-shadow(-.8px 0 1.8px var(--crack-glow-a)) drop-shadow(.8px 0 1.8px var(--crack-glow-b));
+#theme-toggle[data-crack="1"] .rift-shatter-svg .shard-tm {
+  transform: translate(-0.45px, -0.8px) rotate(-4.8deg);
 }
-
+#theme-toggle[data-crack="1"] .rift-shatter-svg .shard-tl {
+  transform: translate(-0.75px, -0.25px) rotate(-3.5deg);
+}
+#theme-toggle[data-crack="1"] .rift-shatter-svg .shard-bl {
+  transform: translate(-0.55px, 0.55px) rotate(-3deg);
+}
+#theme-toggle[data-crack="1"] .rift-shatter-svg .shard-bm {
+  transform: translate(0.15px, 0.65px) rotate(2.4deg);
+}
+#theme-toggle[data-crack="1"] .rift-shatter-svg .shard-br {
+  transform: translate(0.65px, 0.45px) rotate(3.8deg);
+}
+#theme-toggle[data-crack="1"] .rift-shatter-svg :is(.ic-l1, .chip-l1) {
+  opacity: 0.92;
+}
+#theme-toggle[data-crack="2"] .rift-shatter-svg .shard-tr {
+  transform: translate(2.1px, -1.65px) rotate(11deg);
+}
+#theme-toggle[data-crack="2"] .rift-shatter-svg .shard-tm {
+  transform: translate(-0.8px, -1.3px) rotate(-7.5deg);
+}
+#theme-toggle[data-crack="2"] .rift-shatter-svg .shard-tl {
+  transform: translate(-1.25px, -0.4px) rotate(-6deg);
+}
+#theme-toggle[data-crack="2"] .rift-shatter-svg .shard-bl {
+  transform: translate(-1.05px, 0.95px) rotate(-5.8deg);
+}
+#theme-toggle[data-crack="2"] .rift-shatter-svg .shard-bm {
+  transform: translate(0.35px, 1.1px) rotate(4.8deg);
+}
+#theme-toggle[data-crack="2"] .rift-shatter-svg .shard-br {
+  transform: translate(1.15px, 0.85px) rotate(6.4deg);
+}
+#theme-toggle[data-crack="2"]
+  .rift-shatter-svg
+  :is(.ic-l1, .ic-l2, .chip-l1, .chip-l2) {
+  opacity: 0.96;
+}
+#theme-toggle[data-crack="3"] .rift-shatter-svg .shard-tr {
+  transform: translate(2.75px, -2.2px) rotate(14.5deg);
+}
+#theme-toggle[data-crack="3"] .rift-shatter-svg .shard-tm {
+  transform: translate(-1.15px, -1.85px) rotate(-10.5deg);
+}
+#theme-toggle[data-crack="3"] .rift-shatter-svg .shard-tl {
+  transform: translate(-1.75px, -0.55px) rotate(-8.8deg);
+}
+#theme-toggle[data-crack="3"] .rift-shatter-svg .shard-bl {
+  transform: translate(-1.55px, 1.45px) rotate(-8.5deg);
+}
+#theme-toggle[data-crack="3"] .rift-shatter-svg .shard-bm {
+  transform: translate(0.55px, 1.65px) rotate(7.5deg);
+}
+#theme-toggle[data-crack="3"] .rift-shatter-svg .shard-br {
+  transform: translate(1.65px, 1.3px) rotate(9.4deg);
+}
+#theme-toggle[data-crack="3"]
+  .rift-shatter-svg
+  :is(.ic-l1, .ic-l2, .ic-l3, .chip-l1, .chip-l2, .chip-l3) {
+  opacity: 1;
+}
+#theme-toggle[data-crack="3"]
+  .rift-shatter-svg
+  :is(.rift-inner-cracks, .rift-chips) {
+  filter: drop-shadow(0 0 1.4px var(--crack-glow-a));
+}
+#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-tr {
+  transform: translate(3.4px, -2.75px) rotate(18deg);
+}
+#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-tm {
+  transform: translate(-1.5px, -2.35px) rotate(-13.5deg);
+}
+#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-tl {
+  transform: translate(-2.25px, -0.75px) rotate(-11.5deg);
+}
+#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-bl {
+  transform: translate(-2.05px, 1.95px) rotate(-11.5deg);
+}
+#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-bm {
+  transform: translate(0.75px, 2.2px) rotate(10.5deg);
+}
+#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-br {
+  transform: translate(2.15px, 1.8px) rotate(12.5deg);
+}
+#theme-toggle[data-crack="4"]
+  .rift-shatter-svg
+  :is(.ic-l1, .ic-l2, .ic-l3, .ic-l4, .chip-l1, .chip-l2, .chip-l3, .chip-l4) {
+  opacity: 1;
+}
+#theme-toggle[data-crack="4"] .rift-shatter-svg .rift-inner-cracks {
+  stroke: var(--crack-glow-a);
+  filter: drop-shadow(-0.7px 0 1.5px var(--crack-glow-a))
+    drop-shadow(0.7px 0 1.5px var(--crack-glow-b));
+}
+#theme-toggle[data-crack="4"] .rift-shatter-svg .rift-chips {
+  fill: var(--crack-glow-a);
+  filter: drop-shadow(-0.5px 0 1.2px var(--crack-glow-a))
+    drop-shadow(0.5px 0 1.2px var(--crack-glow-b));
+}
 /* 细小崩裂微粒 */
 .rift-shard{
  position:fixed;
@@ -477,111 +582,329 @@ html[data-world=void] .home-footer-motto{color:#ffb477}
   animation:rift-charge-3 .36s steps(1) infinite;
  }
  /* 文案消失 1s 后触发的加长版物理分裂特效（1340ms：弹开悬停微震约 1s 再磁吸回位） */
- #theme-toggle.is-burst-split > svg.rift-shatter-svg{
-  animation:rift-burst-flash 1.34s steps(1) both;
- }
- #theme-toggle.is-burst-split .rift-shatter-svg .shard-tr{
-  animation:rift-burst-tr 1.34s cubic-bezier(.18,.88,.32,1) both;
- }
- #theme-toggle.is-burst-split .rift-shatter-svg .shard-tl{
-  animation:rift-burst-tl 1.34s cubic-bezier(.18,.88,.32,1) both;
- }
- #theme-toggle.is-burst-split .rift-shatter-svg .shard-bl{
-  animation:rift-burst-bl 1.34s cubic-bezier(.18,.88,.32,1) both;
- }
- #theme-toggle.is-burst-split .rift-shatter-svg .shard-br{
-  animation:rift-burst-br 1.34s cubic-bezier(.18,.88,.32,1) both;
- }
- @keyframes rift-burst-flash{
-  0%{opacity:1;filter:drop-shadow(-2.6px 0 #00ebff) drop-shadow(2.6px 0 #ff2079);scale:1.18}
-  8%{opacity:.34;translate:-1.4px 0;filter:drop-shadow(3px 0 #00ebff) drop-shadow(-3px 0 #ff2079)}
-  15%{opacity:1;translate:1.5px -.4px;filter:drop-shadow(-2.8px 0 #00ebff) drop-shadow(2.8px 0 #ff2079);scale:1.2}
-  42%{opacity:1;translate:-.9px .3px;filter:drop-shadow(-2.4px 0 #00ebff) drop-shadow(2.4px 0 #ff2079);scale:1.19}
-  58%{opacity:.52;translate:1.2px -.3px;filter:drop-shadow(2.6px 0 #00ebff) drop-shadow(-2.6px 0 #ff2079)}
-  64%{opacity:1;translate:-.6px .2px;filter:drop-shadow(-2.2px 0 #00ebff) drop-shadow(2.2px 0 #ff2079);scale:1.17}
-  84%{opacity:1;translate:0 0;filter:drop-shadow(-1.4px 0 #00c9df) drop-shadow(1.4px 0 #f52a78);scale:1.08}
-  100%{opacity:1;translate:0 0;filter:none;scale:1}
- }
- @keyframes rift-burst-tr{
-  0%{transform:translate(.8px,-.65px) rotate(3.2deg)}
-  9%{transform:translate(2.9px,-2.25px) rotate(14deg)}
-  34%{transform:translate(2.55px,-1.95px) rotate(12deg)}
-  58%{transform:translate(2.85px,-2.2px) rotate(13.5deg)}
-  78%{transform:translate(2.4px,-1.85px) rotate(11deg)}
-  100%{transform:translate(.8px,-.65px) rotate(3.2deg)}
- }
- @keyframes rift-burst-tl{
-  0%{transform:translate(0,0) rotate(0deg)}
-  9%{transform:translate(-1.6px,-1.15px) rotate(-8deg)}
-  34%{transform:translate(-1.35px,-.95px) rotate(-6.5deg)}
-  58%{transform:translate(-1.55px,-1.1px) rotate(-7.8deg)}
-  78%{transform:translate(-1.25px,-.85px) rotate(-6deg)}
-  100%{transform:translate(0,0) rotate(0deg)}
- }
- @keyframes rift-burst-bl{
-  0%{transform:translate(0,0) rotate(0deg)}
-  9%{transform:translate(-1.8px,1.5px) rotate(-9deg)}
-  34%{transform:translate(-1.5px,1.2px) rotate(-7.2deg)}
-  58%{transform:translate(-1.75px,1.45px) rotate(-8.5deg)}
-  78%{transform:translate(-1.4px,1.1px) rotate(-6.5deg)}
-  100%{transform:translate(0,0) rotate(0deg)}
- }
- @keyframes rift-burst-br{
-  0%{transform:translate(0,0) rotate(0deg)}
-  9%{transform:translate(1.5px,1.4px) rotate(7.5deg)}
-  34%{transform:translate(1.25px,1.15px) rotate(6deg)}
-  58%{transform:translate(1.45px,1.35px) rotate(7.2deg)}
-  78%{transform:translate(1.15px,1.05px) rotate(5.5deg)}
-  100%{transform:translate(0,0) rotate(0deg)}
- }
- /* 鼠标贴近峰值瞬态特效：图标掉帧暗闪 + 强色散 + 四块物理碎片瞬爆弹开再吸回 */
- #theme-toggle.is-peak-split > svg.rift-shatter-svg{
-  animation:rift-peak-flash .34s steps(1) both;
- }
- #theme-toggle.is-peak-split .rift-shatter-svg .shard-tr{
-  animation:rift-peak-tr .34s cubic-bezier(.18,.88,.32,1) both;
- }
- #theme-toggle.is-peak-split .rift-shatter-svg .shard-tl{
-  animation:rift-peak-tl .34s cubic-bezier(.18,.88,.32,1) both;
- }
- #theme-toggle.is-peak-split .rift-shatter-svg .shard-bl{
-  animation:rift-peak-bl .34s cubic-bezier(.18,.88,.32,1) both;
- }
- #theme-toggle.is-peak-split .rift-shatter-svg .shard-br{
-  animation:rift-peak-br .34s cubic-bezier(.18,.88,.32,1) both;
- }
- @keyframes rift-peak-flash{
-  0%{opacity:1;filter:drop-shadow(-2.6px 0 #00ebff) drop-shadow(2.6px 0 #ff2079);scale:1.18}
-  18%{opacity:.3;translate:-1.5px 0;filter:drop-shadow(3px 0 #00ebff) drop-shadow(-3px 0 #ff2079)}
-  34%{opacity:1;translate:1.8px -.5px;filter:drop-shadow(-3.2px 0 #00ebff) drop-shadow(3.2px 0 #ff2079);scale:1.2}
-  58%{opacity:.55;translate:-.8px .4px;filter:drop-shadow(-1.8px 0 #00ebff) drop-shadow(1.8px 0 #ff2079)}
-  100%{opacity:1;translate:0 0;filter:drop-shadow(-1.5px 0 #00c9df) drop-shadow(1.5px 0 #f52a78);scale:1.12}
- }
- @keyframes rift-peak-tr{
-  0%{transform:translate(.8px,-.65px) rotate(3.2deg)}
-  24%{transform:translate(2.7px,-2.1px) rotate(13deg)}
-  48%{transform:translate(2.3px,-1.7px) rotate(10.5deg)}
-  100%{transform:translate(.8px,-.65px) rotate(3.2deg)}
- }
- @keyframes rift-peak-tl{
-  0%{transform:translate(0,0) rotate(0deg)}
-  24%{transform:translate(-1.5px,-1.1px) rotate(-7.5deg)}
-  48%{transform:translate(-1.1px,-.7px) rotate(-5deg)}
-  100%{transform:translate(0,0) rotate(0deg)}
- }
- @keyframes rift-peak-bl{
-  0%{transform:translate(0,0) rotate(0deg)}
-  24%{transform:translate(-1.7px,1.4px) rotate(-8.5deg)}
-  48%{transform:translate(-1.2px,.95px) rotate(-5.5deg)}
-  100%{transform:translate(0,0) rotate(0deg)}
- }
- @keyframes rift-peak-br{
-  0%{transform:translate(0,0) rotate(0deg)}
-  24%{transform:translate(1.4px,1.3px) rotate(7deg)}
-  48%{transform:translate(.95px,.85px) rotate(4.5deg)}
-  100%{transform:translate(0,0) rotate(0deg)}
- }
- @keyframes rift-pixel{30%,65%{color:#d6a21b;filter:drop-shadow(1px 1px #6e39b8);stroke-linecap:square;stroke-width:3}}
+ #theme-toggle.is-burst-split > svg.rift-shatter-svg {
+    animation: 1.34s step-end both rift-burst-flash;
+  }
+  #theme-toggle.is-burst-split .rift-shatter-svg .shard-tr {
+    animation: 1.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-burst-tr;
+  }
+  #theme-toggle.is-burst-split .rift-shatter-svg .shard-tm {
+    animation: 1.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-burst-tm;
+  }
+  #theme-toggle.is-burst-split .rift-shatter-svg .shard-tl {
+    animation: 1.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-burst-tl;
+  }
+  #theme-toggle.is-burst-split .rift-shatter-svg .shard-bl {
+    animation: 1.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-burst-bl;
+  }
+  #theme-toggle.is-burst-split .rift-shatter-svg .shard-bm {
+    animation: 1.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-burst-bm;
+  }
+  #theme-toggle.is-burst-split .rift-shatter-svg .shard-br {
+    animation: 1.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-burst-br;
+  }
+  @keyframes rift-burst-flash {
+    0% {
+      opacity: 1;
+      filter: drop-shadow(-2.6px 0 #00ebff) drop-shadow(2.6px 0 #ff2079);
+      scale: 1.18;
+    }
+    8% {
+      opacity: 0.34;
+      filter: drop-shadow(3px 0 #00ebff) drop-shadow(-3px 0 #ff2079);
+      translate: -1.4px;
+    }
+    15% {
+      opacity: 1;
+      filter: drop-shadow(-2.8px 0 #00ebff) drop-shadow(2.8px 0 #ff2079);
+      translate: 1.5px -0.4px;
+      scale: 1.2;
+    }
+    42% {
+      opacity: 1;
+      filter: drop-shadow(-2.4px 0 #00ebff) drop-shadow(2.4px 0 #ff2079);
+      translate: -0.9px 0.3px;
+      scale: 1.19;
+    }
+    58% {
+      opacity: 0.52;
+      filter: drop-shadow(2.6px 0 #00ebff) drop-shadow(-2.6px 0 #ff2079);
+      translate: 1.2px -0.3px;
+    }
+    64% {
+      opacity: 1;
+      filter: drop-shadow(-2.2px 0 #00ebff) drop-shadow(2.2px 0 #ff2079);
+      translate: -0.6px 0.2px;
+      scale: 1.17;
+    }
+    84% {
+      opacity: 1;
+      filter: drop-shadow(-1.4px 0 #00c9df) drop-shadow(1.4px 0 #f52a78);
+      translate: 0;
+      scale: 1.08;
+    }
+    to {
+      opacity: 1;
+      filter: none;
+      translate: 0;
+      scale: 1;
+    }
+  }
+  @keyframes rift-burst-tr {
+    0% {
+      transform: translate(1.45px, -1.15px) rotate(7.5deg);
+    }
+    9% {
+      transform: translate(3.5px, -2.7px) rotate(17.5deg);
+    }
+    34% {
+      transform: translate(3.05px, -2.35px) rotate(15deg);
+    }
+    58% {
+      transform: translate(3.35px, -2.6px) rotate(16.8deg);
+    }
+    78% {
+      transform: translate(2.75px, -2.15px) rotate(13.5deg);
+    }
+    to {
+      transform: translate(1.45px, -1.15px) rotate(7.5deg);
+    }
+  }
+  @keyframes rift-burst-tm {
+    0% {
+      transform: translate(-0.45px, -0.8px) rotate(-4.8deg);
+    }
+    9% {
+      transform: translate(-1.55px, -2.35px) rotate(-13deg);
+    }
+    34% {
+      transform: translate(-1.3px, -1.95px) rotate(-10.8deg);
+    }
+    58% {
+      transform: translate(-1.45px, -2.2px) rotate(-12.2deg);
+    }
+    78% {
+      transform: translate(-1.1px, -1.7px) rotate(-9.2deg);
+    }
+    to {
+      transform: translate(-0.45px, -0.8px) rotate(-4.8deg);
+    }
+  }
+  @keyframes rift-burst-tl {
+    0% {
+      transform: translate(-0.75px, -0.25px) rotate(-3.5deg);
+    }
+    9% {
+      transform: translate(-2.25px, -0.85px) rotate(-11.2deg);
+    }
+    34% {
+      transform: translate(-1.85px, -0.65px) rotate(-9deg);
+    }
+    58% {
+      transform: translate(-2.15px, -0.75px) rotate(-10.5deg);
+    }
+    78% {
+      transform: translate(-1.65px, -0.55px) rotate(-7.8deg);
+    }
+    to {
+      transform: translate(-0.75px, -0.25px) rotate(-3.5deg);
+    }
+  }
+  @keyframes rift-burst-bl {
+    0% {
+      transform: translate(-0.55px, 0.55px) rotate(-3deg);
+    }
+    9% {
+      transform: translate(-2.05px, 1.95px) rotate(-11.2deg);
+    }
+    34% {
+      transform: translate(-1.7px, 1.6px) rotate(-9.2deg);
+    }
+    58% {
+      transform: translate(-1.95px, 1.85px) rotate(-10.6deg);
+    }
+    78% {
+      transform: translate(-1.5px, 1.4px) rotate(-8deg);
+    }
+    to {
+      transform: translate(-0.55px, 0.55px) rotate(-3deg);
+    }
+  }
+  @keyframes rift-burst-bm {
+    0% {
+      transform: translate(0.15px, 0.65px) rotate(2.4deg);
+    }
+    9% {
+      transform: translate(0.75px, 2.2px) rotate(10.2deg);
+    }
+    34% {
+      transform: translate(0.6px, 1.85px) rotate(8.4deg);
+    }
+    58% {
+      transform: translate(0.7px, 2.05px) rotate(9.6deg);
+    }
+    78% {
+      transform: translate(0.5px, 1.55px) rotate(7deg);
+    }
+    to {
+      transform: translate(0.15px, 0.65px) rotate(2.4deg);
+    }
+  }
+  @keyframes rift-burst-br {
+    0% {
+      transform: translate(0.65px, 0.45px) rotate(3.8deg);
+    }
+    9% {
+      transform: translate(2.15px, 1.8px) rotate(12deg);
+    }
+    34% {
+      transform: translate(1.8px, 1.45px) rotate(9.8deg);
+    }
+    58% {
+      transform: translate(2.05px, 1.7px) rotate(11.4deg);
+    }
+    78% {
+      transform: translate(1.6px, 1.3px) rotate(8.6deg);
+    }
+    to {
+      transform: translate(0.65px, 0.45px) rotate(3.8deg);
+    }
+  }
+  #theme-toggle.is-peak-split > svg.rift-shatter-svg {
+    animation: 0.34s step-end both rift-peak-flash;
+  }
+  #theme-toggle.is-peak-split .rift-shatter-svg .shard-tr {
+    animation: 0.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-peak-tr;
+  }
+  #theme-toggle.is-peak-split .rift-shatter-svg .shard-tm {
+    animation: 0.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-peak-tm;
+  }
+  #theme-toggle.is-peak-split .rift-shatter-svg .shard-tl {
+    animation: 0.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-peak-tl;
+  }
+  #theme-toggle.is-peak-split .rift-shatter-svg .shard-bl {
+    animation: 0.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-peak-bl;
+  }
+  #theme-toggle.is-peak-split .rift-shatter-svg .shard-bm {
+    animation: 0.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-peak-bm;
+  }
+  #theme-toggle.is-peak-split .rift-shatter-svg .shard-br {
+    animation: 0.34s cubic-bezier(0.18, 0.88, 0.32, 1) both rift-peak-br;
+  }
+  @keyframes rift-peak-flash {
+    0% {
+      opacity: 1;
+      filter: drop-shadow(-2.6px 0 #00ebff) drop-shadow(2.6px 0 #ff2079);
+      scale: 1.18;
+    }
+    18% {
+      opacity: 0.3;
+      filter: drop-shadow(3px 0 #00ebff) drop-shadow(-3px 0 #ff2079);
+      translate: -1.5px;
+    }
+    34% {
+      opacity: 1;
+      filter: drop-shadow(-3.2px 0 #00ebff) drop-shadow(3.2px 0 #ff2079);
+      translate: 1.8px -0.5px;
+      scale: 1.2;
+    }
+    58% {
+      opacity: 0.55;
+      filter: drop-shadow(-1.8px 0 #00ebff) drop-shadow(1.8px 0 #ff2079);
+      translate: -0.8px 0.4px;
+    }
+    to {
+      opacity: 1;
+      filter: drop-shadow(-1.5px 0 #00c9df) drop-shadow(1.5px 0 #f52a78);
+      translate: 0;
+      scale: 1.12;
+    }
+  }
+  @keyframes rift-peak-tr {
+    0% {
+      transform: translate(1.45px, -1.15px) rotate(7.5deg);
+    }
+    24% {
+      transform: translate(3.3px, -2.55px) rotate(16.5deg);
+    }
+    48% {
+      transform: translate(2.75px, -2.1px) rotate(13.5deg);
+    }
+    to {
+      transform: translate(1.45px, -1.15px) rotate(7.5deg);
+    }
+  }
+  @keyframes rift-peak-tm {
+    0% {
+      transform: translate(-0.45px, -0.8px) rotate(-4.8deg);
+    }
+    24% {
+      transform: translate(-1.45px, -2.2px) rotate(-12deg);
+    }
+    48% {
+      transform: translate(-1.1px, -1.7px) rotate(-9deg);
+    }
+    to {
+      transform: translate(-0.45px, -0.8px) rotate(-4.8deg);
+    }
+  }
+  @keyframes rift-peak-tl {
+    0% {
+      transform: translate(-0.75px, -0.25px) rotate(-3.5deg);
+    }
+    24% {
+      transform: translate(-2.1px, -0.75px) rotate(-10.5deg);
+    }
+    48% {
+      transform: translate(-1.6px, -0.55px) rotate(-7.8deg);
+    }
+    to {
+      transform: translate(-0.75px, -0.25px) rotate(-3.5deg);
+    }
+  }
+  @keyframes rift-peak-bl {
+    0% {
+      transform: translate(-0.55px, 0.55px) rotate(-3deg);
+    }
+    24% {
+      transform: translate(-1.95px, 1.8px) rotate(-10.5deg);
+    }
+    48% {
+      transform: translate(-1.45px, 1.35px) rotate(-7.8deg);
+    }
+    to {
+      transform: translate(-0.55px, 0.55px) rotate(-3deg);
+    }
+  }
+  @keyframes rift-peak-bm {
+    0% {
+      transform: translate(0.15px, 0.65px) rotate(2.4deg);
+    }
+    24% {
+      transform: translate(0.7px, 2.05px) rotate(9.5deg);
+    }
+    48% {
+      transform: translate(0.5px, 1.5px) rotate(6.8deg);
+    }
+    to {
+      transform: translate(0.15px, 0.65px) rotate(2.4deg);
+    }
+  }
+  @keyframes rift-peak-br {
+    0% {
+      transform: translate(0.65px, 0.45px) rotate(3.8deg);
+    }
+    24% {
+      transform: translate(2.05px, 1.7px) rotate(11.5deg);
+    }
+    48% {
+      transform: translate(1.5px, 1.25px) rotate(8.4deg);
+    }
+    to {
+      transform: translate(0.65px, 0.45px) rotate(3.8deg);
+    }
+  }
+  @keyframes rift-pixel{30%,65%{color:#d6a21b;filter:drop-shadow(1px 1px #6e39b8);stroke-linecap:square;stroke-width:3}}
  @keyframes rift-near-1{
   0%,14%,100%{translate:0 0;rotate:0deg}
   5%{translate:.5px -.3px;rotate:.8deg}
@@ -624,3 +947,118 @@ html[data-world=void] .home-footer-motto{color:#ffb477}
 [data-world="ink"] .hog-face{filter:grayscale(1);mix-blend-mode:multiply}
 [data-world="manga"] .hog-face{filter:grayscale(1) contrast(2)}
 html[data-world=void] .hog-face{filter:sepia(1) brightness(.82) drop-shadow(0 0 14px #ff501944)}
+
+/* 返回原宇宙：暖纸收拢 + 金环回响 */
+html[data-returning] main {
+  will-change: transform, opacity, filter;
+  transform-origin: 50% 42%;
+}
+html[data-returning] .site-header {
+  opacity: 0.68;
+  transition: opacity 0.45s ease;
+}
+html[data-returning] .inf-dock {
+  visibility: hidden;
+}
+#rift-notice[data-cue="home"] {
+  align-items: start;
+  padding-top: clamp(87px, 12vh, 136px);
+}
+#rift-notice[data-cue="home"] .returning {
+  text-align: left;
+  max-width: 94vw;
+  color: var(--color-text);
+  background: #faf8f3f7;
+  border: 1px solid color-mix(in srgb, var(--hero-ink) 52%, var(--color-border));
+  border-left: 3px solid var(--hero-ink);
+  border-radius: 2px;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 22px 13px 19px;
+  display: flex;
+  box-shadow:
+    0 12px 30px -8px #2d1d0c26,
+    4px 4px 0 #8d5d251f;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    opacity 0.34s ease,
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.dark #rift-notice[data-cue="home"] .returning {
+  background: #1b1815f7;
+  border-color: color-mix(in srgb, var(--hero-ink) 48%, var(--color-border));
+  border-left-color: var(--hero-ink);
+  box-shadow:
+    0 14px 34px -8px #00000099,
+    4px 4px 0 #e6bb8324;
+}
+#rift-notice[data-cue="home"] .returning em {
+  color: var(--hero-ink);
+  letter-spacing: 0.06em;
+  border-right: 1px solid
+    color-mix(in srgb, var(--hero-ink) 38%, var(--color-border));
+  padding-right: 15px;
+  font-family:
+    ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: clamp(13px, 1.5vw, 19px);
+  line-height: 1.25;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+#rift-notice[data-cue="home"] .returning small {
+  letter-spacing: 0.14em;
+  color: var(--color-text-secondary);
+  font: 500 11.5px/1.6 var(--font-sans, system-ui, sans-serif);
+  display: block;
+}
+#rift-notice[data-cue="home"] .returning b {
+  letter-spacing: 0.06em;
+  color: var(--color-text);
+  font-family: var(
+    --font-sans,
+    -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    sans-serif
+  );
+  font-size: clamp(18px, 2.1vw, 25px);
+  font-weight: 700;
+  line-height: 1.28;
+  display: block;
+}
+#rift-notice[data-cue="home"].is-leaving .returning {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+@media (width<=520px) {
+  #rift-notice[data-cue="home"] .returning {
+    gap: 10px;
+    padding: 10px 14px 10px 12px;
+  }
+  #rift-notice[data-cue="home"] .returning em {
+    padding-right: 10px;
+  }
+  #rift-notice[data-cue="home"] .returning small {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #rift-notice[data-cue="home"] .returning {
+    animation: 0.46s cubic-bezier(0.22, 1, 0.36, 1) both rift-home-in;
+  }
+  @keyframes rift-home-in {
+    0% {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

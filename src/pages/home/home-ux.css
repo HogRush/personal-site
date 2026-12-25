@@ -70,14 +70,20 @@ html:not([data-world]) .contact-actions .btn-primary:active {
 html.dark:not([data-world]) .hero-actions .btn-primary:active,
 html.dark:not([data-world]) .contact-actions .btn-primary:active { background-color: var(--color-accent-hover); }
 html:not([data-world]) .hero-actions .btn-ghost:active,
-html:not([data-world]) .icon-btn:not([data-crack]):active,
-html:not([data-world]) .nav-link:active { color: var(--hero-ink); background-color: var(--color-primary-soft); }
+html:not([data-world]) .icon-btn:not([data-crack]):active { color: var(--hero-ink); background-color: var(--color-primary-soft); }
+/* 导航按压只变字色；下划线统一由 .nav-indicator 画一条，绝不叠加第二条 */
+html:not([data-world]) .site-header:not(.article-topbar) .site-nav .nav-link:active {
+  color: var(--hero-ink);
+  background-color: transparent;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
 html:not([data-world]) .mail-link:active { color: var(--hero-ink); border-color: currentColor; }
 html:not([data-world]) .hero-actions .btn:active,
 html:not([data-world]) .contact-actions .btn:active,
 html:not([data-world]) .mail-link:active,
 html:not([data-world]) .icon-btn:not([data-crack]):active,
-html:not([data-world]) .nav-link:active { transition-duration: 0s; }
+html:not([data-world]) .site-nav .nav-link:active { transition-duration: 0s; }
 /* 主脚本未加载时仍使用同一套导航链接，不改变特效层和响指目标。 */
 html:is(:not(.js), [data-home-basic]) .header-actions { display: none; }
 html:is(:not(.js), [data-home-basic]) .nav-link:focus-visible {

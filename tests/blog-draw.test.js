@@ -35,8 +35,8 @@ test('the Joker art stays lazy, compressed, and retires the old plates', () => {
   expect(art.toString('ascii', 8, 12)).toBe('WEBP');
   expect(art.byteLength).toBeLessThan(200000);
   expect(read('blog.html')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
-  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.css?v=20261223-min1');
-  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.js?v=9');
+  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.css?v=20261225-btn2');
+  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.js?v=11');
   expect(read(dir + 'deck.js')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
   expect(read(dir + 'deck.css')).toContain('crown-toon-768.webp');
   for (const file of ['crown-toon.webp', 'crown.webp', 'crown-wave.webp']) {
@@ -63,4 +63,12 @@ test('sound samples match the PCM format read by the card player', () => {
     expect(data.toString('ascii', 36, 40)).toBe('data');
     expect(data.readUInt32LE(40)).toBe(data.length - 44);
   }
+});
+
+test('result actions use 44px capsule buttons and semantic subtitle lines', () => {
+  const css = read(dir + 'deck.css');
+  expect(css).toContain('.card-sub-line{');
+  expect(css).toMatch(/#actions #read,#actions #again\{[^}]*border-radius:999px/);
+  expect(css).toMatch(/#actions #read,#actions #again\{[^}]*min-height:44px/);
+  expect(css).toContain('.royal #actions #again{background:#23070d75');
 });

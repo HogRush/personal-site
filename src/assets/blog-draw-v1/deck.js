@@ -404,17 +404,17 @@
       return anim.finished.catch(() => {});
     }
     const pose = (x = 0, y = 0, a = 0, s = 1, tilt = 0) =>
+      (tilt ? 'perspective(950px) ' : '') +
       'translate(-50%,-50%) translate(' +
       x +
       'px,' +
       y +
       'px) rotate(' +
       a +
-      'deg) perspective(950px) rotateY(' +
-      tilt +
       'deg) scale(' +
       s +
-      ')';
+      ')' +
+      (tilt ? ' rotateY(' + tilt + 'deg)' : '');
     const go = (el, to, t, d = 0) => move(el, [{ transform: el.style.transform }, { transform: to }], t, d);
     function size() {
       w = Math.min(212, table.clientWidth * 0.285, table.clientHeight * 0.29);
@@ -583,35 +583,35 @@
       const CARD_COPY = {
         'why-i-created-hogrush': {
           lines: ['为何创建', '<span class="card-en">HogRush</span>'],
-          sub: '把想法做出来，把过程留下来。',
+          sub: ['把想法做出来，', '把过程留下来。'],
         },
         'recent-tools-and-workflow': {
           lines: ['工具与工作流'],
-          sub: '缺的不是工具，是开始的地方。',
+          sub: ['缺的不是工具，', '是开始的地方。'],
         },
         'content-in-the-ai-era': {
           lines: ['AI 时代的', '内容价值'],
-          sub: '人人都能生成时，真实才稀缺。',
+          sub: ['人人都能生成时，', '真实才稀缺。'],
         },
         'traffic-rewards-the-wrong-direction': {
           lines: ['当流量奖励', '错误的方向'],
-          sub: '最怕走错路时，一路都有掌声。',
+          sub: ['最怕走错路时，', '一路都有掌声。'],
         },
         'i-dont-prove-myself-by-difficulty': {
           lines: ['不靠困难', '证明自己'],
-          sub: '事情变容易了，却没那么高兴。',
+          sub: ['事情变容易了，', '却没那么高兴。'],
         },
         '220k-views-and-after': {
           lines: ['22 万播放之后'],
-          sub: '脱离动机的增长，只是虚假繁荣。',
+          sub: ['脱离动机的增长，', '只是虚假繁荣。'],
         },
         'ai-era-infinite-void': {
           lines: ['AI 时代的', '无量空处'],
-          sub: '信息越来越便宜，筛选越来越贵。',
+          sub: ['信息越来越便宜，', '筛选越来越贵。'],
         },
         'a-snap-and-a-hello': {
           lines: ['打个响指', '算认识了'],
-          sub: '亲手消掉介绍，反倒更懂我。',
+          sub: ['亲手消掉介绍，', '反倒更懂我。'],
         },
       };
       if (post) {
@@ -630,7 +630,9 @@
           strongEl.innerHTML = preset.lines
             .map((line) => '<span class="card-line">' + line + '</span>')
             .join('');
-          smallEl.textContent = preset.sub;
+          smallEl.innerHTML = (Array.isArray(preset.sub) ? preset.sub : [preset.sub])
+            .map((line) => '<span class="card-sub-line">' + line + '</span>')
+            .join('');
         } else {
           strongEl.textContent = post.querySelector('h2').textContent.trim();
           smallEl.textContent = post.querySelector('.blog-card-summary').textContent.trim();

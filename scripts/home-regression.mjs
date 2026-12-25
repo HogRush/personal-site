@@ -264,7 +264,7 @@ async function effects(browser) {
 
 try {
   for (const engine of process.argv.includes('--all') ? [chromium, webkit, firefox] : [chromium]) {
-    const browser = await engine.launch();
+    const browser = await engine.launch(engine === firefox ? { firefoxUserPrefs: { 'network.proxy.type': 0, 'network.proxy.no_proxies_on': 'localhost, 127.0.0.1, ::1' } } : {});
     try {
       console.log(engine.name(), browser.version());
       await basics(browser);

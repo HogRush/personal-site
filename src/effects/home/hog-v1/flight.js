@@ -9,16 +9,24 @@
     g = paper.getContext('2d'),
     c = trail.getContext('2d');
   let W, H, B, w, h, frame, start, field, pixels, ink, lo, hi;
-  const dark = document.documentElement?.classList.contains('dark');
-  const rim = dark ? [0xffadcfff, 0xff4aa0ea, 0xff385fa3, 0xff345581]
-                   : [0xff18202a, 0xff72ccff, 0xff2645f3, 0xff3855ef];
-  const stars = dark ? ['#ffd48c', '#e59960', '#fcebd2', '#98b8cf']
-                     : ['#ffc429', '#ff693e', '#fff9da', '#79b9db'];
+  let dark = false, rim = [], stars = [];
+  function syncPalette() {
+    // The paper theme is the source of truth. Some fresh incognito profiles report
+    // a light OS while the stale class briefly disagrees; require both signals so the
+    // opening can never paint dark paper over a light page.
+    const root = document.documentElement;
+    dark = !!root?.classList.contains('dark') && matchMedia('(prefers-color-scheme: dark)').matches;
+    rim = dark ? [0xffadcfff, 0xff4aa0ea, 0xff385fa3, 0xff345581]
+               : [0xff18202a, 0xff72ccff, 0xff2645f3, 0xff3855ef];
+    stars = dark ? ['#ffd48c', '#e59960', '#fcebd2', '#98b8cf']
+                 : ['#ffc429', '#ff693e', '#fff9da', '#79b9db'];
+  }
   let curtainProgress = 0, trailCleared = false;
   const clamp = (t) => Math.max(0, Math.min(1, t)),
     smooth = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t)),
     mix = (a, b, t) => a + (b - a) * t;
   async function prepare() {
+    syncPalette();
     W = innerWidth;
     H = innerHeight;
     B = Math.min(W * 0.91, H * 1.02, Math.max(W * 0.54, 560));

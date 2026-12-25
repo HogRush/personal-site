@@ -268,7 +268,8 @@ async function sharedGraphics(browser) {
     if (chromiumGPU) {
       await compass.locator('canvas').waitFor({ state: 'visible' });
       await compass.press('ArrowRight');
-      await compass.click();
+      // 甩动惯性仍在时可点击是真实行为；跳过稳定性等待，仍点击真实命中点。
+      await compass.click({ force: true });
       await page.waitForFunction(() => document.querySelector('#discover').ariaBusy === 'true');
       await page.keyboard.press('Escape');
       assert.equal(await compass.getAttribute('aria-busy'), 'false');
@@ -301,7 +302,7 @@ async function sharedGraphics(browser) {
 
 try {
   for (const engine of process.argv.includes('--all') ? [chromium, webkit, firefox] : [chromium]) {
-    const browser = await engine.launch(engine === chromium ? { args: ['--enable-webgl', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
+    const browser = await engine.launch(engine === chromium ? { args: ['--enable-webgl', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : engine === firefox ? { firefoxUserPrefs: { 'network.proxy.type': 0, 'network.proxy.no_proxies_on': 'localhost, 127.0.0.1, ::1' } } : {});
     try {
       console.log(engine.name(), browser.version());
       await projectPages(browser);
