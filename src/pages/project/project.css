@@ -9,6 +9,13 @@
   padding-block-end: 24px;
 }
 
+/* 版权与联系区使用同一条左边线。 */
+.po-page + .home-footer { padding-inline: 24px; }
+.po-page + .home-footer .footer-inner { max-width: 1160px; }
+@media (max-width: 640px) {
+  .po-page + .home-footer { padding-inline: 16px; }
+}
+
 /* ---------- 眉标与标题 ---------- */
 .po-kicker {
   display: inline-flex;
@@ -62,14 +69,11 @@
   color: var(--color-text-secondary);
 }
 
+/* 罗盘独立挂在标题下方，悬挂中心不再依赖快捷链接的行高。 */
 .po-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
   margin-block-start: 26px;
+  min-block-size: 44px;
 }
-
-.po-hero-actions .btn-ghost { background: transparent; }
 
 .po-hub {
   margin-block-start: 40px;

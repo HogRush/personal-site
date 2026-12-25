@@ -9,8 +9,8 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
   const riftJs = read('assets/rift-v1/rift.js');
   const playJs = read('assets/hog-v1/play.js');
 
-  expect(html).toContain('/assets/rift-v1/rift.css?v=20261223-min1');
-  expect(html).toContain('/assets/rift-v1/rift.js?v=20261221-polish');
+  expect(html).toContain('/assets/rift-v1/rift.css?v=20261225-rift5');
+  expect(html).toContain('/assets/rift-v1/rift.js?v=20261225-rift5');
   expect(riftJs).toContain('./discovery.js?v=20261217-riftcopy');
 
   expect(riftJs).not.toMatch(/hogrush:demo-(aftershock|reset-crack|jump)/);
@@ -52,4 +52,18 @@ test('new-rift follows modern performance, accessibility, and reduced-motion pra
 
   // Clean animation cancellation in discovery
   expect(discoveryJs).toContain('oncancel');
+});
+
+test('six-shard shatter and returning-world transitions ship without preview hooks', () => {
+  const riftJs = read('assets/rift-v1/rift.js');
+  const riftCss = read('assets/rift-v1/rift.css');
+
+  expect(riftCss).toContain('.rift-shatter-svg .rift-shard-piece');
+  expect(riftCss).toContain('.rift-shatter-svg .shard-tm');
+  expect(riftCss).toContain('.rift-shatter-svg .shard-bm');
+  expect(riftCss).toContain('.rift-chips');
+  expect(riftCss).toContain('html[data-returning]');
+  expect(riftJs).toContain('shard-tm');
+  expect(riftJs).toContain('shard-bm');
+  expect(riftJs).toContain('data-returning');
 });

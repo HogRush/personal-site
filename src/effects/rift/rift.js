@@ -274,7 +274,10 @@ function settleLanding() {
   earth.innerHTML = read.innerHTML = '';
   main.style.transform = '';
   main.style.filter = '';
+  main.style.opacity = '';
+  sky.style.opacity = '';
   root.removeAttribute('data-jumping');
+  root.removeAttribute('data-returning');
   root.style.removeProperty('--eye');
   unlockScroll();
   if (abs(scrollY - savedY) > 1) window.scrollTo({ top: savedY, behavior: 'instant' });
@@ -708,17 +711,105 @@ function impact(tex, t, final) {
   c.restore();
 }
 
-const notice = $('rift-notice');
+const notice = $("rift-notice");
+let homeNoticeTimer = 0;
+function ensureReturnNotice() {
+  let el = notice.querySelector(".returning");
+  if (el) return el;
+  el = document.createElement("div");
+  el.className = "returning";
+  el.innerHTML =
+    "<em>EARTH–001</em><div><small>已返回主时间线</small><b>原宇宙</b></div>";
+  notice.appendChild(el);
+  return el;
+}
 function clearNotice() {
+  clearTimeout(homeNoticeTimer);
+  homeNoticeTimer = 0;
   notice.hidden = true;
-  notice.removeAttribute('data-cue');
-  notice.style.cssText = '';
+  notice.removeAttribute("data-cue");
+  notice.classList.remove("is-leaving");
+  notice.style.cssText = "";
+}
+function showHomeNotice() {
+  ensureReturnNotice();
+  clearTimeout(homeNoticeTimer);
+  notice.hidden = false;
+  notice.dataset.cue = "home";
+  notice.classList.remove("is-leaving");
+  notice.style.cssText = "";
+  homeNoticeTimer = setTimeout(() => {
+    notice.classList.add("is-leaving");
+    homeNoticeTimer = setTimeout(() => {
+      if (notice.dataset.cue === "home") clearNotice();
+    }, 360);
+  }, 1050);
+}
+function returnSound() {
+  try {
+    if (localStorage.getItem("hogrush.home.foley") === "off") return;
+  } catch {}
+  try {
+    ctx ??= new AudioContext();
+    ctx.resume().catch(() => {});
+    const now = ctx.currentTime + 0.01;
+    const sr = ctx.sampleRate;
+    const master = ctx.createGain();
+    master.gain.value = 0.45;
+    master.connect(ctx.destination);
+    const wDur = 0.46,
+      wLen = Math.ceil(sr * wDur);
+    const wBuf = ctx.createBuffer(1, wLen, sr),
+      wd = wBuf.getChannelData(0);
+    let lp = 0;
+    for (let i = 0; i < wLen; i++) {
+      const u = i / wLen,
+        wn = Math.random() * 2 - 1;
+      lp += (wn - lp) * 0.12;
+      wd[i] = lp * Math.sin(PI * u) ** 1.4 * 0.24;
+    }
+    const wSrc = ctx.createBufferSource();
+    wSrc.buffer = wBuf;
+    const wBp = ctx.createBiquadFilter();
+    wBp.type = "bandpass";
+    wBp.Q.value = 0.9;
+    wBp.frequency.setValueAtTime(340, now);
+    wBp.frequency.exponentialRampToValueAtTime(840, now + 0.24);
+    wBp.frequency.exponentialRampToValueAtTime(420, now + wDur);
+    const wG = ctx.createGain();
+    wG.gain.value = 0.22;
+    wSrc.connect(wBp).connect(wG).connect(master);
+    wSrc.onended = () => {
+      wBp.disconnect();
+      wG.disconnect();
+    };
+    wSrc.start(now);
+    for (const [freq, delay, dur, amp] of [
+      [523.25, 0.28, 0.82, 0.055],
+      [659.25, 0.38, 0.88, 0.044],
+      [783.99, 0.47, 0.96, 0.036],
+    ]) {
+      const t0 = now + delay,
+        osc = ctx.createOscillator(),
+        g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(amp, t0 + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g).connect(master);
+      osc.onended = () => g.disconnect();
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.04);
+    }
+  } catch {}
 }
 function showNotice(name) {
   if (notice.dataset.cue === name) return;
   notice.hidden = false;
   notice.dataset.cue = name;
-  notice.style.cssText = '';
+  notice.classList.remove("is-leaving");
+  notice.style.cssText = "";
 }
 function flightNotice(t, n, beat, cut) {
   if (n === 0 || cut || n > 9) {
@@ -848,17 +939,281 @@ function jump(origin = null) {
   });
 }
 
-back.onclick = () => {
-  stop();
-  announce('已返回原宇宙');
-};
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  if (charge) discharge();
-  else if (mode || current) {
+/* 从平行宇宙返回：暖纸与金环收拢后切回原宇宙，再以柔和揭幕恢复主页面。 */
+function leaveWorld(triggerEvent = null) {
+  if (!current) return;
+  if (mode === "return") return;
+  if (mode === "jump" && !landed) {
     stop();
-    announce('已返回原宇宙');
+    announce("已返回原宇宙");
+    return;
   }
+  if (mode === "jump") {
+    cancelAnimationFrame(raf);
+    if (track) {
+      track.pause();
+      track.currentTime = 0;
+    }
+    mode = "";
+  }
+  if (reduced.matches) {
+    stop();
+    showHomeNotice();
+    announce("已返回原宇宙");
+    return;
+  }
+  clearNotice();
+  const fromHot = worlds[current]?.[5] || "#d4a574";
+  const isDark = root.classList.contains("dark");
+  const paperRGB = isDark ? "14,12,11" : "245,243,237";
+  const edgeRGB = isDark ? "34,26,18" : "228,214,190";
+  const goldRGB = isDark ? "234,192,126" : "174,116,46";
+  const sheenRGB = isDark ? "255,238,204" : "255,250,238";
+  const btnRect =
+    triggerEvent?.type === "click" ? back.getBoundingClientRect() : null;
+  const ox0 =
+    btnRect && btnRect.width ? btnRect.left + btnRect.width * 0.5 : W * 0.5;
+  const oy0 =
+    btnRect && btnRect.height ? btnRect.top + btnRect.height * 0.5 : H * 0.5;
+  const grain = tile(128, (g) => {
+    for (let i = 0; i < 2200; i++) {
+      g.fillStyle = isDark
+        ? i % 2
+          ? "rgba(255,240,218,.036)"
+          : "rgba(0,0,0,.045)"
+        : i % 2
+          ? "rgba(130,92,48,.032)"
+          : "rgba(255,255,255,.045)";
+      g.fillRect(rnd(i * 7 + 1) * 128, rnd(i * 13 + 5) * 128, 1.2, 1.2);
+    }
+  });
+  const motes = Array.from({ length: 38 }, (_, i) => ({
+    x: W * (0.08 + 0.84 * rnd(i * 17 + 3)),
+    y: H * (0.12 + 0.76 * rnd(i * 29 + 7)),
+    r: 1.3 + rnd(i * 11 + 2) * 2.4,
+    vx: (rnd(i * 23 + 9) - 0.5) * 28,
+    vy: -(20 + rnd(i * 31 + 4) * 30),
+    phase: rnd(i * 41 + 6) * tau,
+    warm: i % 4 !== 0,
+  }));
+  const easeInOut = (x) => {
+    const u = cl(x);
+    return u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+  };
+  const easeOut = (x) => 1 - (1 - cl(x)) ** 3;
+  savedY = scrollY;
+  mode = "return";
+  landed = false;
+  lockScroll();
+  stage.hidden = false;
+  stage.style.cursor = "default";
+  back.hidden = true;
+  root.setAttribute("data-returning", "");
+  cancelAnimationFrame(raf);
+  c.clearRect(0, 0, W, H);
+  film.style.opacity = "1";
+  returnSound();
+  const start = performance.now(),
+    closeDur = 520,
+    holdDur = 90,
+    openDur = 640,
+    total = closeDur + holdDur + openDur;
+  const maxR = hypot(W, H) * 1.16;
+  let swapped = false,
+    noticed = false;
+  function drawMotes(alpha, progress) {
+    if (alpha <= 0.01) return;
+    c.save();
+    for (const m of motes) {
+      const drift = progress;
+      const x = m.x + m.vx * drift + sin(m.phase + drift * 3.6) * 9;
+      const y = m.y + m.vy * drift;
+      const tw = 0.55 + 0.45 * sin(m.phase + drift * 6.4);
+      const a = alpha * tw * (m.warm ? 0.72 : 0.46);
+      if (a <= 0.01) continue;
+      c.fillStyle = m.warm
+        ? `rgba(${goldRGB},${a.toFixed(3)})`
+        : `rgba(${sheenRGB},${a.toFixed(3)})`;
+      c.beginPath();
+      c.ellipse(x, y, m.r * 1.2, m.r * 0.85, m.phase + drift * 1.4, 0, tau);
+      c.fill();
+    }
+    c.restore();
+  }
+  function drawWarmVignette(alpha) {
+    if (alpha <= 0.01) return;
+    const vig = c.createRadialGradient(
+      W * 0.5,
+      H * 0.48,
+      min(W, H) * 0.2,
+      W * 0.5,
+      H * 0.48,
+      maxR * 0.68,
+    );
+    vig.addColorStop(0, `rgba(${edgeRGB},0)`);
+    vig.addColorStop(1, `rgba(${edgeRGB},${(0.42 * alpha).toFixed(3)})`);
+    c.fillStyle = vig;
+    c.fillRect(0, 0, W, H);
+  }
+  function frame(now) {
+    const t = now - start;
+    c.clearRect(0, 0, W, H);
+    if (t < closeDur) {
+      const u = easeInOut(t / closeDur);
+      const cx = ox0 + (W * 0.5 - ox0) * u;
+      const cy = oy0 + (H * 0.48 - oy0) * u;
+      const rad = maxR * (0.05 + 1.06 * u);
+      main.style.transform = `scale(${(1 - 0.042 * u).toFixed(4)})`;
+      main.style.opacity = String((1 - 0.55 * u).toFixed(3));
+      main.style.filter = `blur(${(u * 4.2).toFixed(2)}px)`;
+      sky.style.opacity = String((1 - 0.75 * u).toFixed(3));
+      const veil = c.createRadialGradient(
+        cx,
+        cy,
+        max(1, rad * 0.12),
+        cx,
+        cy,
+        max(2, rad),
+      );
+      veil.addColorStop(
+        0,
+        `rgba(${paperRGB},${(0.99 * cl(u * 1.4)).toFixed(3)})`,
+      );
+      veil.addColorStop(0.66, `rgba(${paperRGB},${(0.96 * u).toFixed(3)})`);
+      veil.addColorStop(
+        0.84,
+        `rgba(${goldRGB},${(0.28 * sin(PI * u)).toFixed(3)})`,
+      );
+      veil.addColorStop(1, `rgba(${paperRGB},0)`);
+      c.fillStyle = veil;
+      c.fillRect(0, 0, W, H);
+      drawWarmVignette(u);
+      const ringA = sin(PI * u);
+      if (ringA > 0.01) {
+        c.save();
+        c.globalAlpha = 0.22 * ringA;
+        c.strokeStyle = fromHot;
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.arc(cx, cy, rad * 0.79, 0, tau);
+        c.stroke();
+        c.globalAlpha = 1;
+        c.strokeStyle = `rgba(${goldRGB},${(0.68 * ringA).toFixed(3)})`;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(cx, cy, rad * 0.73, 0, tau);
+        c.stroke();
+        c.strokeStyle = `rgba(${sheenRGB},${(0.48 * ringA).toFixed(3)})`;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.arc(cx, cy, rad * 0.64, 0, tau);
+        c.stroke();
+        c.restore();
+      }
+      c.save();
+      c.globalAlpha = u * 0.9;
+      c.fillStyle = grain;
+      c.fillRect(0, 0, W, H);
+      c.restore();
+      drawMotes(sin(PI * u) * 0.95, u * 0.48);
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    if (!swapped) {
+      swapped = true;
+      sky.style.opacity = "";
+      world(0);
+    }
+    if (t < closeDur + holdDur) {
+      main.style.transform = "translateY(12px) scale(0.978)";
+      main.style.opacity = "0.45";
+      main.style.filter = "blur(3.2px)";
+      c.fillStyle = `rgba(${paperRGB},0.99)`;
+      c.fillRect(0, 0, W, H);
+      drawWarmVignette(0.9);
+      c.fillStyle = grain;
+      c.fillRect(0, 0, W, H);
+      drawMotes(0.62, 0.5);
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    if (!noticed) {
+      noticed = true;
+      showHomeNotice();
+    }
+    const v = easeOut((t - closeDur - holdDur) / openDur);
+    main.style.transform = `translateY(${(12 * (1 - v)).toFixed(2)}px) scale(${(0.978 + 0.022 * v).toFixed(4)})`;
+    main.style.opacity = String((0.45 + 0.55 * v).toFixed(3));
+    main.style.filter = v < 0.92 ? `blur(${(3.2 * (1 - v)).toFixed(2)}px)` : "";
+    const veilAlpha = (1 - v) ** 1.3;
+    c.save();
+    c.fillStyle = `rgba(${paperRGB},${(0.99 * veilAlpha).toFixed(3)})`;
+    c.fillRect(0, 0, W, H);
+    drawWarmVignette(veilAlpha);
+    c.globalAlpha = veilAlpha * 0.85;
+    c.fillStyle = grain;
+    c.fillRect(0, 0, W, H);
+    c.restore();
+    const holeR = maxR * (0.08 + 1.08 * v);
+    c.save();
+    c.globalCompositeOperation = "destination-out";
+    const clearGrad = c.createRadialGradient(
+      W * 0.5,
+      H * 0.48,
+      0,
+      W * 0.5,
+      H * 0.48,
+      max(2, holeR),
+    );
+    clearGrad.addColorStop(
+      0,
+      `rgba(0,0,0,${(0.98 * cl(v * 1.15)).toFixed(3)})`,
+    );
+    clearGrad.addColorStop(0.58, `rgba(0,0,0,${(0.78 * v).toFixed(3)})`);
+    clearGrad.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = clearGrad;
+    c.fillRect(0, 0, W, H);
+    c.restore();
+    const echoA = sin(PI * v) * (1 - v * 0.45) * 0.62;
+    if (echoA > 0.01) {
+      c.save();
+      c.strokeStyle = `rgba(${goldRGB},${echoA.toFixed(3)})`;
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.arc(W * 0.5, H * 0.48, holeR * 0.58, 0, tau);
+      c.stroke();
+      c.strokeStyle = `rgba(${sheenRGB},${(echoA * 0.65).toFixed(3)})`;
+      c.lineWidth = 0.9;
+      c.beginPath();
+      c.arc(W * 0.5, H * 0.48, holeR * 0.5, 0, tau);
+      c.stroke();
+      c.restore();
+    }
+    drawMotes((1 - v) * 0.85, 0.52 + v * 0.95);
+    if (t < total) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    film.style.opacity = "";
+    c.clearRect(0, 0, W, H);
+    c.globalCompositeOperation = "source-over";
+    settleLanding();
+    mode = "";
+    landed = false;
+    clues.reset();
+    announce("已返回原宇宙");
+  }
+  raf = requestAnimationFrame(frame);
+}
+back.onclick = (e) => leaveWorld(e);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (charge) discharge();
+  else if (mode === "return") return;
+  else if (mode === "jump" && !landed) {
+    stop();
+    announce("已返回原宇宙");
+  } else if (current) leaveWorld();
 });
 
 /* 无障碍状态播报区（polite，不打断屏幕阅读器焦点，不污染按钮名称） */
@@ -1005,89 +1360,251 @@ shatterSvg.setAttribute('stroke-linejoin', 'round');
 shatterSvg.setAttribute('aria-hidden', 'true');
 shatterSvg.innerHTML = `
   <defs>
-    <!-- 动态同步当前模式（显示器 / 太阳 / 月亮）的原始矢量路径 -->
     <g id="rift-geo"></g>
-    <!-- 图标内部轮廓裁切：内生裂纹严格限制在图标本体内部 -->
     <clipPath id="rift-body-clip"></clipPath>
-    <!-- 4 块互锁的锯齿状物理碎片区域，交汇于偏右上撞击点 (14.8, 10.2) -->
-    <clipPath id="rift-clip-tr">
-      <polygon points="9.2,-4 28,-4 28,5.8 20.5,8.9 18.2,8.4 14.8,10.2 13.4,7.1 11.1,5.2"/>
-    </clipPath>
-    <clipPath id="rift-clip-tl">
-      <polygon points="-4,-4 9.2,-4 11.1,5.2 13.4,7.1 14.8,10.2 10.6,12.1 7.2,11.6 -4,14.8"/>
-    </clipPath>
-    <clipPath id="rift-clip-bl">
-      <polygon points="-4,14.8 7.2,11.6 10.6,12.1 14.8,10.2 15.6,14.1 14.2,17.4 17.2,28 -4,28"/>
-    </clipPath>
-    <clipPath id="rift-clip-br">
-      <polygon points="14.8,10.2 18.2,8.4 20.5,8.9 28,5.8 28,28 17.2,28 14.2,17.4 15.6,14.1"/>
-    </clipPath>
+    <clipPath id="rift-clip-tr"><polygon id="rift-poly-tr"/></clipPath>
+    <clipPath id="rift-clip-tm"><polygon id="rift-poly-tm"/></clipPath>
+    <clipPath id="rift-clip-tl"><polygon id="rift-poly-tl"/></clipPath>
+    <clipPath id="rift-clip-bl"><polygon id="rift-poly-bl"/></clipPath>
+    <clipPath id="rift-clip-bm"><polygon id="rift-poly-bm"/></clipPath>
+    <clipPath id="rift-clip-br"><polygon id="rift-poly-br"/></clipPath>
   </defs>
-  <!-- 4 块物理碎裂的图标本体 -->
   <g class="rift-shard-piece shard-tl" clip-path="url(#rift-clip-tl)"><use href="#rift-geo"/></g>
   <g class="rift-shard-piece shard-bl" clip-path="url(#rift-clip-bl)"><use href="#rift-geo"/></g>
+  <g class="rift-shard-piece shard-bm" clip-path="url(#rift-clip-bm)"><use href="#rift-geo"/></g>
   <g class="rift-shard-piece shard-br" clip-path="url(#rift-clip-br)"><use href="#rift-geo"/></g>
+  <g class="rift-shard-piece shard-tm" clip-path="url(#rift-clip-tm)"><use href="#rift-geo"/></g>
   <g class="rift-shard-piece shard-tr" clip-path="url(#rift-clip-tr)"><use href="#rift-geo"/></g>
-  <!-- 内生发丝裂纹（严格裁切在图标本体轮廓内，随等级逐级生长） -->
-  <g class="rift-inner-cracks" clip-path="url(#rift-body-clip)" fill="none" stroke-linecap="round" stroke-linejoin="bevel">
-    <g class="ic-l1">
-      <path d="M14.8 10.2 L18.2 8.4 L20.5 8.9 L22 7.8" stroke-width=".72"/>
-      <path d="M14.8 10.2 L13.4 7.1 L11.1 5.2 L10.2 3.2" stroke-width=".66"/>
-      <path d="M14.8 10.2 L12.6 11.4" stroke-width=".54"/>
-    </g>
-    <g class="ic-l2">
-      <path d="M12.6 11.4 L10.6 12.1 L7.2 11.6 L3.2 13.1" stroke-width=".68"/>
-      <path d="M14.8 10.2 L15.6 14.1 L14.5 16.6" stroke-width=".64"/>
-      <path d="M13.4 7.1 L15.8 5.3" stroke-width=".5"/>
-    </g>
-    <g class="ic-l3">
-      <path d="M10.6 12.1 L9.2 15.2 L6.8 16.4" stroke-width=".58"/>
-      <path d="M18.2 8.4 L19.1 11.6 L21.4 13.2" stroke-width=".56"/>
-      <path d="M11.1 5.2 L8.1 7.6 L5.2 6.8" stroke-width=".52"/>
-      <path d="M15.6 14.1 L18.4 13.8 L20.2 15.6" stroke-width=".52"/>
-    </g>
-    <g class="ic-l4">
-      <path d="M7.2 11.6 L5.4 9.1 L3.1 8.4" stroke-width=".55"/>
-      <path d="M15.8 5.3 L17.6 3.6" stroke-width=".52"/>
-      <path d="M9.2 15.2 L11.9 14.4 L14.5 16.6" stroke-width=".5"/>
-      <path d="M13.4 7.1 L10.4 9.4 L10.6 12.1" stroke-width=".48"/>
-    </g>
-  </g>
+  <g class="rift-inner-cracks" clip-path="url(#rift-body-clip)" fill="none" stroke-linecap="round" stroke-linejoin="miter" stroke-miterlimit="2"></g>
+  <g class="rift-chips" stroke="none"></g>
 `;
 toggle.appendChild(shatterSvg);
-
-const shatterGeo = shatterSvg.querySelector('#rift-geo');
-const shatterBodyClip = shatterSvg.querySelector('#rift-body-clip');
-let shatterMode = '';
-
+const shatterGeo = shatterSvg.querySelector("#rift-geo");
+const shatterBodyClip = shatterSvg.querySelector("#rift-body-clip");
+const shatterCracks = shatterSvg.querySelector(".rift-inner-cracks");
+const shatterChips = shatterSvg.querySelector(".rift-chips");
+const SHARD_KEYS = ["tr", "tm", "tl", "bl", "bm", "br"];
+const shardPolys = Object.fromEntries(
+  SHARD_KEYS.map((k) => [k, shatterSvg.querySelector("#rift-poly-" + k)]),
+);
+const SHATTER_SPECS = {
+  system: {
+    polys: {
+      tr: "12.2,-4 28,-4 28,4.2 21.6,6.4 19.6,8.1 17.2,7.6 14.4,9.2 13.3,6.6 14.1,4.7 12.8,2.5",
+      tm: "-4,-4 12.2,-4 12.8,2.5 14.1,4.7 13.3,6.6 14.4,9.2 11.1,8.3 8.6,6.2 5.4,5.1 2.2,2.6 -4,-1.5",
+      tl: "-4,-1.5 2.2,2.6 5.4,5.1 8.6,6.2 11.1,8.3 14.4,9.2 10.6,10.7 7.8,10.1 4.6,12.1 1.8,11.8 -4,13.6",
+      bl: "-4,13.6 1.8,11.8 4.6,12.1 7.8,10.1 10.6,10.7 14.4,9.2 12.7,12.4 10.4,14.2 11.1,16.9 9.8,20.6 8.2,28 -4,28",
+      bm: "8.2,28 9.8,20.6 11.1,16.9 10.4,14.2 12.7,12.4 14.4,9.2 16.6,11.8 18.8,13.4 20.4,16.5 23.2,20.5 28,26 28,28",
+      br: "14.4,9.2 17.2,7.6 19.6,8.1 21.6,6.4 28,4.2 28,26 23.2,20.5 20.4,16.5 18.8,13.4 16.6,11.8",
+    },
+    clip: () => {
+      const r = document.createElementNS(crackSvgNS, "rect");
+      r.setAttribute("x", "2.2");
+      r.setAttribute("y", "3.2");
+      r.setAttribute("width", "19.6");
+      r.setAttribute("height", "13.6");
+      r.setAttribute("rx", "1.4");
+      return r;
+    },
+    cracks: [
+      [
+        "M14.4 9.2 L17.2 7.6 L19.6 8.1 L21.6 6.4|1.05",
+        "M14.4 9.2 L13.3 6.6 L14.1 4.7 L13 3.2|.98",
+        "M14.4 9.2 L11.1 8.3 L8.6 6.2 L5.8 5.2|.92",
+        "M14.4 9.2 L10.6 10.7 L7.8 10.1 L4.8 12|.95",
+        "M14.4 9.2 L12.7 12.4 L10.6 14.1 L11.1 16.6|.92",
+        "M14.4 9.2 L16.6 11.8 L18.8 13.4 L20.4 16.3|.88",
+        "M13.3 6.6 L15.6 6.2 L17.2 7.6|.66",
+        "M11.1 8.3 L10.6 10.7 L12.7 12.4|.64",
+        "M16.6 11.8 L18.9 10.6 L21.4 11.2|.64",
+      ],
+      [
+        "M5.8 5.2 L3.1 3.8|.78",
+        "M4.8 12 L2.4 11.8|.78",
+        "M14.1 4.7 L17.4 4.9 L19.6 8.1|.66",
+        "M8.6 6.2 L7.8 10.1 L6.4 13.8 L4.4 16.2|.72",
+        "M12.7 12.4 L15.2 13.9 L18.8 13.4|.66",
+        "M11.1 8.3 L9.4 3.6|.64",
+        "M17.2 7.6 L19.8 4.1|.62",
+      ],
+      [
+        "M5.8 5.2 L4.4 8.2 L2.5 7.9|.64",
+        "M7.8 10.1 L9.2 13.2 L7.6 16.4|.62",
+        "M18.9 10.6 L20.5 8.8 L21.5 9.2|.6",
+        "M15.2 13.9 L16.1 16.5|.6",
+        "M8.6 6.2 L11.5 5.4 L13.3 6.6|.58",
+        "M4.8 12 L6.1 14.8|.58",
+      ],
+      [
+        "M19.6 8.1 L21.6 13.4|.58",
+        "M4.4 8.2 L7.2 8.4 L8.6 6.2|.56",
+        "M10.6 14.1 L13.5 15.1 L15.2 13.9|.58",
+        "M15.6 6.2 L17.2 3.4|.56",
+        "M16.6 11.8 L14.4 13.4|.54",
+      ],
+    ],
+    chips: [
+      ["14.1,8.3 15.5,8.9 14.5,10.2", "22.3,4.3 23.6,3.7 23.1,5.2"],
+      ["12.2,1.1 13.4,1.9 12.1,2.3", "7.3,9.7 8.4,10.2 7.5,11.0"],
+      ["0.5,11.1 1.6,11.6 0.9,12.5", "21.4,16.6 22.6,17.2 21.6,18.0"],
+      ["19.4,1.2 20.7,0.8 20.1,2.1", "4.5,17.7 5.8,18.2 4.8,19.0"],
+    ],
+  },
+  light: {
+    polys: {
+      tr: "10.2,-4 28,-4 28,7.2 15.4,10.1 12.8,11.4 11.6,8.6",
+      tm: "-4,-4 10.2,-4 11.6,8.6 12.8,11.4 9.8,10.2 -4,2.2",
+      tl: "-4,2.2 9.8,10.2 12.8,11.4 9.6,12.6 -4,15.8",
+      bl: "-4,15.8 9.6,12.6 12.8,11.4 11.8,14.6 10.6,28 -4,28",
+      bm: "10.6,28 11.8,14.6 12.8,11.4 15,14.2 25.5,28",
+      br: "12.8,11.4 15.4,10.1 28,7.2 28,28 25.5,28 15,14.2",
+    },
+    clip: () => {
+      const c = document.createElementNS(crackSvgNS, "circle");
+      c.setAttribute("cx", "12");
+      c.setAttribute("cy", "12");
+      c.setAttribute("r", "5");
+      return c;
+    },
+    cracks: [
+      [
+        "M12.8 11.4 L16.2 9.8|.96",
+        "M12.8 11.4 L11.4 7.3|.92",
+        "M12.8 11.4 L9.2 10 L7.4 9.3|.86",
+        "M12.8 11.4 L8.4 12.9|.9",
+        "M12.8 11.4 L11.8 16.4|.88",
+        "M12.8 11.4 L15.4 14.8|.82",
+        "M10.4 10.5 L10.2 12.3 L12.2 13.6|.64",
+      ],
+      [
+        "M11.4 7.3 L13.8 8.8 L15.8 10|.64",
+        "M9.6 12.6 L9.1 15.4|.68",
+        "M14.2 13.2 L16.5 12.3|.66",
+        "M11.6 8.6 L8.6 8.8|.62",
+      ],
+      [
+        "M12.2 13.6 L14.4 15.6|.6",
+        "M9.2 10 L8.2 11.4|.6",
+        "M13.8 8.8 L15.6 7.8|.58",
+      ],
+      [
+        "M10.2 12.3 L8.2 14.4|.58",
+        "M14.2 13.2 L13.5 16.6|.56",
+        "M11.4 7.3 L9.6 7.5|.56",
+      ],
+    ],
+    chips: [
+      ["12.3,10.6 13.6,11.2 12.6,12.2", "16.9,7.5 18.0,6.9 17.6,8.2"],
+      ["6.5,8.2 7.6,8.7 6.8,9.5", "15.8,15.8 16.9,16.4 15.9,17.1"],
+      ["8.1,16.4 9.2,16.9 8.3,17.7", "13.4,5.3 14.4,5.8 13.5,6.5"],
+      ["18.8,13.6 19.9,14.1 18.9,14.9", "5.0,14.3 6.1,14.8 5.2,15.5"],
+    ],
+  },
+  dark: {
+    polys: {
+      tr: "2.4,-4 28,-4 28,3.2 13.9,10.8 11.4,12.2 8.8,14.6 7.6,11.2 6.2,8.6 4.6,5.8",
+      tm: "-4,-4 2.4,-4 4.6,5.8 6.2,8.6 7.6,11.2 8.8,14.6 5.8,13.1 3.1,11.6 -4,9.2",
+      tl: "-4,9.2 3.1,11.6 5.8,13.1 8.8,14.6 6.4,17.1 4.2,18.8 -4,23.5",
+      bl: "-4,23.5 4.2,18.8 6.4,17.1 8.8,14.6 10.6,17.8 11.8,20.9 13.4,28 -4,28",
+      bm: "13.4,28 11.8,20.9 10.6,17.8 8.8,14.6 12.8,15.8 16.4,16.5 19.6,18.2 28,22.5 28,28",
+      br: "8.8,14.6 11.4,12.2 13.9,10.8 28,3.2 28,22.5 19.6,18.2 16.4,16.5 12.8,15.8",
+    },
+    clip: () => {
+      const p = document.createElementNS(crackSvgNS, "path");
+      p.setAttribute("d", "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z");
+      return p;
+    },
+    cracks: [
+      [
+        "M8.8 14.6 L11.4 12.2 L13.4 10.9|1.02",
+        "M8.8 14.6 L7.6 11.2 L6.2 8.6 L5.2 6.8|.94",
+        "M8.8 14.6 L5.8 13.1 L3.2 11.7|.92",
+        "M8.8 14.6 L6.4 17.1 L4.8 18.4|.88",
+        "M8.8 14.6 L10.6 17.8 L11.8 20.8|.92",
+        "M8.8 14.6 L12.8 15.8 L16.4 16.5 L19.2 14.8|.9",
+        "M7.6 11.2 L5.8 13.1|.66",
+        "M6.4 17.1 L10.6 17.8 L12.8 15.8|.64",
+      ],
+      [
+        "M6.2 8.6 L8.8 6.4 L11.6 4.2|.76",
+        "M12.8 15.8 L14.8 13.2 L18.4 12.6|.72",
+        "M5.8 13.1 L4.3 15.4|.66",
+        "M10.6 17.8 L14.4 19.6|.66",
+        "M7.6 11.2 L10.2 10.2 L11.4 12.2|.62",
+      ],
+      [
+        "M8.8 6.4 L7.1 5.1|.62",
+        "M16.4 16.5 L17.9 18.2|.62",
+        "M6.2 8.6 L3.8 9.2|.6",
+        "M14.8 13.2 L16.2 15.1|.58",
+        "M8.4 18.8 L10.6 17.8|.58",
+      ],
+      [
+        "M18.4 12.6 L20.4 12.9|.58",
+        "M8.8 6.4 L10.4 7.6|.56",
+        "M14.4 19.6 L16.4 16.5|.56",
+        "M4.3 15.4 L6.4 17.1|.56",
+      ],
+    ],
+    chips: [
+      ["8.2,13.9 9.6,14.5 8.5,15.6", "13.2,9.2 14.4,8.7 13.9,10.1"],
+      ["1.5,11.0 2.6,11.5 1.8,12.3", "12.3,21.5 13.5,21.9 12.6,22.7"],
+      ["12.6,1.5 13.7,2.1 12.8,2.8", "20.8,14.9 21.9,15.4 20.9,16.2"],
+      ["3.3,19.3 4.4,19.8 3.6,20.6", "17.4,19.2 18.5,19.7 17.6,20.5"],
+    ],
+  },
+};
+let shatterMode = "";
 function setShatterBody(modeName) {
-  const cls = modeName === 'system' ? 'monitor' : modeName === 'dark' ? 'moon' : 'sun';
-  const srcSvg = toggle.querySelector(':scope > .icon-' + cls);
+  const key = SHATTER_SPECS[modeName] ? modeName : "system";
+  const cls = key === "system" ? "monitor" : key === "dark" ? "moon" : "sun";
+  const srcSvg = toggle.querySelector(":scope > .icon-" + cls);
   if (srcSvg) {
-    shatterGeo.replaceChildren(...Array.from(srcSvg.children, (node) => node.cloneNode(true)));
+    for (const attr of [
+      "viewBox",
+      "fill",
+      "stroke",
+      "stroke-width",
+      "stroke-linecap",
+      "stroke-linejoin",
+    ]) {
+      if (srcSvg.hasAttribute(attr))
+        shatterSvg.setAttribute(attr, srcSvg.getAttribute(attr));
+    }
+    shatterGeo.replaceChildren(
+      ...Array.from(srcSvg.children, (node) => node.cloneNode(true)),
+    );
   }
-  const shape =
-    modeName === 'system'
-      ? Object.assign(document.createElementNS(crackSvgNS, 'rect'), {})
-      : modeName === 'light'
-        ? document.createElementNS(crackSvgNS, 'circle')
-        : document.createElementNS(crackSvgNS, 'path');
-  if (modeName === 'system') {
-    shape.setAttribute('x', '2.6');
-    shape.setAttribute('y', '3.6');
-    shape.setAttribute('width', '18.8');
-    shape.setAttribute('height', '12.8');
-    shape.setAttribute('rx', '1.4');
-  } else if (modeName === 'light') {
-    shape.setAttribute('cx', '12');
-    shape.setAttribute('cy', '12');
-    shape.setAttribute('r', '4.3');
-  } else {
-    shape.setAttribute('d', 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z');
-  }
-  shatterBodyClip.replaceChildren(shape);
+  const spec = SHATTER_SPECS[key];
+  for (const side of SHARD_KEYS)
+    shardPolys[side].setAttribute("points", spec.polys[side]);
+  shatterBodyClip.replaceChildren(spec.clip());
+  const groups = spec.cracks.map((list, idx) => {
+    const grp = document.createElementNS(crackSvgNS, "g");
+    grp.setAttribute("class", "ic-l" + (idx + 1));
+    for (const entry of list) {
+      const [d, sw] = entry.split("|");
+      const path = document.createElementNS(crackSvgNS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("stroke-width", sw);
+      grp.appendChild(path);
+    }
+    return grp;
+  });
+  shatterCracks.replaceChildren(...groups);
+  const chipGroups = (spec.chips || []).map((list, idx) => {
+    const grp = document.createElementNS(crackSvgNS, "g");
+    grp.setAttribute("class", "chip-l" + (idx + 1));
+    for (const pts of list) {
+      const poly = document.createElementNS(crackSvgNS, "polygon");
+      poly.setAttribute("points", pts);
+      grp.appendChild(poly);
+    }
+    return grp;
+  });
+  shatterChips.replaceChildren(...chipGroups);
+  shatterSvg.dataset.shatterMode = key;
 }
-
 function syncShatterIcon() {
   const m = toggle.dataset.mode || 'system';
   if (m === shatterMode) return;
@@ -1778,7 +2295,7 @@ toggle.addEventListener(
 
 /* 冒泡阶段：仅在已震碎（或处于平行宇宙）时累加充能与裂痕等级 */
 toggle.addEventListener('click', () => {
-  if (!isArmed()) return;
+  if (!isArmed() || mode === 'return') return;
   warmTrack();
   const nextCharge = min(3, charge + 1);
   const nextCrack = min(4, nextCharge + 1);

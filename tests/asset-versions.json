@@ -32,24 +32,24 @@
     "sha256": "c2c8af1df1cc07cd79edb6c5ed08912f0c15b5e1ceecd3823340284aa0bf1f1e"
   },
   "assets/blog-draw-v1/deck.css": {
-    "version": "20261223-min1",
-    "sha256": "375f49661a309eeb90d6095974538ff684b6f3e6285489c57808b6226ddb516b"
+    "version": "20261225-btn2",
+    "sha256": "3f0689ef907764b639c8466e10a10ea6248c43a15bf9d1064be26b323426541f"
   },
   "assets/blog-draw-v1/deck.js": {
-    "version": "9",
-    "sha256": "2449008c08ee5c3e0a3bc08e170d205b6bbaff06ef7ca34a0447232ea90fac37"
+    "version": "11",
+    "sha256": "35ebac78dd208ed061903b52bd4612bf833a9ca7d26fca61030b9d8ad83cc1a7"
   },
   "assets/compass-v1/compass.js": {
-    "version": "20261223-compass2",
-    "sha256": "51fd05d5d5c9b090b33697006d108dba00f50d6cdc08b10f25d3383550789d1b"
+    "version": "20261225-physics1",
+    "sha256": "c5407bf2ad994fe161032fcc8ba42e9cd1ea5ed9b456fa5583916d74dc1cad43"
   },
   "assets/compass-v1/cord.css": {
-    "version": "20261223-min1",
+    "version": "20261224-compass3",
     "sha256": "6ca03d9368fa567063700e19f044c5bbe4aa7af3a146e89de2d539b7d96aa4fa"
   },
   "assets/compass-v1/cord.js": {
-    "version": "20261223-compass2",
-    "sha256": "a11533bd7606ae4e52ddb340ac85abbfbb595a00441a4f4c5b5a09a2fe543d01"
+    "version": "20261225-physics1",
+    "sha256": "8713052e86e7912344fa0d1321735f4c9c5c20d94a15910faa5b203c3333d51c"
   },
   "assets/compass-v1/model.js": {
     "version": "20261223-compass2",
@@ -100,20 +100,20 @@
     "sha256": "be39274aa8ba04d72d9272966902b011035f9b81dae56cf7837f04e6a7500a4a"
   },
   "assets/infinity-v1.js": {
-    "version": "20261221-power-stone",
-    "sha256": "f2ed97d2350a55feabfcc5c1bfc778b901f54071a7a15cc8c5e2944f10ebbacb"
+    "version": "20261225-nightcap1",
+    "sha256": "f004d7c1061eb800f912fab62df13c16177eaeae30803633db363e527019d4aa"
   },
   "assets/rift-v1/discovery.js": {
     "version": "20261217-riftcopy",
     "sha256": "7e15ae640a1f4de5721e093a8b9f22b773a7e8f3c84c50683b59e253b821f5fb"
   },
   "assets/rift-v1/rift.css": {
-    "version": "20261223-min1",
-    "sha256": "6569e02dc7719eb9c655c8ef7960adaae2529efe70906d6c7f6f69047bdb0e0f"
+    "version": "20261225-rift5",
+    "sha256": "213442fdb27e53fe72faf38d214bd334dd1383e7e3f31a10a2a2b79d34d29a7c"
   },
   "assets/rift-v1/rift.js": {
-    "version": "20261221-polish",
-    "sha256": "a0c188a15512ea69e45560a8e619d3da0a18d08e2cef6b49ded17e1d18dc76d4"
+    "version": "20261225-rift5",
+    "sha256": "8a158169bf307b90a344256d12d0765077c1ef67b6043f10eb32a3d831fe7164"
   },
   "assets/rift-v1/ruins.js": {
     "version": "ember2",
@@ -135,6 +135,10 @@
     "version": "20261213-audit1",
     "sha256": "8ef3494790e57a15cf504d152c30ff9fa71e09804dab7301c39f35bf16f1c070"
   },
+  "assets/zero-minute-v1/world.webp": {
+    "version": "20261225-matte1",
+    "sha256": "2cd0a6c80d22b5088f438e28db9844a98097e24d6d44c6ef614574f96ca0b160"
+  },
   "assets/zero-minute-v1/zero-5s.mp3": {
     "version": "20261213-perf",
     "sha256": "c47cfb0c166c1d89a0ab3ba27e2acb4da95cfd97ec4d67585dd7483f38c7d6a5"
@@ -152,16 +156,16 @@
     "sha256": "5369f65e7c2ab62cf72e635cdd061999ea300bdbb82548d6363cfebef21aea2c"
   },
   "home-ux.css": {
-    "version": "20261223-min1",
-    "sha256": "24417e97e5a2492eb327c01dfc6d8517c8710cb10015033ba3810663797a2392"
+    "version": "20261224-nav2",
+    "sha256": "732b6ef7564b6b3d757d55f423b6f4afb9253abebe272f33e25e93c207b30ed4"
   },
   "script.js": {
     "version": "20261223-stage2",
     "sha256": "ee7ee352aa588e63e0e5a04a401d02d0142f70ba37338a45b1b1bdce46e38e28"
   },
   "styles.css": {
-    "version": "20261223-stage2",
-    "sha256": "19afa096e3060e00c2269a59242f88b44dc35a33c9c133591d0e00be86cd67f8"
+    "version": "20261225-nav5",
+    "sha256": "f4128edb70233820bdff11d7a50c29719936c3d177796d8012eef048c9ab672b"
   },
   "work/case.css": {
     "version": "20261223-min1",

@@ -66,3 +66,20 @@ test('cold intro fetches both assets before styles and uses one shared charge mo
   expect(gait('play.js')).toBeTruthy();
   expect(gait('play.js')).toBe(gait('gallop.js'));
 });
+
+test('world medallion tip, capsule hint, and image-only breathing stay protected', () => {
+  const fx = read('assets/home-fx-v1.css');
+  const inf = read('assets/infinity-v1.js');
+
+  expect(fx).toContain('content:"THE WORLD"');
+  expect(fx).toContain('transform:scale(.58)');
+  expect(fx).toContain('#zero-guide.world-in img{animation:4.6s ease-in-out .54s infinite zero-breathe}');
+  expect(fx).not.toMatch(/#zero-guide\.world-in\{animation:[^}]*infinite zero-breathe/);
+  expect(fx).toContain('border-left:2.5px solid var(--bubble-accent)');
+  expect(fx).toContain('#hero-hog-btn:has(>.hero-logo[data-snap-gone]) .hog-face');
+  expect(fx).toContain('#hero-hog-btn:has(>.hero-logo[data-snap-gone]) .hog-nap');
+  expect(fx).toContain('#hero-hog-btn:has(>.hero-logo[data-snap-clipping]) .hog-nap');
+  expect(inf).toContain('function hogFace');
+  expect(inf).toContain('nightCap');
+  expect(inf).toContain('world.webp?v=20261225-matte1');
+});

@@ -306,7 +306,12 @@
       try {
         const c = document.createElement('canvas'); c.width = c.height = 64;
         const ctx = c.getContext('2d', {willReadFrequently:true});
-        ctx.drawImage(el, 0, 0, 64, 64); pixels = ctx.getImageData(0, 0, 64, 64).data;
+        ctx.drawImage(el, 0, 0, 64, 64);
+        if (el.classList.contains('hero-logo') && document.documentElement.hasAttribute('data-hog-night')) {
+          const cap = window.__hogNightCap;
+          if (cap && cap.complete && cap.naturalWidth) ctx.drawImage(cap, 0, 0, 64, 64);
+        }
+        pixels = ctx.getImageData(0, 0, 64, 64).data;
       } catch { box(rect, style.color, .34); }
     } else if (el instanceof HTMLImageElement) box(rect, style.color, .34);
     return (x, y) => {
@@ -320,14 +325,19 @@
       return [style.borderTopColor, Math.min(x,y,rect.width-x,rect.height-y) < 5 ? .50 : .13];
     };
   }
+  function hogFace(el) {
+    return el.classList.contains('hero-logo') ? el.parentElement?.querySelector(':scope > .hog-face') : null;
+  }
   function newTrack(el, offset) {
     const t = {el, offset, seed: (Math.random()*0xffffffff) >>> 0, w:0, h:0, time:0, version:-1};
     grid(t); return t;
   }
   function grid(t) {
     const el = t.el, w = el.offsetWidth, h = el.offsetHeight;
-    if (w === t.w && h === t.h && t.theme === document.documentElement.classList.contains('dark')) return;
-    t.w = w; t.h = h; t.theme = document.documentElement.classList.contains('dark');
+    const nightCap = el.classList.contains('hero-logo') && document.documentElement.hasAttribute('data-hog-night') &&
+      !!(window.__hogNightCap && window.__hogNightCap.complete && window.__hogNightCap.naturalWidth);
+    if (w === t.w && h === t.h && t.theme === document.documentElement.classList.contains('dark') && t.nightCap === nightCap) return;
+    t.w = w; t.h = h; t.theme = document.documentElement.classList.contains('dark'); t.nightCap = nightCap;
     const sample = inkSnapshot(el);
     let seed = t.seed;
     const random = () => ((seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 4294967296);
@@ -360,6 +370,8 @@
   }
   function setGone(t, gone, partial = false) {
     t.el.toggleAttribute('data-snap-gone', gone);
+    const face = hogFace(t.el);
+    if (face) face.toggleAttribute('data-snap-gone', gone);
     const blocked = gone || (partial && (t.el.dataset.infNavPart || t.el.hasAttribute('data-inf-footer-content')));
     if (blocked && !t.el.inert) {
       t.el.inert = true;
@@ -371,7 +383,10 @@
   }
   function clearClip(t) {
     t.el.removeAttribute('data-snap-clipping');
-    t.el.style.removeProperty('--inf-cut'); t.version=-1;
+    t.el.style.removeProperty('--inf-cut');
+    const face = hogFace(t.el);
+    if (face) { face.removeAttribute('data-snap-clipping'); face.style.removeProperty('--inf-cut'); }
+    t.version=-1;
   }
   function cut(t, time, visual) {
     t.time = clamp(time, 0, DUST);
@@ -394,8 +409,12 @@
       }
     }
     if (path) {
-      t.el.style.setProperty('--inf-cut', `path('${path}')`);
-      t.el.setAttribute('data-snap-clipping',''); setGone(t, false, true);
+      const clip = `path('${path}')`;
+      t.el.style.setProperty('--inf-cut', clip);
+      t.el.setAttribute('data-snap-clipping','');
+      const face = hogFace(t.el);
+      if (face) { face.style.setProperty('--inf-cut', clip); face.setAttribute('data-snap-clipping',''); }
+      setGone(t, false, true);
     } else { clearClip(t); setGone(t,true); }
   }
   function canvasSize() {
@@ -2327,7 +2346,7 @@ void main(){
   const guide=document.createElement('button');
   guide.type='button';guide.id='zero-guide';guide.hidden=true;guide.disabled=true;
   guide.setAttribute('aria-label','世界 · 暂停时间');
-  guide.innerHTML='<img data-src="/assets/zero-minute-v1/world.webp" alt="" draggable="false"><span id="zero-tip" role="status"></span>';
+  guide.innerHTML='<img data-src="/assets/zero-minute-v1/world.webp?v=20261225-matte1" alt="" draggable="false"><span id="zero-tip" role="status"></span>';
   const note=guide.lastElementChild;
   dock.append(guide);
   guide.onclick=()=>{

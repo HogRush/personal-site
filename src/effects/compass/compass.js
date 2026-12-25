@@ -12,7 +12,7 @@ function init() {
   function ready() {
     if (pendant) return Promise.resolve(pendant)
     if (failed) return Promise.resolve(null)
-    if (!load) load = import('./cord.js?v=20261223-compass2').then(cord => {
+    if (!load) load = import('./cord.js?v=20261225-physics1').then(cord => {
       try { pendant = cord.mount(button) } catch (error) { console.warn(error); failed = true }
       const canvas = button.querySelector('canvas')
       if (canvas) canvas.setAttribute('aria-hidden', 'true')
@@ -95,4 +95,11 @@ function init() {
   button.addEventListener('pointercancel', () => clearTimeout(hoverTimer))
   button.addEventListener('pointerdown', warm, { once: true })
   button.addEventListener('focus', warm, { once: true })
+  // A click that lands before this module has executed is queued by the inline
+  // bootstrap in project.html; replay it as soon as the handlers are bound.
+  button.dataset.compassReady = '1'
+  if (window.__compassQueue) {
+    window.__compassQueue = 0
+    setTimeout(() => button.click(), 0)
+  }
 }

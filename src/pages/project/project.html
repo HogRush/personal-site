@@ -28,9 +28,10 @@
   <!-- @layout theme-init -->
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261223-stage2" />
+  <link rel="stylesheet" href="/styles.css?v=20261225-nav5" />
   <link rel="stylesheet" href="@@ASSET:project.css@@" />
-  <link rel="stylesheet" href="/assets/compass-v1/cord.css?v=20261223-min1" />
+  <link rel="stylesheet" href="/assets/compass-v1/cord.css?v=20261224-compass3" />
+  <link rel="modulepreload" href="/assets/compass-v1/compass.js?v=20261225-physics1" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -48,10 +49,6 @@
         <p class="po-kicker"><span class="kicker-line"></span>项目总览</p>
         <h1 class="po-h1" id="po-title">把想法，<span id="stroke">变</span>成现实。</h1>
         <div class="po-hero-actions">
-          <a class="btn btn-primary" href="#featured">
-            看看精选作品
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
-          </a>
           <button id="discover" type="button" aria-label="转动罗盘，随机探索项目" title="点击随机探索项目 · 拖动旋转"><svg class="tether" aria-hidden="true" width="16" xmlns="http://www.w3.org/2000/svg">
  <defs><linearGradient id="leather"><stop stop-color="#402115"/><stop offset=".38" stop-color="#ab7142"/><stop offset=".76" stop-color="#794328"/><stop offset="1" stop-color="#341d12"/></linearGradient></defs>
  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -65,7 +62,7 @@
  (()=>{
  const button=document.getElementById('discover')
  const host=button.closest('.po-hero-main'),stroke=document.getElementById('stroke')
- const primary=host.querySelector('.btn-primary')
+ const track=button.parentElement
  // Closed pose, in the same orthographic coordinates as the live model.
  let length,ax=-.019,ay=1.014
  button.attachCord=(xx,yy)=>{
@@ -75,12 +72,12 @@
   const x=8+ax*unit, end=length-ay*unit
   const tilt=Math.atan2(8-x,end)*180/Math.PI
   button.querySelector('#loop').setAttribute('d',
-   `M5 1 C4 -5 10 -6 11 -2 C12 2 ${x+3} ${end*.6} ${x+1} ${end} Q${x} ${end+4} ${x-1} ${end} C${x-3} ${end*.6} 3 3 5 1`)
+   `M5 1 C4 -5 10 -6 11 -2 C12 2 ${x+3} ${end*.6} ${x+1} ${end} Q${x} ${end+1.8} ${x-1} ${end} C${x-3} ${end*.6} 3 3 5 1`)
   button.querySelector('#tie').setAttribute('transform',`translate(${x} ${end}) rotate(${tilt}) translate(-8 -5)`)
  }
  function place(){
-  const base=host.getBoundingClientRect(),letter=stroke.getBoundingClientRect(),cta=primary.getBoundingClientRect()
-  const pin=letter.top+letter.height*.88,center=cta.top+cta.height/2
+  const base=host.getBoundingClientRect(),letter=stroke.getBoundingClientRect(),rail=track.getBoundingClientRect()
+  const pin=letter.top+letter.height*.88,center=rail.top+rail.height/2
   button.style.setProperty('--pin',letter.left-base.left+letter.width*.21+'px')
   button.style.setProperty('--pin-y',center-base.top-button.offsetHeight/2+'px')
   button.style.setProperty('--length',center-pin+'px')
@@ -89,9 +86,16 @@
  }
  place()
  const observer=new ResizeObserver(place)
- for(const node of [host,primary,stroke.parentNode])observer.observe(node)
+ for(const node of [host,track,stroke.parentNode])observer.observe(node)
  document.fonts.ready.then(place)
+ window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect()})
 
+ /* 模块加载前也不让首次点击落空：先记下意图，compass.js 初始化后重放 */
+ button.addEventListener('click',e=>{
+  if(button.dataset.compassReady==='1')return
+  e.preventDefault();e.stopImmediatePropagation()
+  window.__compassQueue=(window.__compassQueue||0)+1
+ },true)
  button.onclick=()=>{
   const card=document.getElementById(Math.random()<.5?'work-translate':'work-thordata')
   card.querySelector('.po-card-title-link')?.focus({preventScroll:true})
@@ -242,7 +246,7 @@
     <section class="po-closing reveal" aria-labelledby="closing-title">
       <div>
         <p class="po-kicker"><span class="kicker-line"></span>联系</p>
-        <h2 class="po-h2" id="closing-title">还有一些想法，正在路上。</h2>
+        <h2 class="po-h2" id="closing-title">还有一些想法，正在路上</h2>
         <p class="po-closing-desc">如果你也喜欢产品、技术与创作，欢迎随时给我写信。</p>
       </div>
       <a class="btn btn-primary" href="mailto:kdsc2974@gmail.com">
@@ -261,6 +265,6 @@
 
   <script src="/script.js?v=20261223-stage2" defer></script>
   <script src="@@ASSET:project.js@@" defer></script>
-  <script type="module" src="/assets/compass-v1/compass.js?v=20261223-compass2"></script>
+  <script type="module" src="/assets/compass-v1/compass.js?v=20261225-physics1"></script>
 </body>
 </html>

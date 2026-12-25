@@ -14,14 +14,16 @@
   overflow: hidden;
   touch-action: pinch-zoom;
 }
-html.dark #takeoff:not(.ready) { background: #1d1b1d; }
-html.dark #rider svg {
-  filter: drop-shadow(0 -2px #ffe4ba) drop-shadow(0 2px #f2c99b)
-    drop-shadow(2px 0 #f2c99b) drop-shadow(-2px 0 #f2c99b) drop-shadow(0 8px 15px #080607aa);
+@media (prefers-color-scheme: dark) {
+  html.dark #takeoff:not(.ready) { background: #1d1b1d; }
+  html.dark #rider svg {
+    filter: drop-shadow(0 -2px #ffe4ba) drop-shadow(0 2px #f2c99b)
+      drop-shadow(2px 0 #f2c99b) drop-shadow(-2px 0 #f2c99b) drop-shadow(0 8px 15px #080607aa);
+  }
+  html.dark #rush { background: #efb76c; color: #251712; box-shadow: .08em .09em #0b0909; }
+  html.dark #flightControl { background: #282422f2; color: #f4dcc2; border-color: #d5a77870; }
+  html.dark #flightControl:hover { background: #493324; }
 }
-html.dark #rush { background: #efb76c; color: #251712; box-shadow: .08em .09em #0b0909; }
-html.dark #flightControl { background: #282422f2; color: #f4dcc2; border-color: #d5a77870; }
-html.dark #flightControl:hover { background: #493324; }
 #takeoff.ready {
   background: none;
 }
