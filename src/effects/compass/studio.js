@@ -1,6 +1,6 @@
 import * as T from '@@ASSET:assets/vendor/three.js@@'
-import {model} from './model.js?v=20261223-compass2'
-export function studio(scene,pendant=false){
+import {model} from './model.js?v=20261225-physics2'
+export async function studio(scene,pendant=false){
  const env=document.createElement('canvas');env.width=1024;env.height=512
  const c=env.getContext('2d');c.fillStyle='#272222';c.fillRect(0,0,1024,512)
  for(let [x,y,w,h,col] of [[70,46,160,134,'#ffe0ad'],[300,0,60,230,'#e1f5ff'],[435,83,35,198,'#ffdda6'],[619,196,136,165,'#8faebe'],[754,17,203,106,'#fff2dd'],[950,205,63,180,'#fff3cb']]){c.fillStyle=col;c.fillRect(x,y,w,h)}

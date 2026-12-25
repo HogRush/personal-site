@@ -40,28 +40,32 @@
     "sha256": "35ebac78dd208ed061903b52bd4612bf833a9ca7d26fca61030b9d8ad83cc1a7"
   },
   "assets/compass-v1/compass.js": {
-    "version": "20261225-physics1",
-    "sha256": "c5407bf2ad994fe161032fcc8ba42e9cd1ea5ed9b456fa5583916d74dc1cad43"
+    "version": "20261225-physics2",
+    "sha256": "d2b060e4acecc80f630e243280ec79d9b8290fc3e846e1eee097622718847d68"
   },
   "assets/compass-v1/cord.css": {
     "version": "20261224-compass3",
     "sha256": "6ca03d9368fa567063700e19f044c5bbe4aa7af3a146e89de2d539b7d96aa4fa"
   },
   "assets/compass-v1/cord.js": {
-    "version": "20261225-physics1",
-    "sha256": "8713052e86e7912344fa0d1321735f4c9c5c20d94a15910faa5b203c3333d51c"
+    "version": "20261225-physics2",
+    "sha256": "544ec9d14ea8a268378d56c5566cb1cc3e9f92ddd43643b5f95108aacaf40f70"
+  },
+  "assets/compass-v1/gesture.js": {
+    "version": "20261225-physics2",
+    "sha256": "81e430f2ebfb7d64b42c3a8c6366f28603c3f2588b912178b40f3d76bbfaa668"
   },
   "assets/compass-v1/model.js": {
-    "version": "20261223-compass2",
-    "sha256": "aee23d150bda991d5005861df5e0db0f422ca9d5cad6cff55f31e693365e129e"
+    "version": "20261225-physics2",
+    "sha256": "46299bae29208e1be98312875427c039a756c69db068e017c4cbf1e9bebe5d8b"
   },
   "assets/compass-v1/sound.js": {
     "version": "20261220-compass",
     "sha256": "29240da0cec79442c918603065cc437d5b8efb4621807ded346f4d0ac58db2e1"
   },
   "assets/compass-v1/studio.js": {
-    "version": "20261223-compass2",
-    "sha256": "5e75d215e07d366865d8b6c0ec110da45c80aa1383d85c16fa7599b0da85c918"
+    "version": "20261225-physics2",
+    "sha256": "8800232f74bac125463eb29274878ba7fd514d33740b0fcc416cd462cc616250"
   },
   "assets/hog-v1/ear.js": {
     "version": "20261215",

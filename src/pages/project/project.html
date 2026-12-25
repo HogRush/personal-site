@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="/styles.css?v=20261225-nav5" />
   <link rel="stylesheet" href="@@ASSET:project.css@@" />
   <link rel="stylesheet" href="/assets/compass-v1/cord.css?v=20261224-compass3" />
-  <link rel="modulepreload" href="/assets/compass-v1/compass.js?v=20261225-physics1" />
+  <link rel="modulepreload" href="/assets/compass-v1/compass.js?v=20261225-physics2" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -64,11 +64,10 @@
  const host=button.closest('.po-hero-main'),stroke=document.getElementById('stroke')
  const track=button.parentElement
  // Closed pose, in the same orthographic coordinates as the live model.
- let length,ax=-.019,ay=1.014
+ let length,unit,ax=-.019,ay=1.014
  button.attachCord=(xx,yy)=>{
   ax=xx
   ay=yy
-  const unit=button.offsetHeight/2.76
   const x=8+ax*unit, end=length-ay*unit
   const tilt=Math.atan2(8-x,end)*180/Math.PI
   button.querySelector('#loop').setAttribute('d',
@@ -82,6 +81,7 @@
   button.style.setProperty('--pin-y',center-base.top-button.offsetHeight/2+'px')
   button.style.setProperty('--length',center-pin+'px')
   length=center-pin
+  unit=button.offsetHeight/2.76
   button.attachCord(ax,ay)
  }
  place()
@@ -265,6 +265,6 @@
 
   <script src="/script.js?v=20261223-stage2" defer></script>
   <script src="@@ASSET:project.js@@" defer></script>
-  <script type="module" src="/assets/compass-v1/compass.js?v=20261225-physics1"></script>
+  <script type="module" src="/assets/compass-v1/compass.js?v=20261225-physics2"></script>
 </body>
 </html>
