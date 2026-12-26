@@ -16,22 +16,26 @@ html[data-world]{--color-bg:var(--paper);--color-text:var(--ink);--color-primary
 [data-world="crt"] main *{font-family:monospace!important;border-radius:0!important}
 [data-world="crt"] .hero-title:before{content:">_ ";animation:cursor .7s steps(2) infinite}
 @keyframes cursor{50%{opacity:.2}}
-[data-world="crt"] .hero-logo{filter:grayscale(1) sepia(1) hue-rotate(78deg) saturate(5)}
+[data-world="crt"] #hero-hog-btn{filter:drop-shadow(0 0 10px #35ff8388)}
+[data-world="win"] #hero-hog-btn{filter:drop-shadow(2px 2px 0 #808080)}
+[data-world="win"] .hero-logo{image-rendering:pixelated}
+[data-world="neo"] #hero-hog-btn{filter:drop-shadow(-3px 1px 0 #fc0b89aa) drop-shadow(3px -1px 0 #29f6ffaa) drop-shadow(0 0 16px #29f6ff66)}
 [data-world="win"] .hero-inner,[data-world="win"] .card{background:#c0c0c0;box-shadow:inset 2px 2px white,2px 2px #111,4px 4px #777;padding:48px 15px 24px;position:relative;border-radius:0;max-width:min(90vw,660px)}
 [data-world="win"] :is(.hero-inner,.card):before{content:"▣   HogRush.exe                                        _  □  ×";position:absolute;inset:4px 4px auto;padding:4px 9px;text-align:left;white-space:pre;color:white;font:bold 14px monospace;background:linear-gradient(90deg,navy,#1084d0);overflow:hidden}
 [data-world="win"] .btn{background:silver;color:#111;border:2px outset white;border-radius:0;box-shadow:1px 1px black}
 [data-world="neo"] .hero-title{font-weight:900;text-shadow:-3px 1px #fc0b89,0 0 30px #00ccff;transform:skewX(-9deg)}
 [data-world="neo"] .btn,[data-world="neo"] .card{border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:inset 0 0 18px #00d9ff55}
-[data-world="bit"] .hero-logo{image-rendering:pixelated;animation:bob 1.4s steps(6) infinite}
+[data-world="bit"] .hero-logo{image-rendering:pixelated}
+[data-world="bit"] #hero-hog-btn{filter:drop-shadow(4px 4px 0 #19133a);animation:bob 1.4s steps(6) infinite}
 @keyframes bob{50%{translate:0 -12px}}
 [data-world="bit"] :is(.btn,.card,.hero-trait){border:3px solid #19133a;border-radius:0;box-shadow:4px 4px #19133a}
 [data-world="bit"] .hero-title{font:bold clamp(27px,5vw,55px) monospace;text-shadow:3px 3px #20163d,5px 5px #6b3da6}
 [data-world="ink"] main *{font-family:STKaiti,Kaiti SC,serif}
 [data-world="ink"] .hero-title{font-size:clamp(32px,5vw,60px);letter-spacing:.08em}
-[data-world="ink"] .hero-logo{filter:grayscale(1);mix-blend-mode:multiply}
+[data-world="ink"] .hero-logo{mix-blend-mode:multiply}
 [data-world="ink"] .hero-title:after{content:"閒章";background:#a72d20;color:white;font:15px serif;writing-mode:vertical-rl;padding:4px;margin-left:5px}
 [data-world="manga"] :is(.hero-inner,.card){background:white;border:4px solid black;box-shadow:8px 8px black;padding:25px 12px;max-width:min(85vw,670px);rotate:-2deg;border-radius:0}
-[data-world="manga"] .hero-logo{filter:grayscale(1) contrast(2)}
+[data-world="manga"] #hero-hog-btn{filter:drop-shadow(3px 3px 0 #00000026)}
 [data-world="manga"] .hero-title{font-weight:1000;transform:skew(-12deg);text-shadow:2px 2px white,4px 4px #aaa}
 [data-world="manga"] .btn{border:3px solid black;border-radius:50%}
 
@@ -447,7 +451,7 @@ html[data-world] #theme-toggle{
 }
 
 /* EARTH–404 */
-html[data-world=void] .hero-logo{filter:sepia(1) brightness(.82) drop-shadow(0 0 14px #ff501944)}
+html[data-world=void] #hero-hog-btn{filter:drop-shadow(0 0 14px #ff501966)}
 html[data-world=void] .hero-title{color:#ffebcd;text-shadow:0 2px 2px #401507,0 0 24px #ff541d66}
 html[data-world=void] .hero-title:before{content:"404 / TIMELINE LOST";display:block;font:bold 12px/3 monospace;letter-spacing:3px;color:#ff9453}
 html[data-world=void] :is(.hero-sub,.hero-traits,main p){text-shadow:0 1px 4px #090406,0 0 12px #090406}
@@ -941,12 +945,104 @@ html[data-world=void] .home-footer-motto{color:#ffb477}
 
 @media(max-height:680px){[data-jumping] #earth{bottom:4%;padding:3px 12px;rotate:0deg}[data-jumping] #earth b{font-size:17px}}
 
-/* 平行宇宙下同步保留并风格化睡帽 */
-[data-world="crt"] .hog-face{filter:grayscale(1) sepia(1) hue-rotate(78deg) saturate(5)}
+/* 平行宇宙专属定制睡帽：每个宇宙从配色、描边、星月到光效全面契合主题气质 */
 [data-world="bit"] .hog-face{opacity:0}
-[data-world="ink"] .hog-face{filter:grayscale(1);mix-blend-mode:multiply}
-[data-world="manga"] .hog-face{filter:grayscale(1) contrast(2)}
-html[data-world=void] .hog-face{filter:sepia(1) brightness(.82) drop-shadow(0 0 14px #ff501944)}
+
+/* 1. 霓虹都市 (2077)：暗夜赛博紫 + 电青/洋红双色霓虹发光边 + 全息星月 */
+[data-world="neo"] .hog-face{filter:none}
+[data-world="neo"] .hog-face [data-part="hat"] > path:nth-of-type(1){fill:#08041a;opacity:.55}
+[data-world="neo"] .hog-face [data-part="hat"] > path:nth-of-type(2){fill:#17103b;stroke:#29f6ff;stroke-width:2.3}
+[data-world="neo"] .hog-face [data-part="hat"] > path:nth-of-type(3){fill:#090621;opacity:.85}
+[data-world="neo"] .hog-face [data-part="hat"] > path:nth-of-type(4){fill:#fc0b89;opacity:.75}
+[data-world="neo"] .hog-face [data-part="hat"] > path:nth-of-type(5){fill:#0d082b;opacity:.9}
+[data-world="neo"] .hog-face [data-part="hat"] > path:nth-of-type(6){fill:#29f6ff}
+[data-world="neo"] .hog-face [data-part="hat"] > path:nth-of-type(7){fill:#ff48b0}
+[data-world="neo"] .hog-face [data-part="hat"] > path:nth-of-type(8){fill:#1b1340;stroke:#fc0b89;stroke-width:2.2}
+[data-world="neo"] .hog-face [data-part="hat"] > path:nth-of-type(9){stroke:#29f6ff;opacity:.95;stroke-width:2.6}
+[data-world="neo"] .hog-face [data-part="hat"] > path:nth-of-type(10){stroke:#fc0b89;opacity:.88}
+[data-world="neo"] .hog-face .night-tassel > path:nth-of-type(1){stroke:#29f6ff}
+[data-world="neo"] .hog-face .night-tassel > path:nth-of-type(2){fill:#261652;stroke:#29f6ff;stroke-width:2.2}
+[data-world="neo"] .hog-face .night-tassel > path:nth-of-type(3){stroke:#ff5ac2;stroke-width:2.6}
+
+/* 2. PC时代 (1998)：Win98 经典标题栏深蓝 + 亮黄16色星月 + 灰白帽檐 + 硬黑像素描边 */
+[data-world="win"] .hog-face{filter:none}
+[data-world="win"] .hog-face [data-part="hat"] > path:nth-of-type(1){fill:#404040;opacity:.35}
+[data-world="win"] .hog-face [data-part="hat"] > path:nth-of-type(2){fill:#000080;stroke:#000000;stroke-width:2.6}
+[data-world="win"] .hog-face [data-part="hat"] > path:nth-of-type(3){fill:#000050;opacity:.9}
+[data-world="win"] .hog-face [data-part="hat"] > path:nth-of-type(4){fill:#1084d0;opacity:.9}
+[data-world="win"] .hog-face [data-part="hat"] > path:nth-of-type(5){fill:#000058}
+[data-world="win"] .hog-face [data-part="hat"] > path:nth-of-type(6){fill:#ffff00;stroke:#000;stroke-width:.7}
+[data-world="win"] .hog-face [data-part="hat"] > path:nth-of-type(7){fill:#ffff55}
+[data-world="win"] .hog-face [data-part="hat"] > path:nth-of-type(8){fill:#d4d0c8;stroke:#000000;stroke-width:2.5}
+[data-world="win"] .hog-face [data-part="hat"] > path:nth-of-type(9){stroke:#ffffff;opacity:1;stroke-width:2.8}
+[data-world="win"] .hog-face [data-part="hat"] > path:nth-of-type(10){stroke:#808080;opacity:.95}
+[data-world="win"] .hog-face .night-tassel > path:nth-of-type(1){stroke:#000080}
+[data-world="win"] .hog-face .night-tassel > path:nth-of-type(2){fill:#e6e2da;stroke:#000000;stroke-width:2.4}
+[data-world="win"] .hog-face .night-tassel > path:nth-of-type(3){stroke:#ffffff}
+
+/* 3. 终端矩阵 (2199)：绿磷 CRT 示波器矢量线框睡帽 */
+[data-world="crt"] .hog-face{filter:none}
+[data-world="crt"] .hog-face [data-part="hat"] > path:nth-of-type(1){fill:#001208;opacity:.45}
+[data-world="crt"] .hog-face [data-part="hat"] > path:nth-of-type(2){fill:#02160d;stroke:#4dff96;stroke-width:2.6}
+[data-world="crt"] .hog-face [data-part="hat"] > path:nth-of-type(3){fill:none;stroke:#26c96c;stroke-width:1.4;opacity:.75}
+[data-world="crt"] .hog-face [data-part="hat"] > path:nth-of-type(4){fill:none;stroke:#8dffbe;stroke-width:1.6;opacity:.85}
+[data-world="crt"] .hog-face [data-part="hat"] > path:nth-of-type(5){fill:rgba(16,90,48,.38);stroke:#32e07c;stroke-width:1.1}
+[data-world="crt"] .hog-face [data-part="hat"] > path:nth-of-type(6){fill:#9dffca}
+[data-world="crt"] .hog-face [data-part="hat"] > path:nth-of-type(7){fill:#5aff9f}
+[data-world="crt"] .hog-face [data-part="hat"] > path:nth-of-type(8){fill:#031c10;stroke:#4dff96;stroke-width:2.6}
+[data-world="crt"] .hog-face [data-part="hat"] > path:nth-of-type(9){stroke:#a6ffd0;opacity:.85;stroke-width:2}
+[data-world="crt"] .hog-face [data-part="hat"] > path:nth-of-type(10){stroke:#4dff96;opacity:.9}
+[data-world="crt"] .hog-face .night-tassel > path:nth-of-type(1){stroke:#39e682}
+[data-world="crt"] .hog-face .night-tassel > path:nth-of-type(2){fill:#031c10;stroke:#52ff9b;stroke-width:2.4}
+[data-world="crt"] .hog-face .night-tassel > path:nth-of-type(3){stroke:#b4ffd6}
+
+/* 4. 余烬世界 (404)：焦黑炭壳 + 暗红余烬描边 + 炽热熔岩橙星月 */
+html[data-world=void] .hog-face{filter:none}
+html[data-world=void] .hog-face [data-part="hat"] > path:nth-of-type(1){fill:#0d0708;opacity:.62}
+html[data-world=void] .hog-face [data-part="hat"] > path:nth-of-type(2){fill:#1e1516;stroke:#963c20;stroke-width:2.2}
+html[data-world=void] .hog-face [data-part="hat"] > path:nth-of-type(3){fill:#110b0c;opacity:.88}
+html[data-world=void] .hog-face [data-part="hat"] > path:nth-of-type(4){fill:#ff6146;opacity:.42}
+html[data-world=void] .hog-face [data-part="hat"] > path:nth-of-type(5){fill:#140c0d;opacity:.85}
+html[data-world=void] .hog-face [data-part="hat"] > path:nth-of-type(6){fill:#ffae52}
+html[data-world=void] .hog-face [data-part="hat"] > path:nth-of-type(7){fill:#ff6438}
+html[data-world=void] .hog-face [data-part="hat"] > path:nth-of-type(8){fill:#342320;stroke:#180d0e;stroke-width:2.2}
+html[data-world=void] .hog-face [data-part="hat"] > path:nth-of-type(9){stroke:#ff8a4c;opacity:.68;stroke-width:2.2}
+html[data-world=void] .hog-face [data-part="hat"] > path:nth-of-type(10){stroke:#ff6136;opacity:.82}
+html[data-world=void] .hog-face .night-tassel > path:nth-of-type(1){stroke:#5c2a1e}
+html[data-world=void] .hog-face .night-tassel > path:nth-of-type(2){fill:#3a2622;stroke:#b84922;stroke-width:2}
+html[data-world=void] .hog-face .night-tassel > path:nth-of-type(3){stroke:#ff9e58}
+
+/* 5. 水墨山河 (INK)：淡墨晕染 + 宣纸留白 + 朱砂弯月（正片叠底融于宣纸） */
+[data-world="ink"] .hog-face{mix-blend-mode:normal}
+[data-world="ink"] .hog-face [data-part="hat"] > path:nth-of-type(1){fill:#303335;opacity:.22}
+[data-world="ink"] .hog-face [data-part="hat"] > path:nth-of-type(2){fill:#6c7270;stroke:#242729;stroke-width:2.2}
+[data-world="ink"] .hog-face [data-part="hat"] > path:nth-of-type(3){fill:#3c4143;opacity:.62}
+[data-world="ink"] .hog-face [data-part="hat"] > path:nth-of-type(4){fill:#cfd3ce;opacity:.65}
+[data-world="ink"] .hog-face [data-part="hat"] > path:nth-of-type(5){fill:#464c4d;opacity:.68}
+[data-world="ink"] .hog-face [data-part="hat"] > path:nth-of-type(6){fill:#a72d20}
+[data-world="ink"] .hog-face [data-part="hat"] > path:nth-of-type(7){fill:#f4efe2}
+[data-world="ink"] .hog-face [data-part="hat"] > path:nth-of-type(8){fill:#f0ebdc;stroke:#383c3b;stroke-width:2.2}
+[data-world="ink"] .hog-face [data-part="hat"] > path:nth-of-type(9){stroke:#faf6ec;opacity:.85}
+[data-world="ink"] .hog-face [data-part="hat"] > path:nth-of-type(10){stroke:#595e5c;opacity:.65}
+[data-world="ink"] .hog-face .night-tassel > path:nth-of-type(1){stroke:#3d4244}
+[data-world="ink"] .hog-face .night-tassel > path:nth-of-type(2){fill:#ebe6d8;stroke:#424645;stroke-width:2}
+[data-world="ink"] .hog-face .night-tassel > path:nth-of-type(3){stroke:#faf6ec}
+
+/* 6. 漫画世界 (MANGA)：纯黑白日漫 G 笔粗黑描边 + 极高反差黑白块面 */
+[data-world="manga"] .hog-face{filter:none}
+[data-world="manga"] .hog-face [data-part="hat"] > path:nth-of-type(1){fill:#000;opacity:.22}
+[data-world="manga"] .hog-face [data-part="hat"] > path:nth-of-type(2){fill:#141414;stroke:#000000;stroke-width:3.2}
+[data-world="manga"] .hog-face [data-part="hat"] > path:nth-of-type(3){fill:#000000;opacity:1}
+[data-world="manga"] .hog-face [data-part="hat"] > path:nth-of-type(4){fill:#ffffff;opacity:.92}
+[data-world="manga"] .hog-face [data-part="hat"] > path:nth-of-type(5){fill:#000000}
+[data-world="manga"] .hog-face [data-part="hat"] > path:nth-of-type(6){fill:#ffffff}
+[data-world="manga"] .hog-face [data-part="hat"] > path:nth-of-type(7){fill:#ffffff}
+[data-world="manga"] .hog-face [data-part="hat"] > path:nth-of-type(8){fill:#ffffff;stroke:#000000;stroke-width:3.2}
+[data-world="manga"] .hog-face [data-part="hat"] > path:nth-of-type(9){stroke:#ffffff;opacity:0}
+[data-world="manga"] .hog-face [data-part="hat"] > path:nth-of-type(10){stroke:#000000;opacity:.92;stroke-width:2.4}
+[data-world="manga"] .hog-face .night-tassel > path:nth-of-type(1){stroke:#000000}
+[data-world="manga"] .hog-face .night-tassel > path:nth-of-type(2){fill:#ffffff;stroke:#000000;stroke-width:3}
+[data-world="manga"] .hog-face .night-tassel > path:nth-of-type(3){stroke:#000000;stroke-width:1.8;opacity:.35}
 
 /* 返回原宇宙：暖纸收拢 + 金环回响 */
 html[data-returning] main {
@@ -1060,5 +1156,29 @@ html.dark #rift-notice[data-cue="home"] .returning {
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+/* ============================================================
+ * 平行宇宙「猪头 + 睡帽」绝对一体化交互（彻底禁止单独动 .hero-logo）
+ * ============================================================ */
+html[data-world] #hero-hog-btn {
+  transform-origin: 50% 65%;
+  transition: transform 280ms cubic-bezier(.22, 1, .36, 1) !important;
+}
+html[data-world] .hero-logo-btn:hover .hero-logo,
+html[data-world] .hero-logo-btn:active .hero-logo,
+html[data-world] .hero-logo-btn.is-nodding .hero-logo {
+  transform: none !important;
+  animation: none !important;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-world] #hero-hog-btn:hover {
+    transform: rotate(-5deg) scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-world] #hero-hog-btn.is-nodding {
+    animation: hero-hog-nod 480ms cubic-bezier(.22, 1, .36, 1);
   }
 }

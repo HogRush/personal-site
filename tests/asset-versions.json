@@ -119,6 +119,30 @@
     "version": "20261217-riftcopy",
     "sha256": "7e15ae640a1f4de5721e093a8b9f22b773a7e8f3c84c50683b59e253b821f5fb"
   },
+  "assets/rift-v1/logos/hog-crt.webp": {
+    "version": "20261226-return1",
+    "sha256": "a696b9ba83f3c87d1f77b31edc32dcc91c6ccf21cc11262db561656ee0492197"
+  },
+  "assets/rift-v1/logos/hog-ink.webp": {
+    "version": "20261226-return1",
+    "sha256": "72034f5f47cf2b09f624dca4d0463d075db23cadb47c32da8d7201465a5a96eb"
+  },
+  "assets/rift-v1/logos/hog-manga.webp": {
+    "version": "20261226-return1",
+    "sha256": "f3237ff9a3f50f2fdcaf0c4064785d36b87abe936c1e124abe3f9b2b00f5ac1f"
+  },
+  "assets/rift-v1/logos/hog-neo.webp": {
+    "version": "20261226-return1",
+    "sha256": "352e399bb3a551284d3938f220a464e8f4c41db0bd0c7a6e0c142895c5e6e062"
+  },
+  "assets/rift-v1/logos/hog-void.webp": {
+    "version": "20261226-return1",
+    "sha256": "f08f301330d5400708a64cd693ce15cd3e164d105a1552f4b915a9b340580636"
+  },
+  "assets/rift-v1/logos/hog-win.webp": {
+    "version": "20261226-return1",
+    "sha256": "26afe98ccc7f90d7b184bec5b3bda186bbbf04c756621cc5ea55cba4a18ebc8d"
+  },
   "assets/rift-v1/rift-collapse.css": {
     "version": "20261225-collapse2",
     "sha256": "7303e5abe50ca64b6b9f80940f3b098b0d824acc177ce81cad2d392ffd79aacc"
@@ -128,12 +152,12 @@
     "sha256": "6a5775c0ad3eea2f094353ead4f9d8e2483152b2342a327376cb86d2ca12c71c"
   },
   "assets/rift-v1/rift.css": {
-    "version": "20261225-rift5",
-    "sha256": "213442fdb27e53fe72faf38d214bd334dd1383e7e3f31a10a2a2b79d34d29a7c"
+    "version": "20261226-return1",
+    "sha256": "6c24c1bdd655ec279835f238d5403d7d2c341168c696769be7eee9ab0120a301"
   },
   "assets/rift-v1/rift.js": {
-    "version": "20261226-foley1",
-    "sha256": "0b393c9d8b09aa185036f8165fae1d337c5696f01721fa4e19f3ab8b7521918d"
+    "version": "20261226-return1",
+    "sha256": "c5282890be4d3d2e217df8788f89260bbd9c9032ae00fbea813bbcc406f8967a"
   },
   "assets/rift-v1/ruins.js": {
     "version": "ember2",
@@ -144,8 +168,8 @@
     "sha256": "a0c2cbd4650a75006e68ed2861c6284234235cefdddb19534ca204dbdc1bcf27"
   },
   "assets/rift-v1/world-nav.css": {
-    "version": "20261223-min1",
-    "sha256": "e03a3f5b3ae09f1a74b2415330380d335485dccf2ded3b3bc1523fd9e7b3991e"
+    "version": "20261226-return1",
+    "sha256": "c5b3b4b51ed21031a2d003311ca6ebbaa7133db61a4d58d38c1a1513bc39c638"
   },
   "assets/zero-minute-v1/clock.js": {
     "version": "20261213-audit1",

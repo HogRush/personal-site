@@ -175,6 +175,16 @@ function background(t) {
   g.restore();
 }
 
+/* 平行宇宙专属猪头 Logo（266×266，替代表情滤镜）；版本号与 tests/asset-versions.json 联动 */
+const WORLD_LOGOS = {
+  crt: '/assets/rift-v1/logos/hog-crt.webp?v=20261226-return1',
+  win: '/assets/rift-v1/logos/hog-win.webp?v=20261226-return1',
+  neo: '/assets/rift-v1/logos/hog-neo.webp?v=20261226-return1',
+  void: '/assets/rift-v1/logos/hog-void.webp?v=20261226-return1',
+  ink: '/assets/rift-v1/logos/hog-ink.webp?v=20261226-return1',
+  manga: '/assets/rift-v1/logos/hog-manga.webp?v=20261226-return1',
+};
+
 const sparkColors = {
   crt: ['#91ffbc', '#27da6e'],
   win: ['#1747ed', '#fafafa'],
@@ -185,6 +195,7 @@ const sparkColors = {
   manga: ['#111', '#9c9c9c'],
 };
 
+let origLogoImg = null;
 function world(n) {
   current = n;
   let [id, , , bg, ink, hot] = worlds[n];
@@ -193,22 +204,64 @@ function world(n) {
     else root.style.removeProperty(key);
   }
   const logo = document.querySelector('.hero-logo');
-  if (!logo.dataset.original) {
-    logo.dataset.original = logo.src;
-    logo.dataset.sizeset = logo.srcset;
+  const brandMark = document.querySelector('.brand-mark');
+  if (logo && !logo.dataset.original) {
+    logo.dataset.original = logo.getAttribute('src') || logo.src;
+    logo.dataset.sizeset = logo.getAttribute('srcset') || '';
   }
-  if (n === 4 && logo.complete && logo.naturalWidth) {
-    const pix = document.createElement('canvas');
-    pix.width = pix.height = 28;
-    const pctx = pix.getContext('2d');
-    pctx.drawImage(logo, 0, 0, 28, 28);
-    const hatImg = root.hasAttribute('data-hog-night') ? window.__hogNightCap : null;
-    if (hatImg && hatImg.naturalWidth) pctx.drawImage(hatImg, 0, 0, 28, 28);
-    logo.removeAttribute('srcset');
-    logo.src = pix.toDataURL();
-  } else if (n !== 4 && logo.src !== logo.dataset.original) {
-    logo.src = logo.dataset.original;
-    logo.srcset = logo.dataset.sizeset;
+  if (brandMark && !brandMark.dataset.original) {
+    brandMark.dataset.original = brandMark.getAttribute('src') || brandMark.src;
+    brandMark.dataset.sizeset = brandMark.getAttribute('srcset') || '';
+  }
+  const restoreOriginal = (el) => {
+    if (!el || !el.dataset.original) return;
+    if (el.getAttribute('src') !== el.dataset.original) {
+      el.setAttribute('src', el.dataset.original);
+      if (el.dataset.sizeset) el.setAttribute('srcset', el.dataset.sizeset);
+    }
+  };
+  const customLogoSrc = n ? WORLD_LOGOS[id] : '';
+  if (n === 4 && logo) {
+    /* Bit 王国：保留实时 28x28 像素化（始终从原版猪头采样） */
+    const drawBit = (srcImg) => {
+      const pix = document.createElement('canvas');
+      pix.width = pix.height = 28;
+      const pctx = pix.getContext('2d');
+      pctx.drawImage(srcImg, 0, 0, 28, 28);
+      if (root.hasAttribute('data-hog-night')) {
+        const bitHat = getBitNightCap();
+        if (bitHat && bitHat.complete && bitHat.naturalWidth) {
+          pctx.drawImage(bitHat, 0, 0, 28, 28);
+        } else if (bitHat) {
+          bitHat.addEventListener('load', () => { if (current === 4) drawBit(srcImg); }, { once: true });
+        } else if (window.__hogNightCap && window.__hogNightCap.naturalWidth) {
+          pctx.drawImage(window.__hogNightCap, 0, 0, 28, 28);
+        }
+      }
+      logo.removeAttribute('srcset');
+      logo.src = pix.toDataURL();
+    };
+    if (!origLogoImg) {
+      origLogoImg = new Image();
+      origLogoImg.src = logo.dataset.original;
+    }
+    const orig = origLogoImg;
+    if (orig.complete && orig.naturalWidth) drawBit(orig);
+    else orig.addEventListener('load', () => { if (current === 4) drawBit(orig); }, { once: true });
+    restoreOriginal(brandMark);
+  } else if (customLogoSrc) {
+    const customSrc = customLogoSrc;
+    if (logo) {
+      logo.removeAttribute('srcset');
+      logo.setAttribute('src', customSrc);
+    }
+    if (brandMark) {
+      brandMark.removeAttribute('srcset');
+      brandMark.setAttribute('src', customSrc);
+    }
+  } else {
+    restoreOriginal(logo);
+    restoreOriginal(brandMark);
   }
   if (!n) for (const key of ['--paper', '--ink', '--hot']) root.style.removeProperty(key);
   if (n) {
@@ -744,8 +797,32 @@ function showHomeNotice() {
     homeNoticeTimer = setTimeout(() => {
       if (notice.dataset.cue === "home") clearNotice();
     }, 360);
-  }, 1050);
+  }, 1450);
 }
+let __returnReverbIR = null;
+function getReturnReverbIR(audioCtx) {
+  if (__returnReverbIR && __returnReverbIR.sampleRate === audioCtx.sampleRate) {
+    return __returnReverbIR;
+  }
+  const sr = audioCtx.sampleRate;
+  const dur = 1.05;
+  const len = Math.ceil(sr * dur);
+  const ir = audioCtx.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = ir.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const u = i / len;
+      const decay = Math.pow(1 - u, 2.55);
+      const wn = (Math.random() * 2 - 1) * decay;
+      lp += (wn - lp) * (0.26 - 0.14 * u);
+      data[i] = lp * (ch === 0 ? 1 : 0.96);
+    }
+  }
+  __returnReverbIR = ir;
+  return ir;
+}
+
 function returnSound() {
   try {
     if (localStorage.getItem("hogrush.home.foley") === "off") return;
@@ -753,56 +830,255 @@ function returnSound() {
   try {
     ctx ??= new AudioContext();
     ctx.resume().catch(() => {});
-    const now = ctx.currentTime + 0.01;
+    const now = ctx.currentTime + 0.015;
     const sr = ctx.sampleRate;
+
+    /* 总线：动态保护 + 立体声空气混响 */
     const master = ctx.createGain();
-    master.gain.value = 0.45;
-    master.connect(ctx.destination);
-    const wDur = 0.46,
-      wLen = Math.ceil(sr * wDur);
-    const wBuf = ctx.createBuffer(1, wLen, sr),
-      wd = wBuf.getChannelData(0);
-    let lp = 0;
-    for (let i = 0; i < wLen; i++) {
-      const u = i / wLen,
-        wn = Math.random() * 2 - 1;
-      lp += (wn - lp) * 0.12;
-      wd[i] = lp * Math.sin(PI * u) ** 1.4 * 0.24;
+    master.gain.setValueAtTime(0.62, now);
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 18;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.004;
+    comp.release.value = 0.18;
+    master.connect(comp).connect(ctx.destination);
+
+    const wetBus = ctx.createGain();
+    wetBus.gain.value = 0.36;
+    const conv = ctx.createConvolver();
+    conv.buffer = getReturnReverbIR(ctx);
+    const wetHp = ctx.createBiquadFilter();
+    wetHp.type = "highpass";
+    wetHp.frequency.value = 220;
+    wetBus.connect(conv).connect(wetHp).connect(master);
+
+    /* ============================================================
+     * 第一 + 二幕（0 ~ 1168ms）：脱离平行宇宙 → 时空逆行通道抽吸
+     * 在 1168ms 戛然而止，留 22ms 呼吸真空迎接 1190ms 归零落锁
+     * ============================================================ */
+    const transitEnd = 1.168;
+    const wLen = Math.ceil(sr * transitEnd);
+    const wBuf = ctx.createBuffer(2, wLen, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = wBuf.getChannelData(ch);
+      let b0 = 0, b1 = 0;
+      for (let i = 0; i < wLen; i++) {
+        const u = i / wLen;
+        const wn = Math.random() * 2 - 1;
+        b0 = 0.89 * b0 + wn * 0.11;
+        b1 = 0.965 * b1 + wn * 0.035;
+        /* 前 0.18s 柔和起势，中段稳定穿越，后段加速倒吸攀升并在末尾 20ms 利落收口 */
+        const fadeIn = Math.min(1, u / 0.14);
+        const cut = u > 0.975 ? (1 - u) / 0.025 : 1;
+        const swell = 0.24 + 0.76 * Math.pow(u, 2.05);
+        d[i] = (b0 * 0.62 + b1 * 0.52) * fadeIn * swell * cut * 0.48;
+      }
     }
     const wSrc = ctx.createBufferSource();
     wSrc.buffer = wBuf;
     const wBp = ctx.createBiquadFilter();
     wBp.type = "bandpass";
-    wBp.Q.value = 0.9;
-    wBp.frequency.setValueAtTime(340, now);
-    wBp.frequency.exponentialRampToValueAtTime(840, now + 0.24);
-    wBp.frequency.exponentialRampToValueAtTime(420, now + wDur);
+    wBp.Q.value = 1.5;
+    wBp.frequency.setValueAtTime(190, now);
+    wBp.frequency.exponentialRampToValueAtTime(620, now + 0.605);
+    wBp.frequency.exponentialRampToValueAtTime(2400, now + transitEnd * 0.96);
     const wG = ctx.createGain();
-    wG.gain.value = 0.22;
+    wG.gain.value = 0.56;
     wSrc.connect(wBp).connect(wG).connect(master);
-    wSrc.onended = () => {
-      wBp.disconnect();
-      wG.disconnect();
-    };
+    wG.connect(wetBus);
     wSrc.start(now);
-    for (const [freq, delay, dur, amp] of [
-      [523.25, 0.28, 0.82, 0.055],
-      [659.25, 0.38, 0.88, 0.044],
-      [783.99, 0.47, 0.96, 0.036],
+
+    /* 立体声时空倒流双谐波滑音（从容爬升，包裹感强、不刺耳） */
+    const warpLp = ctx.createBiquadFilter();
+    warpLp.type = "lowpass";
+    warpLp.Q.value = 2.0;
+    warpLp.frequency.setValueAtTime(220, now);
+    warpLp.frequency.exponentialRampToValueAtTime(680, now + 0.605);
+    warpLp.frequency.exponentialRampToValueAtTime(2150, now + transitEnd * 0.96);
+    warpLp.connect(master);
+    warpLp.connect(wetBus);
+
+    for (const [f0, fMid, f1, type, amp, pan] of [
+      [164.81, 246.94, 392.0, "triangle", 0.062, -0.3],
+      [246.94, 369.99, 587.33, "sine", 0.048, 0.3],
+      [329.63, 493.88, 783.99, "sine", 0.024, 0.0],
     ]) {
-      const t0 = now + delay,
-        osc = ctx.createOscillator(),
-        g = ctx.createGain();
-      osc.type = "sine";
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      osc.type = type;
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(fMid, now + 0.605);
+      osc.frequency.exponentialRampToValueAtTime(f1, now + transitEnd);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(amp * 0.65, now + 0.35);
+      g.gain.exponentialRampToValueAtTime(amp, now + transitEnd * 0.94);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + transitEnd + 0.01);
+      if (panner) {
+        panner.pan.value = pan;
+        osc.connect(g).connect(panner).connect(warpLp);
+      } else {
+        osc.connect(g).connect(warpLp);
+      }
+      osc.start(now);
+      osc.stop(now + transitEnd + 0.02);
+    }
+
+    /* 亚低频引力托底（0 ~ 1.32s 缓慢下潜，增加电影厚重感） */
+    const subOsc = ctx.createOscillator();
+    const subG = ctx.createGain();
+    subOsc.type = "sine";
+    subOsc.frequency.setValueAtTime(92, now);
+    subOsc.frequency.exponentialRampToValueAtTime(44, now + transitEnd);
+    subG.gain.setValueAtTime(0.0001, now);
+    subG.gain.exponentialRampToValueAtTime(0.1, now + 0.5);
+    subG.gain.exponentialRampToValueAtTime(0.115, now + transitEnd * 0.92);
+    subG.gain.exponentialRampToValueAtTime(0.0001, now + transitEnd + 0.012);
+    subOsc.connect(subG).connect(master);
+    subOsc.start(now);
+    subOsc.stop(now + transitEnd + 0.025);
+
+    /* 坐标倒拨刻度微响（第二幕 0.64s ~ 1.15s：5 声清脆克制的回拨滴答） */
+    for (const [offset, freq, pan] of [
+      [0.64, 740, -0.24],
+      [0.74, 830, 0.2],
+      [0.85, 932, -0.16],
+      [0.96, 1046, 0.14],
+      [1.09, 1174, 0.0],
+    ]) {
+      const tTick = now + offset;
+      const tOsc = ctx.createOscillator();
+      const tG = ctx.createGain();
+      const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      tOsc.type = "sine";
+      tOsc.frequency.setValueAtTime(freq, tTick);
+      tG.gain.setValueAtTime(0.0001, tTick);
+      tG.gain.exponentialRampToValueAtTime(0.026, tTick + 0.004);
+      tG.gain.exponentialRampToValueAtTime(0.0001, tTick + 0.048);
+      if (panner) {
+        panner.pan.value = pan;
+        tOsc.connect(tG).connect(panner).connect(master);
+        panner.connect(wetBus);
+      } else {
+        tOsc.connect(tG).connect(master);
+        tG.connect(wetBus);
+      }
+      tOsc.start(tTick);
+      tOsc.stop(tTick + 0.06);
+    }
+
+    /* ============================================================
+     * 第三幕（1190ms）：坐标归零 EARTH-001 磁吸落锁 + 水平校准微光
+     * ============================================================ */
+    const lockAt = now + 1.19;
+
+    const lockOsc = ctx.createOscillator();
+    const lockG = ctx.createGain();
+    lockOsc.type = "triangle";
+    lockOsc.frequency.setValueAtTime(128, lockAt);
+    lockOsc.frequency.exponentialRampToValueAtTime(42, lockAt + 0.16);
+    lockG.gain.setValueAtTime(0.0001, lockAt);
+    lockG.gain.exponentialRampToValueAtTime(0.22, lockAt + 0.008);
+    lockG.gain.exponentialRampToValueAtTime(0.0001, lockAt + 0.22);
+    lockOsc.connect(lockG).connect(master);
+    lockOsc.start(lockAt);
+    lockOsc.stop(lockAt + 0.24);
+
+    for (const [fStart, fEnd, amp, dur, pan] of [
+      [1318.51, 1174.66, 0.038, 0.34, -0.22],
+      [1975.53, 1567.98, 0.025, 0.38, 0.22],
+    ]) {
+      const pOsc = ctx.createOscillator();
+      const pG = ctx.createGain();
+      const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      pOsc.type = "sine";
+      pOsc.frequency.setValueAtTime(fStart, lockAt);
+      pOsc.frequency.exponentialRampToValueAtTime(fEnd, lockAt + 0.065);
+      pG.gain.setValueAtTime(0.0001, lockAt);
+      pG.gain.exponentialRampToValueAtTime(amp, lockAt + 0.005);
+      pG.gain.exponentialRampToValueAtTime(0.0001, lockAt + dur);
+      if (panner) {
+        panner.pan.value = pan;
+        pOsc.connect(pG).connect(panner).connect(master);
+        panner.connect(wetBus);
+      } else {
+        pOsc.connect(pG).connect(master);
+        pG.connect(wetBus);
+      }
+      pOsc.start(lockAt);
+      pOsc.stop(lockAt + dur + 0.02);
+    }
+
+    /* ============================================================
+     * 第四幕（1390ms 起）：六边形光圈从容展开 + 暖纸 Cadd9 归家和弦
+     * ============================================================ */
+    const openAt = now + 1.39;
+
+    const aDur = 0.55;
+    const aLen = Math.ceil(sr * aDur);
+    const aBuf = ctx.createBuffer(2, aLen, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = aBuf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < aLen; i++) {
+        const u = i / aLen;
+        lp += ((Math.random() * 2 - 1) - lp) * 0.13;
+        d[i] = lp * Math.pow(1 - u, 1.65) * Math.min(1, u / 0.1) * 0.26;
+      }
+    }
+    const aSrc = ctx.createBufferSource();
+    aSrc.buffer = aBuf;
+    const aLp = ctx.createBiquadFilter();
+    aLp.type = "lowpass";
+    aLp.frequency.setValueAtTime(1150, openAt);
+    aLp.frequency.exponentialRampToValueAtTime(300, openAt + aDur);
+    const aG = ctx.createGain();
+    aG.gain.value = 0.28;
+    aSrc.connect(aLp).connect(aG).connect(master);
+    aSrc.start(openAt);
+
+    const padLp = ctx.createBiquadFilter();
+    padLp.type = "lowpass";
+    padLp.frequency.setValueAtTime(1750, openAt);
+    padLp.frequency.exponentialRampToValueAtTime(520, openAt + 1.05);
+    padLp.connect(master);
+    padLp.connect(wetBus);
+
+    for (const [freq, delay, dur, amp, pan] of [
+      [261.63, 0.0, 0.9, 0.044, -0.18],
+      [392.0, 0.03, 0.94, 0.038, 0.18],
+      [587.33, 0.065, 0.88, 0.024, -0.32],
+      [659.25, 0.1, 0.85, 0.019, 0.32],
+    ]) {
+      const t0 = openAt + delay;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, t0);
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.exponentialRampToValueAtTime(amp, t0 + 0.08);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      osc.connect(g).connect(master);
-      osc.onended = () => g.disconnect();
+      if (panner) {
+        panner.pan.value = pan;
+        osc.connect(g).connect(panner).connect(padLp);
+      } else {
+        osc.connect(g).connect(padLp);
+      }
       osc.start(t0);
-      osc.stop(t0 + dur + 0.04);
+      osc.stop(t0 + dur + 0.03);
     }
+
+    setTimeout(() => {
+      try {
+        master.disconnect();
+        comp.disconnect();
+        wetBus.disconnect();
+        conv.disconnect();
+        wetHp.disconnect();
+      } catch {}
+    }, 3600);
   } catch {}
 }
 function showNotice(name) {
@@ -940,8 +1216,8 @@ function jump(origin = null) {
   });
 }
 
-/* 从平行宇宙返回：暖纸与金环收拢后切回原宇宙，再以柔和揭幕恢复主页面。 */
-function leaveWorld(triggerEvent = null) {
+/* 从平行宇宙返回（四幕 2.19s）：脱离当前平行宇宙 → 时空逆行通道 & 坐标倒拨 → 归零水平校准锁定 → 推镜展开落回原宇宙。 */
+function leaveWorld() {
   if (!current) return;
   if (mode === "return") return;
   if (mode === "jump" && !landed) {
@@ -964,44 +1240,79 @@ function leaveWorld(triggerEvent = null) {
     return;
   }
   clearNotice();
-  const fromHot = worlds[current]?.[5] || "#d4a574";
+  const fromWorld = worlds[current] || ["neo", "2077", "霓虹都市", "#090823", "#ddffff", "#29f6ff"];
+  const fromId = fromWorld[0];
+  const fromCode = fromWorld[1];
+  const fromName = fromWorld[2];
+  const fromHot = fromWorld[5] || "#d4a574";
+  const fromSparkA = sparkColors[fromId]?.[0] || "#40efff";
+  const fromSparkB = sparkColors[fromId]?.[1] || "#ff479a";
   const isDark = root.classList.contains("dark");
   const paperRGB = isDark ? "14,12,11" : "245,243,237";
-  const edgeRGB = isDark ? "34,26,18" : "228,214,190";
-  const goldRGB = isDark ? "234,192,126" : "174,116,46";
-  const sheenRGB = isDark ? "255,238,204" : "255,250,238";
-  const btnRect =
-    triggerEvent?.type === "click" ? back.getBoundingClientRect() : null;
-  const ox0 =
-    btnRect && btnRect.width ? btnRect.left + btnRect.width * 0.5 : W * 0.5;
-  const oy0 =
-    btnRect && btnRect.height ? btnRect.top + btnRect.height * 0.5 : H * 0.5;
+  const inkRGB = isDark ? "244,238,228" : "36,28,22";
+  const edgeRGB = isDark ? "32,24,18" : "216,198,170";
+  const goldRGB = isDark ? "238,196,128" : "168,108,38";
+  const sheenRGB = isDark ? "255,244,218" : "255,252,244";
+
   const grain = tile(128, (g) => {
-    for (let i = 0; i < 2200; i++) {
+    for (let i = 0; i < 2000; i++) {
       g.fillStyle = isDark
         ? i % 2
-          ? "rgba(255,240,218,.036)"
-          : "rgba(0,0,0,.045)"
+          ? "rgba(255,240,218,.034)"
+          : "rgba(0,0,0,.042)"
         : i % 2
-          ? "rgba(130,92,48,.032)"
-          : "rgba(255,255,255,.045)";
+          ? "rgba(130,92,48,.03)"
+          : "rgba(255,255,255,.042)";
       g.fillRect(rnd(i * 7 + 1) * 128, rnd(i * 13 + 5) * 128, 1.2, 1.2);
     }
   });
-  const motes = Array.from({ length: 38 }, (_, i) => ({
-    x: W * (0.08 + 0.84 * rnd(i * 17 + 3)),
-    y: H * (0.12 + 0.76 * rnd(i * 29 + 7)),
-    r: 1.3 + rnd(i * 11 + 2) * 2.4,
-    vx: (rnd(i * 23 + 9) - 0.5) * 28,
-    vy: -(20 + rnd(i * 31 + 4) * 30),
-    phase: rnd(i * 41 + 6) * tau,
-    warm: i % 4 !== 0,
+
+  /* 56 条向心汇聚的逆向光丝（外 → 内持续倒流，建立清晰“返回”方向感） */
+  const streaks = Array.from({ length: 56 }, (_, i) => ({
+    angle: (tau * i) / 56 + (rnd(i * 19 + 3) - 0.5) * 0.1,
+    phase: rnd(i * 29 + 7),
+    len: 0.08 + rnd(i * 13 + 5) * 0.19,
+    speed: 0.95 + rnd(i * 37 + 11) * 0.65,
+    width: 0.9 + rnd(i * 7 + 2) * 1.45,
+    tint: i % 3 === 0 ? "hot" : i % 3 === 1 ? "gold" : "sheen",
   }));
-  const easeInOut = (x) => {
+
+  /* 展开后的细腻暖金微尘 */
+  const dust = Array.from({ length: 28 }, (_, i) => ({
+    angle: rnd(i * 31 + 2) * tau,
+    dist: 0.14 + rnd(i * 17 + 9) * 0.54,
+    r: 1.1 + rnd(i * 11 + 4) * 1.9,
+    warm: i % 3 !== 0,
+  }));
+
+  /* 坐标倒拨序列：当前世界 → 途经残影坐标 → 归零 EARTH-001 */
+  const rewindCodes = [
+    fromCode,
+    worlds[(current % 7) + 1]?.[1] || "404",
+    "089",
+    "024",
+    "007",
+    "001",
+  ];
+
+  const hexPath = (x0, y0, r, rot) => {
+    c.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = rot + (i * PI) / 3;
+      const x = x0 + cos(a) * r;
+      const y = y0 + sin(a) * r;
+      if (i === 0) c.moveTo(x, y);
+      else c.lineTo(x, y);
+    }
+    c.closePath();
+  };
+
+  const easeInOutCubic = (x) => {
     const u = cl(x);
     return u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
   };
-  const easeOut = (x) => 1 - (1 - cl(x)) ** 3;
+  const easeOutQuart = (x) => 1 - (1 - cl(x)) ** 4;
+
   savedY = scrollY;
   mode = "return";
   landed = false;
@@ -1014,183 +1325,394 @@ function leaveWorld(triggerEvent = null) {
   c.clearRect(0, 0, W, H);
   film.style.opacity = "1";
   returnSound();
+
+  /* 四幕黄金时长（总计 2190ms）：让用户清清楚楚经历脱离、逆行、归零与回家 */
   const start = performance.now(),
-    closeDur = 520,
-    holdDur = 90,
-    openDur = 640,
-    total = closeDur + holdDur + openDur;
-  const maxR = hypot(W, H) * 1.16;
+    pullDur = 605,     // 第一幕：脱离当前平行宇宙，向心收束
+    tunnelDur = 585,   // 第二幕：时空逆行通道，坐标倒拨回 EARTH-001
+    lockDur = 215,     // 第三幕：主时间线归零，水平校准光束锁定
+    unfoldDur = 785,   // 第四幕：六边形光圈从容展开，推镜落回原宇宙
+    tTunnel = pullDur,
+    tLock = pullDur + tunnelDur,
+    tUnfold = tLock + lockDur,
+    total = tUnfold + unfoldDur;
+
+  const cx = W * 0.5,
+    cy = H * 0.48,
+    maxR = hypot(W, H) * 0.94;
   let swapped = false,
     noticed = false;
-  function drawMotes(alpha, progress) {
-    if (alpha <= 0.01) return;
-    c.save();
-    for (const m of motes) {
-      const drift = progress;
-      const x = m.x + m.vx * drift + sin(m.phase + drift * 3.6) * 9;
-      const y = m.y + m.vy * drift;
-      const tw = 0.55 + 0.45 * sin(m.phase + drift * 6.4);
-      const a = alpha * tw * (m.warm ? 0.72 : 0.46);
-      if (a <= 0.01) continue;
-      c.fillStyle = m.warm
-        ? `rgba(${goldRGB},${a.toFixed(3)})`
-        : `rgba(${sheenRGB},${a.toFixed(3)})`;
-      c.beginPath();
-      c.ellipse(x, y, m.r * 1.2, m.r * 0.85, m.phase + drift * 1.4, 0, tau);
-      c.fill();
-    }
-    c.restore();
-  }
+
   function drawWarmVignette(alpha) {
     if (alpha <= 0.01) return;
-    const vig = c.createRadialGradient(
-      W * 0.5,
-      H * 0.48,
-      min(W, H) * 0.2,
-      W * 0.5,
-      H * 0.48,
-      maxR * 0.68,
-    );
+    const vig = c.createRadialGradient(cx, cy, min(W, H) * 0.16, cx, cy, maxR * 0.88);
     vig.addColorStop(0, `rgba(${edgeRGB},0)`);
     vig.addColorStop(1, `rgba(${edgeRGB},${(0.42 * alpha).toFixed(3)})`);
     c.fillStyle = vig;
     c.fillRect(0, 0, W, H);
   }
+
+  /* 极克制的时空归航 HUD（融入画布本身，让用户一眼明白正在“返回主宇宙”） */
+  function drawReturnHud(alpha, kicker, codeText, nameText, progress, locked) {
+    if (alpha <= 0.01) return;
+    c.save();
+    c.globalAlpha = cl(alpha);
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    const hudY = cy + min(H * 0.18, 128);
+    const barW = min(W * 0.44, 240);
+
+    /* 上方小字状态提示 */
+    c.font = '600 11px/1 ui-monospace,"SFMono-Regular",Menlo,monospace';
+    c.fillStyle = locked
+      ? `rgba(${goldRGB},0.96)`
+      : `rgba(${inkRGB},0.68)`;
+    c.fillText(kicker, cx, hudY - 26);
+
+    /* 主坐标读数：EARTH–XXX  ·  世界名 */
+    const codeSize = W < 520 ? 18 : 22;
+    c.font = `700 ${codeSize}px/1.2 ui-monospace,"SFMono-Regular",Menlo,monospace`;
+    c.fillStyle = `rgba(${inkRGB},0.96)`;
+    c.fillText(`EARTH–${codeText}  ·  ${nameText}`, cx, hudY);
+
+    /* 极细归航进度条 */
+    const barY = hudY + 22;
+    c.fillStyle = `rgba(${inkRGB},0.14)`;
+    c.fillRect(cx - barW * 0.5, barY, barW, 1.8);
+    c.fillStyle = locked
+      ? `rgba(${goldRGB},0.98)`
+      : `rgba(${goldRGB},0.85)`;
+    c.fillRect(cx - barW * 0.5, barY, barW * cl(progress), 1.8);
+    /* 进度条末端微光点 */
+    const tipX = cx - barW * 0.5 + barW * cl(progress);
+    c.fillStyle = `rgba(${sheenRGB},0.95)`;
+    c.beginPath();
+    c.arc(tipX, barY + 0.9, locked ? 3 : 2.2, 0, tau);
+    c.fill();
+    c.restore();
+  }
+
+  /* 绘制持续向心流动的逆向时空光丝 */
+  function drawInwardStreaks(tSec, intensity, hotMix) {
+    if (intensity <= 0.01) return;
+    c.save();
+    c.lineCap = "round";
+    for (const s of streaks) {
+      const cycle = (s.phase + tSec * s.speed * 1.15) % 1;
+      /* 1 -> 0：严格从外缘飞速吸入中心 */
+      const headR = maxR * (1.04 - cycle * 0.98);
+      const tailR = headR + maxR * s.len * (0.45 + 0.65 * intensity);
+      const edgeFade = sin(PI * cycle);
+      const a = intensity * edgeFade * 0.72;
+      if (a <= 0.02) continue;
+      const x1 = cx + cos(s.angle) * tailR,
+        y1 = cy + sin(s.angle) * tailR;
+      const x2 = cx + cos(s.angle) * headR,
+        y2 = cy + sin(s.angle) * headR;
+      if (s.tint === "hot" && hotMix > 0.05) {
+        c.strokeStyle = fromHot;
+        c.globalAlpha = a * hotMix * 0.7;
+      } else {
+        c.globalAlpha = 1;
+        c.strokeStyle =
+          s.tint === "gold"
+            ? `rgba(${goldRGB},${a.toFixed(3)})`
+            : `rgba(${sheenRGB},${(a * 0.85).toFixed(3)})`;
+      }
+      c.lineWidth = s.width * (0.7 + 0.45 * intensity);
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.stroke();
+    }
+    c.restore();
+  }
+
   function frame(now) {
     const t = now - start;
+    const tSec = t / 1000;
     c.clearRect(0, 0, W, H);
-    if (t < closeDur) {
-      const u = easeInOut(t / closeDur);
-      const cx = ox0 + (W * 0.5 - ox0) * u;
-      const cy = oy0 + (H * 0.48 - oy0) * u;
-      const rad = maxR * (0.05 + 1.06 * u);
-      main.style.transform = `scale(${(1 - 0.042 * u).toFixed(4)})`;
-      main.style.opacity = String((1 - 0.55 * u).toFixed(3));
-      main.style.filter = `blur(${(u * 4.2).toFixed(2)}px)`;
-      sky.style.opacity = String((1 - 0.75 * u).toFixed(3));
-      const veil = c.createRadialGradient(
-        cx,
-        cy,
-        max(1, rad * 0.12),
-        cx,
-        cy,
-        max(2, rad),
-      );
-      veil.addColorStop(
-        0,
-        `rgba(${paperRGB},${(0.99 * cl(u * 1.4)).toFixed(3)})`,
-      );
-      veil.addColorStop(0.66, `rgba(${paperRGB},${(0.96 * u).toFixed(3)})`);
-      veil.addColorStop(
-        0.84,
-        `rgba(${goldRGB},${(0.28 * sin(PI * u)).toFixed(3)})`,
-      );
-      veil.addColorStop(1, `rgba(${paperRGB},0)`);
-      c.fillStyle = veil;
-      c.fillRect(0, 0, W, H);
-      drawWarmVignette(u);
-      const ringA = sin(PI * u);
-      if (ringA > 0.01) {
-        c.save();
-        c.globalAlpha = 0.22 * ringA;
-        c.strokeStyle = fromHot;
-        c.lineWidth = 2.2;
-        c.beginPath();
-        c.arc(cx, cy, rad * 0.79, 0, tau);
-        c.stroke();
-        c.globalAlpha = 1;
-        c.strokeStyle = `rgba(${goldRGB},${(0.68 * ringA).toFixed(3)})`;
-        c.lineWidth = 2;
-        c.beginPath();
-        c.arc(cx, cy, rad * 0.73, 0, tau);
-        c.stroke();
-        c.strokeStyle = `rgba(${sheenRGB},${(0.48 * ringA).toFixed(3)})`;
-        c.lineWidth = 1;
-        c.beginPath();
-        c.arc(cx, cy, rad * 0.64, 0, tau);
-        c.stroke();
-        c.restore();
-      }
+
+    /* ============================================================
+     * 第一幕（0 ~ 605ms）：脱离当前平行宇宙，向心收束
+     * ============================================================ */
+    if (t < tTunnel) {
+      const p = cl(t / pullDur);
+      const u = easeInOutCubic(p);
+
+      /* 平行宇宙画面从容向纵深抽离 + 轻度克制时空微色散 */
+      const pullScale = 1 - 0.2 * u;
+      const chroma = sin(PI * p) ** 1.2 * 4.8;
+      main.style.transform = `scale(${pullScale.toFixed(4)})`;
+      main.style.opacity = String((1 - 0.92 * u).toFixed(3));
+      main.style.filter =
+        chroma > 0.35
+          ? `blur(${(u * 2.8).toFixed(2)}px) drop-shadow(${chroma.toFixed(1)}px 0 ${fromSparkA}99) drop-shadow(${(-chroma).toFixed(1)}px 0 ${fromSparkB}99)`
+          : `blur(${(u * 2.8).toFixed(2)}px)`;
+      sky.style.opacity = String((1 - 0.96 * u).toFixed(3));
+
+      /* 主宇宙底色幕布沿着六边形光圈从四周向中心合拢 */
+      const apertureR = max(14, maxR * (1.1 * (1 - u) + 0.08 * u));
+      const rot = -0.34 * u;
       c.save();
-      c.globalAlpha = u * 0.9;
+      c.fillStyle = `rgba(${paperRGB},${(0.99 * cl(0.14 + u * 0.92)).toFixed(3)})`;
+      c.fillRect(0, 0, W, H);
+      c.globalAlpha = cl(u * 0.85);
       c.fillStyle = grain;
       c.fillRect(0, 0, W, H);
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = "destination-out";
+      hexPath(cx, cy, apertureR, rot);
+      c.fillStyle = `rgba(0,0,0,${(1 - u * 0.86).toFixed(3)})`;
+      c.fill();
       c.restore();
-      drawMotes(sin(PI * u) * 0.95, u * 0.48);
+
+      drawWarmVignette(u * 0.9);
+      drawInwardStreaks(tSec, sin(PI * cl(p * 0.75)) * 0.88, 1 - p * 0.35);
+
+      /* 三层嵌套六边形时空环向内旋收 */
+      const ringA = cl(p * 2.2) * 0.92;
+      c.save();
+      c.globalAlpha = 0.32 * ringA * (1 - p * 0.3);
+      c.strokeStyle = fromSparkA;
+      c.lineWidth = 1.6;
+      hexPath(cx - 3.5 * ringA, cy, apertureR * 1.04, rot - 0.05);
+      c.stroke();
+      c.strokeStyle = fromSparkB;
+      hexPath(cx + 3.5 * ringA, cy, apertureR * 1.04, rot - 0.05);
+      c.stroke();
+
+      c.globalAlpha = 1;
+      c.strokeStyle = `rgba(${goldRGB},${(0.84 * ringA).toFixed(3)})`;
+      c.lineWidth = 2.2;
+      hexPath(cx, cy, apertureR, rot);
+      c.stroke();
+
+      c.strokeStyle = `rgba(${sheenRGB},${(0.58 * ringA).toFixed(3)})`;
+      c.lineWidth = 1.1;
+      hexPath(cx, cy, apertureR * 0.85, rot + 0.09);
+      c.stroke();
+      c.restore();
+
+      drawReturnHud(
+        smooth((p - 0.16) / 0.32),
+        "EXITING PARALLEL UNIVERSE  ·  正在脱离平行宇宙",
+        fromCode,
+        fromName,
+        p * 0.36,
+        false
+      );
+
       raf = requestAnimationFrame(frame);
       return;
     }
+
+    /* ============================================================
+     * 第二幕（605 ~ 1190ms）：时空逆行通道 · 多环向心坍缩 + 坐标倒拨
+     * ============================================================ */
+    if (t < tLock) {
+      const q = cl((t - tTunnel) / tunnelDur);
+      main.style.opacity = "0";
+      sky.style.opacity = "0";
+
+      /* 深邃暖纸/墨金时空通道基底 */
+      c.fillStyle = `rgba(${paperRGB},0.99)`;
+      c.fillRect(0, 0, W, H);
+      drawWarmVignette(0.95);
+      c.save();
+      c.globalAlpha = 0.85;
+      c.fillStyle = grain;
+      c.fillRect(0, 0, W, H);
+      c.restore();
+
+      /* 连续 5 层六边形时空环从外向内持续坍缩（清晰的“倒穿虫洞”感） */
+      c.save();
+      for (let i = 0; i < 5; i++) {
+        const phase = (i / 5 + q * 1.85) % 1;
+        /* 从大到小向中心坍缩 */
+        const r = maxR * 0.92 * Math.pow(1 - phase, 1.55) + 16;
+        const rot = -0.34 - phase * 0.42 + i * 0.07;
+        const ringAlpha = sin(PI * phase) * (0.42 + 0.48 * (1 - q * 0.25));
+        c.strokeStyle =
+          i % 2 === 0
+            ? `rgba(${goldRGB},${ringAlpha.toFixed(3)})`
+            : `rgba(${sheenRGB},${(ringAlpha * 0.72).toFixed(3)})`;
+        c.lineWidth = 1.1 + (1 - phase) * 1.8;
+        hexPath(cx, cy, r, rot);
+        c.stroke();
+      }
+      c.restore();
+
+      /* 持续向心汇聚的高速时空光丝 */
+      drawInwardStreaks(tSec, 0.95, max(0, 0.65 - q * 0.65));
+
+      /* 中心奇点逐渐聚能明亮 */
+      const coreR = 14 + q * 46;
+      const core = c.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+      core.addColorStop(0, `rgba(${sheenRGB},${(0.65 + 0.3 * q).toFixed(3)})`);
+      core.addColorStop(0.45, `rgba(${goldRGB},${(0.28 + 0.24 * q).toFixed(3)})`);
+      core.addColorStop(1, "transparent");
+      c.fillStyle = core;
+      c.fillRect(cx - coreR, cy - coreR, coreR * 2, coreR * 2);
+
+      /* 坐标数字清晰倒拨滚回 EARTH-001 */
+      const idx = min(rewindCodes.length - 1, floor(q * rewindCodes.length));
+      const curCode = rewindCodes[idx];
+      const curLabel = curCode === "001" ? "原宇宙" : "时间跳跃中";
+      drawReturnHud(
+        1,
+        "RETURNING TO PRIME TIMELINE  ·  正在返回主宇宙",
+        curCode,
+        curLabel,
+        0.36 + q * 0.64,
+        false
+      );
+
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+
+    /* ===== 切回原宇宙 EARTH-001 ===== */
     if (!swapped) {
       swapped = true;
       sky.style.opacity = "";
       world(0);
     }
-    if (t < closeDur + holdDur) {
-      main.style.transform = "translateY(12px) scale(0.978)";
-      main.style.opacity = "0.45";
-      main.style.filter = "blur(3.2px)";
+
+    /* ============================================================
+     * 第三幕（1190 ~ 1405ms）：坐标归零 EARTH-001 · 水平校准线锁定
+     * ============================================================ */
+    if (t < tUnfold) {
+      const s = cl((t - tLock) / lockDur);
+      main.style.transform = "scale(1.055)";
+      main.style.opacity = "0.22";
+      main.style.filter = "blur(2px)";
+
       c.fillStyle = `rgba(${paperRGB},0.99)`;
       c.fillRect(0, 0, W, H);
-      drawWarmVignette(0.9);
+      drawWarmVignette(0.86);
+      c.save();
+      c.globalAlpha = 0.85;
       c.fillStyle = grain;
       c.fillRect(0, 0, W, H);
-      drawMotes(0.62, 0.5);
+      c.restore();
+
+      /* 水平时空校准光束从中心向左右划开并稳定收细 */
+      const beamHalfW = W * (0.06 + 0.46 * easeOutQuart(s));
+      const beamA = sin(PI * cl(s * 0.92 + 0.08)) * 0.95;
+      const beamGrad = c.createLinearGradient(cx - beamHalfW, cy, cx + beamHalfW, cy);
+      beamGrad.addColorStop(0, "transparent");
+      beamGrad.addColorStop(0.2, `rgba(${goldRGB},${(0.55 * beamA).toFixed(3)})`);
+      beamGrad.addColorStop(0.5, `rgba(${sheenRGB},${(0.96 * beamA).toFixed(3)})`);
+      beamGrad.addColorStop(0.8, `rgba(${goldRGB},${(0.55 * beamA).toFixed(3)})`);
+      beamGrad.addColorStop(1, "transparent");
+      c.fillStyle = beamGrad;
+      c.fillRect(cx - beamHalfW, cy - 1.3, beamHalfW * 2, 2.6);
+
+      /* 中心六边形准星咔哒微缩再定格锁定 */
+      const lockR = 34 - 10 * sin(PI * cl(s * 1.4)) + s * 14;
+      c.save();
+      c.strokeStyle = `rgba(${goldRGB},${(0.92 * (1 - s * 0.15)).toFixed(3)})`;
+      c.lineWidth = 2;
+      hexPath(cx, cy, lockR, -0.22 * (1 - easeOutQuart(s)));
+      c.stroke();
+      c.strokeStyle = `rgba(${sheenRGB},${(0.68 * (1 - s * 0.25)).toFixed(3)})`;
+      c.lineWidth = 1;
+      hexPath(cx, cy, lockR * 0.72, 0.14 * (1 - easeOutQuart(s)));
+      c.stroke();
+      c.restore();
+
+      drawReturnHud(
+        1 - smooth((s - 0.72) / 0.28),
+        "TIMELINE LOCKED  ·  主时间线已归零",
+        "001",
+        "原宇宙",
+        1,
+        true
+      );
+
       raf = requestAnimationFrame(frame);
       return;
     }
+
+    /* ============================================================
+     * 第四幕（1405 ~ 2190ms）：六边形光圈从容展开 · 推镜稳稳落回原宇宙
+     * ============================================================ */
     if (!noticed) {
       noticed = true;
       showHomeNotice();
     }
-    const v = easeOut((t - closeDur - holdDur) / openDur);
-    main.style.transform = `translateY(${(12 * (1 - v)).toFixed(2)}px) scale(${(0.978 + 0.022 * v).toFixed(4)})`;
-    main.style.opacity = String((0.45 + 0.55 * v).toFixed(3));
-    main.style.filter = v < 0.92 ? `blur(${(3.2 * (1 - v)).toFixed(2)}px)` : "";
-    const veilAlpha = (1 - v) ** 1.3;
+    const pOpen = cl((t - tUnfold) / unfoldDur);
+    const v = easeOutQuart(pOpen);
+
+    main.style.transform = `scale(${(1.055 - 0.055 * v).toFixed(4)})`;
+    main.style.opacity = String((0.28 + 0.72 * v).toFixed(3));
+    main.style.filter = pOpen < 0.7 ? `blur(${(2 * (1 - pOpen / 0.7)).toFixed(2)}px)` : "";
+
+    const veilAlpha = (1 - v) ** 1.15;
+    const openR = maxR * (0.04 + 1.18 * v);
+    const openRot = 0.24 * (1 - v);
+
     c.save();
     c.fillStyle = `rgba(${paperRGB},${(0.99 * veilAlpha).toFixed(3)})`;
     c.fillRect(0, 0, W, H);
     drawWarmVignette(veilAlpha);
-    c.globalAlpha = veilAlpha * 0.85;
+    c.globalAlpha = veilAlpha * 0.82;
     c.fillStyle = grain;
     c.fillRect(0, 0, W, H);
-    c.restore();
-    const holeR = maxR * (0.08 + 1.08 * v);
-    c.save();
+    c.globalAlpha = 1;
     c.globalCompositeOperation = "destination-out";
-    const clearGrad = c.createRadialGradient(
-      W * 0.5,
-      H * 0.48,
-      0,
-      W * 0.5,
-      H * 0.48,
-      max(2, holeR),
-    );
-    clearGrad.addColorStop(
-      0,
-      `rgba(0,0,0,${(0.98 * cl(v * 1.15)).toFixed(3)})`,
-    );
-    clearGrad.addColorStop(0.58, `rgba(0,0,0,${(0.78 * v).toFixed(3)})`);
-    clearGrad.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = clearGrad;
-    c.fillRect(0, 0, W, H);
+    hexPath(cx, cy, openR, openRot);
+    c.fillStyle = `rgba(0,0,0,${cl(0.72 + v * 0.32).toFixed(3)})`;
+    c.fill();
     c.restore();
-    const echoA = sin(PI * v) * (1 - v * 0.45) * 0.62;
-    if (echoA > 0.01) {
+
+    /* 展开边缘的暖金双环与残余微弱色散 */
+    const echoA = (1 - pOpen) ** 1.15 * 0.88;
+    if (echoA > 0.015) {
       c.save();
       c.strokeStyle = `rgba(${goldRGB},${echoA.toFixed(3)})`;
-      c.lineWidth = 1.8;
-      c.beginPath();
-      c.arc(W * 0.5, H * 0.48, holeR * 0.58, 0, tau);
+      c.lineWidth = 2.2 * (1 - pOpen * 0.45);
+      hexPath(cx, cy, openR, openRot);
       c.stroke();
+
       c.strokeStyle = `rgba(${sheenRGB},${(echoA * 0.65).toFixed(3)})`;
-      c.lineWidth = 0.9;
-      c.beginPath();
-      c.arc(W * 0.5, H * 0.48, holeR * 0.5, 0, tau);
+      c.lineWidth = 1;
+      hexPath(cx, cy, openR * 0.92, openRot - 0.06);
       c.stroke();
+
+      if (pOpen < 0.42) {
+        const resA = (1 - pOpen / 0.42) * 0.24;
+        c.globalAlpha = resA;
+        c.strokeStyle = fromSparkA;
+        c.lineWidth = 1.2;
+        hexPath(cx - 2.5, cy, openR * 1.02, openRot);
+        c.stroke();
+        c.strokeStyle = fromSparkB;
+        hexPath(cx + 2.5, cy, openR * 1.02, openRot);
+        c.stroke();
+      }
       c.restore();
     }
-    drawMotes((1 - v) * 0.85, 0.52 + v * 0.95);
+
+    /* 展开时向外轻散的暖金微尘 */
+    const dustA = sin(PI * pOpen) * 0.72;
+    if (dustA > 0.02) {
+      c.save();
+      for (const d of dust) {
+        const r = maxR * d.dist * (0.26 + 0.94 * v);
+        const x = cx + cos(d.angle) * r;
+        const y = cy + sin(d.angle) * r;
+        c.fillStyle = d.warm
+          ? `rgba(${goldRGB},${(dustA * 0.8).toFixed(3)})`
+          : `rgba(${sheenRGB},${(dustA * 0.6).toFixed(3)})`;
+        c.beginPath();
+        c.arc(x, y, d.r * (1 - pOpen * 0.35), 0, tau);
+        c.fill();
+      }
+      c.restore();
+    }
+
     if (t < total) {
       raf = requestAnimationFrame(frame);
       return;
@@ -1206,7 +1728,7 @@ function leaveWorld(triggerEvent = null) {
   }
   raf = requestAnimationFrame(frame);
 }
-back.onclick = (e) => leaveWorld(e);
+back.onclick = () => leaveWorld();
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (charge) discharge();
@@ -2645,3 +3167,44 @@ function keyboardFocus() {
 }
 toggle.addEventListener('blur', keyboardFocus);
 document.addEventListener('keydown', keyboardFocus, true);
+
+
+/* Bit 王国专属 8-bit 皇家紫金睡帽图像生成器（基于原睡帽 SVG 精准换色后参与 28x28 像素化） */
+let __bitCapImg = null;
+function getBitNightCap() {
+  if (__bitCapImg) return __bitCapImg;
+  const face = document.querySelector('.hog-face');
+  const hatG = face?.querySelector('[data-part="hat"]');
+  if (!hatG) return null;
+  const bitStyle = '<style>' +
+    '[data-part="hat"]>path:nth-of-type(1){fill:#19133a;opacity:.45}' +
+    '[data-part="hat"]>path:nth-of-type(2){fill:#633cc2;stroke:#19133a;stroke-width:4}' +
+    '[data-part="hat"]>path:nth-of-type(3){fill:#372075;opacity:.9}' +
+    '[data-part="hat"]>path:nth-of-type(4){fill:#a87dff;opacity:.85}' +
+    '[data-part="hat"]>path:nth-of-type(5){fill:#372075}' +
+    '[data-part="hat"]>path:nth-of-type(6){fill:#ffde53}' +
+    '[data-part="hat"]>path:nth-of-type(7){fill:#fff3a6}' +
+    '[data-part="hat"]>path:nth-of-type(8){fill:#ffde53;stroke:#19133a;stroke-width:4}' +
+    '[data-part="hat"]>path:nth-of-type(9){stroke:#fff9d2;opacity:.95}' +
+    '[data-part="hat"]>path:nth-of-type(10){stroke:#c98518;opacity:.9}' +
+    '.night-tassel>path:nth-of-type(1){stroke:#19133a}' +
+    '.night-tassel>path:nth-of-type(2){fill:#ffde53;stroke:#19133a;stroke-width:3.6}' +
+    '.night-tassel>path:nth-of-type(3){stroke:#ffffff}' +
+    '</style>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="266" height="266" viewBox="0 0 266 266">' +
+    bitStyle + hatG.outerHTML + '</svg>';
+  __bitCapImg = new Image();
+  __bitCapImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  return __bitCapImg;
+}
+
+/* 平行宇宙专属猪头：页面 load 后空闲预热，切换宇宙时不闪旧图，也不占首屏请求。 */
+function preloadWorldLogos() {
+  for (const src of Object.values(WORLD_LOGOS)) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  }
+}
+if ('requestIdleCallback' in window) requestIdleCallback(preloadWorldLogos, { timeout: 2500 });
+else window.addEventListener('load', () => setTimeout(preloadWorldLogos, 1200), { once: true });
