@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const dist = new URL('../dist/', import.meta.url);
 const read = path => readFileSync(new URL(path, dist), 'utf8');
 const has = path => existsSync(fileURLToPath(new URL(path, dist)));
-const version = '20261223-visor4';
+const version = '20261226-visor1';
 const identityVersion = '20261223-visor3';
 
 test('Thordata case page ships the visor as a lazy, single-unlock enhancement', () => {

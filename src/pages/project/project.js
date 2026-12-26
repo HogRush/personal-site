@@ -71,16 +71,25 @@
   var topBtn = document.getElementById('po-topbtn');
   if (topBtn) {
     var raf = 0;
+    var topIntent = false;
+    topBtn.addEventListener('click', function () { topIntent = true; });
     function syncTop() {
       raf = 0;
       var show = (window.scrollY || document.documentElement.scrollTop || 0) > 420;
       topBtn.classList.toggle('is-visible', show);
-      if (!show && document.activeElement === topBtn) {
-        var main = document.getElementById('main');
-        if (main) {
-          if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
-          main.focus({ preventScroll: true });
+      if (!show) {
+        var active = document.activeElement;
+        var bodyFocus = !active || active === document.body || active === document.documentElement;
+        // The #top hash moves focus to <body id="top"> before this scroll
+        // settles, so remember the button intent instead of only checking focus.
+        if (topIntent && (active === topBtn || bodyFocus)) {
+          var main = document.getElementById('main');
+          if (main) {
+            if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+            main.focus({ preventScroll: true });
+          }
         }
+        if (active !== topBtn) topIntent = false;
       }
     }
     window.addEventListener('scroll', function () {

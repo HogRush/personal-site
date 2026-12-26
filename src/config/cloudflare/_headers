@@ -15,6 +15,9 @@
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'
 
+/blog
+  Cache-Control: public, max-age=60
+
 /blog/*
   Cache-Control: public, max-age=60
 
@@ -86,6 +89,11 @@
 # Cache-Control 并用 ! 先摘掉本规则写入的值。
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# 文档逐页图未带内容哈希：改为协商缓存，替换同名页图后不会一年卡旧图。
+/assets/docs/pages/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
 
 # zip 保持 1 小时缓存。/assets/* 已先写入 Cache-Control，
 # 这里必须先 ! 摘掉再设，否则两条会以逗号拼成互相冲突的 max-age

@@ -282,6 +282,7 @@
   function renderShelfBooks() {
     var focused = document.activeElement;
     var focusedBook = els.shelves.contains(focused) ? focused.dataset.bookLink : null;
+    var focusedWick = focused === graceButton || (focused && focused.id === 'wick');
     var shown = STORE.listBooks(shelfGroup);
     var unit = VIEW_META[shelfGroup].unit;
 
@@ -317,6 +318,8 @@
     if (focusedBook) {
       var replacement = $('a[data-book-link="' + focusedBook + '"]', els.shelves);
       if (replacement) replacement.focus({ preventScroll: true });
+    } else if (focusedWick && graceButton) {
+      graceButton.focus({ preventScroll: true });
     }
   }
 
@@ -1528,67 +1531,86 @@
   async function openReader(book, trigger, animate) {
     if (motion.phase !== PHASE.IDLE || preparing) return;
     preparing = true;
+    try {
+      await fontsReady();
 
-    await fontsReady();
+      // 字体就绪前用户可能已从深链接返回总览。
+      var latest = parseRoute(location.pathname);
+      if (latest.book !== book.id) {
+        preparing = false;
+        if (recall && recall.id === book.id) recall = null;
+        applyRoute(latest);
+        return;
+      }
+      pendingFocusId = null;
+      if (trigger && !trigger.isConnected) trigger = $('a[data-book-link="' + book.id + '"]');
 
-    // 字体就绪前用户可能已从深链接返回总览。
-    var latest = parseRoute(location.pathname);
-    if (latest.book !== book.id) {
+      var initial = null;
+      if (trigger) initial = actualPose(trigger);
+
+      sourceSpine = trigger || null;
+      currentBook = book;
+
+      if (trigger) {
+        trigger.classList.add('is-held');
+        trigger.classList.add('is-departed');
+      }
+
+      var rest = trigger ? center(trigger.getBoundingClientRect()) : null;
+
+      buildCover(book);
+      sizeReader();
+      paginate(book);
+      nav = { cursor: 0, anchor: 0 };
+      mobileToc = isMobile();
+
+      if (!els.readerDialog.open) els.readerDialog.showModal();
+      document.documentElement.classList.add('is-reader-active');
+
+      if (recall && recall.id === book.id && pages.length) {
+        nav.cursor = relocatePage([recall], 0);
+        nav.anchor = chapterStarts[pages[nav.cursor].chapter];
+        mobileToc = false;
+      }
+      recall = null;
+      renderSpread({ cursor: nav.cursor, anchor: nav.anchor, mobileToc: mobileToc });
+
+      motion.generation += 1;
+      motion.startedAt = performance.now();
+
+      if (animate && trigger && !REDUCE.matches) {
+        createTravel();
+        if (trigger) trigger.classList.add('is-departed');
+        measureMotion(rest, initial);
+        var hovered = Math.abs(motion.entry.dx) > 0.4 || Math.abs(motion.entry.dy) > 0.4 || Math.abs(motion.entry.angle) > 0.1;
+        paintMotion(hovered ? HOVER_AT : 0);
+        runMotion(1);
+      } else {
+        paintStaticOpen();
+        motion.phase = PHASE.OPEN;
+        els.reader.inert = false;
+        els.reader.classList.add('is-ready');
+        timing.open = 0;
+      }
+    } catch (error) {
+      console.error('archive reader open failed', error);
+      try { if (els.readerDialog.open) els.readerDialog.close(); } catch {}
+      try {
+        document.documentElement.classList.remove('is-reader-active');
+        els.reader.classList.remove('is-ready');
+        els.reader.inert = true;
+      } catch {}
+      if (currentBook === book) currentBook = null;
+      if (trigger) trigger.classList.remove('is-held', 'is-departed');
+      sourceSpine = null;
+      recall = null;
+      motion.phase = PHASE.IDLE;
       preparing = false;
-      if (recall && recall.id === book.id) recall = null;
-      applyRoute(latest);
-      return;
-    }
-    pendingFocusId = null;
-    if (trigger && !trigger.isConnected) trigger = $('a[data-book-link="' + book.id + '"]');
-
-    var initial = null;
-    if (trigger) initial = actualPose(trigger);
-
-    sourceSpine = trigger || null;
-    currentBook = book;
-
-    if (trigger) {
-      trigger.classList.add('is-held');
-      trigger.classList.add('is-departed');
-    }
-
-    var rest = trigger ? center(trigger.getBoundingClientRect()) : null;
-
-    buildCover(book);
-    sizeReader();
-    paginate(book);
-    nav = { cursor: 0, anchor: 0 };
-    mobileToc = isMobile();
-
-    if (!els.readerDialog.open) els.readerDialog.showModal();
-    document.documentElement.classList.add('is-reader-active');
-
-    if (recall && recall.id === book.id && pages.length) {
-      nav.cursor = relocatePage([recall], 0);
-      nav.anchor = chapterStarts[pages[nav.cursor].chapter];
-      mobileToc = false;
-    }
-    recall = null;
-    renderSpread({ cursor: nav.cursor, anchor: nav.anchor, mobileToc: mobileToc });
-
-    motion.generation += 1;
-    motion.startedAt = performance.now();
-    preparing = false;
-
-    if (animate && trigger && !REDUCE.matches) {
-      createTravel();
-      if (trigger) trigger.classList.add('is-departed');
-      measureMotion(rest, initial);
-      var hovered = Math.abs(motion.entry.dx) > 0.4 || Math.abs(motion.entry.dy) > 0.4 || Math.abs(motion.entry.angle) > 0.1;
-      paintMotion(hovered ? HOVER_AT : 0);
-      runMotion(1);
-    } else {
-      paintStaticOpen();
-      motion.phase = PHASE.OPEN;
-      els.reader.inert = false;
-      els.reader.classList.add('is-ready');
-      timing.open = 0;
+      if (parseRoute(location.pathname).book) {
+        try { history.replaceState({ archive: true }, '', '/archive/' + shelfGroup); } catch {}
+      }
+    } finally {
+      preparing = false;
     }
   }
 

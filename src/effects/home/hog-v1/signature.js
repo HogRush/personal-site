@@ -272,7 +272,7 @@
     observer.disconnect();
     if (id) {
       try {
-        modulePromise ??= import('./world-signature.js?v=20261219-sign1');
+        modulePromise ??= import('./world-signature.js?v=20261226-sign1');
         const { makeWorldSignature } = await modulePromise;
         if (root.dataset.world !== id || root.hasAttribute('data-jumping')) return;
         const image = makeWorldSignature(id, script);

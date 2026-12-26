@@ -427,8 +427,9 @@ html.dark .cs-h1-logo--ink { display: none; }
 .cs-feature-media:hover { background-color: color-mix(in srgb, var(--color-surface) 62%, var(--color-bg)); }
 .cs-feature-img {
   display: block;
-  width: auto;
+  width: min(100%, var(--w, 100%));
   height: auto;
+  aspect-ratio: var(--ar, auto);
   max-width: 100%;
   max-height: 520px;
   object-fit: contain;
@@ -444,7 +445,8 @@ html.dark .cs-h1-logo--ink { display: none; }
   gap: 12px;
   padding: 16px;
 }
-.cs-feature-media.is-pair .cs-feature-img { width: auto; max-width: calc(50% - 6px); max-height: 520px; }
+.cs-feature-media picture { display: contents; }
+.cs-feature-media.is-pair .cs-feature-img { max-width: calc(50% - 6px); max-height: 520px; }
 .cs-feature-media.is-stack {
   display: flex;
   flex-direction: column;

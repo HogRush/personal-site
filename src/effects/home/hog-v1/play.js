@@ -206,7 +206,10 @@ syncNightAttr();
 btn.addEventListener(
   'click',
   (e) => {
-    if (root.dataset.world) return;
+    if (root.dataset.world) {
+      e.stopImmediatePropagation();
+      return;
+    }
     e.stopImmediatePropagation();
     if (performance.now() < skip || blocked() || run) return;
     if (nap.active) {
@@ -267,6 +270,7 @@ const ear = mountHogEar(btn, face, () => !blocked() && !run && !drag && !asleep 
 const lines = [original[1], ...texts, lazy];
 
 let actions = [],
+  titleShift = null,
   turn,
   cueMode = 'idle', // 'idle' | 'auto' | 'hover' | 'focus'
   cueHovering = false,
@@ -423,10 +427,12 @@ h.addEventListener('pointerleave', () => {
   clearCues();
 });
 accent.addEventListener('focus', () => {
-  if (accent.matches(':focus-visible')) {
+  // :focus-visible can settle one frame after focus; keep keyboard cues accurate.
+  requestAnimationFrame(() => {
+    if (document.activeElement !== accent || !accent.matches(':focus-visible')) return;
     cueFocused = true;
     promptTitle('focus');
-  }
+  });
 });
 accent.addEventListener('blur', () => {
   cueFocused = false;
@@ -463,7 +469,17 @@ function onChange() {
   }
   turn = setTimeout(() => accent.classList.remove('turn-arrow'), 700);
 }
+function lineStartX() {
+  const node = lead.textContent ? lead : accent;
+  const rect = node.getBoundingClientRect();
+  return rect.width ? rect.left : null;
+}
 function restoreTitle() {
+  const fromX = lineStartX();
+  if (titleShift) {
+    titleShift.cancel();
+    titleShift = null;
+  }
   const active = root.matches('[data-world],[data-jumping]') ? 0 : choice;
   lead.textContent = lines[active] === lazy ? '' : original[0];
   accent.textContent = lines[active];
@@ -475,6 +491,19 @@ function restoreTitle() {
     h.style.height = size * 1.15 + 'px';
     h.style.whiteSpace = 'nowrap';
     h.style.fontSize = Math.min(size, (innerWidth - 48) / h.textContent.length) + 'px';
+  }
+  // Lines have different lengths and stay centred; glide between centres in
+  // step with the tile flip instead of snapping the whole headline sideways.
+  const toX = lineStartX();
+  if (fromX != null && toX != null && !reduce.matches && Math.abs(fromX - toX) > 0.5) {
+    const shift = h.animate(
+      [{ transform: `translateX(${fromX - toX}px)` }, { transform: 'none' }],
+      { duration: 370, easing: 'cubic-bezier(.22,.61,.36,1)' },
+    );
+    titleShift = shift;
+    shift.addEventListener('finish', () => {
+      if (titleShift === shift) titleShift = null;
+    });
   }
 }
 function flip(s, delay = 0) {

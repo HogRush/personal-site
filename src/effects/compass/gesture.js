@@ -21,7 +21,8 @@ export function createGesture(button, hooks) {
     drag = null,
     frame = 0,
     last = 0,
-    suppress = false
+    suppress = false,
+    captured = false
 
   const state = {
     get yaw() { return yaw },
@@ -119,9 +120,13 @@ export function createGesture(button, hooks) {
     stop()
     button.style.animation = 'none'
     suppress = false
+    captured = false
     try { armRattle() } catch {}
     hooks.ensure?.()
-    try { button.setPointerCapture(e.pointerId) } catch {}
+    try {
+      button.setPointerCapture(e.pointerId)
+      captured = true
+    } catch {}
     drag = {
       id: e.pointerId,
       x: e.clientX,
@@ -142,6 +147,10 @@ export function createGesture(button, hooks) {
   }
   button.onpointermove = (e) => {
     if (drag?.id !== e.pointerId) return
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      release(false)
+      return
+    }
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y
     if (!suppress && Math.hypot(dx, dy) < 4) return
@@ -224,9 +233,23 @@ export function createGesture(button, hooks) {
       frame = requestAnimationFrame(settle)
     }
   }
-  button.onblur = () => {
-    if (!drag) release(false)
+  function endDrag(e) {
+    if (!drag) return
+    if (e && e.pointerId !== undefined && e.pointerId !== drag.id) return
+    release(false)
   }
+  button.onblur = () => {
+    if (drag) release(false)
+  }
+  // Pointer capture is best-effort (synthetic pointers / older WebKit): always
+  // keep window-level release and move fallbacks so a drag can never stick.
+  window.addEventListener('pointerup', endDrag)
+  window.addEventListener('pointercancel', endDrag)
+  window.addEventListener('blur', () => endDrag())
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || captured || e.pointerId !== drag.id || e.target === button) return
+    button.onpointermove(e)
+  })
   return {
     state,
     reset,

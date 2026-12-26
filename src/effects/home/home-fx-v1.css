@@ -288,6 +288,7 @@ html[data-infinity-finale] { scrollbar-color: transparent transparent; }
 .dark [data-finale="ready"][data-finale-intent="power"] .inf-end-instruction { color: #474441; }
 .inf-end-instruction-btn {
   position: relative;
+  display: inline-block;
   appearance: none;
   border: 0;
   background: transparent;

@@ -1,5 +1,6 @@
 # 知识藏馆：大小写与子路径都回落到同一张页面，路由交给 archive.js
 /Archive /archive 301
+/Archive/* /archive/:splat 301
 /archive/* /archive 200
 # 面甲测试短链：每次强制重播 Thordata 面甲
 /visor /work/thordata?visor=1 302

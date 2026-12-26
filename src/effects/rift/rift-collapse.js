@@ -145,6 +145,7 @@ export function createCollapseEngine() {
   let actx = null;
   let foleyBuffer = null;
   let foleyLoading = null;
+  let audioGen = 0;
   const activeAudioNodes = new Set();
 
   /* -------------------- 1. 注入文档级双层 3D SVG + 视口级轻量瞬态舞台 -------------------- */
@@ -1105,6 +1106,7 @@ export function createCollapseEngine() {
   }
 
   function stopGlassAudio(fadeSec = 0.08) {
+    audioGen += 1;
     if (!actx || activeAudioNodes.size === 0) return;
     const now = actx.currentTime;
     for (const item of activeAudioNodes) {
@@ -1121,11 +1123,21 @@ export function createCollapseEngine() {
   function withFoley(fn) {
     const ctx = ensureAudio();
     if (!ctx) return;
+    const gen = audioGen;
+    // A late foley fetch must not replay staged cracks after the rift stopped
+    // or while the jump is already leaving the page.
+    const fresh = () =>
+      gen === audioGen &&
+      stage > 0 &&
+      !root.hasAttribute('data-jumping') &&
+      audioEnabled &&
+      !document.hidden &&
+      audioAllowed();
     if (foleyBuffer) {
-      fn(ctx);
+      if (fresh()) fn(ctx);
     } else {
       warmFoleyBank()?.then((buf) => {
-        if (buf && audioEnabled && !document.hidden) fn(ctx);
+        if (buf && fresh()) fn(ctx);
       });
     }
   }

@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="/styles.css?v=20261225-nav5" />
   <link rel="stylesheet" href="@@ASSET:project.css@@" />
   <link rel="stylesheet" href="/assets/compass-v1/cord.css?v=20261224-compass3" />
-  <link rel="modulepreload" href="/assets/compass-v1/compass.js?v=20261225-physics2" />
+  <link rel="modulepreload" href="/assets/compass-v1/compass.js?v=20261226-reduce1" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -90,17 +90,35 @@
  document.fonts.ready.then(place)
  window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect()})
 
- /* 模块加载前也不让首次点击落空：先记下意图，compass.js 初始化后重放 */
- button.addEventListener('click',e=>{
-  if(button.dataset.compassReady==='1')return
-  e.preventDefault();e.stopImmediatePropagation()
-  window.__compassQueue=(window.__compassQueue||0)+1
- },true)
- button.onclick=()=>{
+ /* 模块加载前先记点击意图；模块若加载/执行失败或超时，仍用同一落点兜底 */
+ function compassFallback(){
   const card=document.getElementById(Math.random()<.5?'work-translate':'work-thordata')
+  if(!card)return
   card.querySelector('.po-card-title-link')?.focus({preventScroll:true})
   card.scrollIntoView({block:'center'})
  }
+ let compassTimer=0
+ function compassFail(){
+  if(button.dataset.compassReady==='1')return
+  clearTimeout(compassTimer)
+  button.dataset.compassReady='fallback'
+  button.title='点击随机探索项目 · 拖动旋转'
+  const queued=window.__compassQueue||0
+  window.__compassQueue=0
+  if(queued)compassFallback()
+ }
+ button.addEventListener('click',e=>{
+  if(button.dataset.compassReady)return
+  e.preventDefault();e.stopImmediatePropagation()
+  window.__compassQueue=(window.__compassQueue||0)+1
+ },true)
+ button.onclick=compassFallback
+ compassTimer=setTimeout(()=>{ if(!button.dataset.compassReady)compassFail() },5000)
+ window.addEventListener('error',e=>{
+  const target=e.target
+  if(target&&target.tagName==='SCRIPT'&&/\/assets\/compass-v1\/compass\.js/.test(target.src||''))compassFail()
+ },true)
+ window.addEventListener('pagehide',()=>clearTimeout(compassTimer),true)
  })()
  </script>
         </div>
@@ -263,8 +281,8 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
   </a>
 
-  <script src="/script.js?v=20261223-stage2" defer></script>
+  <script src="/script.js?v=20261226-fix1" defer></script>
   <script src="@@ASSET:project.js@@" defer></script>
-  <script type="module" src="/assets/compass-v1/compass.js?v=20261225-physics2"></script>
+  <script type="module" src="/assets/compass-v1/compass.js?v=20261226-reduce1"></script>
 </body>
 </html>

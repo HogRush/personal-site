@@ -44,7 +44,10 @@
       entry.addEventListener('pointerleave', leavePointer);
       entry.addEventListener('pointercancel', leavePointer);
       link.addEventListener('focus', function () {
-        if (link.matches(':focus-visible')) enter('keyboard');
+        // Wait one frame so :focus-visible reflects keyboard vs pointer focus.
+        requestAnimationFrame(function () {
+          if (document.activeElement === link && link.matches(':focus-visible')) enter('keyboard');
+        });
       });
       link.addEventListener('blur', function () { focused = false; });
 
