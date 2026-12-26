@@ -9,7 +9,12 @@
   padding-block-end: 24px;
 }
 
-/* 页脚沿用全站默认宽度与边距（与首页一致）。 */
+/* 版权与联系区使用同一条左边线。 */
+.po-page + .home-footer { padding-inline: 24px; }
+.po-page + .home-footer .footer-inner { max-width: 1160px; }
+@media (max-width: 640px) {
+  .po-page + .home-footer { padding-inline: 16px; }
+}
 
 /* ---------- 眉标与标题 ---------- */
 .po-kicker {

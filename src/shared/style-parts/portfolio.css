@@ -33,6 +33,16 @@
   --work-column: 720px;
   --work-gutter: 24px;
 }
+/* 内容少于视口时把页脚压到视口底部，避免页脚下面留出一条空白带（观感与首页底部一致） */
+body.work-body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+body.work-body > .site-header,
+body.work-body > .site-footer { flex: 0 0 auto; }
+body.work-body > .work-page { flex: 1 0 auto; }
 .work-page > .page-intro {
   inline-size: min(var(--work-column), calc(100% - 2 * var(--work-gutter)));
   margin-inline: auto;

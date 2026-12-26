@@ -18,8 +18,11 @@ test('article illustrations stay hidden until fully decoded, without breaking no
   }
 });
 
-test('project footer keeps the site-wide width and side padding used by the homepage', () => {
-  const css = read('project.css');
-  expect(css).not.toContain('.po-page + .home-footer');
-  expect(read('project.html')).toContain('<footer class="site-footer home-footer">');
+test('work page pins its footer to the viewport bottom on short pages', () => {
+  const css = read('styles.css');
+  expect(css).toContain('body.work-body{flex-direction:column;min-height:100dvh;display:flex}');
+  expect(css).toContain('body.work-body>.work-page{flex:1 0 auto}');
+  const html = read('work.html');
+  expect(html).toContain('<body id="top" data-no-paper class="work-body">');
+  expect(html).toContain('<footer class="site-footer home-footer">');
 });
