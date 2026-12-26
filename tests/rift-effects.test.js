@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const dist = new URL('../dist/', import.meta.url);
 const read = (file) => readFileSync(new URL(file, dist), 'utf8');
@@ -9,8 +9,8 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
   const riftJs = read('assets/rift-v1/rift.js');
   const playJs = read('assets/hog-v1/play.js');
 
-  expect(html).toContain('/assets/rift-v1/rift.css?v=20261225-rift5');
-  expect(html).toContain('/assets/rift-v1/rift.js?v=20261226-foley1');
+  expect(html).toContain('/assets/rift-v1/rift.css?v=20261226-return1');
+  expect(html).toContain('/assets/rift-v1/rift.js?v=20261226-return1');
   expect(riftJs).toContain('./discovery.js?v=20261217-riftcopy');
 
   expect(riftJs).not.toMatch(/hogrush:demo-(aftershock|reset-crack|jump)/);
@@ -82,4 +82,23 @@ test('timeline collapse engine ships with synchronized versions and no preview h
   expect(collapseCss).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   expect(collapseJs).toContain('prefers-reduced-motion');
   expect(collapseJs).not.toMatch(/\/home-1225\//);
+});
+
+test('parallel-universe logo set and return flow ship without 8001 preview hooks', () => {
+  const html = read('index.html');
+  const riftJs = read('assets/rift-v1/rift.js');
+  const riftCss = read('assets/rift-v1/rift.css');
+  const worldNav = read('assets/rift-v1/world-nav.css');
+
+  expect(html).toContain('/assets/rift-v1/world-nav.css?v=20261226-return1');
+  for (const id of ['crt', 'win', 'neo', 'void', 'ink', 'manga']) {
+    expect(existsSync(new URL(`assets/rift-v1/logos/hog-${id}.webp`, dist))).toBe(true);
+  }
+  expect(riftJs).toContain('/assets/rift-v1/logos/hog-neo.webp?v=20261226-return1');
+  expect(riftJs).toContain('/assets/rift-v1/logos/hog-manga.webp?v=20261226-return1');
+  expect(riftJs).not.toMatch(/__lab|data-lab-hat|lab:world-changed/);
+  expect(riftCss).not.toMatch(/data-lab-hat|data-legacy-logo/);
+  expect(riftCss).toContain('[data-world=neo] .hog-face [data-part=hat]');
+  expect(riftCss).toContain('html[data-world] #hero-hog-btn');
+  expect(worldNav).toContain('[data-world=ink] .brand-mark');
 });
