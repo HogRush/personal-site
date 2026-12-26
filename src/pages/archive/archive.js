@@ -76,8 +76,8 @@
       docTitle: 'HogRush｜思考书架 · 知识藏馆'
     },
     ai: {
-      title: 'AI与工作流',
-      docTitle: 'HogRush｜AI与工作流 · 知识藏馆'
+      title: 'AI 与工作流',
+      docTitle: 'HogRush｜AI 与工作流 · 知识藏馆'
     },
     tools: {
       title: '工作与资源',
