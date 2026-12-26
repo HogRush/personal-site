@@ -25,7 +25,8 @@ test('Thordata case page ships the visor as a lazy, single-unlock enhancement', 
   expect(boot).toBeLessThan(deferred);
   expect(html).not.toContain('/work/thordata-visor.js?v=' + version + '"');
   // The existing document viewer / counter scripts stay wired.
-  expect(html).toContain('/work/thordata-docs.js?v=20261217-envelope1');
+  expect(html).toContain('/work/thordata-docs.js?v=20261226-docs1');
+  expect(readFileSync(new URL('../src/pages/work/thordata/thordata-docs.js', import.meta.url), 'utf8')).toContain("var PAGES_V = '20261226-docs1'");
   expect(html).toContain('/work/thordata-enhance.js?v=20261217-ench1');
   expect(html).toContain('/work/thordata-enhance.css?v=20261223-min1');
 });
