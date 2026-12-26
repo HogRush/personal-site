@@ -681,11 +681,13 @@
       return el;
     }
     const pile = (i) => pose(0, -i * 1.25, (i - middle) * 0.23);
-    async function gather(el, post, i) {
+    async function gather(el, post, i, lastVisibleDelay = 0) {
       const r = post?.getBoundingClientRect();
       el.style.transform = pile(i);
+      el.style.opacity = '0';
       if (!r || r.top >= innerHeight || r.bottom <= 0 || reduced.matches) {
-        return move(el, [{ opacity: 0 }, { opacity: 1 }], 200, 610);
+        const quietDelay = reduced.matches ? 0 : 660 + lastVisibleDelay;
+        return move(el, [{ opacity: 0 }, { opacity: 1 }], 220, quietDelay, 'ease-out');
       }
       const clone = post.cloneNode(true);
       clone.inert = true;
@@ -700,48 +702,55 @@
         transition: 'none',
         textAlign: 'left',
         fontFamily: getComputedStyle(post).fontFamily,
+        willChange: 'transform, opacity',
+        backfaceVisibility: 'hidden',
       });
       pack.append(clone);
       post.style.visibility = 'hidden';
       const dx = innerWidth / 2 - r.x - r.width / 2,
         dy = innerHeight / 2 - r.y - r.height / 2;
-      const delay = posts.indexOf(post) * 42;
-      const end =
-        'translate(' +
-        dx +
+      const delay = posts.indexOf(post) * 48;
+      const sx = w / r.width,
+        sy = (w * 1.5) / r.height;
+      const f0 = 'perspective(1100px) translate(0px,0px) scale(1,1) rotateY(0deg)';
+      const f1 = 'perspective(1100px) translate(0px,-12px) scale(1.018,1.018) rotateY(0deg)';
+      const f2 =
+        'perspective(1100px) translate(' +
+        dx.toFixed(1) +
         'px,' +
-        dy +
+        dy.toFixed(1) +
         'px) scale(' +
-        w / r.width +
+        sx.toFixed(4) +
         ',' +
-        (w * 1.5) / r.height +
-        ') perspective(1000px) rotateY(90deg)';
-      const a = move(
+        sy.toFixed(4) +
+        ') rotateY(90deg)';
+      await move(
         clone,
         [
-          { transform: 'translateY(0)' },
-          { transform: 'translateY(-14px) scale(1.022)', boxShadow: '0 22px 44px #0004', offset: 0.32 },
-          { transform: end },
+          { transform: f0, opacity: 1 },
+          { transform: f1, boxShadow: '0 20px 42px rgba(0,0,0,0.22)', opacity: 1, offset: 0.28 },
+          { transform: f2, boxShadow: '0 12px 28px rgba(0,0,0,0.28)', opacity: 0.94 },
         ],
-        680,
+        640,
         delay,
-        'cubic-bezier(.38,.04,.58,1)',
+        'cubic-bezier(.36,.06,.56,1)',
       );
-      const b = move(
+      clone.remove();
+      await move(
         el,
         [
-          { transform: pose(0, 0, 0, 1, -90), opacity: 0.85 },
+          { transform: pose(0, -i * 1.25, 0, 1, -88), opacity: 0.92 },
           { transform: pile(i), opacity: 1 },
         ],
-        340,
-        680 + delay,
+        320,
+        0,
         'cubic-bezier(.22,.78,.28,1)',
       );
-      await Promise.all([a, b]);
-      clone.remove();
     }
     function showcase(card, reduced) {
       const lift = card.querySelector('.lift');
+      const face = card.querySelector('.face');
+      if (face) face.style.transform = '';
       card.classList.add('minted');
       const events = new AbortController();
       const options = { signal: events.signal };
@@ -753,11 +762,12 @@
         last = 0,
         touch = null;
       function paint() {
-        lift.style.setProperty('--pitch', -y * 11 + 'deg');
+        lift.style.setProperty('--pitch', -y * 12 + 'deg');
         lift.style.setProperty('--yaw', x * 16 + 'deg');
-        lift.style.setProperty('--cast', -x * 30 + 'px');
-        lift.style.setProperty('--lx', 42 + x * 56 + '%');
-        lift.style.setProperty('--ly', 28 + y * 50 + '%');
+        lift.style.setProperty('--cast-x', -x * 22 + 'px');
+        lift.style.setProperty('--cast-y', 18 - y * 14 + 'px');
+        lift.style.setProperty('--lx', 42 + x * 52 + '%');
+        lift.style.setProperty('--ly', 28 + y * 46 + '%');
         lift.style.setProperty('--shine', 78 - x * 44 + y * 12 + '%');
       }
       function step(now) {
@@ -814,8 +824,8 @@
         options,
       );
       if (!reduced.matches) {
-        x = 0.75;
-        y = -0.45;
+        x = 0.72;
+        y = -0.42;
         paint();
         rest();
       }
@@ -823,6 +833,8 @@
         events.abort();
         cancelAnimationFrame(frame);
         card.classList.remove('minted');
+        for (const p of ['--pitch', '--yaw', '--cast-x', '--cast-y', '--lx', '--ly', '--shine'])
+          lift.style.removeProperty(p);
         delete card.stopShowcase;
       };
     }
@@ -901,8 +913,14 @@
         [order[i], order[j]] = [order[j], order[i]];
       }
       cards = order.map(create);
-      if (first) await Promise.all(cards.map((el, i) => gather(el, order[i], i)));
-      else cards.forEach((el, i) => (el.style.transform = pile(i)));
+      if (first) {
+        const vis = order.filter((p) => {
+          const r = p?.getBoundingClientRect();
+          return r && r.top < innerHeight && r.bottom > 0;
+        });
+        const lastVisDelay = vis.length ? Math.max(...vis.map((p) => posts.indexOf(p) * 48)) : 0;
+        await Promise.all(cards.map((el, i) => gather(el, order[i], i, lastVisDelay)));
+      } else cards.forEach((el, i) => (el.style.transform = pile(i)));
       if (run !== epoch) return;
       if (motion) {
         const rendered = await shuffleDeck(

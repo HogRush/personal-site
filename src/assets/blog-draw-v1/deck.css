@@ -801,18 +801,32 @@ body:has(#table[open]:not(.leaving)) :is(header, .blog-hero, .drawrow, footer) {
   background-size: 32px;
   box-shadow: inset 0 0 8px #804610;
 }
+#table .piece.minted {
+  perspective: 1100px;
+}
 #table .piece.minted .lift {
   transform-style: preserve-3d;
-  width: 300%;
-  height: 300%;
-  transform: perspective(2460px) translate(-50%, -50%) scale(0.333333)
-    rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+  transform-origin: 50% 50%;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
   pointer-events: none;
   transition: none;
-  inset: 50% auto auto 50%;
+  inset: 0;
+  will-change: transform;
 }
 .minted .turn {
   transform-style: preserve-3d;
+}
+.minted .reverse {
+  visibility: hidden;
+}
+.minted .face.wild {
+  transform: translateZ(0.5px);
+  backface-visibility: visible;
+  box-shadow:
+    0 0 0 1px #ffecaeaa,
+    0 12px 32px #18020873;
 }
 .minted .lift:before,
 .minted .lift:after {
@@ -824,28 +838,22 @@ body:has(#table[open]:not(.leaving)) :is(header, .blog-hero, .drawrow, footer) {
 }
 .minted .lift:before {
   box-shadow:
-    0 2px #ffe9a2,
-    0 4px #a26932,
-    0 6px #ffe7ae,
-    0 8px #613712,
-    var(--cast, 0px) 48px 54px #240209a6,
-    0 0 78px #ffb34285;
-  background: #b37731;
-  transform: translateZ(-6px);
+    0 1px #ffe9a2,
+    0 2px #9f6729,
+    var(--cast-x, 0px) var(--cast-y, 20px) 36px #140208a6,
+    0 0 44px #ffb34280;
+  background: linear-gradient(145deg, #ffe9a2, #b37731 45%, #ffd98a 75%, #6e3f14);
+  transform: translateZ(-5px);
 }
 .minted .lift:after {
   background:
-    radial-gradient(
-      ellipse 66% 58% at var(--lx, 25%) var(--ly, 10%),
-      #fffde644,
-      transparent
-    ),
-    linear-gradient(112deg, transparent 42%, #fffadc20 49%, transparent 55%)
-      var(--shine, 80%) 0/260% 100%;
-  transform: translateZ(0.3px);
+    radial-gradient(ellipse 62% 54% at var(--lx, 35%) var(--ly, 22%), #fffde657, transparent 72%),
+    linear-gradient(112deg, transparent 38%, #fffadc3d 48%, #ffe8a01f 52%, transparent 60%)
+      var(--shine, 80%) 0/260% 100% no-repeat;
+  transform: translateZ(1.5px);
   box-shadow:
-    inset 0 0 0 1px #fff1ba,
-    inset 0 -2px 2px #8c421889;
+    inset 0 0 0 1px #fff1bad9,
+    inset 0 -1.5px 2px #8c421873;
 }
 @media (prefers-reduced-motion: no-preference) {
   #table .piece.minted {
