@@ -67,6 +67,14 @@
     "version": "20261225-physics2",
     "sha256": "8800232f74bac125463eb29274878ba7fd514d33740b0fcc416cd462cc616250"
   },
+  "assets/docs/pages/blog/p01.webp": {
+    "version": "20261226-docs1",
+    "sha256": "ce97fecf852bf1f17f2909e1caa1d39fa7d02e8453dba0ac05e99bbfdca28fdf"
+  },
+  "assets/docs/pages/sop/p01.webp": {
+    "version": "20261226-docs1",
+    "sha256": "db3676e08d94b8491e455d1a3da07120a8f5490ae1fa39a05eae1b970fdf3c41"
+  },
   "assets/hog-v1/ear.js": {
     "version": "20261215",
     "sha256": "d825ce829e8556a6bd635c3c0d289ba2c193f8a315c1d5a8730e99bba551e0f4"
@@ -184,8 +192,8 @@
     "sha256": "b28892c1b2f35bd2c673811e2a4653f811e9ae95f757b4108c54ef92045961fc"
   },
   "work/thordata-docs.js": {
-    "version": "20261217-envelope1",
-    "sha256": "89ea5b15c8cded0ee16af191950d8f1001ed0d1b71e764c6e9b52a9554d11375"
+    "version": "20261226-docs1",
+    "sha256": "6c3c52b541191fabfe306bd40eb0b435ef0f61b5bb60cdaacbf250e875594035"
   },
   "work/thordata-enhance.css": {
     "version": "20261223-min1",

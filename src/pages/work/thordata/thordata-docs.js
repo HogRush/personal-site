@@ -21,7 +21,9 @@
         var docName = card.getAttribute('data-doc-name') || '文档';
         var total = parseInt(card.getAttribute('data-pages'), 10) || 1;
 
-        function srcFor(n) { return dir + '/p' + pad(n) + '.webp'; }
+        /* 文档逐页图无逐文件名哈希：统一带版本号，且 _headers 给该目录协商缓存；换页图时顺手更新这个版本号。 */
+        var PAGES_V = '20261226-docs1';
+        function srcFor(n) { return dir + '/p' + pad(n) + '.webp?v=' + PAGES_V; }
         function q(role) { return card.querySelector('[data-role="' + role + '"]'); }
 
         var els = {
