@@ -202,10 +202,16 @@ async function effects(browser) {
         .some(a => a.animationName?.startsWith('quiet-'))));
     }
     await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
-    await page.waitForSelector('.paper-fx');
-    await page.waitForSelector('.paper-fx', { state: 'detached', timeout: 9000 });
+    // Title cycle and signature flip are home effects: footer paper stays suppressed for this visit.
+    assert.equal(await page.locator('.paper-fx').count(), 0);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await page.reload();
     assert.equal(await page.locator('#flight-preload, #takeoff[open], .paper-fx').count(), 0);
+    // A fresh visit without home effects still gets the footer paper once.
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await page.waitForSelector('.paper-fx');
+    await page.waitForSelector('.paper-fx', { state: 'detached', timeout: 9000 });
+    assert.equal(await page.locator('.paper-fx').count(), 0);
   });
   await scenario(browser, 'snap, stop time, release and rewind', { viewport }, async page => {
     await page.goto(home + '#top');

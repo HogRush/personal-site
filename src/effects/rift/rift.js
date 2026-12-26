@@ -1764,7 +1764,7 @@ const toggle = $('theme-toggle'),
   reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* 裂痕引擎按需加载：静态裂纹引擎失败时，主题键充能、提示与穿越仍正常工作。 */
-import('./rift-collapse.js?v=20261226-foley1')
+import('./rift-collapse.js?v=20261226-crack1')
   .then(({ createCollapseEngine }) => {
     collapse = createCollapseEngine();
     if (!mode) {

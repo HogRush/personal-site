@@ -307,8 +307,31 @@
     }
     const seen = new Set();
     let visible = false;
+    let homeFxTriggered = false;
+    function hasActiveHomeFx() {
+      const rs = root.getAttribute('data-rift-stage');
+      return (
+        homeFxTriggered ||
+        (rs !== null && rs !== '' && rs !== '0') ||
+        root.hasAttribute('data-jumping') ||
+        root.hasAttribute('data-returning') ||
+        root.hasAttribute('data-zero') ||
+        root.hasAttribute('data-infinity-finale')
+      );
+    }
+    function suppressHomePaper() {
+      if (homeFxTriggered) return;
+      homeFxTriggered = true;
+      seen.add(PAPER_KEY);
+      if (!root.dataset.world && paperCanvas) stopPaper();
+    }
     function attempt() {
       if (!visible || motion.matches || root.hasAttribute('data-jumping') || paperCanvas) return;
+
+      // 首页彩片不与平行宇宙的纸屑同时飘；触发了首页大特效的本次访问也不再补播
+      const isHome = !root.dataset.world;
+      if (isHome && hasActiveHomeFx()) return;
+
       const key = PAPER_KEY + (root.dataset.world ? ':' + root.dataset.world : '');
       if (seen.has(key)) return;
       try { if (sessionStorage.getItem(key)) return; } catch {}
@@ -323,17 +346,60 @@
     observer.observe(footer);
     const worlds = new MutationObserver(() => {
       updateMotto();
+      if (root.dataset.world || hasActiveHomeFx()) suppressHomePaper();
       if (paperCanvas) stopPaper();
       attempt();
     });
     if (footer.classList.contains('home-footer')) {
       updateMotto();
-      worlds.observe(root, {attributes:true, attributeFilter:['data-world', 'data-jumping']});
+      worlds.observe(root, {
+        attributes: true,
+        attributeFilter: [
+          'data-world',
+          'data-jumping',
+          'data-returning',
+          'data-rift-stage',
+          'data-zero',
+          'data-infinity-finale',
+        ],
+      });
     }
-    document.addEventListener('hogrush:infinity-start', function () {
-      seen.add(PAPER_KEY);
-      stopPaper();
-    }, { once: true });
+    document.addEventListener('hogrush:infinity-start', suppressHomePaper);
+    document.addEventListener('hogrush:rift-spasm', suppressHomePaper);
+    document.addEventListener('hogrush:sheet', suppressHomePaper);
+    document.addEventListener('hogrush:rift-state', function (e) {
+      var d = e.detail;
+      if (d && (d.crack > 0 || d.charge > 0 || d.current > 0)) suppressHomePaper();
+    });
+    const FX_TRIGGER_SEL =
+      '#hero-hog-btn,.hero-title-accent,.inf-trigger,#zero-guide,[data-infinity-rewind]';
+    document.addEventListener(
+      'pointerdown',
+      function (e) {
+        if (
+          !root.dataset.world &&
+          e.target &&
+          e.target.closest &&
+          e.target.closest(FX_TRIGGER_SEL)
+        )
+          suppressHomePaper();
+      },
+      true,
+    );
+    document.addEventListener(
+      'keydown',
+      function (e) {
+        if (
+          !root.dataset.world &&
+          (e.key === 'Enter' || e.key === ' ') &&
+          e.target &&
+          e.target.closest &&
+          e.target.closest(FX_TRIGGER_SEL)
+        )
+          suppressHomePaper();
+      },
+      true,
+    );
 
     function onMotionChange() {
       if (motion.matches) stopPaper();

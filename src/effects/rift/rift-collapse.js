@@ -904,7 +904,7 @@ export function createCollapseEngine() {
 
   /* -------------------- 4. 方案三：滚动应力蔓延监听（极致轻量，不重绘全屏） -------------------- */
   function handleScrollStress() {
-    if (stage <= 0 || root.hasAttribute('data-jumping')) return;
+    if (stage < 2 || root.hasAttribute('data-jumping')) return;
     const targetDepth = scrollY + H * 0.88;
     // 只有向下跨过已撕裂前沿超过 145px 才触发一次“咔嚓”应力延裂（单调递增，向上滑不回退！）
     if (targetDepth <= crackedDepthY + 145) return;
@@ -914,7 +914,7 @@ export function createCollapseEngine() {
     crackedDepthY = max(crackedDepthY + 230, targetDepth + 95);
     const tips = syncSvgFractures(stage, crackedDepthY, { collectTips: true });
 
-    if (now - lastScrollCrackAt > 210) {
+    if (tips.length > 0 && now - lastScrollCrackAt > 210) {
       lastScrollCrackAt = now;
       playScrollCrackSound(stage);
 
@@ -923,12 +923,8 @@ export function createCollapseEngine() {
       impactEnd = max(impactEnd, now + 95);
 
       // 在新撕裂的裂尖位置迸出几粒微小玻璃碎屑
-      if (tips.length > 0) {
-        spawnShardsAtTips(tips, stage >= 4 ? 10 : 5);
-        ensureLoop();
-      } else {
-        ensureLoop();
-      }
+      spawnShardsAtTips(tips, stage >= 4 ? 10 : 5);
+      ensureLoop();
     }
   }
 
@@ -2585,6 +2581,7 @@ export function createCollapseEngine() {
     // 确保当前所在视口范围至少处于已撕裂前沿内；同时保留之前往下滚已经撕开的区域
     crackedDepthY = max(crackedDepthY, scrollY + H * 1.06);
 
+    const wasHidden = worldLayer.hidden;
     worldLayer.hidden = false;
     layer.hidden = false;
     worldLayer.classList.add('is-active');
@@ -2595,6 +2592,8 @@ export function createCollapseEngine() {
     if (forceReplay) {
       // 重播时先收回到上一档再平滑撕开，动画反馈极爽
       syncSvgFractures(max(0, stage - 1), crackedDepthY);
+      void worldLayer.offsetWidth;
+    } else if (wasHidden) {
       void worldLayer.offsetWidth;
     }
 

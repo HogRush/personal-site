@@ -35,8 +35,8 @@ test('the Joker art stays lazy, compressed, and retires the old plates', () => {
   expect(art.toString('ascii', 8, 12)).toBe('WEBP');
   expect(art.byteLength).toBeLessThan(200000);
   expect(read('blog.html')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
-  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.css?v=20261225-btn2');
-  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.js?v=12');
+  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.css?v=20261226-cards1');
+  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.js?v=20261226-cards1');
   expect(read(dir + 'deck.js')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
   expect(read(dir + 'deck.css')).toContain('crown-toon-768.webp');
   for (const file of ['crown-toon.webp', 'crown.webp', 'crown-wave.webp']) {

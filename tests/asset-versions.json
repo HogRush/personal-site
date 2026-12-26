@@ -32,12 +32,12 @@
     "sha256": "c2c8af1df1cc07cd79edb6c5ed08912f0c15b5e1ceecd3823340284aa0bf1f1e"
   },
   "assets/blog-draw-v1/deck.css": {
-    "version": "20261225-btn2",
-    "sha256": "3f0689ef907764b639c8466e10a10ea6248c43a15bf9d1064be26b323426541f"
+    "version": "20261226-cards1",
+    "sha256": "30343226dbdd719448eb9945c7354807d790818e531f458b1cf39bfca31d43f7"
   },
   "assets/blog-draw-v1/deck.js": {
-    "version": "12",
-    "sha256": "d6bd4cb0a3e1cf0bf62ff7706ec970381f0bc6db7a13ccfb945c08ed1553eed5"
+    "version": "20261226-cards1",
+    "sha256": "36d3ce633347c8bda301a6e9524aa0d178cddd3191fb734755bd9c2072557804"
   },
   "assets/compass-v1/compass.js": {
     "version": "20261226-reduce1",
@@ -148,16 +148,16 @@
     "sha256": "7303e5abe50ca64b6b9f80940f3b098b0d824acc177ce81cad2d392ffd79aacc"
   },
   "assets/rift-v1/rift-collapse.js": {
-    "version": "20261226-foley1",
-    "sha256": "6a5775c0ad3eea2f094353ead4f9d8e2483152b2342a327376cb86d2ca12c71c"
+    "version": "20261226-crack1",
+    "sha256": "9117a89b4b8ef332dbe907e8ca45e6ba0ad9d5248aa7555b762dffed3cd682e4"
   },
   "assets/rift-v1/rift.css": {
     "version": "20261226-return1",
     "sha256": "6c24c1bdd655ec279835f238d5403d7d2c341168c696769be7eee9ab0120a301"
   },
   "assets/rift-v1/rift.js": {
-    "version": "20261226-return1",
-    "sha256": "c5282890be4d3d2e217df8788f89260bbd9c9032ae00fbea813bbcc406f8967a"
+    "version": "20261226-crack1",
+    "sha256": "985288c766fd788c10968e9d82e2baea473d040c7ad28c7069dc98e3111bf7d1"
   },
   "assets/rift-v1/ruins.js": {
     "version": "ember2",
@@ -204,8 +204,8 @@
     "sha256": "732b6ef7564b6b3d757d55f423b6f4afb9253abebe272f33e25e93c207b30ed4"
   },
   "script.js": {
-    "version": "20261226-fix1",
-    "sha256": "683b7005364b28bf22b4ab34b8b566aa4b14d2f9a6995f84d6afaafb8723be85"
+    "version": "20261226-paper1",
+    "sha256": "db6e6aac4f7fad863c5a1acfcda8549fe292c26528cdaa07f0b5e8ac95ca4d88"
   },
   "styles.css": {
     "version": "20261225-nav5",
