@@ -375,6 +375,15 @@
   height: auto;
   border-radius: var(--radius-lg);
 }
+/* 正文配图等完整解码后再显示：慢网时 Chrome 会随下载逐行画出上半张 */
+.js .article-body figure img.img-pending {
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.js .article-body figure img.img-pending.is-loaded { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .js .article-body figure img.img-pending { transition: none; }
+}
 
 /* 正文引文：左侧 3px 细线 + 略大字号，不用斜体
    （中文没有真斜体，且 font-synthesis 已关）；无底色、无阴影、无圆角。

@@ -12,7 +12,9 @@ test('project page ships the hanging compass as a progressive enhancement', () =
   expect(html).toContain('<span id="stroke">变</span>');
   expect(html).toContain('id="discover"');
   expect(html).toContain('/assets/compass-v1/compass-still.webp');
-  expect(html).toContain('/assets/compass-v1/cord.css?v=20261224-compass3');
+  expect(html).toContain('<link rel="preload" href="/assets/compass-v1/compass-still.webp" as="image" type="image/webp" fetchpriority="high" />');
+  expect(html).toContain("classList.add('still-ready')");
+  expect(html).toContain('/assets/compass-v1/cord.css?v=20261226-compass4');
   expect(html).toContain('/assets/compass-v1/compass.js?v=20261226-reduce1');
   expect(html).toContain('/assets/compass-v1/compass-audio.txt');
   expect(html).not.toContain('po-random');
@@ -34,6 +36,8 @@ test('the compass entry loads WebGL on intent and keeps its fallbacks', () => {
   expect(cord).toMatch(/async function mount/);
   expect(cord).toContain('compileAsync');
   expect(entry).toContain('prefers-reduced-motion');
+  const cordCss = read('assets/compass-v1/cord.css');
+  expect(cordCss).toContain('.js .hanging #discover:not(.still-ready){visibility:hidden}');
   for (const file of ['compass.js', 'cord.js', 'gesture.js', 'studio.js', 'model.js', 'sound.js', 'cord.css', 'compass-still.webp', 'compass-audio.txt', 'LICENSE-three']) {
     expect(has('assets/compass-v1/' + file)).toBe(true);
   }

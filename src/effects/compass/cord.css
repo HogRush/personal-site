@@ -9,6 +9,8 @@
  filter:drop-shadow(1px 3px 2px #30190640)
 }
 .hanging #discover:active{cursor:grabbing}
+/* 静帧完整解码前先不显示挂绳与罗盘，避免首访先露出光秃秃的挂绳、随后才出现罗盘 */
+.js .hanging #discover:not(.still-ready){visibility:hidden}
 .hanging #discover:focus-visible{outline:2px solid var(--hero-ink);outline-offset:1px}
 #discover .still,#discover canvas{width:100%;max-width:none;height:200%;position:absolute;top:-50%;left:0;pointer-events:none}
 #discover .tether{position:absolute;bottom:50%;left:30px;width:16px;height:var(--length);overflow:visible;pointer-events:none}
@@ -30,6 +32,7 @@
 
 #discover[aria-busy=true]{cursor:pointer}
 @media(prefers-reduced-motion:no-preference){
+ .js .hanging #discover:not(.still-ready){animation-play-state:paused}
  .hanging #discover{animation:compass-arrival 1.5s linear}
  @keyframes compass-arrival{
   0%{rotate:6.8deg;animation-timing-function:ease-in-out}

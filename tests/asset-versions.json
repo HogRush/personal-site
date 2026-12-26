@@ -44,8 +44,8 @@
     "sha256": "e545d2f66f4cc7cb5061a202f2ec6ee98e2a137b87065d1ffe5fe094d8ebf90b"
   },
   "assets/compass-v1/cord.css": {
-    "version": "20261224-compass3",
-    "sha256": "6ca03d9368fa567063700e19f044c5bbe4aa7af3a146e89de2d539b7d96aa4fa"
+    "version": "20261226-compass4",
+    "sha256": "d5df0927f01d5432ef92a69fb289f3cb4180e9fcd2ff171a1dc0b9231a2a74d5"
   },
   "assets/compass-v1/cord.js": {
     "version": "20261225-physics2",
@@ -208,8 +208,8 @@
     "sha256": "db6e6aac4f7fad863c5a1acfcda8549fe292c26528cdaa07f0b5e8ac95ca4d88"
   },
   "styles.css": {
-    "version": "20261225-nav5",
-    "sha256": "f4128edb70233820bdff11d7a50c29719936c3d177796d8012eef048c9ab672b"
+    "version": "20261226-imgfix1",
+    "sha256": "47490bfda515d6c1ed3fae771b978a2c5ddb0051e8869cab3dbf10132198fff2"
   },
   "work/case.css": {
     "version": "20261226-min2",

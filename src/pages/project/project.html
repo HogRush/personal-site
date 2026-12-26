@@ -28,10 +28,11 @@
   <!-- @layout theme-init -->
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261225-nav5" />
+  <link rel="stylesheet" href="/styles.css?v=20261226-imgfix1" />
   <link rel="stylesheet" href="@@ASSET:project.css@@" />
-  <link rel="stylesheet" href="/assets/compass-v1/cord.css?v=20261224-compass3" />
+  <link rel="stylesheet" href="/assets/compass-v1/cord.css?v=20261226-compass4" />
   <link rel="modulepreload" href="/assets/compass-v1/compass.js?v=20261226-reduce1" />
+  <link rel="preload" href="/assets/compass-v1/compass-still.webp" as="image" type="image/webp" fetchpriority="high" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -57,12 +58,16 @@
  <use href="#loop" stroke="#dfad72" stroke-width=".58" stroke-dasharray=".7 1.45"/>
  <g id="tie"><path d="M5 0L11 -1M5 1.6L11 .6M5 3.2L11 2.2" stroke="#402115" stroke-width="2"/>
  <path d="M5 0L11 -1M5 1.6L11 .6M5 3.2L11 2.2" stroke="url(#leather)" stroke-width="1.12"/></g></g></svg>
- <img alt="" class="still" draggable="false" src="/assets/compass-v1/compass-still.webp"></button>
+ <img alt="" class="still" draggable="false" decoding="sync" fetchpriority="high" src="/assets/compass-v1/compass-still.webp"
+      onload="(this.closest('#discover')||document.getElementById('discover')).classList.add('still-ready')"
+      onerror="(this.closest('#discover')||document.getElementById('discover')).classList.add('still-ready')"></button>
  <script>
  (()=>{
  const button=document.getElementById('discover')
  const host=button.closest('.po-hero-main'),stroke=document.getElementById('stroke')
  const track=button.parentElement
+ const stillImage=button.querySelector('.still')
+ if(stillImage&&stillImage.complete)button.classList.add('still-ready')
  // Closed pose, in the same orthographic coordinates as the live model.
  let length,unit,ax=-.019,ay=1.014
  button.attachCord=(xx,yy)=>{
