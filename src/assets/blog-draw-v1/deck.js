@@ -1110,9 +1110,18 @@
       secret.hidden = true;
       read.focus();
     };
+    function dealFailed(error) {
+      console.error('card deal failed', error);
+      ++epoch;
+      state = 'idle';
+      try { if (table.open) table.close(); } catch {}
+    }
+    function runDeal(first) {
+      deal(first).catch(dealFailed);
+    }
     $('#again').onclick = (e) => {
       keyboard = e.detail === 0;
-      deal(false);
+      runDeal(false);
     };
     const draw = $('#draw');
     draw.addEventListener('pointerenter', warm, { once: true });
@@ -1123,7 +1132,7 @@
       keyboard = e.detail === 0;
       warm();
       table.showModal();
-      deal(true);
+      runDeal(true);
     };
     // Return to the same articles and scroll position, even on an interrupted deal.
     async function dismiss(event) {

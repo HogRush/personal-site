@@ -1,5 +1,5 @@
 import { audio, armRattle, fx } from './sound.js?v=20261220-compass'
-import { createGesture } from './gesture.js?v=20261225-physics2'
+import { createGesture } from './gesture.js?v=20261226-gesture1'
 
 const button = document.querySelector('#discover')
 if (button) init()
@@ -23,6 +23,7 @@ function init() {
   // The WebGL compass (Three.js plus model painting) is only imported on
   // intent so it never blocks the first render of /project.
   function ready() {
+    if (reduce.matches) return Promise.resolve(null)
     if (pendant) return Promise.resolve(pendant)
     if (failed) return Promise.resolve(null)
     if (!load) {
@@ -107,18 +108,20 @@ function init() {
   document.addEventListener('pointerdown', e => {
     if (button.ariaBusy === 'true' && !button.contains(e.target)) finish(false)
   })
-  const warm = () => { ready() }
+  const warm = () => {
+    if (!reduce.matches) ready()
+  }
   let hoverTimer = 0
   // Wait out a quick pass-through so crossing the compass never pays the
   // WebGL setup cost; a deliberate hover still preloads before the click.
   button.addEventListener('pointerenter', e => {
-    if (e.pointerType === 'touch' || pendant || load || failed) return
+    if (reduce.matches || e.pointerType === 'touch' || pendant || load || failed) return
     clearTimeout(hoverTimer)
     hoverTimer = setTimeout(warm, 120)
   })
   button.addEventListener('pointerleave', () => clearTimeout(hoverTimer))
   button.addEventListener('pointercancel', () => clearTimeout(hoverTimer))
-  button.addEventListener('focus', warm, { once: true })
+  button.addEventListener('focus', warm)
   // A click that lands before this module has executed is queued by the inline
   // bootstrap in project.html; replay it as soon as the handlers are bound.
   button.dataset.compassReady = '1'

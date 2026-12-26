@@ -185,6 +185,8 @@
   }
   function warmFx() {
     if (loadStarted || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const conn = navigator.connection
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return
     ensureFx().catch(() => {})
   }
   function loadFx() {

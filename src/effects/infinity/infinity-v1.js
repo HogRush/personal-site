@@ -8,7 +8,7 @@
   const hint = $$('[data-infinity-hint]');
   const instruction = $$('.inf-end-instruction'), instructionGhost = $$('.inf-end-ghost'), instructionLive = $$('.inf-end-live');
   const destroyWrap = $$('[data-infinity-destroy-wrap]'), pickPowerBtn = $$('[data-infinity-pick-power]');
-  const powerLabel = $$('[data-infinity-power-label]'), pickTimeBtn = $$('[data-infinity-pick-time]');
+  const powerLabel = $$('[data-infinity-power-label]');
   const voidSection = $$('.inf-void'), voidRestoreBtn = $$('[data-infinity-void-restore]');
   const errHostEl = $$('[data-infinity-err-host]'), errReloadBtn = $$('[data-infinity-err-reload]');
   const errDetailBtn = $$('[data-infinity-err-detail]'), errFeedbackEl = $$('[data-infinity-err-feedback]');
@@ -80,7 +80,6 @@
     if (finaleIntent === 'power') root.dataset.finaleIntent = 'power';
     else delete root.dataset.finaleIntent;
     if (pickPowerBtn) pickPowerBtn.setAttribute('aria-pressed', String(finaleIntent === 'power'));
-    if (pickTimeBtn) pickTimeBtn.setAttribute('aria-disabled', String(finaleIntent === 'power'));
     if (powerLabel) powerLabel.textContent = finaleIntent === 'power' ? '力量宝石已唤醒，点击手套吧' : '算了，还是毁灭吧';
     if (finaleIntent === 'power') warmPower();
     ui(finaleIntent === 'power' ? '紫色力量宝石已唤醒，点击手套吧。' : '已切换回时间宝石，点击手套恢复首页。');
@@ -205,7 +204,6 @@
     finaleIntent = 'time';
     delete root.dataset.finaleIntent;
     if (pickPowerBtn) pickPowerBtn.setAttribute('aria-pressed', 'false');
-    if (pickTimeBtn) pickTimeBtn.setAttribute('aria-disabled', 'false');
     if (powerLabel) powerLabel.textContent = '算了，还是毁灭吧';
     typeInstruction();
     root.dataset.finale = 'ready';

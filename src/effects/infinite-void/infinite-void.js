@@ -696,6 +696,7 @@ void main(){
     triggerFlashAndShake();
     S.pulse = 0.75;
     S.edge = 1;
+    hint.classList.add('show');
     tween(2200, v => {
       if (mySid === sessionId) S.uIn = v;
     });
@@ -752,12 +753,19 @@ void main(){
   }
 
   async function release() {
-    if (state !== 'open') return;
+    if (state !== 'open' && state !== 'opening') return;
+    const wasOpening = state === 'opening';
     state = 'closing';
     sessionId += 1;
     hint.classList.remove('show');
     title.classList.add('gone');
     Sfx.playClose().catch(() => {});
+    if (wasOpening) {
+      // Esc / click while the chant is still opening closes at once instead of
+      // trapping the reader for the full intro.
+      finishClose();
+      return;
+    }
     if (reducedMotion.matches || !S.running) {
       finishClose();
       return;

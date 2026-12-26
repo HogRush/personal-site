@@ -27,6 +27,16 @@ function brush(parent, source, transform, ink, bold) {
   const layer = el('g', { transform: strokes.getAttribute('transform') }, g);
   for (const [i, p] of [...strokes.children].entries()) {
     const length = p.getTotalLength();
+    if (!(length > 0)) {
+      // Detached or unlaid-out SVG can report zero length; keep the raw stroke.
+      path(layer, p.getAttribute('d') || '', 'none', {
+        stroke: ink,
+        'stroke-width': Math.max(1, Number(p.getAttribute('stroke-width') || strokes.getAttribute('stroke-width') || 1) * 0.9),
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      });
+      continue;
+    }
     const count = Math.ceil(length / 1.6);
     const left = [], right = [];
     const width = Number(p.getAttribute('stroke-width') || strokes.getAttribute('stroke-width'));
