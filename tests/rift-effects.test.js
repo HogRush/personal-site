@@ -9,8 +9,8 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
   const riftJs = read('assets/rift-v1/rift.js');
   const playJs = read('assets/hog-v1/play.js');
 
-  expect(html).toContain('/assets/rift-v1/rift.css?v=20261227-glass1');
-  expect(html).toContain('/assets/rift-v1/rift.js?v=20261227-glass2');
+  expect(html).toContain('/assets/rift-v1/rift.css?v=1f16e9f1f54a');
+  expect(html).toContain('/assets/rift-v1/rift.js?v=032945bb56b1');
   expect(riftJs).toContain('./discovery.js?v=20261217-riftcopy');
 
   expect(riftJs).not.toMatch(/hogrush:demo-(aftershock|reset-crack|jump)/);
@@ -114,7 +114,7 @@ test('Home glass peak, dusk signal and finale choice ship without preview-only h
   expect(html).toContain('<style>' + choiceCss + '</style>');
   expect(html).not.toContain('href="/assets/choice.css');
   expect(html).toContain('/assets/crystal-turn.js?v=20261227-turn1');
-  expect(html).toContain('/assets/infinity-v1.js?v=20261227-awaken1');
+  expect(html).toContain('/assets/infinity-v1.js?v=0abff5e88500');
   expect(html).toContain('<div id="rift-dusk" aria-hidden="true" data-snap-ignore data-html2canvas-ignore></div>');
   expect(html).toContain('<button class="inf-end-destroy" type="button" data-infinity-pick-power disabled>');
   expect(html).not.toMatch(/review\.js|__lab|data-legacy-logo|preview:scene/);

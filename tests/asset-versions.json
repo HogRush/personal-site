@@ -116,7 +116,7 @@
     "sha256": "67997caa094df743af438bb08c516cfa31d747f0ee366c1e785248dcfdb397bd"
   },
   "assets/infinity-v1.js": {
-    "version": "20261227-awaken1",
+    "version": "0abff5e88500",
     "sha256": "0abff5e8850064db5c4503bcd0fa345f1c9b2e09f42916b44c2eb38d2fb9d14b"
   },
   "assets/power-still.webp": {
@@ -168,11 +168,11 @@
     "sha256": "cde24c085cee359afea2d128a5fbc623e885bd2b2d7808cdc805560ba59cd487"
   },
   "assets/rift-v1/rift.css": {
-    "version": "20261227-glass1",
+    "version": "1f16e9f1f54a",
     "sha256": "1f16e9f1f54a71ca9153a82e4656d11000ebb2742d4e0920ddaac99f27bf3e9f"
   },
   "assets/rift-v1/rift.js": {
-    "version": "20261227-glass2",
+    "version": "032945bb56b1",
     "sha256": "032945bb56b1c54e283ddc99a1910b5ba0d8438617f555c53df3834b0a68fda8"
   },
   "assets/rift-v1/ruins.js": {
