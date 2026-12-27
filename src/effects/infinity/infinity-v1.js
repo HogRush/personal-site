@@ -23,6 +23,7 @@
   const FRAME_SIZE = 80, FRAME_COUNT = 48, GESTURE = 2800;
   const SNAP = 22 * GESTURE / FRAME_COUNT, DUST = 5900, CHARGE = 850;
   const SCENE_TRAVEL = 540, SCENE_SETTLE = 100;
+  const FINALE_READING_PAUSE = 700;
   const REWIND_SPEED = 1.3;
   const REWIND_DURATION = 2350 / REWIND_SPEED, REWIND_STAGGER = 32 / REWIND_SPEED, REWIND_HANDOFF = .8, MASK_STEP = 36;
   const SNAP_SPRITE_URL = '/assets/infinity-snap-metal-v1.webp';
@@ -186,7 +187,6 @@
     timePrompt.hidden = true;
     pickPowerBtn.disabled = true;
     instructionLive.replaceChildren();
-    instruction.classList.toggle('is-typing', !motion.matches);
     const later = (fn, ms) => typeTimers.push(setTimeout(fn, ms));
     function revealPower() {
       destroyWrap.classList.add('is-shown');
@@ -203,19 +203,9 @@
       });
     }
     powerLabel.textContent = initialPowerText;
-    if (motion.matches) {
-      timePrompt.hidden = false;
-      playTimeWhisper();
-      revealPower();
-      return;
-    }
     const chars = [...instructionGhost.textContent];
     let i = 0;
     function step() {
-      if (!i) {
-        playTimeWhisper();
-        timePrompt.hidden = false;
-      }
       if (i === chars.length) {
         later(revealPower, 280);
         return;
@@ -228,7 +218,14 @@
       if (ch !== '，') playInkTick(i);
       later(step, ch === '，' ? 180 : 65);
     }
-    later(step, 940);
+    // Keep the reading pause even when the title fade and typing are skipped.
+    later(() => {
+      instruction.classList.toggle('is-typing', !motion.matches);
+      timePrompt.hidden = false;
+      playTimeWhisper();
+      if (motion.matches) revealPower();
+      else step();
+    }, (motion.matches ? 0 : 940) + FINALE_READING_PAUSE);
   }
   function revealFinale() {
     clearTimeout(finaleTimer);
@@ -2515,6 +2512,12 @@ void main(){
     const tracks=selected.map(el=>newTrack(el,0));
     const scenes=planScenes(tracks);
     begin('snap',scenes.flatMap(scene=>scene.tracks),scenes);
+  }
+  // Enter can synthesize a click when focus returns to the glove after a rewind.
+  for (const button of [glove, rewind, pickPowerBtn, voidRestoreBtn]) {
+    button?.addEventListener('keydown', event => {
+      if (event.key === 'Enter') event.preventDefault();
+    });
   }
   glove.addEventListener('click',snap);
   rewind.addEventListener('click',restore);

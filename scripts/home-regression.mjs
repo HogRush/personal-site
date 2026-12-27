@@ -161,38 +161,56 @@ async function homeDetails(browser) {
     });
   }
 
-  await scenario(browser, 'stone selection, keyboard confirmation and recovery', {
+  await scenario(browser, 'stones ignore Enter and support selection and recovery with Space', {
     viewport: { width: 320, height: 640 }, reducedMotion: 'reduce',
   }, async page => {
     const gems = [];
     page.on('request', r => { if (/(time|power)-(turn|still)\.webp/.test(r.url())) gems.push(new URL(r.url()).pathname); });
     await page.goto(home + '#top');
+    const infinity = page.locator('[data-infinity]');
     const glove = page.locator('[data-infinity-glove]');
     const power = page.locator('[data-infinity-pick-power]');
+    const time = page.locator('[data-time-prompt]');
+    const restore = page.locator('[data-infinity-void-restore]');
     const initial = await page.title();
     assert.deepEqual(gems, []);
+    await glove.press('Enter');
+    await page.keyboard.press('Enter');
+    assert.equal(await infinity.getAttribute('data-stage'), '0');
     for (const destroy of [false, true]) {
-      await glove.press('Enter');
-      await glove.press('Enter');
+      await glove.press('Space');
+      await page.locator('[data-infinity-rewind]').press('Enter');
+      assert.equal(await infinity.getAttribute('data-stage'), '1');
+      await glove.press('Space');
       await page.waitForSelector('[data-finale="ready"]', { state: 'attached' });
       assert.equal(await glove.getAttribute('aria-describedby'), 'inf-end-instruction');
+      assert.equal(await time.isVisible(), false);
+      assert.equal(await power.isEnabled(), false);
+      await glove.press('Enter');
+      assert.equal(await infinity.getAttribute('data-finale'), 'ready');
+      await time.waitFor({ state: 'visible' });
       assert.equal(await power.isEnabled(), true);
-      assert.equal(await page.locator('[data-time-prompt]').isVisible(), true);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
       if (destroy) {
+        await power.press('Enter');
+        assert.equal(await infinity.getAttribute('data-finale-intent'), null);
         await power.press('Space');
         assert.equal(await glove.evaluate(el => document.activeElement === el), true);
         assert.equal(await glove.getAttribute('aria-describedby'), 'inf-power-message');
         assert.equal(await power.getAttribute('aria-disabled'), 'true');
         assert.match(await page.locator('.inf-a11y').textContent(), /已唤醒/);
         await page.keyboard.press('Enter');
+        assert.equal(await infinity.getAttribute('data-finale'), 'ready');
+        await page.keyboard.press('Space');
         await page.waitForSelector('[data-finale="destroyed"]', { state: 'attached' });
         await page.setViewportSize({ width: 844, height: 390 });
         await page.locator('[data-infinity-err-detail]').press('Enter');
-        const exit = await page.locator('[data-infinity-void-restore]').boundingBox();
+        const exit = await restore.boundingBox();
         assert.ok(exit && exit.y >= 0 && exit.y + exit.height <= 390, 'landscape restore button in viewport');
         assert.match(await page.locator('[data-infinity-err-feedback]').textContent(), /410/);
-        await page.locator('[data-infinity-void-restore]').press('Enter');
+        await restore.press('Enter');
+        assert.equal(await infinity.getAttribute('data-finale'), 'destroyed');
+        await restore.press('Space');
       } else await glove.press('Space');
       await page.waitForSelector('[data-infinity][data-stage="0"]', { state: 'attached' });
       assert.equal(await page.locator('[data-snap-gone], [data-infinity-finale], [data-finale-intent]').count(), 0);
