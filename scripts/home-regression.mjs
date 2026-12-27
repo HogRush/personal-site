@@ -124,6 +124,13 @@ async function homeDetails(browser) {
       assert.match(await toggle.getAttribute('aria-label'), /穿越宇宙/);
       assert.equal(await page.locator('#rift-signal').count(), 0);
       if (reduced) {
+        await page.tap('[data-infinity-glove]');
+        assert.equal(await toggle.getAttribute('data-charge'), '0');
+        await page.tap('[data-infinity-glove]');
+        await page.waitForSelector('[data-finale="ready"]', { state: 'attached' });
+        assert.equal(await page.locator('[data-rift-stage], #rift-signal').count(), 0);
+        await page.tap('[data-infinity-glove]');
+        await page.waitForSelector('#theme-toggle[data-charge="3"][data-crack="4"]');
         await toggle.tap();
         await page.waitForSelector('html[data-world]:not([data-jumping])');
         await page.tap('#rift-return');

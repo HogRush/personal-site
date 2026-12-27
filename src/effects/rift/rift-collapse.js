@@ -2545,7 +2545,7 @@ export function createCollapseEngine() {
   }
 
   /* -------------------- 9. 外部状态 API -------------------- */
-  function setStage(nextStage, { forceReplay = false, silent = false } = {}) {
+  function setStage(nextStage, { forceReplay = false, silent = false, resume = false } = {}) {
     const requested = clamp(floor(nextStage), 0, 4);
     const clamped = reduced.matches ? 0 : requested;
     if (clamped === 0 && shatteringOut) return;
@@ -2620,6 +2620,15 @@ export function createCollapseEngine() {
     }
 
     syncSvgFractures(stage, crackedDepthY);
+
+    // Rewind restores the resting composition without replaying the impact.
+    if (resume) {
+      if (stage === 4) {
+        scheduleMicroJitter();
+        scheduleNextPulse();
+      }
+      return;
+    }
 
     if (stage === 1) {
       impactAmp = 1.6;

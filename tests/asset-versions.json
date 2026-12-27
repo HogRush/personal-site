@@ -164,16 +164,16 @@
     "sha256": "7303e5abe50ca64b6b9f80940f3b098b0d824acc177ce81cad2d392ffd79aacc"
   },
   "assets/rift-v1/rift-collapse.js": {
-    "version": "20261227-glass1",
-    "sha256": "5f166a7c0d05f4b30f3620e301b2ef45f487959b1d2223f9d043cebdbf0a44b5"
+    "version": "20261227-glass2",
+    "sha256": "cde24c085cee359afea2d128a5fbc623e885bd2b2d7808cdc805560ba59cd487"
   },
   "assets/rift-v1/rift.css": {
     "version": "20261227-glass1",
     "sha256": "1f16e9f1f54a71ca9153a82e4656d11000ebb2742d4e0920ddaac99f27bf3e9f"
   },
   "assets/rift-v1/rift.js": {
-    "version": "20261227-glass1",
-    "sha256": "cc3b921c00a0e3a80de87e0486054267a5dd6abfc55af0d3a274f4906c25c32e"
+    "version": "20261227-glass2",
+    "sha256": "032945bb56b1c54e283ddc99a1910b5ba0d8438617f555c53df3834b0a68fda8"
   },
   "assets/rift-v1/ruins.js": {
     "version": "ember2",

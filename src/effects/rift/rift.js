@@ -1731,7 +1731,7 @@ function leaveWorld() {
 back.onclick = () => leaveWorld();
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  if (charge) discharge();
+  if (charge || (!current && !mode && crackLevel)) discharge();
   else if (mode === "return") return;
   else if (mode === "jump" && !landed) {
     stop();
@@ -1764,7 +1764,7 @@ const toggle = $('theme-toggle'),
   reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* 裂痕引擎按需加载：静态裂纹引擎失败时，主题键充能、提示与穿越仍正常工作。 */
-import('./rift-collapse.js?v=20261227-glass1')
+import('./rift-collapse.js?v=20261227-glass2')
   .then(({ createCollapseEngine }) => {
     collapse = createCollapseEngine();
     if (!mode) {
@@ -2867,7 +2867,7 @@ function spawnShards(count = 4, power = 1) {
   }
 }
 
-function setCrack(level) {
+function setCrack(level, options) {
   clearTimeout(healTimer);
   delete toggle.dataset.healing;
   crackLevel = max(0, min(4, level));
@@ -2879,7 +2879,7 @@ function setCrack(level) {
   document.dispatchEvent(new CustomEvent('hogrush:rift-state', { detail: { crack: crackLevel, charge, current } }));
   if (!mode) {
     const st = crackLevel === 0 ? 0 : charge === 0 ? 1 : min(4, charge + 1);
-    collapse?.setStage(st);
+    collapse?.setStage(st, options);
   }
 }
 
@@ -3184,6 +3184,27 @@ function triggerAftershock({ detail }) {
   },delay(echo.crack));
   aftershockEndTimer=setTimeout(cancelAftershock,delay(echo.crack+340));
 }
+
+/* Pause the fracture while Infinity owns the page. The peak signal lives
+   outside the header, so hiding the snapped navigation alone would leave
+   sparks, cracks and recurring pulses over the finale. */
+document.addEventListener('hogrush:infinity-start', () => {
+  if (current || mode) return;
+  cancelAftershock();
+  const infinity = document.querySelector('[data-infinity]');
+  if (!infinity || !crackLevel) return;
+  const savedCrack = crackLevel, savedCharge = charge;
+  discharge();
+  clues.reset();
+  const restored = new MutationObserver(() => {
+    if (infinity.dataset.stage !== '0' || infinity.dataset.mode !== 'idle') return;
+    restored.disconnect();
+    if (current || mode || crackLevel) return;
+    setCharge(savedCharge);
+    setCrack(savedCrack, { resume: true });
+  });
+  restored.observe(infinity, { attributes: true, attributeFilter: ['data-stage', 'data-mode'] });
+});
 
 document.addEventListener('hogrush:cancel-aftershock',cancelAftershock);
 document.addEventListener('hogrush:wall-impact', triggerAftershock);
