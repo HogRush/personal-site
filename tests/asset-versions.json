@@ -172,8 +172,8 @@
     "sha256": "1f16e9f1f54a71ca9153a82e4656d11000ebb2742d4e0920ddaac99f27bf3e9f"
   },
   "assets/rift-v1/rift.js": {
-    "version": "032945bb56b1",
-    "sha256": "032945bb56b1c54e283ddc99a1910b5ba0d8438617f555c53df3834b0a68fda8"
+    "version": "dcc61c85c71d",
+    "sha256": "dcc61c85c71dc7c78e0372ac23c8ac99df52c8e2ec6e27796d0bd40dcdcc0214"
   },
   "assets/rift-v1/ruins.js": {
     "version": "ember2",

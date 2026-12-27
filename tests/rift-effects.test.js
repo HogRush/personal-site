@@ -10,7 +10,7 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
   const playJs = read('assets/hog-v1/play.js');
 
   expect(html).toContain('/assets/rift-v1/rift.css?v=1f16e9f1f54a');
-  expect(html).toContain('/assets/rift-v1/rift.js?v=032945bb56b1');
+  expect(html).toContain('/assets/rift-v1/rift.js?v=dcc61c85c71d');
   expect(riftJs).toContain('./discovery.js?v=20261217-riftcopy');
 
   expect(riftJs).not.toMatch(/hogrush:demo-(aftershock|reset-crack|jump)/);

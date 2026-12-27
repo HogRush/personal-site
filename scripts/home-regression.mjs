@@ -97,10 +97,28 @@ async function basics(browser) {
   });
 }
 
+async function checkCrackedTheme(page, charge, mode) {
+  const toggle = page.locator('#theme-toggle');
+  assert.equal(await toggle.getAttribute('data-charge'), String(charge));
+  assert.equal(await toggle.getAttribute('data-crack'), String(charge + 1));
+  assert.equal(await page.getAttribute('html', 'data-theme'), mode);
+  assert.equal(await toggle.getAttribute('data-mode'), mode);
+  const dark = mode === 'dark' || (mode === 'system' && await page.evaluate(() =>
+    window.matchMedia('(prefers-color-scheme: dark)').matches));
+  assert.equal(await page.locator('html.dark').count(), Number(dark));
+
+  // At full charge the visible SVG can move out of the button into #rift-signal.
+  const icon = { system: 'monitor', light: 'sun', dark: 'moon' }[mode];
+  const shattered = page.locator('.rift-shatter-svg');
+  assert.ok(await shattered.isVisible());
+  assert.equal(await shattered.getAttribute('data-shatter-mode'), mode);
+  assert.equal(await shattered.locator('#rift-geo').innerHTML(), await toggle.locator('> .icon-' + icon).innerHTML());
+}
+
 async function homeDetails(browser) {
   for (const fallback of ['reduced motion', 'missing glass module']) {
     const reduced = fallback === 'reduced motion';
-    await scenario(browser, 'charging preserves dark mode: ' + fallback, {
+    await scenario(browser, 'charging cycles themes starting from dark: ' + fallback, {
       colorScheme: 'dark', reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: true,
     }, async page => {
       let blocked = 0;
@@ -113,15 +131,16 @@ async function homeDetails(browser) {
       assert.equal(await toggle.getAttribute('data-mode'), 'dark');
       await page.evaluate(() => document.dispatchEvent(new Event('hogrush:wall-impact')));
       await page.waitForSelector('#theme-toggle[data-crack="1"]');
-      for (let i = 1; i <= 3; i++) {
-        assert.match(await toggle.getAttribute('aria-label'), /继续充能/);
+      await checkCrackedTheme(page, 0, 'dark');
+      for (const [i, mode] of ['system', 'light', 'dark'].entries()) {
+        assert.match(await toggle.getAttribute('aria-label'), /点击切换为/);
+        assert.match(await toggle.getAttribute('aria-description'), /继续充能/);
         await toggle.tap();
-        assert.equal(await toggle.getAttribute('data-charge'), String(i));
-        assert.equal(await toggle.getAttribute('data-mode'), 'dark');
-        assert.equal(await page.locator('html.dark').count(), 1);
+        await checkCrackedTheme(page, i + 1, mode);
       }
       assert.ok(reduced || blocked > 0);
       assert.match(await toggle.getAttribute('aria-label'), /穿越宇宙/);
+      assert.equal(await toggle.getAttribute('aria-description'), null);
       assert.equal(await page.locator('#rift-signal').count(), 0);
       if (reduced) {
         await page.tap('[data-infinity-glove]');
@@ -339,16 +358,17 @@ async function effects(browser) {
     await page.locator('#hero-hog-btn').press('ArrowLeft');
     await page.waitForSelector('#theme-toggle[data-crack="1"]');
     await page.waitForSelector('.hog-hidden', { state: 'detached', timeout: 9000 });
-    for (let i = 1; i <= 3; i++) {
+    await checkCrackedTheme(page, 0, 'system');
+    for (const [index, mode] of ['light', 'dark', 'system'].entries()) {
       await page.click('#theme-toggle');
-      assert.equal(await page.getAttribute('#theme-toggle', 'data-charge'), String(i));
-      assert.equal(await page.getAttribute('html', 'data-theme'), 'system');
-      await page.waitForSelector('html[data-rift-stage="' + (i + 1) + '"]');
+      await checkCrackedTheme(page, index + 1, mode);
+      await page.waitForSelector('html[data-rift-stage="' + (index + 2) + '"]');
       assert.ok(await page.locator('#rift-peak-glass path').count() > 0);
       assert.equal(await page.locator('.rift-pane:visible').count(), 2);
     }
     await page.click('#theme-toggle');
     await page.waitForSelector('html[data-jumping]');
+    assert.equal(await page.getAttribute('html', 'data-theme'), 'system');
     await page.waitForSelector('html[data-world]:not([data-jumping])', { timeout: 16000 });
     await page.click('#rift-return');
     await page.waitForSelector('html[data-hog-ready]:not([data-world])');

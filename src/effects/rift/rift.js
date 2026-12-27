@@ -1757,7 +1757,7 @@ function announce(msg) {
 
 /* ---------- 裂痕与充能状态机 ----------
    原宇宙下：初始 crack=0（正常按钮），【整猪冲锋】撞墙后触发【余波震碎】进入 crack=1；
-   随后点击 3 下：crack 2 -> 3 -> 4（charge 1 -> 2 -> 3，第 3 次弹出「时间线正在崩塌。。。」）；
+   随后点击 3 下：每次照常切换主题，同时 crack 2 -> 3 -> 4（charge 1 -> 2 -> 3，第 3 次弹出「时间线正在崩塌。。。」）；
    第 4 次点击直接跳跃。
    平行宇宙中：点击右上角按钮直接从 crack 1 -> 2 -> 3 -> 4 充能并可继续跳跃。 */
 const toggle = $('theme-toggle'),
@@ -3210,37 +3210,34 @@ document.addEventListener('hogrush:cancel-aftershock',cancelAftershock);
 document.addEventListener('hogrush:wall-impact', triggerAftershock);
 document.addEventListener('hogrush:aftershock-ready', playCueSequence);
 
-/* Charging is independent of the optional glass renderer and reduced motion. */
-function labelCharge() {
-  if (current || !crackLevel || charge === 3) return;
-  toggle.setAttribute('aria-label', '裂纹已出现，点击继续充能');
-  if (!toggle.hasAttribute('data-whisper')) toggle.title = '裂纹已出现，点击继续充能';
-}
-toggle.addEventListener('rift:sync', () => queueMicrotask(labelCharge));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', labelCharge);
+/* 保留主题键的当前模式与下一步提示，额外说明充能。 */
+toggle.addEventListener('rift:sync', () => {
+  if (!current && crackLevel && charge < 3) {
+    toggle.setAttribute('aria-description', '裂纹已出现，点击继续充能');
+  } else {
+    toggle.removeAttribute('aria-description');
+  }
+});
 
-/* Only the armed original timeline intercepts ordinary theme clicks. */
+/* 仅在穿越中或充能已满时拦截点击，前三次仍由共享主题脚本切换模式。 */
 toggle.addEventListener(
   'click',
   (e) => {
-    if (!mode && charge < 3 && (current || !crackLevel)) return;
+    if (!mode && charge < 3) return;
     e.stopImmediatePropagation();
     e.preventDefault();
     if (mode) return;
-    if (charge < 3) {
-      chargeRift();
-      return;
-    }
     const b = toggle.getBoundingClientRect();
     jump({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
   },
   true,
 );
 
-/* Alternate timelines retain the existing theme and charging sequence. */
 toggle.addEventListener('click', chargeRift);
 function chargeRift() {
   if (!isArmed() || mode === 'return') return;
+  // 取消悬停闪切的延时帧，避免它把刚选中的图标切回旧模式。
+  if (peakActive) clearPeakSplit();
   warmTrack();
   const nextCharge = min(3, charge + 1);
   const nextCrack = min(4, nextCharge + 1);
