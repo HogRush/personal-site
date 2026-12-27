@@ -98,6 +98,83 @@ async function basics(browser) {
 }
 
 async function homeDetails(browser) {
+  for (const fallback of ['reduced motion', 'missing glass module']) {
+    const reduced = fallback === 'reduced motion';
+    await scenario(browser, 'charging preserves dark mode: ' + fallback, {
+      colorScheme: 'dark', reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: true,
+    }, async page => {
+      let blocked = 0;
+      if (!reduced) await page.route('**/peak-glass.js?*', route => { blocked++; return route.abort(); });
+      await page.goto(home + '#top');
+      await page.waitForSelector('html[data-hog-ready]');
+      const toggle = page.locator('#theme-toggle');
+      await toggle.tap();
+      await toggle.tap();
+      assert.equal(await toggle.getAttribute('data-mode'), 'dark');
+      await page.evaluate(() => document.dispatchEvent(new Event('hogrush:wall-impact')));
+      await page.waitForSelector('#theme-toggle[data-crack="1"]');
+      for (let i = 1; i <= 3; i++) {
+        assert.match(await toggle.getAttribute('aria-label'), /继续充能/);
+        await toggle.tap();
+        assert.equal(await toggle.getAttribute('data-charge'), String(i));
+        assert.equal(await toggle.getAttribute('data-mode'), 'dark');
+        assert.equal(await page.locator('html.dark').count(), 1);
+      }
+      assert.ok(reduced || blocked > 0);
+      assert.match(await toggle.getAttribute('aria-label'), /穿越宇宙/);
+      assert.equal(await page.locator('#rift-signal').count(), 0);
+      if (reduced) {
+        await toggle.tap();
+        await page.waitForSelector('html[data-world]:not([data-jumping])');
+        await page.tap('#rift-return');
+        await page.waitForSelector('html:not([data-world]):not([data-jumping])');
+        await toggle.tap();
+        assert.equal(await toggle.getAttribute('data-mode'), 'system');
+      }
+    });
+  }
+
+  await scenario(browser, 'stone selection, keyboard confirmation and recovery', {
+    viewport: { width: 320, height: 640 }, reducedMotion: 'reduce',
+  }, async page => {
+    const gems = [];
+    page.on('request', r => { if (/(time|power)-(turn|still)\.webp/.test(r.url())) gems.push(new URL(r.url()).pathname); });
+    await page.goto(home + '#top');
+    const glove = page.locator('[data-infinity-glove]');
+    const power = page.locator('[data-infinity-pick-power]');
+    const initial = await page.title();
+    assert.deepEqual(gems, []);
+    for (const destroy of [false, true]) {
+      await glove.press('Enter');
+      await glove.press('Enter');
+      await page.waitForSelector('[data-finale="ready"]', { state: 'attached' });
+      assert.equal(await glove.getAttribute('aria-describedby'), 'inf-end-instruction');
+      assert.equal(await power.isEnabled(), true);
+      assert.equal(await page.locator('[data-time-prompt]').isVisible(), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+      if (destroy) {
+        await power.press('Space');
+        assert.equal(await glove.evaluate(el => document.activeElement === el), true);
+        assert.equal(await glove.getAttribute('aria-describedby'), 'inf-power-message');
+        assert.equal(await power.getAttribute('aria-disabled'), 'true');
+        assert.match(await page.locator('.inf-a11y').textContent(), /已唤醒/);
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('[data-finale="destroyed"]', { state: 'attached' });
+        await page.setViewportSize({ width: 844, height: 390 });
+        await page.locator('[data-infinity-err-detail]').press('Enter');
+        const exit = await page.locator('[data-infinity-void-restore]').boundingBox();
+        assert.ok(exit && exit.y >= 0 && exit.y + exit.height <= 390, 'landscape restore button in viewport');
+        assert.match(await page.locator('[data-infinity-err-feedback]').textContent(), /410/);
+        await page.locator('[data-infinity-void-restore]').press('Enter');
+      } else await glove.press('Space');
+      await page.waitForSelector('[data-infinity][data-stage="0"]', { state: 'attached' });
+      assert.equal(await page.locator('[data-snap-gone], [data-infinity-finale], [data-finale-intent]').count(), 0);
+      assert.equal(await page.title(), initial);
+    }
+    assert.ok(gems.some(url => url.includes('time-still')) && gems.some(url => url.includes('power-still')));
+    assert.ok(!gems.some(url => url.includes('-turn')));
+  });
+
   await scenario(browser, 'dark opening, title cycle, nap and wake', {
     colorScheme: 'dark', hasTouch: true,
   }, async page => {
@@ -258,6 +335,10 @@ async function effects(browser) {
     for (let i = 1; i <= 3; i++) {
       await page.click('#theme-toggle');
       assert.equal(await page.getAttribute('#theme-toggle', 'data-charge'), String(i));
+      assert.equal(await page.getAttribute('html', 'data-theme'), 'system');
+      await page.waitForSelector('html[data-rift-stage="' + (i + 1) + '"]');
+      assert.ok(await page.locator('#rift-peak-glass path').count() > 0);
+      assert.equal(await page.locator('.rift-pane:visible').count(), 2);
     }
     await page.click('#theme-toggle');
     await page.waitForSelector('html[data-jumping]');

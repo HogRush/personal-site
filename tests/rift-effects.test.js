@@ -9,8 +9,8 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
   const riftJs = read('assets/rift-v1/rift.js');
   const playJs = read('assets/hog-v1/play.js');
 
-  expect(html).toContain('/assets/rift-v1/rift.css?v=20261226-return1');
-  expect(html).toContain('/assets/rift-v1/rift.js?v=20261226-crack1');
+  expect(html).toContain('/assets/rift-v1/rift.css?v=20261227-glass1');
+  expect(html).toContain('/assets/rift-v1/rift.js?v=20261227-glass1');
   expect(riftJs).toContain('./discovery.js?v=20261217-riftcopy');
 
   expect(riftJs).not.toMatch(/hogrush:demo-(aftershock|reset-crack|jump)/);
@@ -75,7 +75,7 @@ test('timeline collapse engine ships with synchronized versions and no preview h
   const collapseCss = read('assets/rift-v1/rift-collapse.css');
 
   expect(html).toContain('/assets/rift-v1/rift-collapse.css?v=20261225-collapse2');
-  expect(riftJs).toContain('./rift-collapse.js?v=20261226-crack1');
+  expect(riftJs).toContain('./rift-collapse.js?v=20261227-glass1');
   expect(riftJs).not.toMatch(/lab-1225|__rift1225|peak=1/);
   expect(collapseJs).not.toMatch(/__rift1225|home-1225|lab-1225/);
   expect(collapseCss).not.toMatch(/lab-1225-dock|lab1225/);
@@ -101,4 +101,36 @@ test('parallel-universe logo set and return flow ship without 8001 preview hooks
   expect(riftCss).toContain('[data-world=neo] .hog-face [data-part=hat]');
   expect(riftCss).toContain('html[data-world] #hero-hog-btn');
   expect(worldNav).toContain('[data-world=ink] .brand-mark');
+});
+
+test('Home glass peak, dusk signal and finale choice ship without preview-only hooks', () => {
+  const html = read('index.html');
+  const riftJs = read('assets/rift-v1/rift.js');
+  const riftCss = read('assets/rift-v1/rift.css');
+  const collapseJs = read('assets/rift-v1/rift-collapse.js');
+  const infinityJs = read('assets/infinity-v1.js');
+  const choiceCss = read('assets/choice.css');
+
+  expect(html).toContain('<style>' + choiceCss + '</style>');
+  expect(html).not.toContain('href="/assets/choice.css');
+  expect(html).toContain('/assets/crystal-turn.js?v=20261227-turn1');
+  expect(html).toContain('/assets/infinity-v1.js?v=20261227-awaken1');
+  expect(html).toContain('<div id="rift-dusk" aria-hidden="true" data-snap-ignore data-html2canvas-ignore></div>');
+  expect(html).toContain('<button class="inf-end-destroy" type="button" data-infinity-pick-power disabled>');
+  expect(html).not.toMatch(/review\.js|__lab|data-legacy-logo|preview:scene/);
+
+  expect(collapseJs).toContain('./peak-glass.js?v=20261227-glass1');
+  expect(collapseJs).toContain('updateGlass(peakPlane');
+  expect(collapseJs).toContain('prepareHeader(headerEl');
+  expect(riftJs).toContain('function trackTimelineLight()');
+  expect(riftCss).toContain(':is(#theme-toggle,#rift-signal)');
+  expect(choiceCss).not.toContain('#review');
+  expect(infinityJs).toContain('function choosePower()');
+  expect(infinityJs).toContain('function confirmFinale()');
+  expect(infinityJs).not.toContain('preview:scene');
+  for (const asset of ['time-still.webp', 'power-still.webp', 'time-turn.webp', 'power-turn.webp']) {
+    expect(existsSync(new URL(`assets/${asset}`, dist))).toBe(true);
+  }
+  expect(existsSync(new URL('assets/rift-v1/peak-glass.js', dist))).toBe(true);
+  expect(existsSync(new URL('assets/crystal-turn.js', dist))).toBe(true);
 });

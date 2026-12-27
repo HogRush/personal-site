@@ -8,7 +8,7 @@
   const hint = $$('[data-infinity-hint]');
   const instruction = $$('.inf-end-instruction'), instructionGhost = $$('.inf-end-ghost'), instructionLive = $$('.inf-end-live');
   const destroyWrap = $$('[data-infinity-destroy-wrap]'), pickPowerBtn = $$('[data-infinity-pick-power]');
-  const powerLabel = $$('[data-infinity-power-label]');
+  const powerLabel = $$('[data-infinity-power-label]'), timePrompt = $$('[data-time-prompt]');
   const voidSection = $$('.inf-void'), voidRestoreBtn = $$('[data-infinity-void-restore]');
   const errHostEl = $$('[data-infinity-err-host]'), errReloadBtn = $$('[data-infinity-err-reload]');
   const errDetailBtn = $$('[data-infinity-err-detail]'), errFeedbackEl = $$('[data-infinity-err-feedback]');
@@ -74,15 +74,29 @@
   const finaleBackground = [...document.querySelectorAll('.skip-link, main, .home-footer')];
   const inertOwned = new Set();
   let finaleTimer = 0, finaleIntent = 'time', destroying = false, destroyRaf = 0, voidRaf = 0;
+  const initialPowerText = powerLabel ? powerLabel.textContent : '';
 
-  function setFinaleIntent(next) {
-    finaleIntent = next === 'power' ? 'power' : 'time';
-    if (finaleIntent === 'power') root.dataset.finaleIntent = 'power';
-    else delete root.dataset.finaleIntent;
-    if (pickPowerBtn) pickPowerBtn.setAttribute('aria-pressed', String(finaleIntent === 'power'));
-    if (powerLabel) powerLabel.textContent = finaleIntent === 'power' ? '力量宝石已唤醒，点击手套吧' : '算了，还是毁灭吧';
-    if (finaleIntent === 'power') warmPower();
-    ui(finaleIntent === 'power' ? '紫色力量宝石已唤醒，点击手套吧。' : '已切换回时间宝石，点击手套恢复首页。');
+  function choosePower() {
+    if (!pickPowerBtn || !powerLabel || !instruction) return;
+    if (run || destroying || root.dataset.finale !== 'ready' || root.dataset.finaleIntent || pickPowerBtn.disabled) return;
+    unlock();
+    stopTypewriter();
+    const moveFocus = document.activeElement === pickPowerBtn;
+    instruction.classList.remove('is-typing');
+    finaleIntent = 'power';
+    root.dataset.finaleIntent = 'power';
+    powerLabel.textContent = '力量宝石已唤醒，点击手套吧';
+    playPowerAwakenAudio();
+    warmPower();
+    ui(powerLabel.textContent);
+    if (moveFocus) glove.focus({ preventScroll: true });
+  }
+  /* Only the glove commits the choice; time stays the default. */
+  function confirmFinale() {
+    if (root.dataset.finale !== 'ready' || run || destroying) return;
+    unlock();
+    if (root.dataset.finaleIntent === 'power') destroy();
+    else restore();
   }
   function suppress(element, hidden) {
     if (!element) return;
@@ -126,7 +140,7 @@
     } catch { /* Audio is optional. */ }
   }
   let inkNoiseBuf = null;
-  function playInkTick(chIndex) {
+  function playInkTick(chIndex, power = false) {
     if (!audio || !bus || audio.state !== 'running') return;
     try {
       const ac = audio, sr = ac.sampleRate, now = ac.currentTime;
@@ -144,7 +158,7 @@
       /* 极轻柔的怀表擒纵 / 暖纸落墨微声，随字符微调音色防机械重复 */
       const src = ac.createBufferSource(); src.buffer = inkNoiseBuf;
       const bp = ac.createBiquadFilter(); bp.type = 'bandpass';
-      bp.frequency.value = 1150 + ((chIndex * 173) % 360);
+      bp.frequency.value = power ? 480 : 1150 + ((chIndex * 173) % 360);
       bp.Q.value = 2.6;
       const g = ac.createGain();
       g.gain.value = .07 + ((chIndex * 29) % 10) * .0025;
@@ -153,8 +167,8 @@
 
       const tap = ac.createOscillator(), tg = ac.createGain();
       tap.type = 'sine';
-      tap.frequency.setValueAtTime(310 + ((chIndex * 53) % 45), now);
-      tap.frequency.exponentialRampToValueAtTime(145, now + .018);
+      tap.frequency.setValueAtTime(power ? 165 : 310 + ((chIndex * 53) % 45), now);
+      tap.frequency.exponentialRampToValueAtTime(power ? 48 : 145, now + .018);
       tg.gain.setValueAtTime(.026, now);
       tg.gain.exponentialRampToValueAtTime(.0008, now + .022);
       tap.connect(tg).connect(bus);
@@ -166,36 +180,55 @@
     typeTimers = [];
   }
   function typeInstruction() {
-    if (!instruction || !instructionLive || !instructionGhost) return;
+    if (!instruction || !instructionLive || !instructionGhost || !destroyWrap || !pickPowerBtn || !powerLabel || !timePrompt) return;
     stopTypewriter();
-    if (destroyWrap) destroyWrap.classList.remove('is-shown');
+    destroyWrap.classList.remove('is-shown');
+    timePrompt.hidden = true;
+    pickPowerBtn.disabled = true;
+    instructionLive.replaceChildren();
+    instruction.classList.toggle('is-typing', !motion.matches);
+    const later = (fn, ms) => typeTimers.push(setTimeout(fn, ms));
+    function revealPower() {
+      destroyWrap.classList.add('is-shown');
+      pickPowerBtn.disabled = false;
+      if (motion.matches) return;
+      const chars = [...powerLabel.textContent];
+      powerLabel.replaceChildren();
+      chars.forEach((ch, i) => {
+        const letter = document.createElement('span');
+        letter.textContent = ch;
+        letter.style.animationDelay = `${i * 40}ms`;
+        powerLabel.append(letter);
+        if (i % 3 === 0) later(() => playInkTick(i, true), i * 40);
+      });
+    }
+    powerLabel.textContent = initialPowerText;
     if (motion.matches) {
-      instruction.classList.remove('is-typing');
-      instructionLive.textContent = '';
+      timePrompt.hidden = false;
       playTimeWhisper();
-      if (destroyWrap) destroyWrap.classList.add('is-shown');
+      revealPower();
       return;
     }
-    // ghost 保留最终宽度，live 从左侧逐字打字，标题与整块布局都不会跳。
-    instruction.classList.add('is-typing');
-    instructionLive.textContent = '';
     const chars = [...instructionGhost.textContent];
     let i = 0;
-    const step = () => {
-      if (i >= chars.length) {
-        if (destroyWrap) typeTimers.push(setTimeout(() => destroyWrap.classList.add('is-shown'), 260));
+    function step() {
+      if (!i) {
+        playTimeWhisper();
+        timePrompt.hidden = false;
+      }
+      if (i === chars.length) {
+        later(revealPower, 280);
         return;
       }
-      if (i === 0) playTimeWhisper();
       const ch = chars[i++];
       const span = document.createElement('span');
       span.className = 'tw-ch';
       span.textContent = ch;
-      instructionLive.appendChild(span);
-      if (!'，。、！？ '.includes(ch)) playInkTick(i);
-      typeTimers.push(setTimeout(step, 56 + ('，。、！？'.includes(ch) ? 120 : 0)));
-    };
-    typeTimers.push(setTimeout(step, 1500));
+      instructionLive.append(span);
+      if (ch !== '，') playInkTick(i);
+      later(step, ch === '，' ? 180 : 65);
+    }
+    later(step, 940);
   }
   function revealFinale() {
     clearTimeout(finaleTimer);
@@ -203,11 +236,9 @@
     if (root.dataset.finale !== 'blank' || stage !== 2 || run) return;
     finaleIntent = 'time';
     delete root.dataset.finaleIntent;
-    if (pickPowerBtn) pickPowerBtn.setAttribute('aria-pressed', 'false');
-    if (powerLabel) powerLabel.textContent = '算了，还是毁灭吧';
     typeInstruction();
     root.dataset.finale = 'ready';
-    ui('尘归尘，土归土。点击手套恢复首页，或选择毁灭吧唤醒紫色力量宝石。');
+    ui('尘归尘，土归土。直接点击手套逆转时间，或先选择力量宝石，再点击手套毁灭。');
   }
   function beginFinale() {
     stopTypewriter();
@@ -239,10 +270,15 @@
     if (fresh && rewindFocused) glove.focus({preventScroll:true});
     rewind.hidden = stage !== 1;
     if (rewindFocused && rewind.hidden) glove.focus({preventScroll:true});
+    const locked = !!root.dataset.finaleIntent;
+    if (pickPowerBtn) {
+      pickPowerBtn.setAttribute('aria-disabled', String(locked));
+      pickPowerBtn.setAttribute('aria-pressed', String(locked));
+    }
     const endVisible = !run && !destroying && finale === 'ready';
     const voidVisible = !run && !destroying && finale === 'destroyed';
-    if (endVisible) glove.setAttribute('aria-describedby', 'inf-end-instruction');
-    else if (glove.getAttribute('aria-describedby') === 'inf-end-instruction') glove.removeAttribute('aria-describedby');
+    if (endVisible) glove.setAttribute('aria-describedby', finaleIntent === 'power' ? 'inf-power-message' : 'inf-end-instruction');
+    else if (['inf-end-instruction', 'inf-power-message'].includes(glove.getAttribute('aria-describedby'))) glove.removeAttribute('aria-describedby');
     if (!endVisible && end.contains(document.activeElement)) glove.focus({preventScroll:true});
     if (!voidVisible && voidSection && voidSection.contains(document.activeElement)) glove.focus({preventScroll:true});
     suppress(siteHeader, covered);
@@ -1246,7 +1282,7 @@
         const master = ac.createGain(); master.gain.value = .62;
         comp.connect(master).connect(bus);
 
-        const revSend = ac.createGain(); revSend.gain.value = .55;
+        const revSend = ac.createGain(); revSend.gain.value = .13;
         const conv = ac.createConvolver(); conv.buffer = getPowerReverb(ac);
         const revLP = ac.createBiquadFilter(); revLP.type = 'lowpass'; revLP.frequency.value = 1050;
         revSend.connect(conv).connect(revLP).connect(comp);
@@ -1584,7 +1620,7 @@ void main(){
         const inf = copy.querySelector('[data-infinity]');
         if (inf) inf.querySelectorAll('.inf-void,.inf-dock,.inf-fx,.inf-a11y').forEach(node => node.remove());
         const freeze = document.createElement('style');
-        freeze.textContent = '*{animation:none!important;transition:none!important}';
+        freeze.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
         const head = copy.querySelector('head');
         if (head) head.append(freeze);
         copy.style.cssText += `;display:block;width:${W}px;height:${H}px;overflow:hidden`;
@@ -1694,6 +1730,7 @@ void main(){
     document.title = location.host || 'hogrush.cc';
     root.dataset.finale = 'destroyed';
     ui('无法访问此网站。已被紫色力量宝石摧毁，页面底部藏有时间宝石恢复入口。');
+    errReloadBtn?.focus({ preventScroll: true });
   }
   function destroy() {
     if (run || destroying || stage !== 2 || root.dataset.finale !== 'ready') return;
@@ -2462,8 +2499,7 @@ void main(){
   function snap() {
     if(run || destroying)return;
     if(stage===2){
-      if (root.dataset.finale === 'ready' && finaleIntent === 'power') { destroy(); return; }
-      restore();
+      confirmFinale();
       return;
     }
     if (stage === 0) {
@@ -2482,13 +2518,7 @@ void main(){
   }
   glove.addEventListener('click',snap);
   rewind.addEventListener('click',restore);
-  pickPowerBtn?.addEventListener('click', () => {
-    if (run || destroying || root.dataset.finale !== 'ready' || finaleIntent === 'power') return;
-    pickPowerBtn.blur();
-    unlock();
-    playPowerAwakenAudio();
-    setFinaleIntent('power');
-  });
+  pickPowerBtn?.addEventListener('click', choosePower);
   errReloadBtn?.addEventListener('click', () => {
     if (errFeedbackEl) errFeedbackEl.textContent = '重新加载失败：该站点在本次时间线中已彻底化为虚无……或许可以看看页面最底下？';
   });

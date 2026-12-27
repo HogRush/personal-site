@@ -1,5 +1,7 @@
 'use strict';
 
+import { updateGlass, prepareHeader } from './peak-glass.js?v=20261227-glass1';
+
 /**
  * HogRush 首页改版 1225 · 全局时空裂痕引擎（V5：双层 3D 纵深视差 + 滚动应力蔓延 + 极低 GPU）
  *
@@ -159,7 +161,8 @@ export function createCollapseEngine() {
   const svgAbyss = svgEl('svg', { id: 'rift-svg-abyss', class: 'rift-svg-plane' });
   const svgDepth = svgEl('svg', { id: 'rift-svg-depth', class: 'rift-svg-plane' });
   const svgSurface = svgEl('svg', { id: 'rift-svg-surface', class: 'rift-svg-plane' });
-  worldLayer.append(svgAbyss, svgDepth, svgSurface);
+  const peakPlane = svgEl('svg', { id: 'rift-peak-glass', class: 'rift-svg-plane' });
+  worldLayer.append(svgAbyss, svgDepth, svgSurface, peakPlane);
   document.body.appendChild(worldLayer);
 
   // B. 视口级瞬态特效层（静态暗角/扫描线 + 仅脉冲期唤醒的单张轻量 Canvas）
@@ -475,6 +478,8 @@ export function createCollapseEngine() {
 
         const branchObj = {
           ...bPoly,
+          parent,
+          parentDistance: parent.cum[pIdx],
           tier: 2,
           birthStage: bBirth,
           reaches: bReaches,
@@ -511,8 +516,15 @@ export function createCollapseEngine() {
     }
   }
 
+  /* Keep the glass geometry and reveal offsets intact while the ambient light changes. */
+  const canMixGlass = CSS.supports('stroke', 'color-mix(in srgb, black, white)');
+  function glassTone(base, silver) {
+    return canMixGlass ? `color-mix(in srgb, ${base}, ${silver} var(--rift-neutral, 0%))` : base;
+  }
+
   /* -------------------- 3. 双层 3D 矢量 SVG 构建（一次生成、零每帧重绘、支持滚动应力揭开！） -------------------- */
   function buildSvgLayers(dark) {
+    peakPlane.replaceChildren();
     builtDark = dark;
     const abyssFrag = document.createDocumentFragment();
     const depthFrag = document.createDocumentFragment();
@@ -521,7 +533,10 @@ export function createCollapseEngine() {
     // 生成几条极淡幽深远景时空裂丝（位于 0.84x 慢速视差层，滚动时产生明显多维空间纵深错动）
     // 浅色模式采用冷冰蓝玻璃折射调，与暖米白底上的深炭黑字体彻底拉开材质与色温层级
     const abyssRand = mulberry32(202612257);
-    const abyssStrokeCol = dark ? 'rgba(120,232,255,0.28)' : 'rgba(66,148,178,0.20)';
+    const abyssStrokeCol = glassTone(
+      dark ? 'rgba(120,232,255,0.28)' : 'rgba(66,148,178,0.20)',
+      dark ? '#c9c6c348' : '#42414a40',
+    );
     const abyssCount = max(4, floor(docH / 520));
     for (let a = 0; a < abyssCount; a++) {
       const fromLeft = a % 2 === 0;
@@ -614,12 +629,12 @@ export function createCollapseEngine() {
           fill = `rgba(${lum},${min(255, lum + 22)},${min(255, lum + 34)},${a.toFixed(3)})`;
         } else if (tir > 0.28) {
           // 浅色模式全内反射亮面：极清透的冰白镜面高光
-          const s = (tir - 0.28) / 0.72;
-          fill = `rgba(248,254,255,${((0.46 + s * 0.5) * taper).toFixed(3)})`;
+          const alpha = ((0.46 + ((tir - 0.28) / 0.72) * 0.5) * taper).toFixed(3);
+          fill = glassTone(`rgba(248,254,255,${alpha})`, `rgba(255,250,240,${alpha})`);
         } else {
           // 浅色模式背光断面：真实钠钙玻璃的冷海青绿折射阴影（彻底避开深炭灰，不与字体撞色）
-          const s = (0.28 - tir) / 0.28;
-          fill = `rgba(74,152,176,${((0.08 + s * 0.2) * taper).toFixed(3)})`;
+          const alpha = ((0.08 + ((0.28 - tir) / 0.28) * 0.2) * taper).toFixed(3);
+          fill = glassTone(`rgba(74,152,176,${alpha})`, `rgba(57,54,64,${alpha})`);
         }
 
         const wallEl = svgEl('path', {
@@ -636,7 +651,7 @@ export function createCollapseEngine() {
       const backStroke = svgEl('path', {
         d: backD,
         fill: 'none',
-        stroke: dark ? 'rgba(166,228,248,0.36)' : 'rgba(64,142,168,0.30)',
+        stroke: glassTone(dark ? 'rgba(166,228,248,0.36)' : 'rgba(64,142,168,0.30)', dark ? '#b7b4b365' : '#4746507a'),
         'stroke-width': (f.baseWidth * 0.5).toFixed(2),
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
@@ -653,7 +668,7 @@ export function createCollapseEngine() {
         cyanStroke = svgEl('path', {
           d: pointsToPathD(cyanPts),
           fill: 'none',
-          stroke: dark ? 'rgba(74,244,255,0.3)' : 'rgba(14,186,228,0.26)',
+          stroke: glassTone(dark ? 'rgba(74,244,255,0.3)' : 'rgba(14,186,228,0.26)', dark ? '#c1c0c040' : '#211f2c40'),
           'stroke-width': (f.baseWidth * 0.68).toFixed(2),
           'stroke-linecap': 'round',
           'stroke-dasharray': len.toFixed(1),
@@ -664,7 +679,7 @@ export function createCollapseEngine() {
         pinkStroke = svgEl('path', {
           d: pointsToPathD(pinkPts),
           fill: 'none',
-          stroke: dark ? 'rgba(255,58,146,0.24)' : 'rgba(218,56,138,0.16)',
+          stroke: glassTone(dark ? 'rgba(255,58,146,0.24)' : 'rgba(218,56,138,0.16)', dark ? '#ffe8c330' : '#ffedcf45'),
           'stroke-width': (f.baseWidth * 0.6).toFixed(2),
           'stroke-linecap': 'round',
           'stroke-dasharray': len.toFixed(1),
@@ -686,7 +701,7 @@ export function createCollapseEngine() {
         causticStroke = svgEl('path', {
           d: frontD,
           fill: 'none',
-          stroke: dark ? 'rgba(116,226,255,0.16)' : 'rgba(176,228,244,0.46)',
+          stroke: glassTone(dark ? 'rgba(116,226,255,0.16)' : 'rgba(176,228,244,0.46)', dark ? '#fff4df1e' : '#f7efe02e'),
           'stroke-width': (f.baseWidth * 2.15).toFixed(2),
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round',
@@ -700,7 +715,7 @@ export function createCollapseEngine() {
       const mainStroke = svgEl('path', {
         d: frontD,
         fill: 'none',
-        stroke: dark ? 'rgba(182,238,255,0.72)' : 'rgba(52,124,152,0.52)',
+        stroke: glassTone(dark ? 'rgba(182,238,255,0.72)' : 'rgba(52,124,152,0.52)', dark ? '#e1dfdcb8' : '#272630b0'),
         'stroke-width': f.baseWidth.toFixed(2),
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
@@ -712,7 +727,7 @@ export function createCollapseEngine() {
       const silverStroke = svgEl('path', {
         d: silverD,
         fill: 'none',
-        stroke: dark ? 'rgba(255,255,255,0.84)' : 'rgba(255,255,255,0.96)',
+        stroke: glassTone(dark ? 'rgba(255,255,255,0.84)' : 'rgba(255,255,255,0.96)', dark ? '#fffdf4d6' : '#fffdf2e0'),
         'stroke-width': (f.baseWidth * 0.72).toFixed(2),
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
@@ -730,7 +745,7 @@ export function createCollapseEngine() {
         const hEl = svgEl('path', {
           d: `M${hk.x0.toFixed(1)} ${hk.y0.toFixed(1)}L${hk.x1.toFixed(1)} ${hk.y1.toFixed(1)}L${hk.x2.toFixed(1)} ${hk.y2.toFixed(1)}`,
           fill: 'none',
-          stroke: dark ? 'rgba(196,238,255,0.36)' : 'rgba(72,146,172,0.30)',
+          stroke: glassTone(dark ? 'rgba(196,238,255,0.36)' : 'rgba(72,146,172,0.30)', dark ? '#eeebe562' : '#3a39434f'),
           'stroke-width': '0.52',
           class: 'rift-chip-node',
           opacity: '0',
@@ -771,8 +786,8 @@ export function createCollapseEngine() {
       g.appendChild(
         svgEl('path', {
           d: chipD,
-          fill: dark ? 'rgba(216,246,255,0.42)' : 'rgba(246,253,255,0.86)',
-          stroke: dark ? 'rgba(240,252,255,0.58)' : 'rgba(58,134,162,0.44)',
+          fill: glassTone(dark ? 'rgba(216,246,255,0.42)' : 'rgba(246,253,255,0.86)', dark ? '#f5f1e66b' : '#fff9eaca'),
+          stroke: glassTone(dark ? 'rgba(240,252,255,0.58)' : 'rgba(58,134,162,0.44)', dark ? '#f7f3ea96' : '#48444b88'),
           'stroke-width': '0.48',
         }),
       );
@@ -783,7 +798,7 @@ export function createCollapseEngine() {
         svgEl('path', {
           d: hairD,
           fill: 'none',
-          stroke: dark ? 'rgba(196,238,255,0.38)' : 'rgba(74,148,174,0.32)',
+          stroke: glassTone(dark ? 'rgba(196,238,255,0.38)' : 'rgba(74,148,174,0.32)', dark ? '#eee8db60' : '#42404965'),
           'stroke-width': '0.45',
         }),
       );
@@ -798,6 +813,8 @@ export function createCollapseEngine() {
 
   /** 计算一条裂纹在当前 stage 与「滚动已撕裂前沿 crackedDepthY」下应该展开的物理长度 */
   function computeAllowedLength(f, targetStage, depthLimitY) {
+    // Primaries are synchronized first. Never grow a floating branch ahead of its root.
+    if (targetStage < 4 && f.parent && !root.hasAttribute('data-world') && f.parent.svg.revealedLen + 0.01 < f.parentDistance) return 0;
     if (targetStage <= 0 || f.birthStage > targetStage) return 0;
     const stageReach = f.reaches[targetStage] ?? 0;
     if (stageReach <= 0) return 0;
@@ -897,6 +914,11 @@ export function createCollapseEngine() {
       const revealed = node.parent?.svg?.revealedLen ?? 0;
       const visible = targetStage >= 2 && revealed >= node.distAlong - 1 && revealed > 2;
       node.el.setAttribute('opacity', visible ? '1' : '0');
+    }
+
+    if (targetStage === stage && targetStage > 0 && !root.hasAttribute('data-world')) {
+      updateGlass(peakPlane, fractures, chipNodes, svgEl, mulberry32, dark, W, targetStage);
+      prepareHeader(headerEl, svgEl, mulberry32, dark);
     }
 
     return newTips;

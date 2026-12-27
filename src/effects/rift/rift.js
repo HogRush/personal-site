@@ -1764,7 +1764,7 @@ const toggle = $('theme-toggle'),
   reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* 裂痕引擎按需加载：静态裂纹引擎失败时，主题键充能、提示与穿越仍正常工作。 */
-import('./rift-collapse.js?v=20261226-crack1')
+import('./rift-collapse.js?v=20261227-glass1')
   .then(({ createCollapseEngine }) => {
     collapse = createCollapseEngine();
     if (!mode) {
@@ -1792,6 +1792,103 @@ const thParticlesEl = document.createElement('span');
 thParticlesEl.className = 'th-particles';
 timelineHint.append(thCharsEl, thTailEl, thDotsEl, thBadgeEl, thParticlesEl);
 toggle.appendChild(timelineHint);
+
+/* The peak signal sits in its own layer above the dusk. Follow the alert's real
+   bounds, including compact navigation and the alternate timelines. No polling
+   or layout reads while the signal is idle. */
+function trackTimelineLight() {
+  const header = toggle.closest('.site-header');
+  const inner = header && header.querySelector('.header-inner');
+  const nav = header && header.querySelector('.site-nav');
+  const dusk = document.getElementById('rift-dusk');
+  if (!header || !inner || !nav || !dusk) return;
+  const signal = document.createElement('div');
+  signal.id = 'rift-signal';
+  signal.dataset.charge = '3';
+  signal.dataset.crack = '4';
+  signal.setAttribute('aria-hidden', 'true');
+  signal.setAttribute('data-snap-ignore', '');
+  const contrast = matchMedia('(forced-colors: active)');
+  function syncMotion() {
+    for (const name of ['glitch', 'is-jolt']) {
+      signal.classList.toggle(name, toggle.classList.contains(name));
+    }
+  }
+  const motion = new MutationObserver(syncMotion);
+  function syncSignal() {
+    const active = toggle.dataset.charge === '3' && toggle.dataset.crack === '4' &&
+      root.matches('[data-rift-stage="4"]:not([data-world],[data-jumping],[data-infinity-finale])') &&
+      !nav.classList.contains('is-open') && !reduced.matches && !contrast.matches;
+    if (active === signal.isConnected) return;
+    if (active) {
+      syncMotion();
+      motion.observe(toggle, { attributes: true, attributeFilter: ['class'] });
+      document.body.append(signal);
+      signal.append(shatterSvg, sparks, slices);
+    } else {
+      motion.disconnect();
+      toggle.append(shatterSvg, sparks, slices);
+      signal.remove();
+    }
+    align();
+  }
+  const state = new MutationObserver(syncSignal);
+  state.observe(toggle, { attributes: true, attributeFilter: ['data-charge', 'data-crack'] });
+  state.observe(root, { attributes: true, attributeFilter: ['data-rift-stage', 'data-world', 'data-jumping', 'data-infinity-finale'] });
+  state.observe(nav, { attributes: true, attributeFilter: ['class'] });
+  reduced.addEventListener('change', syncSignal);
+  contrast.addEventListener('change', syncSignal);
+  function align() {
+    const visible = toggle.dataset.charge === '3' && timelineHint.offsetWidth > 0;
+    const rect = visible && timelineHint.getBoundingClientRect();
+    if (signal.isConnected) {
+      const box = toggle.getBoundingClientRect();
+      const x = Math.round((box.x + box.width / 2) * devicePixelRatio) / devicePixelRatio;
+      const y = Math.round((box.y + box.height / 2) * devicePixelRatio) / devicePixelRatio;
+      signal.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      signal.hidden = !box.width;
+    }
+    for (const layer of [dusk, document.getElementById('rift-collapse-vignette')]) {
+      if (!layer) continue;
+      layer.toggleAttribute('data-signal', visible);
+      if (!rect) continue;
+      layer.style.setProperty('--signal-x', rect.x + 'px');
+      layer.style.setProperty('--signal-y', rect.y + 'px');
+      layer.style.setProperty('--signal-width', rect.width + 'px');
+      layer.style.setProperty('--signal-height', rect.height + 'px');
+    }
+  }
+  /* The fracture engine shakes the header with inline transforms, including
+     a final reset after the CSS jolt has already finished. */
+  new MutationObserver(() => {
+    if (toggle.dataset.charge === '3') align();
+  }).observe(header, { attributes: true, attributeFilter: ['style'] });
+  const sizing = new ResizeObserver(align);
+  for (const node of [inner, timelineHint, toggle]) sizing.observe(node);
+  window.addEventListener('resize', align, { passive: true });
+  /* Only track moving bounds while the button jolts or the alert skews. */
+  let frame = 0;
+  function follow() {
+    frame = 0;
+    align();
+    if (toggle.dataset.charge !== '3') return;
+    const moving = [toggle, timelineHint, inner, header].some((el) =>
+      el.getAnimations().some((a) => a.playState === 'running' && (
+        ['transform', 'translate', 'padding-top', 'padding-right'].includes(a.transitionProperty) ||
+        ['rift-jolt', 'timeline-in'].includes(a.animationName))));
+    if (moving) frame = requestAnimationFrame(follow);
+  }
+  function onMotion(e) {
+    if (!frame && toggle.dataset.charge === '3' &&
+      [toggle, timelineHint, inner, header].includes(e.target)) {
+      frame = requestAnimationFrame(follow);
+    }
+  }
+  header.addEventListener('transitionrun', onMotion);
+  header.addEventListener('animationstart', onMotion);
+  header.addEventListener('transitionend', onMotion);
+  header.addEventListener('animationend', onMotion);
+}
 
 /* 融合方案 C×D 控制器：常驻逐字失重崩塌 + 跨宇宙微粒剥落 + 与全屏故障脉冲同步的 7 宇宙维度串台 */
 const TH_WORLDS = {
@@ -2505,6 +2602,8 @@ slices.className = 'signal-slices';
 slices.setAttribute('aria-hidden', 'true');
 toggle.appendChild(slices);
 
+trackTimelineLight();
+
 function glitchSlices(f, live) {
   if (peakActive) return;
   if (charge < 2 || reduced.matches || (!live && charge === 2)) {
@@ -2603,7 +2702,8 @@ function sparkFrame(f = 0) {
     return;
   }
   const dark = root.classList.contains('dark') || ['crt', 'bit', 'neo', 'void'].includes(root.dataset.world);
-  const [cyan, pink] = sparkColors[root.dataset.world] || [dark ? '#44f0ff' : '#008eb0', dark ? '#ff4a9e' : '#cc1868'];
+  const lit = charge === 3 && !root.dataset.world;
+  const [cyan, pink] = lit ? ['#29e9ff', '#ff549e'] : sparkColors[root.dataset.world] || [dark ? '#44f0ff' : '#008eb0', dark ? '#ff4a9e' : '#cc1868'];
   const near = clues.near;
   const prox = clues.proximity || 0;
 
@@ -2654,7 +2754,7 @@ function sparkFrame(f = 0) {
   /* 第 1 / 2 / 3 档：明确拉开的循序渐进电弧体系 */
   const arcCount = live ? [0, 2, 3, 5][charge] : [0, 1, 2, 3][charge];
   const baseAlpha = live ? [0, 0.78, 0.92, 1][charge] : [0, 0.42, 0.58, 0.76][charge];
-  const baseWidth = [0, 0.76, 0.96, 1.18][charge];
+  const baseWidth = lit ? 1.32 : [0, 0.76, 0.96, 1.18][charge];
 
   for (let j = 0; j < arcCount; j++) {
     const seed = f * 59 + j * 137;
@@ -2700,7 +2800,7 @@ function sparkFrame(f = 0) {
       pts = buildArc(sx, sy, ex, ey, 2.1 + charge * 1.05, 3, seed + 13);
     }
 
-    strokeArc(pts, color, baseWidth * (isBridge ? 0.92 : 1), baseAlpha, dark, charge >= 2 || live);
+    strokeArc(pts, color, baseWidth * (isBridge ? 0.92 : 1), baseAlpha, dark || lit, charge >= 2 || live);
 
     /* 2 档和 3 档：在主弧中段自然长出细小毛细分叉 */
     if (charge >= 2 && pts.length > 4 && (live || charge === 3)) {
@@ -2708,7 +2808,7 @@ function sparkFrame(f = 0) {
       const bAng = Math.atan2(pts[pts.length - 1][1] - pts[0][1], pts[pts.length - 1][0] - pts[0][0]) + (rnd(seed + 21) > 0.5 ? 0.62 : -0.62);
       const bLen = (4.5 + charge * 2.4) * (0.7 + rnd(seed + 23) * 0.5);
       const branch = buildArc(mid[0], mid[1], mid[0] + cos(bAng) * bLen, mid[1] + sin(bAng) * bLen, 1.4, 2, seed + 29);
-      strokeArc(branch, color, baseWidth * 0.56, baseAlpha * 0.76, dark, charge === 3);
+      strokeArc(branch, color, baseWidth * 0.56, baseAlpha * (lit ? 0.9 : 0.76), dark || lit, charge === 3);
     }
   }
 
@@ -2719,7 +2819,7 @@ function sparkFrame(f = 0) {
     const ang = rnd(ms) * tau;
     const dist = 7 + rnd(ms + 1) * (6 + charge * 5.2);
     const r = 0.55 + rnd(ms + 2) * (0.35 + charge * 0.2);
-    g.fillStyle = m % 3 === 0 ? (dark ? '#ffffff' : cyan) : m % 2 ? pink : cyan;
+    g.fillStyle = m % 3 === 0 ? (dark || lit ? '#edffff' : cyan) : m % 2 ? pink : cyan;
     g.globalAlpha = 0.55 + rnd(ms + 3) * 0.4;
     g.beginPath();
     g.arc(cos(ang) * dist, sin(ang) * dist, r, 0, tau);
@@ -2746,6 +2846,9 @@ function spawnShards(count = 4, power = 1) {
     shard.style.height = sz * (0.65 + Math.random() * 0.6) + 'px';
     shard.style.left = ox + 'px';
     shard.style.top = oy + 'px';
+    if (charge === 3 && !root.dataset.world) {
+      shard.style.background = i % 2 ? '#ff82b5' : '#79f6ff';
+    }
     document.body.append(shard);
     const ang = -PI * 0.85 + Math.random() * PI * 1.35;
     const dist = (11 + Math.random() * 17) * power;
@@ -3086,22 +3189,36 @@ document.addEventListener('hogrush:cancel-aftershock',cancelAftershock);
 document.addEventListener('hogrush:wall-impact', triggerAftershock);
 document.addEventListener('hogrush:aftershock-ready', playCueSequence);
 
-/* 捕获阶段：当处于第 3 次充能（裂痕最大 + 时间线崩塌提示框）时，第 4 次点击直接触发穿越跳跃 */
+/* Charging is independent of the optional glass renderer and reduced motion. */
+function labelCharge() {
+  if (current || !crackLevel || charge === 3) return;
+  toggle.setAttribute('aria-label', '裂纹已出现，点击继续充能');
+  if (!toggle.hasAttribute('data-whisper')) toggle.title = '裂纹已出现，点击继续充能';
+}
+toggle.addEventListener('rift:sync', () => queueMicrotask(labelCharge));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', labelCharge);
+
+/* Only the armed original timeline intercepts ordinary theme clicks. */
 toggle.addEventListener(
   'click',
   (e) => {
-    if (!mode && charge < 3) return;
+    if (!mode && charge < 3 && (current || !crackLevel)) return;
     e.stopImmediatePropagation();
     e.preventDefault();
     if (mode) return;
+    if (charge < 3) {
+      chargeRift();
+      return;
+    }
     const b = toggle.getBoundingClientRect();
     jump({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
   },
   true,
 );
 
-/* 冒泡阶段：仅在已震碎（或处于平行宇宙）时累加充能与裂痕等级 */
-toggle.addEventListener('click', () => {
+/* Alternate timelines retain the existing theme and charging sequence. */
+toggle.addEventListener('click', chargeRift);
+function chargeRift() {
   if (!isArmed() || mode === 'return') return;
   warmTrack();
   const nextCharge = min(3, charge + 1);
@@ -3119,7 +3236,7 @@ toggle.addEventListener('click', () => {
   spawnShards(nextCrack >= 4 ? 5 : 3, 0.78 + nextCharge * 0.14);
   /* 真实物理玻璃裂纹声场已由 collapse.setStage 统一多轨播放，避免叠音 */
   clues.leak(charge);
-});
+}
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

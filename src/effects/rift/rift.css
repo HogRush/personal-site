@@ -64,25 +64,25 @@ html[data-world]{--color-bg:var(--paper);--color-text:var(--ink);--color-primary
 
 #theme-toggle{position:relative;touch-action:manipulation}
 #theme-toggle.pointer-focus:focus-visible{outline:none}
-#theme-toggle canvas{width:68px;height:68px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+:is(#theme-toggle,#rift-signal) canvas{width:68px;height:68px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 #theme-toggle.charged > svg{color:color-mix(in srgb,currentColor 42%,#05bace);filter:drop-shadow(0 0 2px #26d7e677)}
 #theme-toggle[data-charge="0"]{--split:.45px;--shift:.15px}
 #theme-toggle[data-charge="1"]{--split:.95px;--shift:.4px}
 #theme-toggle[data-charge="2"]{--split:1.6px;--shift:.75px}
-#theme-toggle[data-charge="3"]{--split:2.45px;--shift:1.15px}
-#theme-toggle.glitch > svg{translate:var(--shift) 0;filter:drop-shadow(calc(-1 * var(--split)) 0 #04dbf2b8) drop-shadow(var(--split) 0 #f43185a6)}
+:is(#theme-toggle,#rift-signal)[data-charge="3"]{--split:2.45px;--shift:1.15px}
+:is(#theme-toggle,#rift-signal).glitch > svg{translate:var(--shift) 0;filter:drop-shadow(calc(-1 * var(--split)) 0 #04dbf2b8) drop-shadow(var(--split) 0 #f43185a6)}
 #theme-toggle.charged,#theme-toggle[data-crack]{overflow:visible;background:transparent;border-color:transparent;box-shadow:none}
 #theme-toggle[data-crack]:hover{background:transparent;border-color:transparent;box-shadow:none}
-#theme-toggle .signal-slices{position:absolute;width:100%;height:100%;inset:0;display:grid;place-items:center;pointer-events:none}
-#theme-toggle .signal-slices[hidden]{display:none}
-#theme-toggle .signal-slices svg{display:block;grid-area:1/1;filter:none;translate:none;color:#02d9f0;stroke-width:2.5}
-#theme-toggle .signal-slices svg:nth-child(2){color:#ff166b}
+:is(#theme-toggle,#rift-signal) .signal-slices{position:absolute;width:100%;height:100%;inset:0;display:grid;place-items:center;pointer-events:none}
+:is(#theme-toggle,#rift-signal) .signal-slices[hidden]{display:none}
+:is(#theme-toggle,#rift-signal) .signal-slices svg{display:block;grid-area:1/1;filter:none;translate:none;color:#02d9f0;stroke-width:2.5}
+:is(#theme-toggle,#rift-signal) .signal-slices svg:nth-child(2){color:#ff166b}
 #theme-toggle[data-charge="1"] > svg{scale:1.06;color:color-mix(in srgb,currentColor 72%,#05bace)}
 #theme-toggle[data-charge="2"] > svg{scale:1.16;color:color-mix(in srgb,currentColor 44%,#05bace);filter:drop-shadow(0 0 2.5px #26d7e688)}
 #theme-toggle[data-charge="2"] .signal-slices{scale:1.16}
-#theme-toggle[data-charge="3"] > svg,#theme-toggle[data-charge="3"] .signal-slices{scale:1.28}
-#theme-toggle[data-charge="3"]:not(.glitch) > svg{filter:drop-shadow(-1.2px 0 #00c8ed) drop-shadow(1.2px 0 #ff337d)}
-#theme-toggle[data-charge="3"] > svg{color:#003850;stroke-width:2.35}
+:is(#theme-toggle,#rift-signal)[data-charge="3"] > svg,:is(#theme-toggle,#rift-signal)[data-charge="3"] .signal-slices{scale:1.28}
+:is(#theme-toggle,#rift-signal)[data-charge="3"]:not(.glitch) > svg{filter:drop-shadow(-1.2px 0 #00c8ed) drop-shadow(1.2px 0 #ff337d)}
+:is(#theme-toggle,#rift-signal)[data-charge="3"] > svg{color:#003850;stroke-width:2.35}
 html.dark #theme-toggle[data-charge="3"] > svg,
 html:is([data-world=neo],[data-world=crt],[data-world=bit],[data-world=void]) #theme-toggle[data-charge="3"] > svg{color:#edffff}
 
@@ -108,7 +108,7 @@ html[data-world] #theme-toggle{
 }
 
 /* 碎裂态：用与原图标 1:1 重合的物理碎片 SVG 替代完整图标本体 */
-#theme-toggle > svg.rift-shatter-svg{
+:is(#theme-toggle,#rift-signal) > svg.rift-shatter-svg{
  display:none;
  position:absolute;
  width:18px;
@@ -120,7 +120,7 @@ html[data-world] #theme-toggle{
  transition:scale .52s cubic-bezier(.22,1,.36,1),color .48s ease,filter .48s ease;
 }
 #theme-toggle[data-crack] > svg:not(.rift-shatter-svg){opacity:0}
-#theme-toggle[data-crack] > svg.rift-shatter-svg{display:block}
+:is(#theme-toggle,#rift-signal)[data-crack] > svg.rift-shatter-svg{display:block}
 
 .rift-shatter-svg .rift-shard-piece {
  transform-origin:12px 12px;
@@ -258,35 +258,35 @@ html[data-world] #theme-toggle{
   :is(.rift-inner-cracks, .rift-chips) {
   filter: drop-shadow(0 0 1.4px var(--crack-glow-a));
 }
-#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-tr {
+:is(#theme-toggle,#rift-signal)[data-crack="4"] .rift-shatter-svg .shard-tr {
   transform: translate(3.4px, -2.75px) rotate(18deg);
 }
-#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-tm {
+:is(#theme-toggle,#rift-signal)[data-crack="4"] .rift-shatter-svg .shard-tm {
   transform: translate(-1.5px, -2.35px) rotate(-13.5deg);
 }
-#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-tl {
+:is(#theme-toggle,#rift-signal)[data-crack="4"] .rift-shatter-svg .shard-tl {
   transform: translate(-2.25px, -0.75px) rotate(-11.5deg);
 }
-#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-bl {
+:is(#theme-toggle,#rift-signal)[data-crack="4"] .rift-shatter-svg .shard-bl {
   transform: translate(-2.05px, 1.95px) rotate(-11.5deg);
 }
-#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-bm {
+:is(#theme-toggle,#rift-signal)[data-crack="4"] .rift-shatter-svg .shard-bm {
   transform: translate(0.75px, 2.2px) rotate(10.5deg);
 }
-#theme-toggle[data-crack="4"] .rift-shatter-svg .shard-br {
+:is(#theme-toggle,#rift-signal)[data-crack="4"] .rift-shatter-svg .shard-br {
   transform: translate(2.15px, 1.8px) rotate(12.5deg);
 }
-#theme-toggle[data-crack="4"]
+:is(#theme-toggle,#rift-signal)[data-crack="4"]
   .rift-shatter-svg
   :is(.ic-l1, .ic-l2, .ic-l3, .ic-l4, .chip-l1, .chip-l2, .chip-l3, .chip-l4) {
   opacity: 1;
 }
-#theme-toggle[data-crack="4"] .rift-shatter-svg .rift-inner-cracks {
+:is(#theme-toggle,#rift-signal)[data-crack="4"] .rift-shatter-svg .rift-inner-cracks {
   stroke: var(--crack-glow-a);
   filter: drop-shadow(-0.7px 0 1.5px var(--crack-glow-a))
     drop-shadow(0.7px 0 1.5px var(--crack-glow-b));
 }
-#theme-toggle[data-crack="4"] .rift-shatter-svg .rift-chips {
+:is(#theme-toggle,#rift-signal)[data-crack="4"] .rift-shatter-svg .rift-chips {
   fill: var(--crack-glow-a);
   filter: drop-shadow(-0.5px 0 1.2px var(--crack-glow-a))
     drop-shadow(0.5px 0 1.2px var(--crack-glow-b));
@@ -582,7 +582,7 @@ html[data-world=void] .home-footer-motto{color:#ffb477}
  #theme-toggle[data-charge="2"]:not(.is-jolt) > svg{
   animation:rift-charge-2 .9s steps(1) infinite;
  }
- #theme-toggle[data-charge="3"]:not(.is-jolt) > svg{
+ :is(#theme-toggle,#rift-signal)[data-charge="3"]:not(.is-jolt) > svg{
   animation:rift-charge-3 .36s steps(1) infinite;
  }
  /* 文案消失 1s 后触发的加长版物理分裂特效（1340ms：弹开悬停微震约 1s 再磁吸回位） */

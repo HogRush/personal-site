@@ -67,6 +67,10 @@
     "version": "20261225-physics2",
     "sha256": "8800232f74bac125463eb29274878ba7fd514d33740b0fcc416cd462cc616250"
   },
+  "assets/crystal-turn.js": {
+    "version": "20261227-turn1",
+    "sha256": "26478630e0dd04cab2a1dec32dd536246d89dc1a4f53890148f0fd09abbfec86"
+  },
   "assets/docs/pages/blog/p01.webp": {
     "version": "20261226-docs1",
     "sha256": "ce97fecf852bf1f17f2909e1caa1d39fa7d02e8453dba0ac05e99bbfdca28fdf"
@@ -112,8 +116,16 @@
     "sha256": "67997caa094df743af438bb08c516cfa31d747f0ee366c1e785248dcfdb397bd"
   },
   "assets/infinity-v1.js": {
-    "version": "20261226-fix1",
-    "sha256": "0bde3d882261173b0d425921d039fec397ac245e405a023f2b9c0eab54699854"
+    "version": "20261227-awaken1",
+    "sha256": "0abff5e8850064db5c4503bcd0fa345f1c9b2e09f42916b44c2eb38d2fb9d14b"
+  },
+  "assets/power-still.webp": {
+    "version": "20261227-turn1",
+    "sha256": "7c12d269454c79a4fe3d40386937b945dbe1b97b96d2b145e0bdf51a841edce2"
+  },
+  "assets/power-turn.webp": {
+    "version": "20261227-turn1",
+    "sha256": "601827423101eaddabd5a2e8f8497ee56d74eb7d7250662f982da16973dc24e9"
   },
   "assets/rift-v1/discovery.js": {
     "version": "20261217-riftcopy",
@@ -143,21 +155,25 @@
     "version": "20261226-return1",
     "sha256": "26afe98ccc7f90d7b184bec5b3bda186bbbf04c756621cc5ea55cba4a18ebc8d"
   },
+  "assets/rift-v1/peak-glass.js": {
+    "version": "20261227-glass1",
+    "sha256": "61b961602a0e801368bb6e80c24d8404cf4a791cf692730b91eb26712dd2868d"
+  },
   "assets/rift-v1/rift-collapse.css": {
     "version": "20261225-collapse2",
     "sha256": "7303e5abe50ca64b6b9f80940f3b098b0d824acc177ce81cad2d392ffd79aacc"
   },
   "assets/rift-v1/rift-collapse.js": {
-    "version": "20261226-crack1",
-    "sha256": "9117a89b4b8ef332dbe907e8ca45e6ba0ad9d5248aa7555b762dffed3cd682e4"
+    "version": "20261227-glass1",
+    "sha256": "5f166a7c0d05f4b30f3620e301b2ef45f487959b1d2223f9d043cebdbf0a44b5"
   },
   "assets/rift-v1/rift.css": {
-    "version": "20261226-return1",
-    "sha256": "6c24c1bdd655ec279835f238d5403d7d2c341168c696769be7eee9ab0120a301"
+    "version": "20261227-glass1",
+    "sha256": "1f16e9f1f54a71ca9153a82e4656d11000ebb2742d4e0920ddaac99f27bf3e9f"
   },
   "assets/rift-v1/rift.js": {
-    "version": "20261226-crack1",
-    "sha256": "985288c766fd788c10968e9d82e2baea473d040c7ad28c7069dc98e3111bf7d1"
+    "version": "20261227-glass1",
+    "sha256": "cc3b921c00a0e3a80de87e0486054267a5dd6abfc55af0d3a274f4906c25c32e"
   },
   "assets/rift-v1/ruins.js": {
     "version": "ember2",
@@ -170,6 +186,14 @@
   "assets/rift-v1/world-nav.css": {
     "version": "20261226-return1",
     "sha256": "c5b3b4b51ed21031a2d003311ca6ebbaa7133db61a4d58d38c1a1513bc39c638"
+  },
+  "assets/time-still.webp": {
+    "version": "20261227-turn1",
+    "sha256": "7a4e1e327d6ac2f5d66a045fc30a26978e4331dda63c6db37c3347185f0600b3"
+  },
+  "assets/time-turn.webp": {
+    "version": "20261227-turn1",
+    "sha256": "373b3bb14b613a6acf5ecfe99751e8c509c8f40c94d3eee12e8a0fde91e4f54a"
   },
   "assets/zero-minute-v1/clock.js": {
     "version": "20261213-audit1",
