@@ -99,6 +99,8 @@ async function basics(browser) {
 
 async function checkCrackedTheme(page, charge, mode) {
   const toggle = page.locator('#theme-toggle');
+  assert.equal(await toggle.getAttribute('title'), null);
+  assert.equal(await toggle.getAttribute('aria-description'), null);
   assert.equal(await toggle.getAttribute('data-charge'), String(charge));
   assert.equal(await toggle.getAttribute('data-crack'), String(charge + 1));
   assert.equal(await page.getAttribute('html', 'data-theme'), mode);
@@ -134,13 +136,11 @@ async function homeDetails(browser) {
       await checkCrackedTheme(page, 0, 'dark');
       for (const [i, mode] of ['system', 'light', 'dark'].entries()) {
         assert.match(await toggle.getAttribute('aria-label'), /点击切换为/);
-        assert.match(await toggle.getAttribute('aria-description'), /继续充能/);
         await toggle.tap();
         await checkCrackedTheme(page, i + 1, mode);
       }
       assert.ok(reduced || blocked > 0);
       assert.match(await toggle.getAttribute('aria-label'), /穿越宇宙/);
-      assert.equal(await toggle.getAttribute('aria-description'), null);
       assert.equal(await page.locator('#rift-signal').count(), 0);
       if (reduced) {
         await page.tap('[data-infinity-glove]');
@@ -152,6 +152,7 @@ async function homeDetails(browser) {
         await page.waitForSelector('#theme-toggle[data-charge="3"][data-crack="4"]');
         await toggle.tap();
         await page.waitForSelector('html[data-world]:not([data-jumping])');
+        assert.equal(await page.locator('#theme-toggle[data-healing]').count(), 0);
         await page.tap('#rift-return');
         await page.waitForSelector('html:not([data-world]):not([data-jumping])');
         await toggle.tap();
@@ -355,6 +356,7 @@ async function effects(browser) {
   });
   await scenario(browser, 'charge, impact, transit and return', { viewport }, async page => {
     await page.goto(home + '#top');
+    assert.equal(await page.getAttribute('#theme-toggle', 'title'), null);
     await page.locator('#hero-hog-btn').press('ArrowLeft');
     await page.waitForSelector('#theme-toggle[data-crack="1"]');
     await page.waitForSelector('.hog-hidden', { state: 'detached', timeout: 9000 });
@@ -366,12 +368,33 @@ async function effects(browser) {
       assert.ok(await page.locator('#rift-peak-glass path').count() > 0);
       assert.equal(await page.locator('.rift-pane:visible').count(), 2);
     }
+    await page.waitForSelector('#rift-signal .rift-shatter-svg');
     await page.click('#theme-toggle');
     await page.waitForSelector('html[data-jumping]');
     assert.equal(await page.getAttribute('html', 'data-theme'), 'system');
+    // A disconnected/reinserted SVG can skip straight to the final transform.
+    await page.waitForFunction(() => {
+      const pieces = document.querySelectorAll('#theme-toggle[data-healing] .rift-shard-piece');
+      return pieces.length === 6 && [...pieces].every(piece => piece.getAnimations().some(a =>
+        a.transitionProperty === 'transform' && a.playState === 'running'));
+    });
+    await page.waitForSelector('#theme-toggle:not([data-crack]):not([data-healing]) > .icon-monitor');
+    assert.equal(await page.locator('#rift-signal, .rift-shatter-svg:visible').count(), 0);
     await page.waitForSelector('html[data-world]:not([data-jumping])', { timeout: 16000 });
     await page.click('#rift-return');
-    await page.waitForSelector('html[data-hog-ready]:not([data-world])');
+    await page.waitForFunction(() => {
+      const status = document.getElementById('readout');
+      if (status.textContent !== '正在返回主宇宙') return false;
+      return [status, document.getElementById('earth')].every(node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const box = range.getBoundingClientRect();
+        return box.width > 0 && Math.abs(box.left + box.width / 2 - window.innerWidth / 2) < 1;
+      });
+    });
+    await page.waitForSelector('html[data-hog-ready]:not([data-world]):not([data-returning])');
+    assert.deepEqual(await page.locator('#readout, #earth').allTextContents(), ['', '']);
+    assert.equal(await page.getAttribute('#theme-toggle', 'title'), null);
     assert.equal(await page.locator('h1').textContent(), '做点有意思的事');
   });
 }

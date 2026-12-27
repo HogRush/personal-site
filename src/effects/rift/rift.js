@@ -1,5 +1,5 @@
 'use strict';
-import { discovery } from './discovery.js?v=20261217-riftcopy';
+import { discovery } from './discovery.js?v=deda1f0967fa';
 import { drawRuins } from './ruins.js?v=ember2';
 
 const $ = (id) => document.getElementById(id),
@@ -1352,28 +1352,25 @@ function leaveWorld() {
     c.fillRect(0, 0, W, H);
   }
 
-  /* 极克制的时空归航 HUD（融入画布本身，让用户一眼明白正在“返回主宇宙”） */
+  // 复用穿越字幕层，文字不受特效画布的 2000px 分辨率上限影响。
+  const hudY = Math.round(cy + min(H * 0.18, 128));
+  read.style.top = hudY - 16 + "px";
+  earth.style.top = hudY + "px";
+  earth.style.color = `rgba(${inkRGB},0.96)`;
+
   function drawReturnHud(alpha, kicker, codeText, nameText, progress, locked) {
+    read.style.opacity = earth.style.opacity = String(cl(alpha));
     if (alpha <= 0.01) return;
+    if (read.textContent !== kicker) {
+      read.textContent = kicker;
+      read.style.color = locked ? `rgb(${goldRGB})` : `rgba(${inkRGB},0.76)`;
+    }
+    const label = `EARTH–${codeText}  ·  ${nameText}`;
+    if (earth.textContent !== label) earth.textContent = label;
+
     c.save();
     c.globalAlpha = cl(alpha);
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    const hudY = cy + min(H * 0.18, 128);
     const barW = min(W * 0.44, 240);
-
-    /* 上方小字状态提示 */
-    c.font = '600 11px/1 ui-monospace,"SFMono-Regular",Menlo,monospace';
-    c.fillStyle = locked
-      ? `rgba(${goldRGB},0.96)`
-      : `rgba(${inkRGB},0.68)`;
-    c.fillText(kicker, cx, hudY - 26);
-
-    /* 主坐标读数：EARTH–XXX  ·  世界名 */
-    const codeSize = W < 520 ? 18 : 22;
-    c.font = `700 ${codeSize}px/1.2 ui-monospace,"SFMono-Regular",Menlo,monospace`;
-    c.fillStyle = `rgba(${inkRGB},0.96)`;
-    c.fillText(`EARTH–${codeText}  ·  ${nameText}`, cx, hudY);
 
     /* 极细归航进度条 */
     const barY = hudY + 22;
@@ -1561,7 +1558,7 @@ function leaveWorld() {
       const curLabel = curCode === "001" ? "原宇宙" : "时间跳跃中";
       drawReturnHud(
         1,
-        "RETURNING TO PRIME TIMELINE  ·  正在返回主宇宙",
+        "正在返回主宇宙",
         curCode,
         curLabel,
         0.36 + q * 0.64,
@@ -1640,6 +1637,7 @@ function leaveWorld() {
      * ============================================================ */
     if (!noticed) {
       noticed = true;
+      read.textContent = earth.textContent = "";
       showHomeNotice();
     }
     const pOpen = cl((t - tUnfold) / unfoldDur);
@@ -1815,6 +1813,19 @@ function trackTimelineLight() {
     }
   }
   const motion = new MutationObserver(syncMotion);
+  function moveLayers(parent) {
+    if (parent.moveBefore) {
+      for (const node of [shatterSvg, sparks, slices]) parent.moveBefore(node, null);
+    } else {
+      parent.append(shatterSvg, sparks, slices);
+    }
+  }
+  function dockSignal() {
+    if (!signal.isConnected) return;
+    motion.disconnect();
+    moveLayers(toggle);
+    signal.remove();
+  }
   function syncSignal() {
     const active = toggle.dataset.charge === '3' && toggle.dataset.crack === '4' &&
       root.matches('[data-rift-stage="4"]:not([data-world],[data-jumping],[data-infinity-finale])') &&
@@ -1824,11 +1835,9 @@ function trackTimelineLight() {
       syncMotion();
       motion.observe(toggle, { attributes: true, attributeFilter: ['class'] });
       document.body.append(signal);
-      signal.append(shatterSvg, sparks, slices);
+      moveLayers(signal);
     } else {
-      motion.disconnect();
-      toggle.append(shatterSvg, sparks, slices);
-      signal.remove();
+      dockSignal();
     }
     align();
   }
@@ -1888,6 +1897,7 @@ function trackTimelineLight() {
   header.addEventListener('animationstart', onMotion);
   header.addEventListener('transitionend', onMotion);
   header.addEventListener('animationend', onMotion);
+  return dockSignal;
 }
 
 /* 融合方案 C×D 控制器：常驻逐字失重崩塌 + 跨宇宙微粒剥落 + 与全屏故障脉冲同步的 7 宇宙维度串台 */
@@ -2602,7 +2612,7 @@ slices.className = 'signal-slices';
 slices.setAttribute('aria-hidden', 'true');
 toggle.appendChild(slices);
 
-trackTimelineLight();
+const dockSignal = trackTimelineLight();
 
 function glitchSlices(f, live) {
   if (peakActive) return;
@@ -2900,13 +2910,16 @@ function setCharge(level) {
   sparkFrame();
 }
 
-/* 优雅复原过渡：穿越能量释放后，4 块碎片平滑磁吸归位、内生裂纹柔缓消隐，完成后无缝切回完整图标 */
+/* 穿越时让六块碎片先合拢、裂纹淡出，再切回完整图标。 */
 function healCrack() {
   clearTimeout(healTimer);
   if (!crackLevel || reduced.matches) {
     setCrack(0);
     return;
   }
+  // 在顶峰状态仍有效时移回按钮。旧浏览器重新挂载 SVG 后需先计算碎片起始姿态。
+  dockSignal?.();
+  void getComputedStyle(shatterSvg.querySelector('.rift-shard-piece')).transform;
   toggle.dataset.healing = '';
   crackLevel = 0;
   toggle.dispatchEvent(new Event('rift:sync'));
@@ -3209,15 +3222,6 @@ document.addEventListener('hogrush:infinity-start', () => {
 document.addEventListener('hogrush:cancel-aftershock',cancelAftershock);
 document.addEventListener('hogrush:wall-impact', triggerAftershock);
 document.addEventListener('hogrush:aftershock-ready', playCueSequence);
-
-/* 保留主题键的当前模式与下一步提示，额外说明充能。 */
-toggle.addEventListener('rift:sync', () => {
-  if (!current && crackLevel && charge < 3) {
-    toggle.setAttribute('aria-description', '裂纹已出现，点击继续充能');
-  } else {
-    toggle.removeAttribute('aria-description');
-  }
-});
 
 /* 仅在穿越中或充能已满时拦截点击，前三次仍由共享主题脚本切换模式。 */
 toggle.addEventListener(

@@ -9,9 +9,9 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
   const riftJs = read('assets/rift-v1/rift.js');
   const playJs = read('assets/hog-v1/play.js');
 
-  expect(html).toContain('/assets/rift-v1/rift.css?v=1f16e9f1f54a');
-  expect(html).toContain('/assets/rift-v1/rift.js?v=dcc61c85c71d');
-  expect(riftJs).toContain('./discovery.js?v=20261217-riftcopy');
+  expect(html).toContain('/assets/rift-v1/rift.css?v=6d66576d5ddc');
+  expect(html).toContain('/assets/rift-v1/rift.js?v=5cad8076744d');
+  expect(riftJs).toContain('./discovery.js?v=deda1f0967fa');
 
   expect(riftJs).not.toMatch(/hogrush:demo-(aftershock|reset-crack|jump)/);
   expect(playJs).not.toContain('hogrush:demo-rush');
@@ -52,6 +52,10 @@ test('new-rift follows modern performance, accessibility, and reduced-motion pra
 
   // Clean animation cancellation in discovery
   expect(discoveryJs).toContain('oncancel');
+  expect(discoveryJs).not.toMatch(/rift-whisper|切换深浅模式|切换世界线/);
+  expect(riftCss).not.toContain('.rift-whisper');
+  expect(riftJs).not.toMatch(/裂纹已出现，点击继续充能|RETURNING TO PRIME TIMELINE/);
+  expect(riftJs).toContain('正在返回主宇宙');
 });
 
 test('six-shard shatter and returning-world transitions ship without preview hooks', () => {

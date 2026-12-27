@@ -170,7 +170,7 @@ html[data-world] #theme-toggle{
   scale: 1;
 }
 #theme-toggle[data-healing] .rift-shatter-svg .rift-shard-piece {
-  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.68s cubic-bezier(0.32, 0.08, 0.22, 1);
   transform: translate(0) rotate(0) !important;
 }
 #theme-toggle[data-healing] .rift-shatter-svg .rift-inner-cracks,
@@ -555,11 +555,9 @@ html[data-world=void] .home-footer-motto{color:#ffb477}
  @keyframes coal-light{to{color:#ffd59d;filter:drop-shadow(0 1px 7px #ff531997)}}
 }
 
-/* 空间泄露碎片与悬停微弱提示（已移除旧版 data-echo 空闲闪烁规则） */
+/* 空间泄露碎片 */
 .rift-fragment{position:fixed;pointer-events:none;user-select:none;z-index:9998}
 .rift-code{font:12px/16px monospace;letter-spacing:1px;color:#6affad;background:repeating-linear-gradient(#041d12 0 2px,#0c3727 2px 3px);padding:0 5px;clip-path:polygon(0 0,92% 0,92% 22%,100% 22%,100% 85%,76% 85%,76% 100%,5% 100%,5% 70%,0 70%)}
-#theme-toggle[data-whisper]{overflow:visible}
-.rift-whisper{position:absolute;top:calc(100% + 10px);right:0;width:112px;padding:7px 0;pointer-events:none;white-space:nowrap;background:var(--color-bg);color:var(--color-text);font:12px/1.4 system-ui;text-align:center;border:1px solid var(--color-border);border-radius:7px;box-shadow:0 4px 14px #0001}
 @media(prefers-reduced-motion:no-preference){
  /* 鼠标靠近渐进抖动：距离越近（near 1 → 2 → 3）振幅与频率越明显，克制不浮夸 */
  #theme-toggle[data-near]{overflow:visible}
@@ -1055,6 +1053,34 @@ html[data-returning] .site-header {
 }
 html[data-returning] .inf-dock {
   visibility: hidden;
+}
+/* 归航两行文字与进度条共用视口中线，独立于各平行宇宙的字体。 */
+html[data-returning] :is(#readout, #earth) {
+  left: 0;
+  right: 0;
+  bottom: auto;
+  padding: 0 0.5rem;
+  background: none;
+  font-family: "Inter", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC",
+    "Noto Sans SC", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.35;
+  text-shadow: none;
+  text-align: center;
+  letter-spacing: 0.02em;
+  text-indent: 0.02em;
+}
+html[data-returning] #readout {
+  transform: translateY(-100%);
+  font-size: clamp(0.75rem, 0.68rem + 0.16vw, 0.875rem);
+  font-weight: 500;
+  text-wrap: balance;
+}
+html[data-returning] #earth {
+  transform: translateY(-50%);
+  font-size: clamp(1rem, 0.95rem + 0.5vw, 1.375rem);
+  white-space: pre;
 }
 #rift-notice[data-cue="home"] {
   align-items: start;

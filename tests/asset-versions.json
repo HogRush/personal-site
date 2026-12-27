@@ -128,8 +128,8 @@
     "sha256": "601827423101eaddabd5a2e8f8497ee56d74eb7d7250662f982da16973dc24e9"
   },
   "assets/rift-v1/discovery.js": {
-    "version": "20261217-riftcopy",
-    "sha256": "7e15ae640a1f4de5721e093a8b9f22b773a7e8f3c84c50683b59e253b821f5fb"
+    "version": "deda1f0967fa",
+    "sha256": "deda1f0967fac807fbb25daa8d017e66a027f5d2fea4db8a0e87a263bf0d0a7a"
   },
   "assets/rift-v1/logos/hog-crt.webp": {
     "version": "20261226-return1",
@@ -168,12 +168,12 @@
     "sha256": "cde24c085cee359afea2d128a5fbc623e885bd2b2d7808cdc805560ba59cd487"
   },
   "assets/rift-v1/rift.css": {
-    "version": "1f16e9f1f54a",
-    "sha256": "1f16e9f1f54a71ca9153a82e4656d11000ebb2742d4e0920ddaac99f27bf3e9f"
+    "version": "6d66576d5ddc",
+    "sha256": "6d66576d5ddc20232df9d6d5be2c8b55591dbce4cace457532b533ad53501de4"
   },
   "assets/rift-v1/rift.js": {
-    "version": "dcc61c85c71d",
-    "sha256": "dcc61c85c71dc7c78e0372ac23c8ac99df52c8e2ec6e27796d0bd40dcdcc0214"
+    "version": "5cad8076744d",
+    "sha256": "5cad8076744da42f94759163af6886c21b61b574ee12a8e423eeeb03e8af2ebe"
   },
   "assets/rift-v1/ruins.js": {
     "version": "ember2",

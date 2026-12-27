@@ -1,9 +1,6 @@
-// 探索线索：仅在【余波震碎】后激活鼠标靠近微弱感应、悬停「切换世界线」提示与 1–3 级空间泄露特效。
+// 探索线索：仅在【余波震碎】后激活鼠标靠近微弱感应与 1–3 级空间泄露特效。
 export function discovery(button, reduced, available, redraw) {
-  let hover,
-    swap,
-    restore,
-    frame,
+  let frame,
     pointer,
     near = 0,
     proximity = 0,
@@ -17,10 +14,6 @@ export function discovery(button, reduced, available, redraw) {
       '[data-infinity]:not([data-mode=idle]),[data-infinity-finale],.site-nav.is-open',
     );
 
-  const hint = document.createElement('span');
-  hint.className = 'rift-whisper';
-  hint.setAttribute('aria-hidden', 'true');
-  const normal = '切换深浅模式';
   const artifacts = new Set();
 
   function clearArtifacts() {
@@ -53,17 +46,6 @@ export function discovery(button, reduced, available, redraw) {
     a.oncancel = cleanup;
   }
 
-  function clearHover() {
-    clearTimeout(hover);
-    clearTimeout(swap);
-    clearTimeout(restore);
-    hint.remove();
-    if (button.hasAttribute('data-whisper')) {
-      delete button.dataset.whisper;
-      button.dispatchEvent(new Event('rift:sync'));
-    }
-  }
-
   function setNear(n, p = 0) {
     const prevNear = near;
     const changed = n !== near || Math.abs(p - proximity) > 0.04;
@@ -92,7 +74,6 @@ export function discovery(button, reduced, available, redraw) {
       frame = 0;
     }
     setNear(0, 0);
-    clearHover();
   }
 
   function reset() {
@@ -141,39 +122,6 @@ export function discovery(button, reduced, available, redraw) {
 
   document.documentElement.addEventListener('pointerleave', leave);
   window.addEventListener('blur', leave);
-  button.addEventListener('pointerleave', clearHover);
-
-  button.addEventListener('pointerenter', (e) => {
-    if (
-      e.pointerType !== 'mouse' ||
-      !active() ||
-      button.dataset.charge !== '0' ||
-      button.hasAttribute('data-cue-open')
-    )
-      return;
-    clearHover();
-    button.dataset.whisper = '';
-    button.removeAttribute('title');
-    hover = setTimeout(() => {
-      if (!active() || !button.matches(':hover')) return clearHover();
-      hint.textContent = normal;
-      button.append(hint);
-    }, 560);
-    swap = setTimeout(() => {
-      if (!hint.isConnected || !active()) return;
-      hint.textContent = '切换世界线';
-      hint.animate(
-        [
-          { translate: '-1px', textShadow: '2px 0 #db397f' },
-          { translate: '1px', textShadow: '-1px 0 #11ccde' },
-          { translate: '0' },
-        ],
-        { duration: 140 },
-      );
-      restore = setTimeout(() => (hint.textContent = normal), 420);
-    }, 1500);
-  });
-
   reduced.addEventListener('change', reset);
   document.addEventListener('visibilitychange', reset);
 
@@ -181,7 +129,6 @@ export function discovery(button, reduced, available, redraw) {
     leave();
     clearArtifacts();
     if (!active()) return;
-    if (level < 3) button.removeAttribute('title');
     if (level === 1) {
       const b = button.getBoundingClientRect();
       const strip = document.createElement('span');
