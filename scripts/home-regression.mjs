@@ -20,7 +20,8 @@ const home = server.url.href;
 const failures = [];
 
 async function scenario(browser, label, options, check) {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, ...options });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
+  const page = await context.newPage();
   const errors = [];
   page.setDefaultTimeout(6000);
   page.on('pageerror', error => errors.push(error.message));
@@ -36,7 +37,7 @@ async function scenario(browser, label, options, check) {
     failures.push(new Error(label + ': ' + error.message + ' ' + errors.join(', '), { cause: error }));
     console.error('FAIL', label, error.message);
   } finally {
-    await page.close();
+    await context.close();
   }
 }
 
@@ -96,21 +97,37 @@ async function basics(browser) {
     assert.equal(await page.locator('.paper-fx').count(), 0);
   });
 
-  await scenario(browser, 'intro plays once per browser, never on reload or re-entry', {
+  await scenario(browser, 'intro plays once per tab session; reload no, new tab and external entry play', {
     viewport: { width: 1280, height: 800 },
   }, async page => {
+    // First visit in a fresh tab: plays and marks this tab session.
     await page.goto(home, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#takeoff[open]');
-    assert.equal(await page.evaluate(() => localStorage.getItem('hogrush.home.intro')), 'seen');
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('hogrush.home.intro')), 'seen');
     await page.waitForSelector('#takeoff', { state: 'detached' });
+    // Reload and same-tab address-bar re-entry keep the tab mark: no replay.
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);
     assert.equal(await page.locator('#takeoff[open], #flight-preload').count(), 0);
-    // Address bar re-entry with the same URL counts as a new navigation; still no replay.
     await page.goto(home, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);
     assert.equal(await page.locator('#takeoff[open], #flight-preload').count(), 0);
-    // The explicit preview flag still forces playback without consuming the first-run mark.
+    // A brand-new tab has its own empty session mark: plays again, and its reload stays quiet.
+    const tab = await page.context().newPage();
+    const tabErrors = [];
+    tab.on('pageerror', error => tabErrors.push(error.message));
+    await tab.goto(home, { waitUntil: 'domcontentloaded' });
+    await tab.waitForSelector('#takeoff[open]');
+    await tab.waitForSelector('#takeoff', { state: 'detached' });
+    await tab.reload({ waitUntil: 'domcontentloaded' });
+    await tab.waitForTimeout(300);
+    assert.equal(await tab.locator('#takeoff[open], #flight-preload').count(), 0);
+    assert.deepEqual(tabErrors, []);
+    await tab.close();
+    // Re-entering from an external site counts as a new entry even in this marked tab.
+    await page.goto(home, { referer: 'http://example.com/share', waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#takeoff[open]');
+    // The explicit preview flag still forces playback without consuming the mark.
     await page.goto(home + '?intro=1', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#takeoff[open]');
   });

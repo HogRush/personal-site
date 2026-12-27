@@ -48,16 +48,26 @@
   </script>
   <script>
   // Fetch both dependencies alongside CSS only on visits that play the intro.
-  // 每个浏览器只在第一次进入首页时播一次：标记存 localStorage，之后刷新、地址栏再回车、
-  // 站内跳转、书签或分享链接再进入都不再播；?intro=1 强制播放（预览/分享用），且不占用这次机会。
+  // 每个标签页每次会话只播一次：标记存 sessionStorage，同标签内刷新、地址栏重新回车、后退都还在 → 不播；
+  // 新开标签、关掉浏览器重开（标记随会话清空），或从外站（来源域名不是本站）重新进入 → 再播一次。
+  // ?intro=1 强制播放（预览/分享用），且不占用这次机会。
   (() => {
     try {
       if (!window.HTMLDialogElement?.prototype.showModal || location.hash || document.hidden ||
           matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (!/[?&]intro=1(?:&|$)/.test(location.search)) {
-        let seen = null;
-        try { seen = localStorage.getItem('hogrush.home.intro'); } catch { return; }
-        if (seen) return;
+        let outside = false;
+        if (document.referrer) {
+          let host = '';
+          try { host = new URL(document.referrer).hostname; } catch {}
+          outside = !!host && host !== location.hostname &&
+            !/(^|\.)hogrush\.(cc|pages\.dev)$/.test(host);
+        }
+        if (!outside) {
+          let seen = null;
+          try { seen = sessionStorage.getItem('hogrush.home.intro'); } catch { return; }
+          if (seen) return;
+        }
       }
       for (const [as, href] of [
         ['image', '/assets/hog-v1/boar.webp'],
@@ -177,7 +187,7 @@
     if (!flight || document.hidden || location.hash ||
         matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!/[?&]intro=1(?:&|$)/.test(location.search)) {
-      try { localStorage.setItem('hogrush.home.intro', 'seen'); } catch {}
+      try { sessionStorage.setItem('hogrush.home.intro', 'seen'); } catch {}
     }
     dialog.showModal();
     if (!('commandForElement' in HTMLButtonElement.prototype)) {
