@@ -48,19 +48,16 @@
   </script>
   <script>
   // Fetch both dependencies alongside CSS only on visits that play the intro.
-  // 「落地才播」：从站外（新标签、书签、分享链接）进入首页放一次；站内跳转、刷新、后退都不放。
-  // 不写任何存储，所以每个无痕窗口都算一次独立落地；?intro=1 强制播放，用于预览和分享。
+  // 每个浏览器只在第一次进入首页时播一次：标记存 localStorage，之后刷新、地址栏再回车、
+  // 站内跳转、书签或分享链接再进入都不再播；?intro=1 强制播放（预览/分享用），且不占用这次机会。
   (() => {
     try {
       if (!window.HTMLDialogElement?.prototype.showModal || location.hash || document.hidden ||
           matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (!/[?&]intro=1(?:&|$)/.test(location.search)) {
-        if ((performance.getEntriesByType('navigation')[0]?.type || 'navigate') !== 'navigate') return;
-        if (document.referrer) {
-          let host = '';
-          try { host = new URL(document.referrer).hostname; } catch {}
-          if (host === location.hostname || /(^|\.)hogrush\.(cc|pages\.dev)$/.test(host)) return;
-        }
+        let seen = null;
+        try { seen = localStorage.getItem('hogrush.home.intro'); } catch { return; }
+        if (seen) return;
       }
       for (const [as, href] of [
         ['image', '/assets/hog-v1/boar.webp'],
@@ -179,6 +176,9 @@
     const flight = document.getElementById('flight-preload');
     if (!flight || document.hidden || location.hash ||
         matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!/[?&]intro=1(?:&|$)/.test(location.search)) {
+      try { localStorage.setItem('hogrush.home.intro', 'seen'); } catch {}
+    }
     dialog.showModal();
     if (!('commandForElement' in HTMLButtonElement.prototype)) {
       dialog.querySelector('button').onclick = () => dialog.close();

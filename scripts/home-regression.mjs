@@ -95,6 +95,25 @@ async function basics(browser) {
     }
     assert.equal(await page.locator('.paper-fx').count(), 0);
   });
+
+  await scenario(browser, 'intro plays once per browser, never on reload or re-entry', {
+    viewport: { width: 1280, height: 800 },
+  }, async page => {
+    await page.goto(home, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#takeoff[open]');
+    assert.equal(await page.evaluate(() => localStorage.getItem('hogrush.home.intro')), 'seen');
+    await page.waitForSelector('#takeoff', { state: 'detached' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('#takeoff[open], #flight-preload').count(), 0);
+    // Address bar re-entry with the same URL counts as a new navigation; still no replay.
+    await page.goto(home, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('#takeoff[open], #flight-preload').count(), 0);
+    // The explicit preview flag still forces playback without consuming the first-run mark.
+    await page.goto(home + '?intro=1', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#takeoff[open]');
+  });
 }
 
 async function checkCrackedTheme(page, charge, mode) {
