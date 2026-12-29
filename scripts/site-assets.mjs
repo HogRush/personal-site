@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, basename, join } from 'node:path';
 
 const vendorSource = 'assets/vendor/three.js';
@@ -74,7 +74,7 @@ export function fingerprintAssets(files, output, compile) {
     appendLegacyRedirects() {
       const legacy = ['/assets/compass-v1/three.js', '/assets/thordata-visor/three.js'];
       const rules = legacy.map(path => `${path} ${urls.get(vendorSource)} 302`);
-      appendFileSync(join(output, '_redirects'), '\n# Old effect modules can still reach the shared Three.js.\n' + rules.join('\n') + '\n');
+      writeFileSync(join(output, '_redirects'), readFileSync(files.get('_redirects'), 'utf8') + '\n# Old effect modules can still reach the shared Three.js.\n' + rules.join('\n') + '\n');
     },
   };
 }

@@ -72,7 +72,7 @@ function pointsToPathD(pts) {
   return d;
 }
 
-export function createCollapseEngine() {
+export function createCollapseEngine(foley, fallbackCrack) {
   const root = document.documentElement;
   const mainEl = document.getElementById('main') || document.querySelector('main');
   const heroInner = document.querySelector('.hero-inner') || mainEl;
@@ -88,13 +88,7 @@ export function createCollapseEngine() {
   let stage = 0; // 0=正常, 1=初裂, 2=加深, 3=临界, 4=顶峰
   let audioEnabled = true;
   let built = false;
-  const foleyEnabled = () => {
-    try {
-      return localStorage.getItem('hogrush.home.foley') !== 'off';
-    } catch {
-      return true;
-    }
-  };
+  const foleyEnabled = () => !!foley?.enabled;
   const audioAllowed = () => audioEnabled && foleyEnabled();
   let rafId = 0;
   let active = false;
@@ -130,23 +124,9 @@ export function createCollapseEngine() {
   let shakeApplied = false;
 
   // Web Audio（真实物理实录玻璃 + 空间气流 Foley 采样引擎）
-  const FOLEY_URL = '/assets/hog-v1/foley-136b16c6ee.mp3';
-  const GLASS_CLIPS = {
-    flex: [10.61392, 0.151],
-    snap: [10.81492, 0.21604],
-    split: [11.08096, 0.224],
-    chip: [11.35496, 0.156],
-    dust: [11.56096, 0.106],
-    air: [5.07096, 0.305],
-    thud: [6.87696, 0.332],
-    wind: [7.25896, 0.623],
-    cloth: [7.93196, 0.544],
-    page: [8.52596, 0.437],
-  };
+  const glassNames = { flex: 'glassFlex', snap: 'glassSnap', split: 'glassSplit', chip: 'glassChip', dust: 'glassDust' };
   let worldDeck = [];
   let actx = null;
-  let foleyBuffer = null;
-  let foleyLoading = null;
   let audioGen = 0;
   const activeAudioNodes = new Set();
 
@@ -956,34 +936,10 @@ export function createCollapseEngine() {
     try {
       actx ??= new AudioContext({ latencyHint: 'interactive' });
       if (actx.state === 'suspended') actx.resume().catch(() => {});
-      warmFoleyBank();
       return actx;
     } catch {
       return null;
     }
-  }
-
-  function warmFoleyBank() {
-    if (!audioAllowed()) return null;
-    if (foleyBuffer || foleyLoading) return foleyLoading;
-    foleyLoading = fetch(FOLEY_URL)
-      .then((r) => {
-        if (!r.ok) throw new Error('foley fetch failed');
-        return r.arrayBuffer();
-      })
-      .then((bytes) => {
-        const decoder = actx || new OfflineAudioContext(1, 1, 44100);
-        return decoder.decodeAudioData(bytes);
-      })
-      .then((buf) => {
-        foleyBuffer = buf;
-        return buf;
-      })
-      .catch(() => {
-        foleyLoading = null;
-        return null;
-      });
-    return foleyLoading;
   }
 
   /** 播放单个真实物理实录片段（支持立体声声像、速率变调、高/低/带通塑形与自然包络） */
@@ -992,15 +948,15 @@ export function createCollapseEngine() {
     name,
     { delayMs = 0, vol = 0.22, rate = 1, pan = 0, lp = 0, hp = 0, bp = 0, q = 1.6, atk = 0.002, maxDur = Infinity } = {},
   ) {
-    if (!foleyBuffer || !ctx || !audioAllowed()) return;
-    const clip = GLASS_CLIPS[name];
+    if (!ctx || !audioAllowed() || !foley.buffer) return;
+    const clip = foley.clips[glassNames[name] || name];
     if (!clip) return;
     const [offset, rawLen] = clip;
     const dur = min(maxDur, rawLen / max(0.35, rate));
     const t0 = ctx.currentTime + delayMs / 1000;
 
     const src = ctx.createBufferSource();
-    src.buffer = foleyBuffer;
+    src.buffer = foley.buffer;
     src.playbackRate.value = rate;
 
     let node = src;
@@ -1138,7 +1094,7 @@ export function createCollapseEngine() {
     activeAudioNodes.clear();
   }
 
-  function withFoley(fn) {
+  function withFoley(fn, onUnavailable) {
     const ctx = ensureAudio();
     if (!ctx) return;
     const gen = audioGen;
@@ -1151,11 +1107,13 @@ export function createCollapseEngine() {
       audioEnabled &&
       !document.hidden &&
       audioAllowed();
-    if (foleyBuffer) {
+    if (foley.buffer) {
       if (fresh()) fn(ctx);
     } else {
-      warmFoleyBank()?.then((buf) => {
-        if (buf && fresh()) fn(ctx);
+      foley.prepare(ctx)?.then((buf) => {
+        if (!fresh()) return;
+        if (buf) fn(ctx);
+        else onUnavailable?.();
       });
     }
   }
@@ -1255,7 +1213,7 @@ export function createCollapseEngine() {
       playGlassClip(ctx, 'flex', { delayMs: 392, vol: 0.12, rate: 1.18, pan: -0.4, lp: 6400, maxDur: 0.1 });
       playGlassClip(ctx, 'dust', { delayMs: 468, vol: 0.11, rate: 1.04, pan: -0.18, lp: 8600 });
       playGlassClip(ctx, 'chip', { delayMs: 535, vol: 0.08, rate: 1.32, pan: 0.46, lp: 9200, maxDur: 0.085 });
-    });
+    }, () => fallbackCrack?.(st));
   }
 
   /** 平行宇宙空间撕裂专属声场：玻璃剥落 + 气压抽吸 + 异世界远景漏音 + 空间回弹吸合 */
@@ -2719,7 +2677,7 @@ export function createCollapseEngine() {
   function setAudioEnabled(val) {
     audioEnabled = !!val;
     if (!audioAllowed()) stopGlassAudio(0.08);
-    else warmFoleyBank();
+    else foley.prepare(actx);
   }
 
   // 滚动应力蔓延监听（极轻量 passive，仅在跨越 145px 步长时干活）
@@ -2757,6 +2715,8 @@ export function createCollapseEngine() {
       scheduleNextPulse();
     }
   });
+
+  window.addEventListener('pagehide', () => stopGlassAudio(0.05));
 
   const onReducedChange = () => {
     if (reduced.matches) setStage(0);

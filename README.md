@@ -2,7 +2,7 @@
 
 [![check](https://github.com/HogRush/personal-site/actions/workflows/check.yml/badge.svg)](https://github.com/HogRush/personal-site/actions/workflows/check.yml)
 
-![HogRush — 做点有意思的事 · hogrush.cc](src/assets/branding/readme-banner.gif)
+![HogRush — 做点有意思的事 · hogrush.cc](docs/readme-banner.gif)
 
 The personal website of **Stephen Lee (HogRush)** — a warm-paper editorial design:
 off-white paper texture, serif italic display type, caramel accent, and generous
@@ -15,7 +15,7 @@ A personal site with a warm-paper editorial feel — for projects, writing, and 
 
 ## Stack
 
-- Hand-written HTML, CSS, and vanilla JavaScript — no framework, no bundler
+- Hand-written HTML, CSS, and vanilla JavaScript — Bun bundles selected interactive entrypoints
 - Self-hosted fonts (Playfair Display, Inter and Noto Serif SC)
 - Inline SVG icons (Lucide-style, `stroke: currentColor`)
 - Hosted on Cloudflare Pages
@@ -36,9 +36,9 @@ Six top-level sections. Each is a static page; the archive uses client-side sub-
 ## Structure
 
 Edit [src/](src/). Run `bun scripts/build.mjs` to rebuild `dist/`. The build
-expands the three `@layout` includes on `/project`, `/product` and `/work` and
+expands shared layouts and the early theme bootstrap and
 minifies CSS and JavaScript. The `@part` lists in `src/shared/` assemble the
-existing `/styles.css` and `/script.js` in the original order without adding
+versioned CSS and classic JavaScript in the original order without adding
 browser requests. Blog HTML is still copied unchanged for the editor. Archive
 data is read through `src/pages/archive/archive-store.js`; blog data is validated
 and derives its prefetch/sitemap expectations in `scripts/data/blog.mjs`; project
@@ -47,7 +47,7 @@ and `/work` by `scripts/data/project-render.mjs`. See
 `docs/data-access-boundary.md` for the domain contracts. Build output is staged
 and swapped into `dist/` only after every page and asset succeeds.
 
-The homepage entry scripts, the project/product CSS/JS pilot and the shared
+Bun builds the charge and archive reader entrypoints. The homepage entry scripts, the project/product CSS/JS pilot and the shared
 Three.js use filenames derived from their compiled bytes. Legacy project/product
 CSS/JS paths remain valid; old Three.js paths redirect to the shared build.
 When releasing a change to an existing fingerprinted file, retain the prior
@@ -79,18 +79,20 @@ bun run check  # ESLint, then bun test (rebuilds dist/)
 bun scripts/preview.mjs
 ```
 
-The site has no runtime package dependencies. GitHub Actions runs `bun run check` on
-pushes and pull requests. Run `bun run check:pages` for three-engine project and
-archive browser checks, or `bun run check:home` for the homepage. Both use the built
-site on a temporary local port and require the Playwright browsers listed in AGENTS.md.
+The site has no runtime package dependencies. GitHub Actions runs separate
+fast and browser jobs on the same build. Use `bun run check:all` for a local
+rebuild and full regression. To check an existing build without replacing it,
+run `bun run check:built` and `bun run test:browser`. The browser suites use
+a temporary local port and require the Playwright browsers listed in AGENTS.md.
 
-## Deploy
+## Release
 
-Publish only the built directory, from the repository root:
-
-```bash
-bun scripts/build.mjs && bunx wrangler pages deploy dist --project-name=hogrush --branch=main
-```
+Run `bun run release:local` in a clean checkout to create a verified local
+snapshot. No test job deploys the site. After explicit approval, verify the
+snapshot with `bun run release:verify` and publish only the returned dist
+directory. See [release checks](docs/release-safety.md) for rollback and the
+separate post-deployment verification. [Three.js inventory](docs/vendor.json)
+records the bundled revision and license.
 
 Operational rules — retired routes, `private-originals/`, cache versioning, script
 order — live in [AGENTS.md](AGENTS.md). Read it before touching anything under

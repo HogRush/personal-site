@@ -1,7 +1,7 @@
 import { mountHogEar } from './ear.js?v=20261215';
 import { mountNap } from './nap.js?v=20261220b';
 import { hogArt, gallop } from './gallop.js?v=20261215-fast1';
-import { cue, score, cancelScore, endPull, stretchBand } from './sounds.js';
+import { foley, cue, score, cancelScore, endPull, stretchBand } from './sounds.js';
 import { charge, loadCharge } from './gait.js?v=20261215-fast1';
 const $ = (s) => document.querySelector(s),
   btn = $('#hero-hog-btn'),
@@ -539,6 +539,7 @@ function leaveNap(greet) {
 function change() {
   if (blocked() || run || drag) return;
   if (nap.active) return leaveNap(false);
+  pendingRush = null;
   onChange();
   const next = (choice + 1) % lines.length;
   clearFace();
@@ -576,7 +577,7 @@ function pin(node, x, y) {
   return node;
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && (run || drag)) reset();
+  if (document.hidden && (run || drag || pendingRush)) reset();
 });
 reduce.addEventListener('change', () => {
   if (reduce.matches && !nap.active) reset();
@@ -586,6 +587,7 @@ reduce.addEventListener('change', () => {
   }
 });
 function reset() {
+  pendingRush = null;
   guide.stop();
   if (nap.active) choice = 0;
   clearCues();
@@ -616,7 +618,8 @@ function reset() {
   say('');
   activity();
 }
-let finish,
+let pendingRush = null,
+  finish,
   impactTimer,
   cueReadyTimer,
   stopRig,
@@ -640,11 +643,28 @@ for (const event of ['pointerenter', 'focus', 'pointerdown']) {
   });
 }
 
+// A horizontal pull or keyboard rush is the earliest unambiguous intent.
+// Page load, hovering the logo and vertical touch scrolling stay inexpensive.
+let riftRequested = false;
+function prepareRift() {
+  if (riftRequested) return;
+  riftRequested = true;
+  document.dispatchEvent(new CustomEvent('hogrush:rush-intent', { detail: { foley } }));
+}
+const echo = { tremor:450, crack:650 };
+function signalImpact(y, impactAt) {
+  document.dispatchEvent(new CustomEvent('hogrush:wall-impact', {
+    detail: { x: innerWidth - 7, y, echo, impactAt },
+  }));
+}
+
 function rush(power = 1, rate = 1, held = false) {
   if (blocked() || run || nap.active) return;
+  if (!held) prepareRift();
   if (reduce.matches) {
     reset();
     cue('release',power);
+    signalImpact(btn.getBoundingClientRect().bottom, performance.now());
     guide.done();
     return;
   }
@@ -652,9 +672,18 @@ function rush(power = 1, rate = 1, held = false) {
   if (!hogArt.naturalWidth || !charge.naturalWidth || (night && !cap.naturalWidth)) {
     btn.style.transform = '';
     say('正在准备冲锋…');
-    Promise.all([hogArt.decode(), charge.decode(), night && cap.decode()])
-      .then(() => rush(power, rate, false))
-      .catch(() => say('整猪图片未加载，请刷新'));
+    // Image.decode() 本身不能取消。只允许仍对应本次操作的结果启动冲锋或写入提示。
+    const decoding = Promise.all([hogArt.decode(), charge.decode(), night && cap.decode()]);
+    pendingRush = decoding;
+    decoding.then(() => {
+      if (pendingRush !== decoding) return;
+      pendingRush = null;
+      rush(power, rate, false);
+    }, () => {
+      if (pendingRush !== decoding) return;
+      pendingRush = null;
+      say('整猪图片未加载，请刷新');
+    });
     return;
   }
   const base = btn.getBoundingClientRect(),
@@ -771,18 +800,13 @@ function rush(power = 1, rate = 1, held = false) {
     hits.push(hit);
     burst(x, t.bottom - 3, hit, 2);
   });
-  const echo = { tremor:450, crack:650 };
   score(path, hits, power, rate, night, echo);
   for (const step of path.steps) burst(step.x, step.y, step.time, 8);
   burst(innerWidth - 7, path.ground, path.impact, 22, true);
   /* 撞墙并触发眩晕的同时，广播余波事件给穿越特效（余波震碎深浅模式按钮） */
   impactTimer = setTimeout(() => {
     impactTimer = null;
-    document.dispatchEvent(
-      new CustomEvent('hogrush:wall-impact', {
-        detail: { x: innerWidth - 7, y: path.ground, echo, impactAt:path.started + path.impact * rate },
-      }),
-    );
+    signalImpact(path.ground, path.started + path.impact * rate);
   }, Math.max(0, path.started + path.impact * rate - performance.now()));
   finish = setTimeout(() => {
     reset();
@@ -804,6 +828,7 @@ btn.addEventListener('dragstart', e => e.preventDefault());
 btn.onpointerdown = (e) => {
   if (e.button || !e.isPrimary || run || blocked() || nap.active) return;
   if (drag && drag.id !== e.pointerId) return;
+  pendingRush = null;
   skip = 0;
   guide.stop();
   clearCues();
@@ -825,7 +850,10 @@ function samplePull(e) {
     return null;
   }
   const p = drag.p = Math.min(1, Math.max(0, dx / Math.min(125, innerWidth * 0.28)));
-  if (dx > 12 && dx > Math.abs(dy)) drag.horizontal = true;
+  if (!drag.horizontal && dx > 12 && dx > Math.abs(dy)) {
+    drag.horizontal = true;
+    prepareRift();
+  }
   // Once the release prompt is visible, only an actual return gesture
   // can undo it. A terminal event sometimes has stale coordinates.
   if (p >= .95) drag.ready = true;
@@ -904,7 +932,7 @@ btn.addEventListener('lostpointercapture', e => {
       (e.clientX !== 0 || e.clientY !== 0)) finishPull(e, true);
 });
 window.addEventListener('blur', () => btn.onpointercancel());
-window.addEventListener('pagehide', () => { if (run || drag) reset(); });
+window.addEventListener('pagehide', () => { if (run || drag || pendingRush) reset(); });
 
 // Observe completed state changes without modifying the existing effects.
 let away = false,

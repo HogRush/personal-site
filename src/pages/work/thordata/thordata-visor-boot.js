@@ -1,6 +1,6 @@
 // Thordata 面甲 · 首屏锁定与按意图加载
 // 1) 与 capture.js 相同的数据遮蔽逻辑，但作为阻塞脚本在首帧前同步执行，解锁前正文不闪数据；
-// 2) 重模块（three.js / 面甲动画）只在点击或 R 键后动态载入，首屏不为特效付下载与解析成本；
+// 2) 重模块只在指针停留、聚焦、按下或 R 键启动时载入，普通阅读不产生后台预载；
 // 3) 任何一步失败都回退为直接展示正文（openAll），不阻断阅读。
 (function () {
   'use strict'
@@ -168,10 +168,6 @@
       return media[name]
     }
   }
-  function warmAudio() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    for (const name of Object.keys(AUDIO)) window.__visorMedia.get(name)
-  }
   function ensureFx() {
     if (fxModule) return Promise.resolve(fxModule)
     if (!fxPromise) {
@@ -183,35 +179,60 @@
     }
     return fxPromise
   }
+  // 入口按需 import，无需再单独预载。并行请求两个静态依赖，避免冷启动串行等待。
+  function warmDependencies() {
+    for (const url of ['/work/thordata-identity.js?v=20261223-visor3', '@@ASSET:assets/vendor/three.js@@']) {
+      if (document.querySelector('link[rel="modulepreload"][href="' + url + '"]')) continue
+      const link = document.createElement('link')
+      link.rel = 'modulepreload'
+      link.href = url
+      document.head.append(link)
+    }
+    for (const name of Object.keys(AUDIO)) window.__visorMedia.get(name)
+  }
   function warmFx() {
     if (loadStarted || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const conn = navigator.connection
     if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return
+    warmDependencies()
     ensureFx().catch(() => {})
   }
   function loadFx() {
     if (loadStarted) return
     loadStarted = true
+    clearTimeout(hoverTimer)
+    keyController.abort()
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       markUsed()
       openAll()
       return
     }
     if (controls) controls.dataset.loading = '1'
+    status.textContent = '面甲加载中'
+    warmDependencies()
     if (trigger) trigger.setAttribute('aria-busy', 'true')
     try {
       const AC = window.AudioContext || window.webkitAudioContext
       if (AC && !window.__visorAudioContext) window.__visorAudioContext = new AC({ latencyHint: 'interactive' })
       if (window.__visorAudioContext && window.__visorAudioContext.resume) window.__visorAudioContext.resume().catch(() => {})
     } catch {}
-    ensureFx().then(module => {
-      keyController.abort()
-      module.startVisor()
-    }).catch(error => {
+    // 网络请求长时间无响应时仍能阅读。超时后即使模块加载成功，也不在正文上方播放迟到的面甲。
+    let settled = false
+    const timeout = setTimeout(() => fallback(new Error('visor load timed out')), 8000)
+    function fallback(error) {
+      if (settled) return
+      settled = true
+      clearTimeout(timeout)
       console.warn('面甲不可用，已直接显示项目数据', error)
       markUsed()
       openAll()
-    })
+    }
+    ensureFx().then(module => {
+      if (settled) return
+      clearTimeout(timeout)
+      module.startVisor()
+      settled = true
+    }).catch(fallback)
   }
   function onKey(e) {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return
@@ -222,24 +243,6 @@
     loadFx()
   }
   const keyController = new AbortController()
-
-  function prefetch() {
-    if (loadStarted || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const conn = navigator.connection
-    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return
-    for (const url of [FX_URL, '/work/thordata-identity.js?v=20261223-visor3', '@@ASSET:assets/vendor/three.js@@']) {
-      if (document.querySelector('link[rel="modulepreload"][href="' + url + '"]')) continue
-      const link = document.createElement('link')
-      link.rel = 'modulepreload'
-      link.href = url
-      document.head.append(link)
-    }
-  }
-  function schedulePrefetch() {
-    const run = () => setTimeout(prefetch, 900)
-    if (document.readyState === 'complete') run()
-    else addEventListener('load', run, { once: true })
-  }
 
   const styled = getComputedStyle(root).getPropertyValue('--id-ready').trim() === '1'
   if (!main || readUsed() || root.dataset.optics === 'open' || !styled) {
@@ -266,13 +269,12 @@
     trigger.addEventListener('pointerenter', e => {
       if (e.pointerType === 'touch') return
       clearTimeout(hoverTimer)
-      hoverTimer = setTimeout(() => { warmAudio(); warmFx() }, 120)
+      hoverTimer = setTimeout(warmFx, 120)
     })
     trigger.addEventListener('pointerleave', () => clearTimeout(hoverTimer))
     trigger.addEventListener('pointercancel', () => clearTimeout(hoverTimer))
-    trigger.addEventListener('focus', () => { warmAudio(); warmFx() })
-    trigger.addEventListener('pointerdown', () => { warmAudio(); warmFx() })
-    schedulePrefetch()
+    trigger.addEventListener('focus', warmFx)
+    trigger.addEventListener('pointerdown', warmFx)
   } catch (error) {
     console.warn('面甲初始化失败，已直接显示项目数据', error)
     markUsed()

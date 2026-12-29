@@ -1,17 +1,69 @@
 name: Site checks
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+concurrency:
+  group: site-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  test:
+  fast:
+    name: Site fast checks
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.3
       - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun run check
+      - run: bun run release:prepare
+        env:
+          SITE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+      - run: tar -cf "$RUNNER_TEMP/site.tar" dist .checks/manifest.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ github.sha }}
+          path: ${{ runner.temp }}/site.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  browsers:
+    name: Site browser checks
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.3
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bunx playwright-core install --with-deps chromium webkit firefox
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-${{ github.sha }}
+          path: ${{ runner.temp }}
+      - run: tar -xf "$RUNNER_TEMP/site.tar"
+      - run: bun run release:certify
+        env:
+          BROWSER_EVIDENCE: browser-evidence
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-failure-${{ github.sha }}
+          path: browser-evidence
+          retention-days: 5
+          if-no-files-found: ignore
+      - run: bun run release:verify && tar -cf "$RUNNER_TEMP/verified.tar" .releases/"$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-${{ github.sha }}
+          path: ${{ runner.temp }}/verified.tar
+          retention-days: 30
+          if-no-files-found: error

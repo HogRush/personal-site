@@ -26,10 +26,12 @@ set -a; . "$HERMES_HOME/.env"; set +a
 cd ~/personal-site
 git add <按文件名逐个添加>          # 不要 git add -A，.wrangler/ 必须保持未跟踪
 git commit -m "..."
-bun scripts/build.mjs && bunx wrangler pages deploy dist --project-name=hogrush --branch=main
+bun run release:local
+# 以下命令仅在确认正式发布后执行，沿用完整回归已验收的文件。
+bun run release:verify && bunx wrangler pages deploy ".releases/$(git rev-parse HEAD)/dist" --project-name=hogrush --branch=main
 ```
 
-- 只发布 dist/，不要发布仓库根目录。部署上传的是 **dist/ 工作树**，不是提交内容：未提交的改动也会上线，`git status` 干净也不代表部署成功。
+- 只发布已核验的快照 dist/，不要发布仓库根目录。部署上传的是 **选定目录的文件**，不是提交内容：未提交的改动也会上线，`git status` 干净也不代表部署成功。
 - 部署后两层都验：`git log --oneline -1` 对提交，再对线上抓取新标记字符串。
 - 线上核验用 python `urllib` 并带浏览器 UA（默认 UA 会被 403）；`*.pages.dev` 的**带哈希预览域名**在本机 TLS 会失败，用不带哈希的 `hogrush.pages.dev` 或 `hogrush.cc` 验。
 - 默认本地提交 + 部署，不自动 `git push`，除非明确要求。

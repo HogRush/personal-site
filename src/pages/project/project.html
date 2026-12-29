@@ -26,9 +26,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261028b" />
   <link rel="manifest" href="/site.webmanifest?v=20261028b" />
   <!-- @layout theme-init -->
-  <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
-        as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261226-workfoot1" />
+  <link rel="stylesheet" href="/assets/entries/20261229/styles.css?v=20261229-nav1" />
   <link rel="stylesheet" href="@@ASSET:project.css@@" />
   <link rel="stylesheet" href="/assets/compass-v1/cord.css?v=20261226-compass4" />
   <link rel="modulepreload" href="/assets/compass-v1/compass.js?v=20261226-reduce1" />
@@ -58,16 +56,19 @@
  <use href="#loop" stroke="#dfad72" stroke-width=".58" stroke-dasharray=".7 1.45"/>
  <g id="tie"><path d="M5 0L11 -1M5 1.6L11 .6M5 3.2L11 2.2" stroke="#402115" stroke-width="2"/>
  <path d="M5 0L11 -1M5 1.6L11 .6M5 3.2L11 2.2" stroke="url(#leather)" stroke-width="1.12"/></g></g></svg>
- <img alt="" class="still" draggable="false" decoding="sync" fetchpriority="high" src="/assets/compass-v1/compass-still.webp"
-      onload="(this.closest('#discover')||document.getElementById('discover')).classList.add('still-ready')"
-      onerror="(this.closest('#discover')||document.getElementById('discover')).classList.add('still-ready')"></button>
+ <img alt="" class="still" draggable="false" decoding="sync" fetchpriority="high" src="/assets/compass-v1/compass-still.webp"></button>
  <script>
  (()=>{
  const button=document.getElementById('discover')
  const host=button.closest('.po-hero-main'),stroke=document.getElementById('stroke')
  const track=button.parentElement
  const stillImage=button.querySelector('.still')
- if(stillImage&&stillImage.complete)button.classList.add('still-ready')
+ const ready=()=>button.classList.add('still-ready')
+ if(stillImage){
+  stillImage.addEventListener('load',ready,{once:true})
+  stillImage.addEventListener('error',ready,{once:true})
+  if(stillImage.complete)ready()
+ }
  // Closed pose, in the same orthographic coordinates as the live model.
  let length,unit,ax=-.019,ay=1.014
  button.attachCord=(xx,yy)=>{
@@ -255,13 +256,13 @@
           <button class="po-filter" type="button" data-filter="lab" aria-pressed="false">实验探索</button>
           <button class="po-filter" type="button" data-filter="archive" aria-pressed="false">知识藏馆</button>
         </div>
-        <span class="po-count" id="po-count" aria-live="polite">03 项内容</span>
+        <span class="po-count" id="po-count" aria-live="polite"><!-- @projects:count --></span>
       </div>
 
       <div class="po-index" id="po-index-list">
         <!-- @projects:index -->
 
-        <div class="po-empty" id="po-empty" hidden>实验探索板块正在整理中，上线后会第一时间收录到这里。</div>
+        <!-- @projects:empty -->
       </div>
     </section>
 

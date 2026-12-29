@@ -4,3 +4,5 @@
 /archive/* /archive 200
 # 面甲测试短链：每次强制重播 Thordata 面甲
 /visor /work/thordata?visor=1 302
+# 下架文章的牌面文案已移除，旧列表继续使用相同抽牌逻辑。
+/assets/blog-draw-v1/deck.js /assets/blog-draw-v1/deck-c19d523c5406.js 200

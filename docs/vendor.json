@@ -1,0 +1,11 @@
+{
+  "package": "three",
+  "revision": "r160",
+  "source": "src/assets/vendor/three.js",
+  "sha256": "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6",
+  "license": "assets/vendor/LICENSE-three",
+  "spdx": "MIT",
+  "output": "assets/vendor/three-74a8fe410d55.js",
+  "builtSha256": "74a8fe410d553a5eea7994b75deeae562ca159163f430fe3be314f3d44e0ee35",
+  "consumers": ["project compass", "Thordata visor"]
+}

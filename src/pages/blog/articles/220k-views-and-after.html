@@ -39,6 +39,23 @@
       root.setAttribute('data-theme', pref);
       /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
       root.classList.add('js');
+      /* 正文配图完整解码后再显示：慢网时浏览器会边下载边逐行画出半张图 */
+      var showImage = function (event) {
+        var img = event.target;
+        if (!img || img.tagName !== 'IMG' || !img.classList.contains('img-pending')) return;
+        var show = function () { img.classList.add('is-loaded'); };
+        if (event.type === 'load' && img.decode) img.decode().then(show, show);
+        else show();
+      };
+      document.addEventListener('load', showImage, true);
+      document.addEventListener('error', showImage, true);
+      // Resource errors do not bubble. Register before the deferred navigation script.
+      document.addEventListener('error', function (event) {
+        var tag = event.target;
+        if (tag.tagName === 'SCRIPT' && (tag.getAttribute('src') || '').split('?')[0] === '/script.js') {
+          root.setAttribute(tag.hasAttribute('data-home-entry') ? 'data-home-basic' : 'data-basic-nav', '');
+        }
+      }, true);
       /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
          避免恢复到的位置先空白、再淡入 */
       var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -47,9 +64,7 @@
       if (isReload) root.classList.add('is-reload');
     })();
   </script>
-  <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
-        as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261226-workfoot1" />
+  <link rel="stylesheet" href="/assets/entries/20261229/styles.css?v=20261229-nav1" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>

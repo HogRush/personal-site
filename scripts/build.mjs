@@ -1,4 +1,9 @@
-import { existsSync, copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { fingerprintArchiveData } from './release/archive-data.mjs';
+import { addScriptPolicy } from './script-policy.mjs';
+import { checkIndex, checkPublicPath } from './private-files.mjs';
+import { withStaging } from './build-lock.mjs';
+import { retainEntries, verifyRelease } from './release/retain.mjs';
+import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minifyCss } from './minify-css.mjs';
@@ -17,9 +22,6 @@ const jsTranspiler = new Bun.Transpiler({
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = join(root, 'src');
-const output = join(root, 'dist');
-const staging = join(root, '.dist-staging');
-const previous = join(root, '.dist-previous');
 
 // Map source folders to existing public URLs. More specific rules come first.
 const routes = [
@@ -45,6 +47,7 @@ function destination(path) {
   throw new Error('Missing URL rule for ' + path);
 }
 
+checkIndex(root);
 const files = new Map();
 for (const entry of readdirSync(source, { recursive: true })) {
   const path = entry.split(sep).join('/');
@@ -52,6 +55,7 @@ for (const entry of readdirSync(source, { recursive: true })) {
   const urlPath = join(source, path);
   const stat = lstatSync(urlPath);
   if (!stat.isFile()) continue;
+  checkPublicPath(path);
   // Publish rendered case pages only. Removing a link does not remove a file.
   if (path.startsWith('assets/docs/') && !/^assets\/docs\/pages\/[^/]+\/p\d+\.webp$/.test(path)) {
     throw new Error('Unexpected case-study document: ' + path);
@@ -66,100 +70,109 @@ for (const required of ['index.html', '404.html', '_headers', '_redirects', '_ro
 validateArchiveData();
 validateBlogData();
 const projectAdapter = createProjectAdapter();
-rmSync(staging, {recursive: true, force: true});
-rmSync(previous, {recursive: true, force: true});
-try {
-const compile = (path, text) => path.endsWith('.css') ? minifyCss(text, path) : jsTranspiler.transformSync(text);
-const fingerprints = fingerprintAssets(files, staging, compile);
-let rawBytes = 0;
-let minBytes = 0;
-for (const [path, input] of files) {
-  const target = join(staging, path);
-  mkdirSync(dirname(target), {recursive: true});
-  if (fingerprints.retained.includes(path)) {
-    copyFileSync(input, target);
-    continue;
-  }
-  if (path.endsWith('.css') || (path.endsWith('.js') && path !== '_worker.js')) {
-    const src = path === 'styles.css' || path === 'script.js' ? assembleShared(path) : readFileSync(input, 'utf8');
-    const code = fingerprints.rewrite(path, src);
-    const min = fingerprints.compiled.get(path) ?? compile(path, code);
-    rawBytes += Buffer.byteLength(src);
-    minBytes += Buffer.byteLength(min);
-    if (!fingerprints.isVendorSource(path)) writeFileSync(target, min, 'utf8');
-  } else if (path.endsWith('.html')) {
-    const html = readFileSync(input, 'utf8');
-    const rendered = fingerprints.rewrite(path, renderProjectMarkup(renderPage(html, path), path, projectAdapter));
-    if (rendered === html) copyFileSync(input, target);
-    else writeFileSync(target, rendered, 'utf8');
-  } else {
-    copyFileSync(input, target);
-  }
+// Preserve a single classic, deferred archive entry with no extra network round trip.
+async function bundleReader(input) {
+  const result = await Bun.build({
+    entrypoints: [input], target: 'browser', format: 'iife', minify: { whitespace: true },
+  });
+  if (!result.success || result.outputs.length !== 1) throw new AggregateError(result.logs, 'Archive bundle failed');
+  return result.outputs[0].text();
 }
-fingerprints.appendLegacyRedirects();
 
-// A single content-addressed entry prevents mixed module versions while
-// different edges are still serving the previous deployment.
-const hogDir = 'assets/hog-v1/';
-const bundle = await Bun.build({
-  entrypoints: [files.get(hogDir + 'play.js')],
-  plugins: [{
-    name: 'local-versioned-imports',
-    setup(build) {
-      build.onResolve({ filter: /^\.\/[^/]+\.js\?v=/ }, ({ path, resolveDir }) => ({
-        path: join(resolveDir, path.split('?')[0]),
-      }));
-    },
-  }],
-  target: 'browser',
-  format: 'esm',
-  minify: { whitespace: true },
-});
-if (!bundle.success || bundle.outputs.length !== 1) throw new AggregateError(bundle.logs, 'HogRush bundle failed');
-function versionedScript(name, code) {
-  const hash = Bun.SHA256.hash(code, 'hex').slice(0, 12);
-  const file = hogDir + name + '-' + hash + '.js';
-  writeFileSync(join(staging, file), code);
-  return '/' + file + '?v=' + hash;
-}
-const play = versionedScript('play', await bundle.outputs[0].text());
-const flight = versionedScript('flight', readFileSync(join(staging, hogDir + 'flight.js'), 'utf8'));
-
-// Preserve cascade order while removing two homepage-only render blockers.
-// Read the compiled files so inline and external styles always match.
-const home = join(staging, 'index.html');
-const html = readFileSync(home, 'utf8').replace(
-  /<link rel="stylesheet" data-inline href="\/([^"?]+\.css)(?:\?[^"]*)?"\s*\/?>/g,
-  (_, path) => {
-    if (!files.has(path)) throw new Error('Missing inline style: ' + path);
-    const css = readFileSync(join(staging, path), 'utf8');
-    if (/<\/style|@import|url\((?!['"]?(?:data:|\/|https?:|#))/i.test(css)) {
-      throw new Error('Unsafe or relative reference in inline style: ' + path);
+export async function buildSite({ preview = false } = {}) {
+  const location = preview ? join(root, '.preview') : root;
+  mkdirSync(location, { recursive: true });
+  let summary;
+  await withStaging(location, async staging => {
+    const compile = (path, text) => path.endsWith('.css') ? minifyCss(text, path) : jsTranspiler.transformSync(text);
+    const fingerprints = fingerprintAssets(files, staging, compile);
+    let rawBytes = 0;
+    let minBytes = 0;
+    for (const [path, input] of files) {
+      const target = join(staging, path);
+      mkdirSync(dirname(target), {recursive: true});
+      if (fingerprints.retained.includes(path)) {
+        copyFileSync(input, target);
+        continue;
+      }
+      if (path.endsWith('.css') || (path.endsWith('.js') && path !== '_worker.js')) {
+        const src = path === 'styles.css' || path === 'script.js' ? assembleShared(path) : readFileSync(input, 'utf8');
+        const code = fingerprints.rewrite(path, src);
+        const min = path === 'archive.js' ? await bundleReader(input)
+          : fingerprints.compiled.get(path) ?? compile(path, code);
+        rawBytes += Buffer.byteLength(src);
+        minBytes += Buffer.byteLength(min);
+        if (!fingerprints.isVendorSource(path)) writeFileSync(target, min, 'utf8');
+      } else if (path.endsWith('.html')) {
+        const html = readFileSync(input, 'utf8');
+        const rendered = fingerprints.rewrite(path, renderProjectMarkup(renderPage(html, path), path, projectAdapter));
+        if (rendered === html) copyFileSync(input, target);
+        else writeFileSync(target, rendered, 'utf8');
+      } else {
+        copyFileSync(input, target);
+      }
     }
-    return '<style>' + css + '</style>';
-  },
-);
-writeFileSync(home, html
-  .replace(/\/assets\/hog-v1\/play\.js\?v=[\w-]+/, play)
-  .replace(/\/assets\/hog-v1\/flight\.js\?v=[\w-]+/, flight));
-const savedPct = rawBytes ? Math.round((1 - minBytes / rawBytes) * 100) : 0;
-const builtFiles = readdirSync(staging, { recursive: true })
-  .filter(path => lstatSync(join(staging, path)).isFile()).length;
+    fingerprints.appendLegacyRedirects();
 
-// Swap only after every asset and page has been produced. A failed build leaves
-// the previous dist/ intact and removes its staging tree.
-if (existsSync(output)) renameSync(output, previous);
-try {
-  renameSync(staging, output);
-} catch (error) {
-  if (existsSync(previous) && !existsSync(output)) renameSync(previous, output);
-  throw error;
+    // A single content-addressed entry prevents mixed module versions while
+    // different edges are still serving the previous deployment.
+    const hogDir = 'assets/hog-v1/';
+    const bundle = await Bun.build({
+      entrypoints: [files.get(hogDir + 'play.js')],
+      plugins: [{
+        name: 'local-versioned-imports',
+        setup(build) {
+          build.onResolve({ filter: /^\.\/[^/]+\.js\?v=/ }, ({ path, resolveDir }) => ({
+            path: join(resolveDir, path.split('?')[0]),
+          }));
+        },
+      }],
+      target: 'browser',
+      format: 'esm',
+      minify: { whitespace: true },
+    });
+    if (!bundle.success || bundle.outputs.length !== 1) throw new AggregateError(bundle.logs, 'HogRush bundle failed');
+    function versionedScript(name, code) {
+      const hash = Bun.SHA256.hash(code, 'hex').slice(0, 12);
+      const file = hogDir + name + '-' + hash + '.js';
+      writeFileSync(join(staging, file), code);
+      return '/' + file + '?v=' + hash;
+    }
+    const play = versionedScript('play', await bundle.outputs[0].text());
+    const flight = versionedScript('flight', readFileSync(join(staging, hogDir + 'flight.js'), 'utf8'));
+
+    // Preserve cascade order while removing two homepage-only render blockers.
+    // Read the compiled files so inline and external styles always match.
+    const home = join(staging, 'index.html');
+    const html = readFileSync(home, 'utf8').replace(
+      /<link rel="stylesheet" data-inline href="\/([^"?]+\.css)(?:\?[^"]*)?"\s*\/?>/g,
+      (_, path) => {
+        if (!files.has(path)) throw new Error('Missing inline style: ' + path);
+        const css = readFileSync(join(staging, path), 'utf8');
+        if (/<\/style|@import|url\((?!['"]?(?:data:|\/|https?:|#))/i.test(css)) {
+          throw new Error('Unsafe or relative reference in inline style: ' + path);
+        }
+        return '<style>' + css + '</style>';
+      },
+    );
+    writeFileSync(home, html
+      .replace(/\/assets\/hog-v1\/play\.js\?v=[\w-]+/, play)
+      .replace(/\/assets\/hog-v1\/flight\.js\?v=[\w-]+/, flight));
+    fingerprintArchiveData(staging);
+    addScriptPolicy(staging);
+    // Keep the raw unbundled entry internally consistent for direct module consumers.
+    const rawPlay = join(staging, 'assets/hog-v1/play.js');
+    writeFileSync(rawPlay, readFileSync(rawPlay, 'utf8').replace('./sounds.js', './sounds-20261229.js'));
+    retainEntries(staging);
+    verifyRelease(staging);
+    const savedPct = rawBytes ? Math.round((1 - minBytes / rawBytes) * 100) : 0;
+    const builtFiles = readdirSync(staging, { recursive: true })
+      .filter(path => lstatSync(join(staging, path)).isFile()).length;
+
+    summary = `Built ${builtFiles} files in ${preview ? '.preview/' : ''}dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`;
+  });
+  console.log(summary);
+  return join(location, 'dist');
 }
-rmSync(previous, {recursive: true, force: true});
-console.log(
-  `Built ${builtFiles} files in dist/ (CSS/JS ${(rawBytes / 1024).toFixed(1)}KB -> ${(minBytes / 1024).toFixed(1)}KB, -${savedPct}%)`
-);
-} catch (error) {
-  rmSync(staging, {recursive: true, force: true});
-  throw error;
-}
+
+if (import.meta.main) await buildSite();

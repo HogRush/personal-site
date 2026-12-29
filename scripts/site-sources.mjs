@@ -9,7 +9,7 @@ const sharedEntries = {
 };
 
 export function isBuildSource(path) {
-  return /^(?:data|layouts|shared\/(?:script|style)-parts)\//.test(path);
+  return path === 'pages/archive/reader-state.mjs' || /^(?:data|layouts|shared\/(?:script|style)-parts)\//.test(path);
 }
 
 export function assembleShared(file) {
@@ -25,24 +25,26 @@ export function assembleShared(file) {
 }
 
 const layoutPages = new Set(['project.html', 'product.html', 'work.html']);
+const themeOnly = new Set(['404.html', 'archive.html', 'work/thordata.html']);
 const tokens = new Map([
   ['theme-init', 'theme-init.html'],
   ['page-header', 'page-header.html'],
   ['page-footer', 'page-footer.html'],
 ]);
 const slots = {
-  'theme-init': ['GUARDED_REVEAL', page => page === 'product.html' ? '' : ", 'guarded-reveal'"],
+  'theme-init': ['GUARDED_REVEAL', page => page === 'product.html' || themeOnly.has(page) ? '' : ", 'guarded-reveal'"],
   'page-header': ['PROJECT_CURRENT', page => page === 'project.html' ? ' aria-current="page"' : ''],
   'page-footer': ['COMPASS_CREDIT', page => page === 'project.html'
     ? '<a href="/assets/compass-v1/compass-audio.txt" style="color:inherit">罗盘音效署名</a> · ' : ''],
 };
 
 export function renderPage(html, page) {
-  if (!layoutPages.has(page) && !html.includes('<!-- @layout')) return html;
+  const theme = themeOnly.has(page);
+  if (!theme && !layoutPages.has(page) && !html.includes('<!-- @layout')) return html;
   const seen = new Set();
   const output = html.replace(/<!-- @layout ([^\s]+) -->/g, (_, name) => {
     const part = tokens.get(name);
-    if (!layoutPages.has(page) || !part || seen.has(name)) throw new Error(`Invalid layout ${name} in ${page}`);
+    if (!(layoutPages.has(page) || (theme && name === 'theme-init')) || !part || seen.has(name)) throw new Error(`Invalid layout ${name} in ${page}`);
     seen.add(name);
     const [slot, value] = slots[name];
     const template = read('layouts/' + part).replace(/\n$/, '');
@@ -50,6 +52,6 @@ export function renderPage(html, page) {
     if (template.split(marker).length !== 2) throw new Error('Invalid slot in layouts/' + part);
     return template.replace(marker, () => value(page));
   });
-  if (seen.size !== tokens.size || output.includes('<!-- @layout')) throw new Error('Missing or malformed layout in ' + page);
+  if (seen.size !== (theme ? 1 : tokens.size) || output.includes('<!-- @layout')) throw new Error('Missing or malformed layout in ' + page);
   return output;
 }

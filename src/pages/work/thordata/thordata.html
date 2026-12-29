@@ -51,32 +51,12 @@
   <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png?v=20261028b" />
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=20261028b" />
   <link rel="manifest" href="../site.webmanifest?v=20261028b" />
-  <script>
-    /* 防止主题闪烁：首屏渲染前应用偏好（light / dark / system） */
-    (function () {
-      var pref = 'system';
-      try { localStorage.removeItem('theme'); } catch (e) {}
-      var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      var root = document.documentElement;
-      var csMeta = document.querySelector('meta[name="color-scheme"]');
-      if (csMeta) csMeta.content = pref === 'system' ? 'light dark' : pref;
-      if (dark) root.classList.add('dark');
-      root.setAttribute('data-theme', pref);
-      /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
-      root.classList.add('js');
-      /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
-         避免恢复到的位置先空白、再淡入 */
-      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-      var isReload = navEntry ? navEntry.type === 'reload'
-        : !!(performance.navigation && performance.navigation.type === 1);
-      if (isReload) root.classList.add('is-reload');
-    })();
-  </script>
-  <link rel="stylesheet" href="/styles.css?v=20261226-workfoot1" />
+  <!-- @layout theme-init -->
+  <link rel="stylesheet" href="/assets/entries/20261229/styles.css?v=20261229-nav1" />
   <link rel="stylesheet" href="/work/case.css?v=20261226-min2" />
-  <link rel="stylesheet" href="/work/thordata-enhance.css?v=20261223-min1" />
+  <link rel="stylesheet" href="/assets/entries/20261229/thordata-enhance.css?v=20261229-case1" />
   <link rel="stylesheet" href="/work/thordata-visor.css?v=20261223-min1" />
-  <link rel="preload" as="script" href="/work/thordata-visor-boot.js?v=20261226-visor1" />
+  <link rel="preload" as="script" href="/assets/entries/20261229/thordata-visor-boot.js?v=20261229-intent1" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
@@ -1031,28 +1011,34 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
       <div class="cs-evset">
           <p class="cs-evset-h"><b>结果</b><span>主图 4</span></p>
         <figure class="cs-feature">
-          <button class="cs-feature-media cs-motion-fig" type="button" aria-label="放大查看：结果 05 · 自然搜索流量：从 0 到 27.2 万">
-            <span class="cs-motion-cap">2025.1.1 自然流为0，2025.8.1自然流达到27万</span>
-            <img style="--ar: 1024 / 280" class="cs-feature-img cs-gif-img" src="../assets/img/thordata/semrush-traffic-launch.gif"
-                 alt="SEMrush 自然搜索流量启动动图：2025.1.1 自然流量为 0，2025.8.1 自然流量达到 27 万"
-                 width="1024" height="280" loading="lazy" decoding="async" fetchpriority="low" />
-            <span class="cs-feature-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>放大</span>
+          <button class="cs-feature-media cs-motion-fig" type="button" aria-haspopup="dialog" aria-labelledby="cs-traffic-cap cs-traffic-zoom" aria-describedby="cs-traffic-result">
+            <span class="cs-motion-cap" id="cs-traffic-cap">2025.1.1 自然流为0，2025.8.1自然流达到27万</span>
+            <picture>
+              <source media="(prefers-reduced-motion: no-preference)" srcset="../assets/img/thordata/semrush-traffic-launch.gif" />
+              <img style="--ar: 1024 / 280" class="cs-feature-img cs-gif-img" src="../assets/img/thordata/semrush-traffic-2025-08.webp"
+                   alt="SEMrush 自然搜索流量变化：2025.1.1 自然流量为 0，2025.8.1 自然流量达到 27 万"
+                   width="1024" height="280" loading="lazy" decoding="async" fetchpriority="low" />
+            </picture>
+            <span class="cs-feature-zoom" id="cs-traffic-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>放大</span>
           </button>
           <figcaption class="cs-feature-cap">
-            <span class="cs-cap"><b>结果 05</b> · 自然搜索流量：从 0 到 27.2 万</span>
+            <span class="cs-cap" id="cs-traffic-result"><b>结果 05</b> · 自然搜索流量：从 0 到 27.2 万</span>
             <span class="cs-range">2025.1.1 – 2025.8.1</span>
           </figcaption>
         </figure>
         <figure class="cs-feature">
-          <button class="cs-feature-media cs-motion-fig" type="button" aria-label="放大查看：结果 06 · 同期有排名关键词 15,423 个">
-            <span class="cs-motion-cap">2025.1.1 有排名关键词为102，2025.8.1达到15,423</span>
-            <img style="--ar: 1024 / 464" class="cs-feature-img cs-gif-img" src="../assets/img/thordata/semrush-keywords-launch.gif"
-                 alt="SEMrush 有排名关键词启动动图：2025.1.1 有排名关键词为 102，2025.8.1 达到 15,423"
-                 width="1024" height="464" loading="lazy" decoding="async" fetchpriority="low" />
-            <span class="cs-feature-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>放大</span>
+          <button class="cs-feature-media cs-motion-fig" type="button" aria-haspopup="dialog" aria-labelledby="cs-keywords-cap cs-keywords-zoom" aria-describedby="cs-keywords-result">
+            <span class="cs-motion-cap" id="cs-keywords-cap">2025.1.1 有排名关键词为102，2025.8.1达到15,423</span>
+            <picture>
+              <source media="(prefers-reduced-motion: no-preference)" srcset="../assets/img/thordata/semrush-keywords-launch.gif" />
+              <img style="--ar: 1024 / 464" class="cs-feature-img cs-gif-img" src="../assets/img/thordata/semrush-keywords-2025-08-800.webp"
+                   alt="SEMrush 有排名关键词变化：2025.1.1 有排名关键词为 102，2025.8.1 达到 15,423"
+                   width="1024" height="464" loading="lazy" decoding="async" fetchpriority="low" />
+            </picture>
+            <span class="cs-feature-zoom" id="cs-keywords-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>放大</span>
           </button>
           <figcaption class="cs-feature-cap">
-            <span class="cs-cap"><b>结果 06</b> · 同期有排名关键词 15,423 个</span>
+            <span class="cs-cap" id="cs-keywords-result"><b>结果 06</b> · 同期有排名关键词 15,423 个</span>
             <span class="cs-range">2025.1.1 – 2025.8.1</span>
           </figcaption>
         </figure>
@@ -1239,9 +1225,9 @@ Sitemap: https://www.thordata.com/sitemap.xml</code></pre></div>
     </div>
   </footer>
 
-  <script src="/work/thordata-visor-boot.js?v=20261226-visor1"></script>
+  <script src="/assets/entries/20261229/thordata-visor-boot.js?v=20261229-intent1"></script>
   <script src="/script.js?v=20261226-paper1" defer></script>
-  <script src="/work/thordata.js?v=20261213-audit1" defer></script>
+  <script src="/assets/entries/20261229/thordata.js?v=20261229-case1" defer></script>
 
   <script type="module" src="/work/thordata-docs.js?v=20261226-docs1"></script>
   <script src="/work/thordata-enhance.js?v=20261217-ench1" defer></script>

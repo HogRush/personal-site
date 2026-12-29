@@ -101,14 +101,13 @@
   box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--hero-ink) 16%, transparent);
 }
 
-/* 下方两行轻微降对比，形成干净克制的主次景深（悬停恢复清晰） */
+/* 沿用正文与副标签各自的可读颜色，悬停时只加深正文。 */
 .cs-role-table tbody tr:not(.cs-role-row--lead) td {
-  opacity: 0.74;
-  transition: opacity 0.22s ease;
+  transition: color 0.22s ease;
 }
 
 .cs-role-table tbody tr:not(.cs-role-row--lead):hover td {
-  opacity: 1;
+  color: var(--color-text);
 }
 
 .cs-role-table tbody tr:not(.cs-role-row--lead) td:first-child {
@@ -186,6 +185,37 @@ html.dark .cs-feature-media.cs-motion-fig {
   max-height: 480px;
   object-fit: contain;
   border-radius: 6px;
+}
+
+.cs-motion-toggle {
+  appearance: none;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  min-height: 30px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cs-motion-toggle:hover { color: var(--color-text); background-color: var(--color-primary-soft); }
+.cs-motion-toggle:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+[data-optics="locked"] .cs-motion-toggle { visibility: hidden; }
+.cs-motion-fig + .cs-feature-cap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 3px 12px;
+}
+.cs-lb-cap .cs-motion-toggle { margin-inline-start: 12px; }
+@media (max-width: 640px) {
+  .cs-motion-cap { margin-inline-end: 68px; text-align: start; }
+  .cs-motion-fig + .cs-feature-cap { grid-template-columns: minmax(0, 1fr) auto; }
+  .cs-lb-cap .cs-motion-toggle { display: block; margin: 6px 0 0; }
+  .cs-feature-cap .cs-motion-toggle { grid-area: 1 / 2 / 3; }
+  .cs-motion-fig + .cs-feature-cap .cs-range { grid-column: 1; }
 }
 
 /* ---------- 5. 底部 CTA 板块：保留通栏底色，仅将内容列略收窄 ---------- */

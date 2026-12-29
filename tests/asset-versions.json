@@ -23,21 +23,17 @@
     "version": "20261223-stage2",
     "sha256": "e89094b7e70a9c33e376b90d7938d29156123c8dff2eac0677842789787eabe5"
   },
-  "archive.js": {
-    "version": "20261226-copy1",
-    "sha256": "ced949c42d697face131ee8ddf093f54033ce8533b1b0d7f2a6ab1bd1a6de4a5"
-  },
   "assets/blog-draw-v1/back.svg": {
     "version": "3",
     "sha256": "c2c8af1df1cc07cd79edb6c5ed08912f0c15b5e1ceecd3823340284aa0bf1f1e"
   },
+  "assets/blog-draw-v1/deck-c19d523c5406.js": {
+    "version": "c19d523c5406",
+    "sha256": "c19d523c5406fad25084305bee30a0726113a0f08eac30278b7f014d56180922"
+  },
   "assets/blog-draw-v1/deck.css": {
     "version": "20261226-cards1",
     "sha256": "30343226dbdd719448eb9945c7354807d790818e531f458b1cf39bfca31d43f7"
-  },
-  "assets/blog-draw-v1/deck.js": {
-    "version": "c19d523c5406",
-    "sha256": "c19d523c5406fad25084305bee30a0726113a0f08eac30278b7f014d56180922"
   },
   "assets/compass-v1/compass.js": {
     "version": "20261226-reduce1",
@@ -79,9 +75,33 @@
     "version": "20261226-docs1",
     "sha256": "db3676e08d94b8491e455d1a3da07120a8f5490ae1fa39a05eae1b970fdf3c41"
   },
+  "assets/entries/20261229/styles.css": {
+    "version": "20261229-nav1",
+    "sha256": "5ae641c09557711d9e967eb6fe5a71c7e0f45e8e45e59dda0588d04ce4af9e38"
+  },
+  "assets/entries/20261229/thordata-enhance.css": {
+    "version": "20261229-case1",
+    "sha256": "def90e375efb713592c5f8295305757483bc68672e7786b2cbdb5ee0aab3c81c"
+  },
+  "assets/entries/20261229/thordata-visor-boot.js": {
+    "version": "20261229-intent1",
+    "sha256": "973ab8fa6e42153865d3fabbd636316bbcb56a755313b7032d34b021c805e6d5"
+  },
+  "assets/entries/20261229/thordata.js": {
+    "version": "20261229-case1",
+    "sha256": "37ebe61532961f7d7128a288ce66dc10a8eca1dd0c33c63e99dbf193d18f7499"
+  },
+  "assets/entries/reader-20261229b/archive.js": {
+    "version": "20261229-reader5",
+    "sha256": "afbca9b127382866618960ff9d3eea7eb93e222014f3ff646f2dc503dd2cbf28"
+  },
   "assets/hog-v1/ear.js": {
     "version": "20261215",
     "sha256": "d825ce829e8556a6bd635c3c0d289ba2c193f8a315c1d5a8730e99bba551e0f4"
+  },
+  "assets/hog-v1/foley-cache.js": {
+    "version": "20261229-bank1",
+    "sha256": "a8ef0460eea6e73ee82dd2e2d6f12ef364ea9c3ee49b63c049bc65ec03b8fede"
   },
   "assets/hog-v1/gait.js": {
     "version": "20261215-fast1",
@@ -107,13 +127,13 @@
     "version": "20261226-sign1",
     "sha256": "51e02467234a20e93f661634691a5046856f5ee84b774effe8cc2c2e390590d2"
   },
+  "assets/infinite-void-v1/infinite-void-20261229.js": {
+    "version": "20261229-session1",
+    "sha256": "54540f681be374584eab902477592d357e26f2c462570c7c30ce914b68ba83d2"
+  },
   "assets/infinite-void-v1/infinite-void.css": {
     "version": "20261223-min1",
     "sha256": "aa1bb1eb9afbe7263e4a0de06c3c3bc25e9b81d6ea35e546dd363c52e75a1b3e"
-  },
-  "assets/infinite-void-v1/infinite-void.js": {
-    "version": "20261226-fix1",
-    "sha256": "67997caa094df743af438bb08c516cfa31d747f0ee366c1e785248dcfdb397bd"
   },
   "assets/infinity-v1.js": {
     "version": "d2babce4448d",
@@ -159,24 +179,32 @@
     "version": "20261227-glass1",
     "sha256": "61b961602a0e801368bb6e80c24d8404cf4a791cf692730b91eb26712dd2868d"
   },
+  "assets/rift-v1/rift-20261229.css": {
+    "version": "a73f9bca90a3",
+    "sha256": "a73f9bca90a3620c06ad8de61e83233eb2a7817c34cdbda4d9d0fd5400713e12"
+  },
+  "assets/rift-v1/rift-20261229c.js": {
+    "version": "20261229-world4",
+    "sha256": "2d5c463460d5152770c12c101048c1c694a87c52bc29eef40c919462dd56f106"
+  },
+  "assets/rift-v1/rift-collapse-20261229.js": {
+    "version": "20261229-glass3",
+    "sha256": "d4002672af74478f84a6a145934d4b3ea971231bab5d8924359db13e4f476334"
+  },
   "assets/rift-v1/rift-collapse.css": {
     "version": "20261225-collapse2",
     "sha256": "7303e5abe50ca64b6b9f80940f3b098b0d824acc177ce81cad2d392ffd79aacc"
   },
-  "assets/rift-v1/rift-collapse.js": {
-    "version": "20261227-glass2",
-    "sha256": "cde24c085cee359afea2d128a5fbc623e885bd2b2d7808cdc805560ba59cd487"
+  "assets/rift-v1/rift-state.js": {
+    "version": "20261229-state1",
+    "sha256": "2c794217d6f46b8ae59d43825e3581bf91a0d870ce2c856192bbd31e5a8aaede"
   },
-  "assets/rift-v1/rift.css": {
-    "version": "6d66576d5ddc",
-    "sha256": "6d66576d5ddc20232df9d6d5be2c8b55591dbce4cace457532b533ad53501de4"
-  },
-  "assets/rift-v1/rift.js": {
-    "version": "5cad8076744d",
-    "sha256": "5cad8076744da42f94759163af6886c21b61b574ee12a8e423eeeb03e8af2ebe"
+  "assets/rift-v1/rift-worlds-20261229.js": {
+    "version": "20261229-world3",
+    "sha256": "7037d42528746f1f89a5ed68151b6abeca391e113dbef88b4db4479554d14a1b"
   },
   "assets/rift-v1/ruins.js": {
-    "version": "ember2",
+    "version": "6fdd4d3997ae",
     "sha256": "6fdd4d3997ae5ab369749cdf42e598661e1bc34ed7465097315e8aadb3b60a34"
   },
   "assets/rift-v1/world-content.css": {
@@ -231,10 +259,6 @@
     "version": "20261226-paper1",
     "sha256": "db6e6aac4f7fad863c5a1acfcda8549fe292c26528cdaa07f0b5e8ac95ca4d88"
   },
-  "styles.css": {
-    "version": "20261226-workfoot1",
-    "sha256": "7152c768fd5dd2bded7c4ccbd8830dc50362e6929e24d824cc38ee6caa9ae2e9"
-  },
   "work/case.css": {
     "version": "20261226-min2",
     "sha256": "b28892c1b2f35bd2c673811e2a4653f811e9ae95f757b4108c54ef92045961fc"
@@ -242,10 +266,6 @@
   "work/thordata-docs.js": {
     "version": "20261226-docs1",
     "sha256": "6c3c52b541191fabfe306bd40eb0b435ef0f61b5bb60cdaacbf250e875594035"
-  },
-  "work/thordata-enhance.css": {
-    "version": "20261223-min1",
-    "sha256": "35a5aba3fa00d7d7fba7e627eed17de75036a2d0efaf8227a4aa7ceeed595fb6"
   },
   "work/thordata-enhance.js": {
     "version": "20261217-ench1",
@@ -255,10 +275,6 @@
     "version": "20261223-visor3",
     "sha256": "ce0bcca517eb479110947b4f38dc0fe12b57cacafa8163ce9ea3bef9c1905d91"
   },
-  "work/thordata-visor-boot.js": {
-    "version": "20261226-visor1",
-    "sha256": "2e95e1c620a389755951bb0fb4546e49dd3e7e883bbc1a59643125949170ab32"
-  },
   "work/thordata-visor.css": {
     "version": "20261223-min1",
     "sha256": "96051de61fab1a1f12e4a2f7d14f160dcf7d7274db9d9536c4221062d4f20c28"
@@ -266,9 +282,5 @@
   "work/thordata-visor.js": {
     "version": "20261223-visor4",
     "sha256": "ce0bdbb0d593b2dedf9e3a091ace3bc89911e40c52eb1a989867f402ab5d8784"
-  },
-  "work/thordata.js": {
-    "version": "20261213-audit1",
-    "sha256": "4430b121a7b3b54ac30d24f434c92b240c1ef475eb16b5a85c7961fd7a561023"
   }
 }

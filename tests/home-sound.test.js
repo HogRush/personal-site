@@ -22,3 +22,24 @@ test('the homepage entry bundle includes the sound module and keeps relative imp
   expect(bundle).toContain('hogrush:glass-split');
   expect(bundle).not.toMatch(/\bfrom\s*['"]\.\//);
 });
+
+test('the foley bank retries failed decodes and shares one result per sample rate', async () => {
+  const { createFoleyCache } = await import('../src/effects/home/hog-v1/foley-cache.js');
+  const cache = createFoleyCache('data:application/octet-stream;base64,AAEC');
+  let calls = 0;
+  const decoder = {
+    sampleRate: 24000,
+    decodeAudioData(bytes) {
+      expect(bytes.byteLength).toBe(3);
+      if (!calls++) throw Error('cannot decode');
+      return { sampleRate: this.sampleRate };
+    },
+  };
+  await expect(cache.load(decoder)).rejects.toThrow('cannot decode');
+  const first = cache.load(decoder);
+  expect(cache.load({ ...decoder })).toBe(first);
+  expect((await first).sampleRate).toBe(24000);
+  expect(cache.load(decoder)).toBe(first);
+  expect((await cache.load({ ...decoder, sampleRate: 48000 })).sampleRate).toBe(48000);
+  expect(calls).toBe(3);
+});

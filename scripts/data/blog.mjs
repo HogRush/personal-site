@@ -26,7 +26,10 @@ function parseBlogPage(html) {
   const records = [];
   const errors = [];
   const cards = findElements(html, 'article').filter(element => hasClass(element.attrs, 'blog-card'));
-  if (!cards.length) errors.push('blog page has no blog-card items');
+  if (!cards.length && !findElement(html, 'li', 'blog-empty')) {
+    errors.push('blog page has no blog-card items or explicit empty state');
+  }
+  if (cards.length && findElement(html, 'li', 'blog-empty')) errors.push('published articles and empty state cannot coexist');
 
   cards.forEach((card, index) => {
     const label = `blog item ${index + 1}`;
@@ -97,15 +100,16 @@ export function loadBlogData(options = {}) {
   const records = parsed.records;
   const slugs = new Set(records.map(record => record.slug).filter(Boolean));
   const derived = {
-    prefetchPaths: records.filter(record => record.slug).map(record => `/blog/${record.slug}`),
+    prefetchPaths: [],
     sitemapUrls: [`${origin}/blog`, ...records.filter(record => record.slug).map(record => `${origin}/blog/${record.slug}`)],
   };
 
   let files = [];
   try {
     files = readdirSync(articlesDir).filter(name => name.endsWith('.html')).sort();
-  } catch {
-    errors.push(`missing articles directory: ${articlesDir}`);
+  } catch (error) {
+    // Git does not store the empty articles/ directory after the last unpublish.
+    if (records.length || error.code !== 'ENOENT') errors.push(`missing articles directory: ${articlesDir}`);
   }
   for (const file of files) {
     const slug = file.slice(0, -5);
@@ -135,12 +139,11 @@ export function loadBlogData(options = {}) {
     .filter(tag => tag.attrs.rel === 'prefetch' && (tag.attrs.href || '').startsWith('/blog/'))
     .map(tag => tag.attrs.href);
   if (new Set(prefetch).size !== prefetch.length) errors.push('blog page has duplicate prefetch links');
-  const listedPaths = new Set(derived.prefetchPaths);
-  const prefetched = new Set(prefetch);
-  for (const path of listedPaths) {
-    if (!prefetched.has(path)) errors.push(`blog card is missing prefetch: ${path}`);
-  }
-  for (const href of prefetched) {
+  // Static hints are optional. Native speculation rules select individual links
+  // on intent and never need a second list of all published slugs.
+  derived.prefetchPaths = prefetch;
+  const listedPaths = new Set(records.map(record => record.path));
+  for (const href of prefetch) {
     if (!listedPaths.has(href)) errors.push(`prefetch link is not listed in blog cards: ${href}`);
   }
 

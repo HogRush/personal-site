@@ -1,27 +1,24 @@
 /* global document, window, getComputedStyle */
 // Run against the built site only. No storage or browser profile is shared with visitors.
+import { captureFailure } from './browser-evidence.mjs';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import { file as foleyFile } from '../src/effects/home/hog-v1/clips.js';
+import { createPreviewServer } from './preview-server.mjs';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright-core';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
-const paths = new Set(readdirSync(root, { recursive: true }));
-const server = Bun.serve({
-  hostname: '127.0.0.1', port: 0,
-  fetch(request) {
-    let path = new URL(request.url).pathname.slice(1) || 'index.html';
-    if (paths.has(path + '.html')) path += '.html';
-    if (!paths.has(path) || path.startsWith('_')) return new Response(null, { status: 404 });
-    return new Response(Bun.file(root + path));
-  },
-});
+const server = createPreviewServer(root);
 const home = server.url.href;
 const failures = [];
 
 async function scenario(browser, label, options, check) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
   const page = await context.newPage();
+  const finishTrace = await captureFailure(page, label);
+  let success = false;
   const errors = [];
   page.setDefaultTimeout(6000);
   page.on('pageerror', error => errors.push(error.message));
@@ -32,11 +29,13 @@ async function scenario(browser, label, options, check) {
     await page.bringToFront();
     await check(page);
     assert.deepEqual(errors, []);
+    success = true;
     console.log('PASS', label);
   } catch (error) {
     failures.push(new Error(label + ': ' + error.message + ' ' + errors.join(', '), { cause: error }));
     console.error('FAIL', label, error.message);
   } finally {
+    await finishTrace(!success);
     await context.close();
   }
 }
@@ -153,6 +152,181 @@ async function checkCrackedTheme(page, charge, mode) {
   assert.equal(await shattered.locator('#rift-geo').innerHTML(), await toggle.locator('> .icon-' + icon).innerHTML());
 }
 
+async function realCharge(browser) {
+  await scenario(browser, 'world styles wait for intent and late requests respect Escape', {
+    reducedMotion: 'reduce',
+  }, async page => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const worldRequests = new Set();
+    page.on('request', req => {
+      const path = new URL(req.url()).pathname;
+      if (/\/rift-v1\/(?:world-(?:nav|content)\.css|logos\/)/.test(path)) worldRequests.add(path);
+    });
+    await page.route('**/world-content.css?*', async route => {
+      await gate;
+      await route.continue();
+    });
+    try {
+      await page.goto(home + '#top');
+      await page.waitForSelector('html[data-hog-ready]');
+      await page.locator('#theme-toggle').press('Enter');
+      assert.equal(worldRequests.size, 0);
+      await page.locator('#hero-hog-btn').press('ArrowLeft');
+      const toggle = page.locator('#theme-toggle');
+      for (let i = 0; i < 4; i++) await toggle.press('Enter');
+      await page.waitForSelector('#theme-toggle[aria-busy="true"]');
+      const complete = page.waitForResponse('**/world-content.css?*');
+      await page.keyboard.press('Escape');
+      release();
+      await complete;
+      await page.waitForFunction(() => !!document.querySelector('link[href*="world-content.css"]')?.sheet);
+      assert.equal(await page.locator('html[data-world],html[data-jumping],#theme-toggle[aria-busy],#theme-toggle[data-crack]').count(), 0);
+      await page.locator('#hero-hog-btn').press('ArrowLeft');
+      for (let i = 0; i < 4; i++) await toggle.press('Enter');
+      await page.waitForSelector('html[data-world]');
+      assert.equal(worldRequests.size, 8);
+    } finally { release(); }
+  });
+
+  await scenario(browser, 'a retried world stylesheet retains its cascade position', {
+    reducedMotion: 'reduce',
+  }, async page => {
+    let attempts = 0;
+    await page.route('**/world-nav.css?*', route => ++attempts === 1 ? route.abort() : route.continue());
+    await page.goto(home + '#top');
+    const jump = async () => {
+      await page.locator('#hero-hog-btn').press('ArrowLeft');
+      for (let i = 0; i < 4; i++) await page.locator('#theme-toggle').press('Enter');
+      await page.waitForSelector('#theme-toggle:not([aria-busy])');
+    };
+    await jump();
+    // A fast first failure may already have retried on the fourth tap.
+    if (!await page.locator('html[data-world]').count()) await jump();
+    await page.waitForSelector('html[data-world]');
+    assert.equal(attempts, 2);
+    assert.deepEqual(await page.locator('link[rel=stylesheet][href*="/rift-v1/world-"]').evaluateAll(links =>
+      links.map(link => link.sheet && link.href.split('?')[0].split('/').pop())), ['world-nav.css', 'world-content.css']);
+  });
+
+  await scenario(browser, 'rewind restores a pending charge across repeated motion changes', {
+    reducedMotion: 'reduce', viewport: { width: 1024, height: 800 },
+  }, async page => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route('**/world-nav.css?*', async route => {
+      await gate;
+      await route.continue();
+    });
+    try {
+      await page.goto(home + '#top');
+      await page.locator('#hero-hog-btn').press('ArrowLeft');
+      for (let i = 0; i < 4; i++) await page.locator('#theme-toggle').press('Enter');
+      await page.waitForSelector('#theme-toggle[aria-busy]');
+      await page.click('[data-infinity-glove]');
+      const loaded = page.waitForResponse('**/world-nav.css?*');
+      release();
+      await (await loaded).finished();
+      assert.equal(await page.locator('#theme-toggle[aria-busy], #theme-toggle[data-crack], html[data-world]').count(), 0);
+      await page.click('[data-infinity-rewind]');
+      await page.waitForSelector('#theme-toggle[data-charge="3"][data-crack="4"]');
+      for (let i = 0; i < 2; i++) {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.waitForSelector('html[data-rift-stage="4"] #rift-signal .rift-shatter-svg');
+        assert.equal(await page.locator('.rift-pane:visible').count(), 2);
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.waitForSelector('html:not([data-rift-stage])');
+        assert.equal(await page.locator('#rift-signal, html[data-world], .rift-pane:visible').count(), 0);
+      }
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#theme-toggle[data-crack], [data-snap-gone]').count(), 0);
+    } finally { release(); }
+  });
+
+  await scenario(browser, 'reduced motion: pull, charge, jump and keyboard return', {
+    viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce',
+  }, async page => {
+    await page.goto(home + '#top');
+    await page.waitForSelector('html[data-hog-ready]');
+    const targets = await page.locator('[data-snap-target]').elementHandles();
+    assert.equal(targets.length, 19);
+    const box = await page.locator('#hero-hog-btn').boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 142, y, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForSelector('#theme-toggle[data-crack="1"]');
+    assert.equal(await page.locator('#hog-stage > *, .is-aftershock, .rift-shard').count(), 0);
+    for (let i = 0; i < 4; i++) await page.locator('#theme-toggle').press('Enter');
+    await page.waitForSelector('html[data-world]:not([data-jumping])');
+    assert.equal(await page.locator('#stage').isHidden(), true);
+    await page.locator('#rift-return').press('Enter');
+    await page.waitForSelector('html[data-hog-ready]:not([data-world])');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'theme-toggle');
+    assert.equal(await page.getAttribute('html', 'data-theme'), 'system');
+    for (const el of targets) assert.ok(await el.evaluate(node => node.isConnected && !node.closest('[inert]')));
+  });
+
+  await scenario(browser, 'late charge texture cannot launch a cancelled rush', {}, async page => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route('**/charge-coat.*', async route => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto(home + '#top', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('html[data-hog-ready]');
+    const hog = page.locator('#hero-hog-btn');
+    await page.evaluate(() => {
+      window.rushImpacts = [];
+      document.addEventListener('hogrush:wall-impact', e => window.rushImpacts.push(e.detail));
+    });
+    await hog.press('ArrowLeft');
+    await page.waitForFunction(() => document.getElementById('hero-hog-note').textContent === '正在准备冲锋…');
+    await page.keyboard.press('Escape');
+    const texture = page.waitForResponse('**/charge-coat.*');
+    release();
+    await (await texture).finished();
+    await page.waitForTimeout(350);
+    assert.equal(await page.locator('#hog-stage > *, .hog-hidden').count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.rushImpacts), []);
+
+    // The next explicit action must still launch and retain its audio/impact timing.
+    await hog.press('ArrowLeft');
+    await page.waitForSelector('#theme-toggle[data-crack="1"]');
+    const impacts = await page.evaluate(() => window.rushImpacts);
+    assert.equal(impacts.length, 1);
+    assert.deepEqual(impacts[0].echo, { tremor: 450, crack: 650 });
+    assert.ok(impacts[0].impactAt > 0);
+  });
+
+  await scenario(browser, 'keyboard exit cancels transit and preserves existing inert regions', {
+    viewport: { width: 1440, height: 900 },
+  }, async page => {
+    await page.goto(home + '#top');
+    await page.waitForSelector('html[data-hog-ready]');
+    await page.locator('#hero-hog-btn').press('ArrowLeft');
+    await page.waitForSelector('#theme-toggle[data-crack="1"]');
+    await page.locator('.site-footer').evaluate(footer => { footer.inert = true; });
+    const toggle = page.locator('#theme-toggle');
+    for (let i = 0; i < 4; i++) await toggle.press('Enter');
+    await page.waitForSelector('html[data-jumping]');
+    for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+    await checkTransitFocus(page);
+    assert.equal(await page.locator('#rift-exit').evaluate(el => getComputedStyle(el).clipPath), 'none');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('html[data-hog-ready]:not([data-world]):not([data-jumping])');
+    assert.equal(new URL(page.url()).pathname, '/');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'theme-toggle');
+    assert.equal(await page.locator('body > [inert]').count(), 1);
+    assert.equal(await page.locator('.site-footer[inert]').count(), 1);
+    assert.equal(await page.locator('#stage').isHidden(), true);
+    await page.keyboard.press('Enter');
+    assert.equal(await toggle.getAttribute('data-mode'), 'light');
+  });
+}
+
 async function homeDetails(browser) {
   for (const fallback of ['reduced motion', 'missing glass module']) {
     const reduced = fallback === 'reduced motion';
@@ -167,8 +341,9 @@ async function homeDetails(browser) {
       await toggle.tap();
       await toggle.tap();
       assert.equal(await toggle.getAttribute('data-mode'), 'dark');
-      await page.evaluate(() => document.dispatchEvent(new Event('hogrush:wall-impact')));
+      await page.locator('#hero-hog-btn').press('ArrowLeft');
       await page.waitForSelector('#theme-toggle[data-crack="1"]');
+      await page.waitForSelector('.hog-hidden', { state: 'detached', timeout: 9000 });
       await checkCrackedTheme(page, 0, 'dark');
       for (const [i, mode] of ['system', 'light', 'dark'].entries()) {
         assert.match(await toggle.getAttribute('aria-label'), /点击切换为/);
@@ -293,9 +468,8 @@ async function homeDetails(browser) {
     const mottos = new Set();
     const worlds = ['crt', 'win', 'neo', 'bit', 'void', 'ink', 'manga'];
     for (const [index, id] of worlds.entries()) {
-      // Isolate landing from the separately tested charge animation. Choose a deterministic
-      // destination for the synchronous Fisher-Yates shuffle, then restore browser randomness.
-      await page.evaluate(() => document.dispatchEvent(new Event('hogrush:wall-impact')));
+      // Use the real charge gesture. Only the destination shuffle is deterministic.
+      await page.locator('#hero-hog-btn').press('ArrowLeft');
       await page.waitForSelector('#theme-toggle[data-crack="1"]');
       await page.evaluate(target => {
         const toggle = document.getElementById('theme-toggle');
@@ -328,6 +502,14 @@ async function homeDetails(browser) {
     assert.equal(signatures.size, worlds.length);
     assert.equal(mottos.size, worlds.length);
   });
+}
+
+async function checkTransitFocus(page) {
+  for (const key of ['Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'rift-exit');
+  }
+  assert.equal(await page.locator('main[inert], header[inert], footer[inert], [data-infinity][inert]').count(), 4);
 }
 
 async function effects(browser) {
@@ -408,8 +590,59 @@ async function effects(browser) {
     assert.equal(await page.getAttribute('[data-infinity]', 'data-stage'), '0');
     for (const el of original) assert.ok(await el.evaluate(node => node.isConnected && !node.inert));
   });
-  await scenario(browser, 'charge, impact, transit and return', { viewport }, async page => {
+  await scenario(browser, 'Escape cancels a charged return and its soundtrack together', {
+    viewport, reducedMotion: 'reduce',
+  }, async page => {
     await page.goto(home + '#top');
+    const toggle = page.locator('#theme-toggle');
+    await page.locator('#hero-hog-btn').press('ArrowLeft');
+    for (let i = 0; i < 4; i++) await toggle.press('Enter');
+    await page.waitForSelector('html[data-world]');
+    await page.waitForSelector('#rift-notice[hidden]', { state: 'attached' });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    for (let i = 0; i < 3; i++) await toggle.press('Enter');
+    assert.equal(await toggle.getAttribute('data-charge'), '3');
+    await page.evaluate(() => {
+      const connect = window.AudioNode.prototype.connect;
+      window.AudioNode.prototype.connect = function (dest, ...args) {
+        if (dest === this.context.destination && this instanceof window.DynamicsCompressorNode &&
+            document.documentElement.hasAttribute('data-returning')) {
+          const analyser = this.context.createAnalyser();
+          connect.call(this, analyser);
+          const samples = new Float32Array(analyser.fftSize);
+          window.returnPeak = () => {
+            analyser.getFloatTimeDomainData(samples);
+            return Math.max(...samples.map(Math.abs));
+          };
+        }
+        return connect.call(this, dest, ...args);
+      };
+    });
+    await page.locator('#rift-return').press('Enter');
+    await page.waitForFunction(() => window.returnPeak?.() > 0.001);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('html[data-world], html[data-returning], body > [inert], #theme-toggle[data-crack]').count(), 0);
+    assert.equal(await toggle.getAttribute('data-charge'), '0');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'theme-toggle');
+    await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(() => window.returnPeak()), 0);
+    await toggle.press('Enter');
+    assert.equal(await toggle.getAttribute('data-mode'), 'light');
+    assert.equal(await page.locator('html[data-jumping]').count(), 0);
+  });
+  await scenario(browser, 'charge, impact, transit and return', { viewport }, async page => {
+    const requests = [];
+    page.on('request', req => requests.push(new URL(req.url()).pathname));
+    await page.addInitScript(bankSize => {
+      const decode = window.BaseAudioContext.prototype.decodeAudioData;
+      window.foleyRates = [];
+      window.BaseAudioContext.prototype.decodeAudioData = function (bytes, ...rest) {
+        if (bytes.byteLength === bankSize) window.foleyRates.push(this.sampleRate);
+        return decode.call(this, bytes, ...rest);
+      };
+    }, statSync(join(root, 'assets/hog-v1', foleyFile)).size);
+    await page.goto(home + '#top');
+    assert.ok(!requests.some(path => /\/rift-v1\/(?:world-(?:nav|content)\.css|logos\/|rift-collapse.*\.js)/.test(path)));
     assert.equal(await page.getAttribute('#theme-toggle', 'title'), null);
     await page.locator('#hero-hog-btn').press('ArrowLeft');
     await page.waitForSelector('#theme-toggle[data-crack="1"]');
@@ -423,6 +656,8 @@ async function effects(browser) {
       assert.equal(await page.locator('.rift-pane:visible').count(), 2);
     }
     await page.waitForSelector('#rift-signal .rift-shatter-svg');
+    assert.equal(requests.filter(path => /\/foley-.*\.mp3$/.test(path)).length, 1);
+    assert.deepEqual(await page.evaluate(() => window.foleyRates), [24000]);
     await page.click('#theme-toggle');
     await page.waitForSelector('html[data-jumping]');
     assert.equal(await page.getAttribute('html', 'data-theme'), 'system');
@@ -434,7 +669,9 @@ async function effects(browser) {
     });
     await page.waitForSelector('#theme-toggle:not([data-crack]):not([data-healing]) > .icon-monitor');
     assert.equal(await page.locator('#rift-signal, .rift-shatter-svg:visible').count(), 0);
+    await checkTransitFocus(page);
     await page.waitForSelector('html[data-world]:not([data-jumping])', { timeout: 16000 });
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'theme-toggle');
     await page.click('#rift-return');
     await page.waitForFunction(() => {
       const status = document.getElementById('readout');
@@ -446,7 +683,10 @@ async function effects(browser) {
         return box.width > 0 && Math.abs(box.left + box.width / 2 - window.innerWidth / 2) < 1;
       });
     });
+    await checkTransitFocus(page);
     await page.waitForSelector('html[data-hog-ready]:not([data-world]):not([data-returning])');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'theme-toggle');
+    assert.equal(await page.locator('body > [inert]').count(), 0);
     assert.deepEqual(await page.locator('#readout, #earth').allTextContents(), ['', '']);
     assert.equal(await page.getAttribute('#theme-toggle', 'title'), null);
     assert.equal(await page.locator('h1').textContent(), '做点有意思的事');
@@ -459,6 +699,7 @@ try {
     try {
       console.log(engine.name(), browser.version());
       await basics(browser);
+      await realCharge(browser);
       await homeDetails(browser);
       if (engine === chromium) await effects(browser);
     } finally {

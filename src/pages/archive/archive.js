@@ -4,6 +4,10 @@
    - 原生 dialog + 820ms 可逆开合时间轴
    - 测量式分页（段落级）+ 单张纸 rotateY 翻页
    ============================================================ */
+import {
+  archiveRoute, isArchivePath, pathFor, readerAction, resolveBookmark, pageAtPosition, pageNumber, reflowPosition
+} from './reader-state.mjs';
+
 (function () {
   'use strict';
 
@@ -31,6 +35,7 @@
     header: $('#archive-header'),
     back: $('#archive-back'),
     overview: $('#view-overview'),
+    missingBook: $('#archive-missing-book'),
     shelf: $('#view-shelf'),
     category: $('#view-category'),
     halls: $('#archive-halls'),
@@ -95,6 +100,7 @@
   var closeSync = true;
   var pendingMeasure = false;
   var pendingFocusId = null;
+  var overviewInvoker = null;
   var preparing = false;
 
   var PHASE = { IDLE: 'idle', OPENING: 'opening', OPEN: 'open', CLOSING: 'closing' };
@@ -131,43 +137,7 @@
      --------------------------------------------------------- */
   function isMobile() { return window.innerWidth <= 760; }
 
-  function pathFor(route) {
-    if (route.book) return '/archive/book/' + route.book;
-    if (route.view === 'overview') return '/archive';
-    return '/archive/' + route.view;
-  }
-
-  function normalizePath(pathname) {
-    var p = pathname.replace(/\.html$/i, '');
-    if (p.length > 1) p = p.replace(/\/+$/, '');
-    return p;
-  }
-
-  function parseRoute(pathname) {
-    var p = normalizePath(pathname);
-    if (/^\/archive$/i.test(p) || /^\/archive\/index$/i.test(p)) {
-      return { view: 'overview', book: null };
-    }
-    var m = p.match(/^\/archive\/book\/([a-z0-9]+)$/i);
-    if (m) {
-      var id = STORE.resolveBookId(m[1]);
-      if (id) {
-        var book = STORE.getBook(id);
-        return { view: book.group, book: book.id };
-      }
-    }
-    m = p.match(/^\/archive\/(reading|thought|ai|tools)$/i);
-    if (m) {
-      var v = m[1].toLowerCase();
-      return { view: v, book: null };
-    }
-    return { view: 'overview', book: null };
-  }
-
-  function isArchivePath(pathname) {
-    var p = normalizePath(pathname);
-    return /^\/archive(\/|$)/i.test(p);
-  }
+  function parseRoute(pathname) { return archiveRoute(pathname, STORE); }
 
   function setDocTitle(text) { document.title = text; }
 
@@ -175,6 +145,14 @@
     if (!pendingFocusId) return;
     var id = pendingFocusId;
     pendingFocusId = null;
+    // 从总览直达书本时，返回的书架已隐藏。沿用原入口，也覆盖浏览器前进后再返回。
+    if (view === 'overview' && overviewInvoker) {
+      var active = document.activeElement;
+      if ((active === document.body || els.readerDialog.contains(active)) && !document.querySelector('dialog[open]')) {
+        (overviewInvoker.isConnected ? overviewInvoker : els.search).focus();
+      }
+      return;
+    }
     var sp = document.querySelector('a[data-book-link="' + id + '"]');
     if (sp) sp.focus({ preventScroll: true });
   }
@@ -192,9 +170,13 @@
   /* ---------------------------------------------------------
      视图
      --------------------------------------------------------- */
-  function setView(next) {
+  function setView(next, missingBook) {
+    els.missingBook.hidden = !missingBook;
     if (next !== 'reading') document.querySelector('#rest[open]')?.close();
     var prev = view;
+    // 资源详情使用原生弹窗，没有独立历史项。切换视图前先解除背景的 inert。
+    var leavingResource = els.resourceDialog.open;
+    if (leavingResource) els.resourceDialog.close();
     var keepScroll = (prev === 'reading' || prev === 'thought') &&
       (next === 'reading' || next === 'thought');
     var scrollY = window.scrollY;
@@ -230,7 +212,20 @@
       renderCategory(next);
       setDocTitle(VIEW_META[next].docTitle);
     } else {
-      setDocTitle('HogRush｜知识藏馆');
+      setDocTitle(missingBook ? '没有找到这本书 · 知识藏馆｜HogRush' : 'HogRush｜知识藏馆');
+    }
+
+    if (leavingResource) {
+      var hall = isOverview && !els.halls.hidden && $('[data-hall="' + prev + '"]');
+      var target = hall || (isOverview ? els.search : els.back);
+      var previousFocus = document.activeElement;
+      // 触屏 WebKit 要到下一帧才解除对背景元素的焦点限制。
+      requestAnimationFrame(function () {
+        if (view !== next || document.querySelector('dialog[open]')) return;
+        if (document.activeElement === previousFocus || document.activeElement === document.body) {
+          target.focus({ preventScroll: true });
+        }
+      });
     }
 
     if (keepScroll) {
@@ -265,10 +260,7 @@
 
   function readBookmark() {
     try {
-      var mark = JSON.parse(localStorage.getItem(bookmarkKey));
-      var book = mark && BOOKS.find(function (b) { return b.id === mark.id; });
-      if (book && Number.isInteger(mark.chapter) && book.chapters[mark.chapter] &&
-          Number.isSafeInteger(mark.offset) && mark.offset >= 0) return mark;
+      return resolveBookmark(JSON.parse(localStorage.getItem(bookmarkKey)), STORE);
     } catch { /* Local storage can be disabled. */ }
     return null;
   }
@@ -475,7 +467,6 @@
   var pages = [];
   var chapterStarts = [];
   var nav = { cursor: 0, anchor: 0 };
-  var mobileToc = false;
   var queuedNav = null;
   var turnState = null;
 
@@ -673,42 +664,20 @@
     chapterStarts = starts;
   }
 
-  function relocatePage(oldPages, oldIndex) {
-    if (!oldPages.length || !pages.length) return 0;
-    var p = oldPages[clamp(oldIndex, 0, oldPages.length - 1)];
-    if (!p) return 0;
-    var candidates = pages.filter(function (x) { return x.chapter === p.chapter; });
-    var pick = candidates[0] || pages[0];
-    candidates.forEach(function (x) {
-      if (x.offset <= p.offset) pick = x;
-    });
-    return pick.index;
-  }
-
   function reflow(keepPosition) {
     if (!currentBook) return;
     if (turnState) finishTurn();
-    var oldPages = pages;
-    var oldCursor = nav.cursor;
-    var oldAnchor = nav.anchor;
-
+    var oldPages = keepPosition ? pages : [];
     sizeReader();
     paginate(currentBook);
-
-    if (keepPosition && oldPages.length) {
-      nav.cursor = relocatePage(oldPages, oldCursor);
-      var anchorChapter = oldPages[oldAnchor] ? oldPages[oldAnchor].chapter : 0;
-      nav.anchor = chapterStarts[anchorChapter] || 0;
-      if (nav.anchor > nav.cursor) nav.anchor = nav.cursor;
-    } else {
-      nav.cursor = clamp(nav.cursor, 0, Math.max(0, pages.length - 1));
-      nav.anchor = clamp(nav.anchor, 0, nav.cursor);
-    }
-
+    nav = reflowPosition(nav, oldPages, pages, chapterStarts);
     renderSpread(nav);
     if (motion.visual && motion.geometry) {
       measureMotion();
       paintMotion(motion.phase === PHASE.OPEN ? 1 : motion.p);
+    } else if (motion.phase === PHASE.OPEN) {
+      // 跨过单页/双页断点时，重新同步左页的可见性。
+      paintStaticOpen();
     }
   }
 
@@ -725,7 +694,7 @@
 
     var pn = document.createElement('span');
     pn.className = 'page-no';
-    pn.textContent = side === 'toc' ? '01' : num((page ? page.index : 0) + 2);
+    pn.textContent = num(pageNumber(page));
     foot.append(pn);
 
     var links = document.createElement('div');
@@ -736,6 +705,7 @@
       b.type = 'button';
       b.textContent = text;
       b.setAttribute('aria-label', aria);
+      b.dataset.paperControl = action;
       if (cls) b.className = cls;
       b.addEventListener('click', function () { requestNavigation(action); });
       links.append(b);
@@ -747,7 +717,7 @@
       if (side !== 'toc') control('目录', '返回目录', 'directory');
     } else if (side === 'right') {
       if (isMobile()) {
-        if (mobileToc) {
+        if (nav.directory) {
           control('开始阅读 →', '开始阅读', 'start');
         } else {
           if (nav.cursor > 0) control('←', '上一页', 'prev');
@@ -776,6 +746,7 @@
 
     var sel = document.createElement('select');
     sel.setAttribute('aria-label', '选择章节');
+    sel.dataset.paperControl = 'select';
     currentBook.chapters.forEach(function (c, i) {
       var o = document.createElement('option');
       o.value = String(i);
@@ -789,6 +760,7 @@
     toc.type = 'button';
     toc.className = 'mobile-toc-btn';
     toc.textContent = '目录';
+    toc.dataset.paperControl = 'toc';
     toc.addEventListener('click', function () { showToc(); });
 
     bar.append(sel, toc);
@@ -833,6 +805,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'toc-item';
+      b.dataset.paperControl = 'chapter-' + i;
       if (i === active) b.setAttribute('aria-current', 'true');
       b.setAttribute('aria-description', '跳到本章');
 
@@ -892,6 +865,7 @@
 
     if (page.scroll) {
       flow.tabIndex = 0;
+      flow.dataset.paperControl = 'scroll-' + side;
       flow.setAttribute('aria-label', '本页内容较长，可在页内滚动阅读');
     }
 
@@ -899,10 +873,30 @@
     pad.append(buildFooter(page, side));
   }
 
+  function paperFocus() {
+    var active = document.activeElement;
+    if (!els.leftPaper.contains(active) && !els.rightPaper.contains(active)) return null;
+    return active.dataset.paperControl || 'page';
+  }
+
+  function restorePaperFocus(key) {
+    if (!key) return;
+    // 快照也有相同的控件，只能在两张实时纸页中寻找。
+    var selector = '[data-paper-control="' + key + '"]';
+    var target = $(selector, els.rightPaper) || $(selector, els.leftPaper);
+    if (!target) {
+      target = $('.reading-title', els.rightPaper) || $('.page-label', els.rightPaper);
+      if (!target) return els.readerDialog.focus({ preventScroll: true });
+      target.tabIndex = -1;
+    }
+    target.focus({ preventScroll: true });
+  }
+
   function renderSpread(state) {
-    nav = { cursor: state.cursor, anchor: state.anchor };
+    var focus = paperFocus();
+    nav = { cursor: state.cursor, anchor: state.anchor, directory: !!state.directory };
     var page = pages[nav.cursor];
-    if (currentBook && page && !state.mobileToc) {
+    if (currentBook && page && !nav.directory) {
       try {
         localStorage.setItem(bookmarkKey, JSON.stringify({
           id: currentBook.id, chapter: page.chapter, offset: page.offset
@@ -911,32 +905,30 @@
     }
 
     if (isMobile()) {
-      mobileToc = !!state.mobileToc;
-      if (mobileToc) renderToc(els.rightPaper);
+      if (nav.directory) renderToc(els.rightPaper);
       else if (page) renderBody(els.rightPaper, page, 'right');
       els.leftPaper.replaceChildren();
     } else {
-      mobileToc = false;
-      if (nav.cursor === nav.anchor) renderToc(els.leftPaper);
+      if (nav.directory || nav.cursor === nav.anchor) renderToc(els.leftPaper);
       else if (pages[nav.cursor - 1]) renderBody(els.leftPaper, pages[nav.cursor - 1], 'left');
       if (page) renderBody(els.rightPaper, page, 'right');
     }
 
     var chapter = page ? page.chapter : 0;
-    els.status.textContent = currentBook.title + '，第 ' + (mobileToc ? 1 : nav.cursor + 1) + ' 页，共 ' +
-      (mobileToc ? pages.length + 1 : pages.length) + ' 页。';
+    var directory = isMobile() && nav.directory;
+    els.status.textContent = currentBook.title + (directory ? '，目录' : '') +
+      '，第 ' + pageNumber(directory ? null : page) + ' 页，共 ' + (pages.length + 1) + ' 页。';
     els.readerTitle.textContent = '《' + currentBook.title + '》读书笔记';
 
     var sel = els.rightPaper.querySelector('.mobile-bar select');
     if (sel) sel.value = String(chapter);
+    restorePaperFocus(focus);
   }
 
   function showToc() {
     if (!currentBook || motion.phase !== PHASE.OPEN) return;
     if (isMobile()) {
-      mobileToc = true;
-      renderSpread({ cursor: nav.cursor, anchor: nav.anchor, mobileToc: true });
-      els.status.textContent = currentBook.title + '，目录。';
+      renderSpread({ cursor: nav.cursor, anchor: nav.anchor, directory: true });
       return;
     }
     nav.cursor = 0;
@@ -988,14 +980,12 @@
     }
 
     if (action === 'start') {
-      mobileToc = false;
       renderSpread({ cursor: 0, anchor: 0 });
       return;
     }
 
     if (turnState) { queuedNav = action; return; }
-    if (isMobile() && mobileToc) {
-      mobileToc = false;
+    if (isMobile() && nav.directory) {
       renderSpread({ cursor: nav.cursor, anchor: nav.anchor });
       return;
     }
@@ -1027,13 +1017,15 @@
     if (turnState) { queuedNav = { chapter: i }; return; }
 
     if (isMobile()) {
-      mobileToc = false;
       renderSpread({ cursor: chapterStarts[i], anchor: chapterStarts[i] });
       return;
     }
 
     var target = { cursor: chapterStarts[i], anchor: chapterStarts[i] };
-    if (target.cursor === nav.cursor && target.anchor === nav.anchor) return;
+    if (target.cursor === nav.cursor && target.anchor === nav.anchor) {
+      nav.directory = false;
+      return;
+    }
     if (REDUCE.matches) { renderSpread(target); return; }
     animateTurn(target);
   }
@@ -1048,8 +1040,10 @@
     var oldLeft = snapshotPage(els.leftPaper);
     var oldCursor = nav.cursor;
 
-    nav = { cursor: target.cursor, anchor: target.anchor };
-    renderSpread(nav);
+    // 翻页动画会临时覆盖纸页。焦点暂留在对话框，结束后再还给真实控件。
+    var focus = paperFocus();
+    if (focus) els.readerDialog.focus({ preventScroll: true });
+    renderSpread(target);
 
     var newRight = snapshotPage(els.rightPaper);
     var newLeft = snapshotPage(els.leftPaper);
@@ -1105,7 +1099,7 @@
     cast.setAttribute('aria-hidden', 'true');
 
     els.reader.append(cast, sheet);
-    turnState = { sheet: sheet, cast: cast, forward: forward, mobile: mobile, duration: duration, depth: depth, final: target, raf: 0 };
+    turnState = { sheet: sheet, cast: cast, forward: forward, mobile: mobile, duration: duration, depth: depth, focus: focus, raf: 0 };
 
     var start = performance.now();
 
@@ -1138,9 +1132,11 @@
     cancelAnimationFrame(turnState.raf);
     turnState.sheet.remove();
     turnState.cast.remove();
+    var focus = turnState.focus;
     turnState = null;
     if (currentBook) renderSpread(nav);
     restoreLeafFaces();
+    if (currentBook && document.activeElement === els.readerDialog) restorePaperFocus(focus);
     if (allowQueue && queuedNav !== null) {
       var q = queuedNav;
       queuedNav = null;
@@ -1505,6 +1501,7 @@
     pendingFocusId = currentBook ? currentBook.id : (spine && spine.dataset ? spine.dataset.bookLink : null);
 
     currentBook = null;
+    setDocTitle(VIEW_META[shelfGroup].docTitle);
     sourceSpine = null;
     openedViaPush = false;
     closeSync = true;
@@ -1561,19 +1558,21 @@
       buildCover(book);
       sizeReader();
       paginate(book);
-      nav = { cursor: 0, anchor: 0 };
-      mobileToc = isMobile();
+      // 保持首开正文，只有主动打开的目录才在重排时保留。
+      nav = { cursor: 0, anchor: 0, directory: false };
 
+      // 浏览器从同一书架前进时会跳过 setView，先收起赐福菜单，避免同时打开两个模态框。
+      document.querySelector('#rest[open]')?.close();
       if (!els.readerDialog.open) els.readerDialog.showModal();
       document.documentElement.classList.add('is-reader-active');
 
       if (recall && recall.id === book.id && pages.length) {
-        nav.cursor = relocatePage([recall], 0);
+        nav.cursor = pageAtPosition(pages, recall);
         nav.anchor = chapterStarts[pages[nav.cursor].chapter];
-        mobileToc = false;
       }
       recall = null;
-      renderSpread({ cursor: nav.cursor, anchor: nav.anchor, mobileToc: mobileToc });
+      renderSpread(nav);
+      setDocTitle(book.title + ' · 知识藏馆｜HogRush');
 
       motion.generation += 1;
       motion.startedAt = performance.now();
@@ -1601,6 +1600,7 @@
         els.reader.inert = true;
       } catch {}
       if (currentBook === book) currentBook = null;
+      setDocTitle(VIEW_META[shelfGroup].docTitle);
       if (trigger) trigger.classList.remove('is-held', 'is-departed');
       sourceSpine = null;
       recall = null;
@@ -1669,6 +1669,7 @@
     }
     pendingFocusId = currentBook ? currentBook.id : null;
     currentBook = null;
+    setDocTitle(VIEW_META[shelfGroup].docTitle);
     sourceSpine = null;
     openedViaPush = false;
     closeSync = true;
@@ -1681,66 +1682,66 @@
   function applyRoute(route) {
     // popstate 只协调当前地址，不增加或替换历史项。
     if (preparing) return; // openReader 在字体就绪后会重新核对地址。
-    if (route.book) {
-      if (currentBook && currentBook.id === route.book) {
-        openedViaPush = history.state?.archive === true && history.state.book === route.book;
-        if (motion.phase === PHASE.CLOSING) {
-          // 快速前进时原地反向，沿用已有几何和时序，而不是重建书。
-          cancelAnimationFrame(motion.raf);
-          motion.generation += 1;
-          motion.startedAt = performance.now();
-          runMotion(1);
-        }
-        return;
+    var action = readerAction(route, currentBook, motion.phase === PHASE.CLOSING);
+    var pushed = history.state?.archive === true && history.state.book === route.book;
+    if (action === 'keep' || action === 'reverse') {
+      openedViaPush = pushed;
+      if (action === 'reverse') {
+        // 快速前进时原地反向，沿用已有几何和时序。
+        cancelAnimationFrame(motion.raf);
+        motion.generation += 1;
+        motion.startedAt = performance.now();
+        runMotion(1);
       }
+      return;
+    }
+    if (action === 'finishing') {
+      closeSync = false;
+      return;
+    }
+    if (action === 'return') {
+      requestClose({ historySync: false });
+      return;
+    }
+    if (currentBook) closeInstant();
+    if (action === 'open') {
       var book = STORE.getBook(route.book);
-      if (!book) return;
-      if (currentBook) closeInstant();
       pendingFocusId = null;
       if (view !== book.group) setView(book.group);
       var spine = $('a[data-book-link="' + book.id + '"]');
-      openedViaPush = history.state?.archive === true && history.state.book === route.book;
+      openedViaPush = pushed;
       openReader(book, spine, false);
       return;
     }
-
-    if (currentBook) {
-      if (route.view === shelfGroup) {
-        if (motion.phase === PHASE.CLOSING) closeSync = false;
-        else requestClose({ historySync: false });
-        return;
-      }
-      closeInstant();
+    var missingChanged = Boolean(route.missingBook) !== !els.missingBook.hidden;
+    if (view !== route.view || missingChanged || !document.documentElement.dataset.archiveView) {
+      setView(route.view, route.missingBook);
     }
-
-    if (view !== route.view || !document.documentElement.dataset.archiveView) setView(route.view);
   }
 
   function navigateTo(path, opts) {
     opts = opts || {};
     var route = parseRoute(path);
+    if (route.book && (motion.phase !== PHASE.IDLE || preparing)) return;
+    var state = { archive: true };
+    if (route.book && !opts.replace) state.book = route.book;
+    if (opts.replace) history.replaceState(state, '', pathFor(route));
+    else history.pushState(state, '', pathFor(route));
     if (route.book) {
-      if (motion.phase !== PHASE.IDLE || preparing) return;
       setView(route.view);
-      if (opts.replace) history.replaceState({ archive: true }, '', pathFor(route));
-      else history.pushState({ archive: true }, '', pathFor(route));
       openedViaPush = !opts.replace;
       var spine = $('a[data-book-link="' + route.book + '"]');
       openReader(STORE.getBook(route.book), spine, false);
       return;
     }
-
     if (currentBook) {
-      if (opts.replace) history.replaceState({ archive: true }, '', pathFor(route));
-      else history.pushState({ archive: true }, '', pathFor(route));
-      if (route.view === shelfGroup && motion.phase === PHASE.OPEN) requestClose({ historySync: false });
-      else closeInstant();
-      return;
+      if (route.view === shelfGroup && motion.phase === PHASE.OPEN) {
+        requestClose({ historySync: false });
+        return;
+      }
+      closeInstant();
     }
-
-    if (opts.replace) history.replaceState({ archive: true }, '', pathFor(route));
-    else history.pushState({ archive: true }, '', pathFor(route));
-    setView(route.view);
+    setView(route.view, route.missingBook);
   }
 
   function openBookFromSpine(link) {
@@ -1758,6 +1759,7 @@
     var book = STORE.getBook(id);
     if (!book) return;
     opts = opts || {};
+    overviewInvoker = opts.invoker || null;
     setView(book.group);
     if (opts.push !== false) {
       history.pushState({ archive: true, book: id }, '', '/archive/book/' + id);
@@ -1771,21 +1773,24 @@
 
   function randomBook() {
     if (motion.phase !== PHASE.IDLE || preparing) return;
+    if (!BOOKS.length) return;
     var pool = BOOKS.slice();
     var pick = pool[Math.floor(Math.random() * pool.length)];
     if (view === pick.group && $('a[data-book-link="' + pick.id + '"]')) {
       openBookFromSpine($('a[data-book-link="' + pick.id + '"]'));
       return;
     }
-    openBookById(pick.id, { animate: true, push: true });
+    openBookById(pick.id, { animate: true, push: true, invoker: els.random });
   }
 
   /* ---------------------------------------------------------
      资源详情
      --------------------------------------------------------- */
+  var lastResourceId = null;
   function openResource(id) {
     var r = STORE.getResource(id);
     if (!r) return;
+    lastResourceId = r.id;
     els.resourceTitle.textContent = r.title;
     els.resourceIntro.textContent = r.intro;
     els.resourceNotes.replaceChildren();
@@ -1813,7 +1818,7 @@
     var rb = e.target.closest('[data-result-book]');
     if (rb) {
       e.preventDefault();
-      openBookById(rb.dataset.resultBook, { animate: true, push: true });
+      openBookById(rb.dataset.resultBook, { animate: true, push: true, invoker: rb });
       return;
     }
 
@@ -1854,6 +1859,10 @@
     }
   });
 
+  if (!BOOKS.length) {
+    els.random.disabled = true;
+    els.random.textContent = '暂无可读书目';
+  }
   els.random.addEventListener('click', randomBook);
 
   var scrimPress = null;
@@ -1946,7 +1955,13 @@
 
   window.addEventListener('popstate', function () {
     var route = parseRoute(location.pathname);
+    var previousView = view;
     applyRoute(route);
+    // 前进至原分类时恢复到上次打开的条目，不重新打开弹窗。
+    if (previousView !== view && (view === 'ai' || view === 'tools')) {
+      var item = $('[data-resource="' + lastResourceId + '"]', els.resourceList);
+      (item || els.back).focus();
+    }
     if (!route.book && !currentBook && pendingFocusId) requestAnimationFrame(focusPendingSpine);
   });
 
@@ -1964,20 +1979,21 @@
     }, 160);
   }
 
-  var ro = new ResizeObserver(function () {
-    if (currentBook) {
-      if (motion.phase === PHASE.OPENING || motion.phase === PHASE.CLOSING) {
-        pendingMeasure = true;
-        return;
-      }
-      if (motion.phase === PHASE.OPEN) {
-        clearTimeout(readerTimer);
-        readerTimer = setTimeout(function () {
-          if (currentBook && motion.phase === PHASE.OPEN) reflow(true);
-        }, 140);
-      }
+  // 容器变化和窗口变化可能在同一帧发生。共用计时器，开合期间只记录待排版。
+  function scheduleReaderReflow() {
+    if (motion.phase === PHASE.OPENING || motion.phase === PHASE.CLOSING) {
+      pendingMeasure = true;
       return;
     }
+    if (motion.phase !== PHASE.OPEN) return;
+    clearTimeout(readerTimer);
+    readerTimer = setTimeout(function () {
+      if (currentBook && motion.phase === PHASE.OPEN) reflow(true);
+    }, 140);
+  }
+
+  var ro = new ResizeObserver(function () {
+    if (currentBook) return scheduleReaderReflow();
     if (view === 'reading' || view === 'thought') {
       var w = els.shelves.clientWidth;
       if (Math.abs(w - lastShelfWidth) > 4) {
@@ -1991,19 +2007,7 @@
   ro.observe(els.reader);
 
   window.addEventListener('resize', function () {
-    if (currentBook) {
-      if (motion.phase === PHASE.OPENING || motion.phase === PHASE.CLOSING) {
-        pendingMeasure = true;
-        return;
-      }
-      if (motion.phase === PHASE.OPEN) {
-        clearTimeout(readerTimer);
-        readerTimer = setTimeout(function () {
-          if (currentBook && motion.phase === PHASE.OPEN) reflow(true);
-        }, 140);
-      }
-      return;
-    }
+    if (currentBook) return scheduleReaderReflow();
     scheduleShelfRender();
   });
 
@@ -2014,7 +2018,10 @@
         pendingMeasure = true;
         return;
       }
-      if (motion.phase === PHASE.OPEN) reflow(true);
+      if (motion.phase === PHASE.OPEN) {
+        clearTimeout(readerTimer);
+        reflow(true);
+      }
     });
   }
 

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const dist = new URL('../dist/', import.meta.url);
 const read = path => readFileSync(new URL(path, dist), 'utf8');
 const has = path => existsSync(fileURLToPath(new URL(path, dist)));
-const version = '20261226-visor1';
+const version = '20261229-intent1';
 const identityVersion = '20261223-visor3';
 
 test('Thordata case page ships the visor as a lazy, single-unlock enhancement', () => {
@@ -15,11 +15,11 @@ test('Thordata case page ships the visor as a lazy, single-unlock enhancement', 
   expect(html).not.toContain('name="robots" content="noindex');
   expect(html).toContain('hogrush.thordata.refine.v2.unlocked');
   expect(html).toContain('/work/thordata-visor.css?v=20261223-min1');
-  expect(html).toContain('<link rel="preload" as="script" href="/work/thordata-visor-boot.js?v=' + version + '" />');
+  expect(html).toContain('<link rel="preload" as="script" href="/assets/entries/20261229/thordata-visor-boot.js?v=' + version + '" />');
   expect(html).toContain('<div class="scan-slot">');
   expect(html).toContain('id="visorControls"');
   expect(html).toContain('解锁数据');
-  const boot = html.indexOf('/work/thordata-visor-boot.js?v=' + version + '"');
+  const boot = html.indexOf('/assets/entries/20261229/thordata-visor-boot.js?v=' + version + '"');
   const deferred = html.indexOf('/script.js?v=');
   expect(boot).toBeGreaterThan(0);
   expect(boot).toBeLessThan(deferred);
@@ -28,7 +28,8 @@ test('Thordata case page ships the visor as a lazy, single-unlock enhancement', 
   expect(html).toContain('/work/thordata-docs.js?v=20261226-docs1');
   expect(readFileSync(new URL('../src/pages/work/thordata/thordata-docs.js', import.meta.url), 'utf8')).toContain("var PAGES_V = '20261226-docs1'");
   expect(html).toContain('/work/thordata-enhance.js?v=20261217-ench1');
-  expect(html).toContain('/work/thordata-enhance.css?v=20261223-min1');
+  expect(html).toContain('/assets/entries/20261229/thordata-enhance.css?v=20261229-case1');
+  expect(html).toContain('/assets/entries/20261229/thordata.js?v=20261229-case1');
 });
 
 test('a short /visor redirect re-arms the locked visor for repeat testing', () => {
@@ -45,10 +46,12 @@ test('a replay URL re-arms the locked visor even after the unlock was remembered
 });
 
 test('the visor boot script masks first and loads the WebGL module only on intent', () => {
-  const boot = read('work/thordata-visor-boot.js');
+  const boot = read('assets/entries/20261229/thordata-visor-boot.js');
   expect(boot).toContain('prefers-reduced-motion');
   expect(boot).toContain("import(FX_URL)");
   expect(boot).toContain('openAll');
+  expect(boot).not.toContain('schedulePrefetch');
+  expect(boot).toContain('visor load timed out');
   expect(boot).not.toContain('thordata-preview');
   const fx = read('work/thordata-visor.js');
   expect(fx).toContain('thordata-identity.js?v=' + identityVersion);
@@ -64,7 +67,7 @@ test('the visor boot script masks first and loads the WebGL module only on inten
 test('visor unlock memory is per-tab so every new incognito window replays once', () => {
   const html = read('work/thordata.html');
   expect(html).not.toContain("localStorage.getItem(key)");
-  const boot = read('work/thordata-visor-boot.js');
+  const boot = read('assets/entries/20261229/thordata-visor-boot.js');
   expect(boot).toContain('sessionStorage.getItem(key)');
   expect(boot).not.toContain('localStorage.getItem');
   expect(boot).not.toContain('localStorage.setItem');

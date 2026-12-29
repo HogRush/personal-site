@@ -17,21 +17,27 @@ const fixture = () => JSON.parse(readFileSync(join(root, 'tests/fixtures/archive
 
 test('archive data adapter exposes read-only list/get/resolve over real content', () => {
   const store = createArchiveAdapter();
-  expect(store.listBooks('reading').map(book => book.id)).toEqual(['B001', 'B002', 'B003']);
-  expect(store.listBooks('thought').map(book => book.id)).toEqual(['J001', 'J002', 'J003', 'J004', 'J005', 'J006']);
-  expect(store.listBooks().map(book => book.id)).toHaveLength(9);
+  const { raw } = loadArchiveData();
+  const books = [...raw.books, ...raw.thoughts];
+  const resources = raw.resources;
+  expect(store.listBooks().map(book => book.id)).toEqual(books.map(book => book.id));
+  expect(store.listResources().map(entry => entry.id)).toEqual(resources.map(item => item.id));
+  for (const group of ['reading', 'thought', 'ai', 'tools']) {
+    const expected = [...books, ...resources].filter(item => item.group === group).map(item => item.id);
+    expect([...store.listBooks(group), ...store.listResources(group)].map(item => item.id)).toEqual(expected);
+    expect(store.counts()[group]).toBe(expected.length);
+  }
+  for (const book of books) {
+    expect(store.getBook(book.id.toLowerCase()).title).toBe(book.title);
+    expect(store.resolveBookId(book.id.toLowerCase())).toBe(book.id);
+  }
+  for (const resource of resources) {
+    expect(store.getResource(resource.id.toLowerCase()).title).toBe(resource.title);
+    expect(store.resolveResourceId(resource.id.toLowerCase())).toBe(resource.id);
+  }
   expect(store.listBooks('missing')).toEqual([]);
-  expect(store.getBook('b001').title).toBe('系统之美');
   expect(store.getBook('missing')).toBe(null);
-  expect(store.resolveBookId('b002')).toBe('B002');
-  expect(store.resolveBookId('j006')).toBe('J006');
   expect(store.resolveBookId('missing')).toBe(null);
-  expect(store.listResources('ai').map(item => item.id)).toEqual(['A001', 'A002', 'A003']);
-  expect(store.listResources('tools').map(item => item.id)).toEqual(['T001', 'T002', 'T003']);
-  expect(store.listResources()).toHaveLength(6);
-  expect(store.getResource('t002').title).toBe('个人知识管理工具');
-  expect(store.resolveResourceId('a003')).toBe('A003');
-  expect(store.counts()).toEqual({ reading: 3, thought: 6, ai: 3, tools: 3 });
 });
 
 test('archive data contract accepts the real-content fixture and rejects broken data', () => {
@@ -63,7 +69,7 @@ test('archive data contract accepts the real-content fixture and rejects broken 
 test('build-side archive validation reads the shared contract module', () => {
   const real = loadArchiveData();
   expect(real.report.ok).toBe(true);
-  expect(real.store.listBooks()).toHaveLength(9);
+  expect(real.store.listBooks()).toHaveLength(real.raw.books.length + real.raw.thoughts.length);
 
   const dir = mkdtempSync(join(tmpdir(), 'hogrush-archive-'));
   try {

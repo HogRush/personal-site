@@ -1,6 +1,8 @@
 'use strict';
+import { worlds, WORLD_LOGOS, sparkColors, worldAssets, shuffleWorlds } from './rift-worlds-20261229.js?v=20261229-world3';
+import { nextChargeState, collapseStage, suspendForInfinity } from './rift-state.js?v=20261229-state1';
 import { discovery } from './discovery.js?v=deda1f0967fa';
-import { drawRuins } from './ruins.js?v=ember2';
+import { drawRuins } from './ruins.js?v=6fdd4d3997ae';
 
 const $ = (id) => document.getElementById(id),
   root = document.documentElement,
@@ -10,17 +12,6 @@ const $ = (id) => document.getElementById(id),
   read = $('readout'),
   earth = $('earth'),
   back = $('rift-return');
-
-const worlds = [
-  ['home', '001', '原宇宙'],
-  ['crt', '2199', '终端矩阵', '#01100c', '#74ffc2', '#40ed89'],
-  ['win', '1998', 'PC时代', '#008080', '#101020', '#000080'],
-  ['neo', '2077', '霓虹都市', '#090823', '#ddffff', '#29f6ff'],
-  ['bit', '008', 'Bit王国', '#40308a', '#fff', '#ffde53'],
-  ['void', '404', '余烬世界', '#100c12', '#ffddd0', '#ff6146'],
-  ['ink', 'INK', '水墨山河', '#f1eddf', '#232428', '#9c3020'],
-  ['manga', 'MANGA', '漫画世界', '#fff', '#000', '#111'],
-];
 
 let W, H, D, c, k, current = 0, mode = '', raf, track, collapse = null;
 const { PI, sin, cos, min, max, floor, abs, hypot } = Math,
@@ -175,26 +166,6 @@ function background(t) {
   g.restore();
 }
 
-/* 平行宇宙专属猪头 Logo（266×266，替代表情滤镜）；版本号与 tests/asset-versions.json 联动 */
-const WORLD_LOGOS = {
-  crt: '/assets/rift-v1/logos/hog-crt.webp?v=20261226-return1',
-  win: '/assets/rift-v1/logos/hog-win.webp?v=20261226-return1',
-  neo: '/assets/rift-v1/logos/hog-neo.webp?v=20261226-return1',
-  void: '/assets/rift-v1/logos/hog-void.webp?v=20261226-return1',
-  ink: '/assets/rift-v1/logos/hog-ink.webp?v=20261226-return1',
-  manga: '/assets/rift-v1/logos/hog-manga.webp?v=20261226-return1',
-};
-
-const sparkColors = {
-  crt: ['#91ffbc', '#27da6e'],
-  win: ['#1747ed', '#fafafa'],
-  neo: ['#40efff', '#ff479a'],
-  bit: ['#ffe45e', '#ca8bff'],
-  void: ['#ffcd70', '#ff4514'],
-  ink: ['#253739', '#bf432c'],
-  manga: ['#111', '#9c9c9c'],
-};
-
 let origLogoImg = null;
 function world(n) {
   current = n;
@@ -216,8 +187,8 @@ function world(n) {
   const restoreOriginal = (el) => {
     if (!el || !el.dataset.original) return;
     if (el.getAttribute('src') !== el.dataset.original) {
-      el.setAttribute('src', el.dataset.original);
       if (el.dataset.sizeset) el.setAttribute('srcset', el.dataset.sizeset);
+      el.setAttribute('src', el.dataset.original);
     }
   };
   const customLogoSrc = n ? WORLD_LOGOS[id] : '';
@@ -252,12 +223,12 @@ function world(n) {
   } else if (customLogoSrc) {
     const customSrc = customLogoSrc;
     if (logo) {
-      logo.removeAttribute('srcset');
       logo.setAttribute('src', customSrc);
+      logo.removeAttribute('srcset');
     }
     if (brandMark) {
-      brandMark.removeAttribute('srcset');
       brandMark.setAttribute('src', customSrc);
+      brandMark.removeAttribute('srcset');
     }
   } else {
     restoreOriginal(logo);
@@ -292,13 +263,52 @@ let savedY = 0;
 let scrollLocked = false;
 let landed = false;
 
+// 过场中只有舞台上的退出键可用。仅恢复本次锁定的区域，保留响指及签名自身的 inert。
+const transitExit = document.createElement('button');
+transitExit.id = 'rift-exit';
+transitExit.type = 'button';
+transitExit.setAttribute('aria-keyshortcuts', 'Escape');
+transitExit.addEventListener('click', cancelTransit);
+stage.append(transitExit);
+let lockedRegions = [];
+
+function focusTransit() {
+  lockedRegions = [...document.querySelectorAll('body > :is(.skip-link, .site-header, main, .site-footer, [data-infinity])')]
+    .filter(region => !region.inert);
+  for (const region of lockedRegions) region.inert = true;
+  transitExit.textContent = mode === 'return' ? '立即返回原宇宙 · Esc' : '取消穿越 · Esc';
+  transitExit.focus({ preventScroll: true });
+}
+
+function cancelTransit() {
+  if (!mode || landed) return;
+  stop();
+  announce('已返回原宇宙');
+}
+
+// 同步准备或动画帧异常时也要释放滚动和焦点锁。
+function guardTransit(fn) {
+  return (...args) => {
+    try {
+      return fn(...args);
+    } catch (error) {
+      cancelTransit();
+      throw error;
+    }
+  };
+}
+
 /* 用事件拦截代替修改 html.style.overflow，避免滚动条隐藏/恢复造成导航栏与页面水平重排顿挫 */
 const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
 function preventScroll(e) {
   e.preventDefault();
 }
 function preventScrollKey(e) {
-  if (SCROLL_KEYS.has(e.key)) e.preventDefault();
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    transitExit.focus({ preventScroll: true });
+  } else if (SCROLL_KEYS.has(e.key) && !(e.key === ' ' && e.target === transitExit)) e.preventDefault();
+  if (e.repeat && e.key === 'Enter') e.preventDefault();
 }
 function lockScroll() {
   if (scrollLocked) return;
@@ -335,12 +345,18 @@ function settleLanding() {
   unlockScroll();
   if (abs(scrollY - savedY) > 1) window.scrollTo({ top: savedY, behavior: 'instant' });
   back.hidden = !current;
+  for (const region of lockedRegions) region.inert = false;
+  lockedRegions = [];
+  // 主题键在所有世界都存在，返回键则在回到原宇宙时消失。
+  toggle.focus({ preventScroll: true });
 }
 
 function stop(reset = true, heal = false) {
   clearNotice();
   discharge(heal);
   cancelAnimationFrame(raf);
+  fadeReturn?.();
+  fadeReturn = null;
   if (track) {
     track.pause();
     track.currentTime = 0;
@@ -386,9 +402,9 @@ function play(fn) {
       if (elapsed - track.currentTime > 0.12 && elapsed < track.duration) track.currentTime = elapsed;
     })
     .catch(() => {});
-  function tick(now) {
+  const tick = guardTransit(now => {
     if (fn(max(0, now - start) / 1000) !== false) raf = requestAnimationFrame(tick);
-  }
+  });
   raf = requestAnimationFrame(tick);
 }
 
@@ -799,7 +815,7 @@ function showHomeNotice() {
     }, 360);
   }, 1450);
 }
-let __returnReverbIR = null;
+let __returnReverbIR = null, fadeReturn = null;
 function getReturnReverbIR(audioCtx) {
   if (__returnReverbIR && __returnReverbIR.sampleRate === audioCtx.sampleRate) {
     return __returnReverbIR;
@@ -824,9 +840,7 @@ function getReturnReverbIR(audioCtx) {
 }
 
 function returnSound() {
-  try {
-    if (localStorage.getItem("hogrush.home.foley") === "off") return;
-  } catch {}
+  if (foley && !foley.enabled) return;
   try {
     ctx ??= new AudioContext();
     ctx.resume().catch(() => {});
@@ -1079,6 +1093,13 @@ function returnSound() {
         wetHp.disconnect();
       } catch {}
     }, 3600);
+    // Only an interrupted return fades out early. Preserve the normal reverb tail.
+    return () => {
+      const t = master.context.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.linearRampToValueAtTime(0, t + 0.03);
+    };
   } catch {}
 }
 function showNotice(name) {
@@ -1113,13 +1134,8 @@ function landNotice(t) {
   notice.style.setProperty('--rise', (reduced.matches ? 0 : (fade - 1) * 20) + 'px');
 }
 
-function jump(origin = null) {
+const jump = guardTransit((origin, pool) => {
   begin();
-  let pool = worlds.map((_, i) => i).filter((i) => i !== 0 && i !== current);
-  for (let i = pool.length - 1; i > 0; i--) {
-    let j = floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
   /* 尊重系统「减少动态效果」：跳过高速闪切与剧烈缩放，直接温和抵达目标平行宇宙 */
   if (reduced.matches) {
     const target = pool[0];
@@ -1152,7 +1168,12 @@ function jump(origin = null) {
   let last = -1;
   clearNotice();
   root.setAttribute('data-jumping', '');
+  focusTransit();
   play((t) => {
+    if (!landed && reduced.matches) {
+      cancelTransit();
+      return false;
+    }
     let n = times.findLastIndex((v) => v <= t),
       dt = t - times[n],
       beat = n ? Math.exp(-dt * 8) : 0;
@@ -1203,7 +1224,7 @@ function jump(origin = null) {
       film.style.opacity = 1;
       if (cut) impact(tex, t, t > 5);
       else if (power > 0) transit(tex, t, n, beat, power);
-      if (origin?.x != null && !reduced.matches && t < 0.32) {
+      if (origin?.x != null && t < 0.32) {
         if (!power) film.style.opacity = 1;
         releaseBolt(t, origin);
       }
@@ -1214,10 +1235,10 @@ function jump(origin = null) {
       return false;
     }
   });
-}
+});
 
 /* 从平行宇宙返回（四幕 2.19s）：脱离当前平行宇宙 → 时空逆行通道 & 坐标倒拨 → 归零水平校准锁定 → 推镜展开落回原宇宙。 */
-function leaveWorld() {
+const leaveWorld = guardTransit(() => {
   if (!current) return;
   if (mode === "return") return;
   if (mode === "jump" && !landed) {
@@ -1235,10 +1256,14 @@ function leaveWorld() {
   }
   if (reduced.matches) {
     stop();
+    toggle.focus({ preventScroll: true });
     showHomeNotice();
     announce("已返回原宇宙");
     return;
   }
+  // A charged parallel world must not arm the next ordinary theme click at home.
+  // Clear the fracture before return takes ownership of the stage and Escape.
+  if (charge || crackLevel) discharge();
   clearNotice();
   const fromWorld = worlds[current] || ["neo", "2077", "霓虹都市", "#090823", "#ddffff", "#29f6ff"];
   const fromId = fromWorld[0];
@@ -1321,10 +1346,11 @@ function leaveWorld() {
   stage.style.cursor = "default";
   back.hidden = true;
   root.setAttribute("data-returning", "");
+  focusTransit();
   cancelAnimationFrame(raf);
   c.clearRect(0, 0, W, H);
   film.style.opacity = "1";
-  returnSound();
+  fadeReturn = returnSound();
 
   /* 四幕黄金时长（总计 2190ms）：让用户清清楚楚经历脱离、逆行、归零与回家 */
   const start = performance.now(),
@@ -1425,7 +1451,8 @@ function leaveWorld() {
     c.restore();
   }
 
-  function frame(now) {
+  const frame = guardTransit(now => {
+    if (reduced.matches) return cancelTransit();
     const t = now - start;
     const tSec = t / 1000;
     c.clearRect(0, 0, W, H);
@@ -1719,22 +1746,20 @@ function leaveWorld() {
     c.clearRect(0, 0, W, H);
     c.globalCompositeOperation = "source-over";
     settleLanding();
+    fadeReturn = null;
     mode = "";
     landed = false;
     clues.reset();
     announce("已返回原宇宙");
-  }
+  });
   raf = requestAnimationFrame(frame);
-}
+});
 back.onclick = () => leaveWorld();
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (charge || (!current && !mode && crackLevel)) discharge();
-  else if (mode === "return") return;
-  else if (mode === "jump" && !landed) {
-    stop();
-    announce("已返回原宇宙");
-  } else if (current) leaveWorld();
+  else if (mode && !landed) cancelTransit();
+  else if (current) leaveWorld();
 });
 
 /* 无障碍状态播报区（polite，不打断屏幕阅读器焦点，不污染按钮名称） */
@@ -1761,16 +1786,25 @@ function announce(msg) {
 const toggle = $('theme-toggle'),
   reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* 裂痕引擎按需加载：静态裂纹引擎失败时，主题键充能、提示与穿越仍正常工作。 */
-import('./rift-collapse.js?v=20261227-glass2')
-  .then(({ createCollapseEngine }) => {
-    collapse = createCollapseEngine();
-    if (!mode) {
-      const st = crackLevel === 0 ? 0 : charge === 0 ? 1 : min(4, charge + 1);
-      collapse.setStage(st);
-    }
-  })
-  .catch(() => {});
+// Loading the optional fracture engine must never block a wall impact.
+const assets = worldAssets($('rift-world-styles'));
+let loadingGlass, foley;
+function prepareRift() {
+  if (!loadingGlass && !reduced.matches) {
+    loadingGlass = import('./rift-collapse-20261229.js?v=20261229-glass3')
+      .then(({ createCollapseEngine }) => {
+        collapse = createCollapseEngine(foley, crackSound);
+        if (!mode) collapse.setStage(collapseStage(crackLevel, charge), { resume: true });
+      })
+      .catch(() => { loadingGlass = null; });
+  }
+  assets.warm();
+}
+document.addEventListener('hogrush:rush-intent', event => {
+  foley = event.detail.foley;
+  // Let the first drag frame paint before adding links and starting decode.
+  requestAnimationFrame(() => setTimeout(prepareRift, 0));
+}, { once: true });
 
 const timelineHint = document.createElement('span');
 timelineHint.id = 'timeline-hint';
@@ -2888,8 +2922,7 @@ function setCrack(level, options) {
   toggle.dispatchEvent(new Event('rift:sync'));
   document.dispatchEvent(new CustomEvent('hogrush:rift-state', { detail: { crack: crackLevel, charge, current } }));
   if (!mode) {
-    const st = crackLevel === 0 ? 0 : charge === 0 ? 1 : min(4, charge + 1);
-    collapse?.setStage(st, options);
+    collapse?.setStage(collapseStage(crackLevel, charge), options);
   }
 }
 
@@ -2903,8 +2936,7 @@ function setCharge(level) {
   toggle.dispatchEvent(new Event('rift:sync'));
   document.dispatchEvent(new CustomEvent('hogrush:rift-state', { detail: { crack: crackLevel, charge, current } }));
   if (!mode) {
-    const st = crackLevel === 0 ? 0 : level === 0 ? 1 : min(4, level + 1);
-    collapse?.setStage(st);
+    collapse?.setStage(collapseStage(crackLevel, level));
   }
   syncTimelineHintFX(prevCharge < 3 && level === 3);
   sparkFrame();
@@ -3144,6 +3176,7 @@ function triggerPersonalityGlitch() {
 toggle.addEventListener('rift:near-peak', triggerPersonalityGlitch);
 
 function discharge(heal = false) {
+  cancelPendingJump();
   cancelAftershock();
   clearTimeout(joltTimer);
   clearTimeout(postCueSplitTimer);
@@ -3173,24 +3206,27 @@ function cancelAftershock() {
 // Keep both visual beats on the same timeline as the gallop audio.
 function triggerAftershock({ detail }) {
   if (mode || current || document.hidden) return;
+  prepareRift();
   cancelAftershock();
+  function arm() {
+    if (crackLevel !== 0) return;
+    setCrack(1);
+    sparkFrame();
+    announce('主题切换按钮出现裂痕');
+  }
+  // 减少动态时冲锋同步完成，不等待余波，也不补播撞击回退音。
+  if (reduced.matches) return arm();
   const impactAt=detail?.impactAt ?? performance.now();
   const echo=detail?.echo ?? {tremor:450,crack:650};
   const delay=ms=>Math.max(0,impactAt+ms-performance.now());
-  if (!reduced.matches) {
-    tremorTimer=setTimeout(()=>{
-      if (mode || current || document.hidden) return;
-      toggle.classList.remove('is-jolt');
-      toggle.classList.add('is-aftershock');
-    },delay(echo.tremor));
-  }
+  tremorTimer=setTimeout(()=>{
+    if (mode || current || document.hidden || reduced.matches) return;
+    toggle.classList.remove('is-jolt');
+    toggle.classList.add('is-aftershock');
+  },delay(echo.tremor));
   aftershockTimer=setTimeout(()=>{
     if (mode || current || document.hidden) return;
-    if (crackLevel===0) {
-      setCrack(1);
-      sparkFrame();
-      announce('主题切换按钮出现裂痕');
-    }
+    arm();
     // Older callers have no scheduled glass sound.
     if (!detail?.echo) crackSound(1);
     spawnShards(4,.9);
@@ -3206,22 +3242,49 @@ document.addEventListener('hogrush:infinity-start', () => {
   cancelAftershock();
   const infinity = document.querySelector('[data-infinity]');
   if (!infinity || !crackLevel) return;
-  const savedCrack = crackLevel, savedCharge = charge;
+  suspendForInfinity(infinity, { crackLevel, charge }, saved => {
+    if (current || mode || crackLevel) return;
+    setCharge(saved.charge);
+    setCrack(saved.crackLevel, { resume: true });
+  });
   discharge();
   clues.reset();
-  const restored = new MutationObserver(() => {
-    if (infinity.dataset.stage !== '0' || infinity.dataset.mode !== 'idle') return;
-    restored.disconnect();
-    if (current || mode || crackLevel) return;
-    setCharge(savedCharge);
-    setCrack(savedCrack, { resume: true });
-  });
-  restored.observe(infinity, { attributes: true, attributeFilter: ['data-stage', 'data-mode'] });
 });
 
 document.addEventListener('hogrush:cancel-aftershock',cancelAftershock);
 document.addEventListener('hogrush:wall-impact', triggerAftershock);
 document.addEventListener('hogrush:aftershock-ready', playCueSequence);
+
+// A fast fourth tap can beat the load on a slow connection. Keep the origin
+// interactive until the styles and logos are ready. Escape invalidates the tap.
+let pendingJump;
+function cancelPendingJump() {
+  if (!pendingJump) return;
+  pendingJump = null;
+  toggle.removeAttribute('aria-busy');
+}
+function requestJump() {
+  if (pendingJump) return;
+  const pool = shuffleWorlds(current);
+  function start() {
+    const b = toggle.getBoundingClientRect();
+    jump({ x: b.left + b.width / 2, y: b.top + b.height / 2 }, pool);
+  }
+  if (assets.ready) return start();
+  const ticket = pendingJump = {};
+  toggle.setAttribute('aria-busy', 'true');
+  announce('正在准备平行宇宙');
+  assets.warm().then(ready => {
+    if (pendingJump !== ticket) return;
+    cancelPendingJump();
+    if (mode || charge !== 3 || document.hidden) return;
+    if (ready) start();
+    else {
+      discharge();
+      announce('平行宇宙资源暂时不可用，请重新冲锋');
+    }
+  });
+}
 
 /* 仅在穿越中或充能已满时拦截点击，前三次仍由共享主题脚本切换模式。 */
 toggle.addEventListener(
@@ -3230,9 +3293,7 @@ toggle.addEventListener(
     if (!mode && charge < 3) return;
     e.stopImmediatePropagation();
     e.preventDefault();
-    if (mode) return;
-    const b = toggle.getBoundingClientRect();
-    jump({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
+    if (!mode) requestJump();
   },
   true,
 );
@@ -3243,8 +3304,7 @@ function chargeRift() {
   // 取消悬停闪切的延时帧，避免它把刚选中的图标切回旧模式。
   if (peakActive) clearPeakSplit();
   warmTrack();
-  const nextCharge = min(3, charge + 1);
-  const nextCrack = min(4, nextCharge + 1);
+  const { nextCharge, nextCrack } = nextChargeState(charge);
   setCrack(nextCrack);
   setCharge(nextCharge);
   if (nextCharge === 3) announce('时间线正在崩塌，再次点击可触发平行宇宙跳跃');
@@ -3256,12 +3316,18 @@ function chargeRift() {
     joltTimer = setTimeout(() => toggle.classList.remove('is-jolt'), 210);
   }
   spawnShards(nextCrack >= 4 ? 5 : 3, 0.78 + nextCharge * 0.14);
-  /* 真实物理玻璃裂纹声场已由 collapse.setStage 统一多轨播放，避免叠音 */
+  // The engine normally owns this sound. If its module has not arrived,
+  // give the shared samples first refusal, then keep Rift's native fallback.
+  if (!collapse && !reduced.matches) {
+    const split = new CustomEvent('hogrush:glass-split', { cancelable: true, detail: { level: nextCrack } });
+    if (document.dispatchEvent(split)) crackSound(nextCrack);
+  }
   clues.leak(charge);
 }
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
+    cancelPendingJump();
     stopCue();
     clearTimeout(postCueSplitTimer);
     postCueSplitTimer = null;
@@ -3271,7 +3337,19 @@ document.addEventListener('visibilitychange', () => {
   syncTimelineHintFX(false);
   sparkFrame();
 });
+window.addEventListener('pagehide', () => {
+  cancelPendingJump();
+  cancelTransit();
+});
 reduced.addEventListener('change', () => {
+  cancelPendingJump();
+  if (reduced.matches) cancelTransit();
+  else if (crackLevel && !mode) {
+    // An already loaded engine cleared the glass when motion was disabled.
+    // Restore the current resting stage without replaying its impact or sound.
+    if (collapse) collapse.setStage(collapseStage(crackLevel, charge), { resume: true });
+    else prepareRift();
+  }
   syncBgLoop();
   syncTimelineHintFX(false);
   sparkFrame();
@@ -3293,6 +3371,7 @@ function releaseBolt(t, origin) {
 
 window.addEventListener('resize', () => {
   if (innerWidth === W && abs(innerHeight - H) < 2) return;
+  cancelPendingJump();
   if (mode) stop();
   size();
   background(0);
@@ -3336,14 +3415,3 @@ function getBitNightCap() {
   __bitCapImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   return __bitCapImg;
 }
-
-/* 平行宇宙专属猪头：页面 load 后空闲预热，切换宇宙时不闪旧图，也不占首屏请求。 */
-function preloadWorldLogos() {
-  for (const src of Object.values(WORLD_LOGOS)) {
-    const img = new Image();
-    img.decoding = 'async';
-    img.src = src;
-  }
-}
-if ('requestIdleCallback' in window) requestIdleCallback(preloadWorldLogos, { timeout: 2500 });
-else window.addEventListener('load', () => setTimeout(preloadWorldLogos, 1200), { once: true });

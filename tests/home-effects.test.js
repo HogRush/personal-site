@@ -23,7 +23,7 @@ test('the hog effects are homepage-only and exclude preview controls and alterna
   expect(html).toContain("sessionStorage.setItem('hogrush.home.intro'");
   expect(html).toContain('document.referrer');
   expect(html).not.toContain("'hog.flight'");
-  expect(read('assets/hog-v1/play.js')).not.toMatch(/再敲我|天怎么在转|点点金色的字/);
+  expect(read('assets/hog-v1/play-entry-20261229b.js')).not.toMatch(/再敲我|天怎么在转|点点金色的字/);
 });
 
 test('all module and artwork dependencies ship under the versioned effect directory', () => {
@@ -31,7 +31,7 @@ test('all module and artwork dependencies ship under the versioned effect direct
   const entries = files.filter((file) => file.startsWith(dir));
   expect(entries).toContain(dir + 'boar.webp');
   expect(entries).toContain(dir + 'charge-coat.webp');
-  expect(read(dir + 'play.js')).not.toMatch(/cue-bar|rush-preview|rush-cue|0\.4× 慢放/);
+  expect(read(dir + 'play-entry-20261229b.js')).not.toMatch(/cue-bar|rush-preview|rush-cue|0\.4× 慢放/);
   for (const file of entries.filter((file) => file.endsWith('.js'))) {
     for (const [, dependency] of read(file).matchAll(/from\s*['"]\.\/([^'"]+)['"]/g)) {
       expect(entries).toContain(dir + dependency.split('?')[0]);
@@ -41,9 +41,9 @@ test('all module and artwork dependencies ship under the versioned effect direct
 
 test('home keeps compiled effect styles in cascade order without extra blocking links', () => {
   const html = read('index.html');
-  const main = html.indexOf('href="/styles.css');
+  const main = html.indexOf('href="/assets/entries/20261229/styles.css');
   const fx = html.indexOf('<style>' + read('assets/home-fx-v1.css') + '</style>');
-  const worlds = html.indexOf('href="/assets/rift-v1/rift.css');
+  const worlds = html.indexOf('href="/assets/rift-v1/rift-20261229.css');
   const hog = html.indexOf('<style>' + read('assets/hog-v1/home.css') + '</style>');
   expect(main).toBeGreaterThan(0);
   expect(fx).toBeGreaterThan(main);
@@ -54,7 +54,7 @@ test('home keeps compiled effect styles in cascade order without extra blocking 
 
 test('cold intro fetches both assets before styles and uses one shared charge module', () => {
   const html = read('index.html');
-  const head = html.slice(0, html.indexOf('href="/styles.css'));
+  const head = html.slice(0, html.indexOf('href="/assets/entries/20261229/styles.css'));
   expect(head).toContain("sessionStorage.getItem('hogrush.home.intro')");
   expect(head).toContain('intro=1');
   expect(head).toContain('/assets/hog-v1/boar.webp');
@@ -65,8 +65,8 @@ test('cold intro fetches both assets before styles and uses one shared charge mo
   expect(read(play)).toContain('charge-coat.webp');
   expect(html).toContain('script.src = flight.href');
   const gait = file => read('assets/hog-v1/' + file).match(/gait\.js\?v=[\w-]+/)?.[0];
-  expect(gait('play.js')).toBeTruthy();
-  expect(gait('play.js')).toBe(gait('gallop.js'));
+  expect(gait('play-entry-20261229b.js')).toBeTruthy();
+  expect(gait('play-entry-20261229b.js')).toBe(gait('gallop.js'));
 });
 
 test('world medallion tip, capsule hint, and image-only breathing stay protected', () => {

@@ -178,3 +178,63 @@ html.dark .site-header[data-nav="dual"] {
 
 
 
+
+/* 子页在禁用脚本或共享入口加载失败时直接提供原生链接。
+   首页分层导航继续由 home-ux.css 管理，不碰其灰化目标。 */
+html:is(:not(.js), [data-basic-nav]) .header-inner:not([data-inf-split-nav]) > .header-actions {
+  display: none;
+}
+html:is(:not(.js), [data-basic-nav]) .article-topbar .header-inner {
+  gap: 8px;
+}
+html:is(:not(.js), [data-basic-nav]) .article-topbar .site-nav {
+  position: static;
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: none;
+  padding: 0;
+}
+html:is(:not(.js), [data-basic-nav]) .article-topbar .site-nav .nav-link {
+  padding: 10px 6px;
+  font-size: 14px;
+}
+@media (max-width: 768px) {
+  html:is(:not(.js), [data-basic-nav]) .header-inner:not([data-inf-split-nav]) > .site-nav {
+    position: static;
+    justify-self: end;
+    flex-direction: row;
+    gap: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+    padding: 0;
+  }
+  html:is(:not(.js), [data-basic-nav]) .header-inner:not([data-inf-split-nav]) > .site-nav .nav-link {
+    padding: 10px 6px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 440px) {
+  html:is(:not(.js), [data-basic-nav]) .article-topbar .brand-name { display: none; }
+}
+@media (max-width: 359px) {
+  html:is(:not(.js), [data-basic-nav]) .header-inner:not([data-inf-split-nav]) .brand-name { display: none; }
+  html:is(:not(.js), [data-basic-nav]) .article-topbar .article-back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

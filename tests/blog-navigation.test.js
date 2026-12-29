@@ -1,10 +1,10 @@
 import { test, expect } from 'bun:test';
 import { readFileSync, existsSync } from 'node:fs';
 
-const css = readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../dist/assets/entries/20261229/styles.css', import.meta.url), 'utf8');
 const headers = () => readFileSync(new URL('../dist/_headers', import.meta.url), 'utf8');
 const blog = readFileSync(new URL('../dist/blog.html', import.meta.url), 'utf8');
-const articles = [...blog.matchAll(/<link rel="prefetch" href="(\/blog\/[^"#]+)"/g)]
+const articles = [...blog.matchAll(/<a class="blog-card-link" href="(\/blog\/[^"#]+)"/g)]
   .map(match => readFileSync(new URL(`../dist${match[1]}.html`, import.meta.url), 'utf8'));
 
 test('blog list uses the compact header with a native home link', () => {
@@ -17,7 +17,7 @@ test('blog list uses the compact header with a native home link', () => {
 });
 
 test('each article puts the back-to-blog link in its compact header', () => {
-  expect(articles.length).toBeGreaterThan(0);
+  if (!articles.length) expect(blog).toContain('class="blog-empty"');
   for (const article of articles) {
     const header = article.match(/<header class="site-header article-topbar">([\s\S]*?)<\/header>/)?.[1] || '';
     expect(header).toMatch(/class="article-back" href="\/blog"/);
@@ -28,10 +28,11 @@ test('each article puts the back-to-blog link in its compact header', () => {
   }
 });
 
-test('published blog articles are prefetched with short-lived browser freshness', () => {
-  const articleLinks = [...blog.matchAll(/href="(\/blog\/[^"#]+)"/g)].map(match => match[1]);
+test('published blog articles wait for intent and keep short-lived browser freshness', () => {
   const prefetched = [...blog.matchAll(/<link rel="prefetch" href="(\/blog\/[^"#]+)"/g)].map(match => match[1]);
-  expect([...new Set(prefetched)].sort()).toEqual([...new Set(articleLinks)].sort());
+  expect(prefetched).toEqual([]);
+  const rules = JSON.parse(blog.match(/<script type="speculationrules">([\s\S]*?)<\/script>/)[1]);
+  expect(rules.prefetch).toEqual([{ where: { and: [{ href_matches: '/blog/*' }, { selector_matches: 'a.blog-card-link' }] }, eagerness: 'moderate' }]);
   expect(headers()).toMatch(/\/blog\/\*\s+Cache-Control:\s*public,\s*max-age=60/);
 });
 

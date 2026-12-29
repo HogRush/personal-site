@@ -7,7 +7,7 @@ const src = new URL('../src/', import.meta.url);
 const read = (root, path) => readFileSync(new URL(path, root), 'utf8');
 
 test('shared source parts produce the existing single CSS and classic JS entrypoints', () => {
-  const css = read(dist, 'styles.css');
+  const css = read(dist, 'assets/entries/20261229/styles.css');
   const js = read(dist, 'script.js');
   expect(existsSync(new URL('shared/style-parts/base.css', src))).toBe(true);
   expect(existsSync(new URL('shared/script-parts/footer-paper.inc', src))).toBe(true);
@@ -47,8 +47,9 @@ test('project data source is build-only and absent from the published tree', () 
 });
 
 test('blog index and article HTML are still copied byte for byte', () => {
-  const articles = readdirSync(new URL('pages/blog/articles/', src)).filter(file => file.endsWith('.html'));
-  expect(articles.length).toBeGreaterThan(0);
+  const directory = new URL('pages/blog/articles/', src);
+  const articles = existsSync(directory) ? readdirSync(directory).filter(file => file.endsWith('.html')) : [];
+  if (!articles.length) expect(read(dist, 'blog.html')).toContain('class="blog-empty"');
   for (const file of articles) expect(read(dist, 'blog/' + file)).toBe(read(src, 'pages/blog/articles/' + file));
   expect(read(dist, 'blog.html')).toBe(read(src, 'pages/blog/blog.html'));
 });

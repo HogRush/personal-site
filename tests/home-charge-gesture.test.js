@@ -12,7 +12,7 @@ function gesture(move, up, { cancel = false, width = 390 } = {}) {
   runInNewContext(handlers, {
     btn, note: { style: {} }, innerWidth: width, run: false, blocked: () => false,
     nap: { active: false }, guide: { pull: noop, release: noop, stop: noop },
-    clearFace: noop, clearCues: noop, restoreTitle: noop, say: noop, tr: noop,
+    prepareRift: noop, clearFace: noop, clearCues: noop, restoreTitle: noop, say: noop, tr: noop,
     performance: { now: () => 0 }, rush: (p) => calls.push(p), asleep: false, drag: null, skip: 0,
   });
   const event = ([dx, dy]) => ({ pointerId: 1, button: 0, isPrimary: true, clientX: 200 - dx, clientY: 200 + dy });
@@ -46,7 +46,7 @@ test('release prompt commits the held pull until explicit retraction or cancella
     runInNewContext(handlers, {
       btn, note: { style: {} }, innerWidth: 1440, run: false, blocked: () => false,
       nap: { active: false }, guide: { pull: noop, release: noop, stop: noop },
-      clearFace: noop, clearCues: noop, restoreTitle: noop, say: noop, tr: noop,
+      prepareRift: noop, clearFace: noop, clearCues: noop, restoreTitle: noop, say: noop, tr: noop,
       performance: { now: () => 0 }, rush: (p) => calls.push(p), asleep: false, drag: null, skip: 0,
     });
     const event = (type, x, buttons) => ({ type, pointerType:'mouse', pointerId:1, buttons,

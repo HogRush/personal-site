@@ -81,6 +81,12 @@ function renderRows(adapter) {
   return adapter.listIndex().map(renderRow).join('\n\n');
 }
 
+function renderEmpty(adapter) {
+  const onlyLabEmpty = ['work', 'product', 'archive'].every(cat => adapter.listIndex().some(row => row.cat === cat));
+  const text = onlyLabEmpty ? '实验探索板块正在整理中，上线后会第一时间收录到这里。' : '当前分类暂无作品。';
+  return `        <div class="po-empty" id="po-empty"${adapter.listIndex().length ? ' hidden' : ''}>${text}</div>`;
+}
+
 function renderWorkCase(item) {
   const meta = item.meta.map(entry => `              <span class="work-meta-item"><span class="work-meta-label">${escapeText(entry.label)}</span><span class="work-meta-value">${escapeText(entry.value)}</span></span>`)
     .join('\n              <span class="work-meta-sep" aria-hidden="true">·</span>\n');
@@ -110,13 +116,15 @@ function renderWorkCase(item) {
 }
 
 function renderWorkCases(adapter) {
-  return adapter.listWorkCases().map(renderWorkCase).join('\n\n');
+  return adapter.listWorkCases().map(renderWorkCase).join('\n\n') || '        <li class="work-empty">暂无公开案例。</li>';
 }
 
 const MARKERS = {
   'project.html': [
     ['      <!-- @projects:hubs -->', renderHubs],
+    ['<!-- @projects:count -->', adapter => String(adapter.listIndex().length).padStart(2, '0') + ' 项内容'],
     ['        <!-- @projects:index -->', renderRows],
+    ['        <!-- @projects:empty -->', renderEmpty],
   ],
   'work.html': [
     ['        <!-- @projects:work-cases -->', renderWorkCases],

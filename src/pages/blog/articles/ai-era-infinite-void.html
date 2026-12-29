@@ -49,6 +49,13 @@
       };
       document.addEventListener('load', showImage, true);
       document.addEventListener('error', showImage, true);
+      // Resource errors do not bubble. Register before the deferred navigation script.
+      document.addEventListener('error', function (event) {
+        var tag = event.target;
+        if (tag.tagName === 'SCRIPT' && (tag.getAttribute('src') || '').split('?')[0] === '/script.js') {
+          root.setAttribute(tag.hasAttribute('data-home-entry') ? 'data-home-basic' : 'data-basic-nav', '');
+        }
+      }, true);
       /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
          避免恢复到的位置先空白、再淡入 */
       var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -63,9 +70,7 @@
   <link rel="preload" as="image" type="image/webp"
         imagesrcset="/assets/img/blog/wuliang-kongchu-mechanics-672.webp 672w, /assets/img/blog/wuliang-kongchu-mechanics-1344.webp 1344w"
         imagesizes="(max-width: 480px) calc(100vw - 40px), (max-width: 719px) calc(100vw - 48px), 672px" />
-  <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
-        as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261226-workfoot1" />
+  <link rel="stylesheet" href="/assets/entries/20261229/styles.css?v=20261229-nav1" />
   <link rel="stylesheet" href="/assets/infinite-void-v1/infinite-void.css?v=20261223-min1" />
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
@@ -222,6 +227,6 @@
   </footer>
 
   <script src="/script.js?v=20261226-paper1" defer></script>
-  <script src="/assets/infinite-void-v1/infinite-void.js?v=20261226-fix1" defer></script>
+  <script src="/assets/infinite-void-v1/infinite-void-20261229.js?v=20261229-session1" defer></script>
 </body>
 </html>

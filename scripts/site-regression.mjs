@@ -1,30 +1,18 @@
 /* global document, getComputedStyle, location, window */
+import { createArchiveAdapter } from './data/archive.mjs';
+import { archiveDataPath } from './release/archive-data.mjs';
+import { captureFailure } from './browser-evidence.mjs';
 import assert from 'node:assert/strict';
-import { existsSync, statSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { previewRedirects } from './preview-redirects.mjs';
+import { createPreviewServer } from './preview-server.mjs';
 import { chromium, firefox, webkit } from 'playwright-core';
 
 const root = process.env.SITE_DIST ? resolve(process.env.SITE_DIST) : fileURLToPath(new URL('../dist', import.meta.url));
-const redirects = previewRedirects(root);
 assert.ok(existsSync(resolve(root, 'index.html')), 'Run bun run build before the browser checks');
-const server = Bun.serve({
-  hostname: '127.0.0.1', port: 0,
-  fetch(request) {
-    const url = new URL(request.url);
-    if (url.pathname === '/Archive') return new Response(null, { status: 301, headers: { Location: '/archive' + url.search } });
-    if (redirects.has(url.pathname)) return new Response(null, { status: 302, headers: { Location: redirects.get(url.pathname) } });
-    let route = url.pathname.replace(/\/+$/, '') || '/index';
-    if (route.startsWith('/archive/')) route = '/archive';
-    if (route.startsWith('/_')) return new Response(null, { status: 404 });
-    for (const extension of ['', '.html']) {
-      const path = resolve(root, '.' + route + extension);
-      if (path.startsWith(root + sep) && statSync(path, { throwIfNoEntry: false })?.isFile()) return new Response(Bun.file(path));
-    }
-    return new Response(Bun.file(resolve(root, '404.html')), { status: 404 });
-  },
-});
+const server = createPreviewServer(root);
+const dataPath = archiveDataPath(root);
 const site = server.url.origin;
 const failures = [];
 let executed = 0;
@@ -35,6 +23,8 @@ async function scenario(browser, label, options, run) {
   executed++;
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, ...options });
   page.setDefaultTimeout(6000);
+  const finishTrace = await captureFailure(page, label);
+  let success = false;
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => {
@@ -44,6 +34,7 @@ async function scenario(browser, label, options, run) {
     await page.bringToFront();
     await run(page);
     assert.deepEqual(errors, []);
+    success = true;
     console.log('PASS', label);
   } catch (error) {
     const state = await page.evaluate(() => ({ path: location.pathname,
@@ -52,6 +43,7 @@ async function scenario(browser, label, options, run) {
     console.error('FAIL', label, error.message, state, errors);
     failures.push(new Error(label, { cause: error }));
   } finally {
+    await finishTrace(!success);
     await page.close();
   }
 }
@@ -65,6 +57,14 @@ async function projectFocus(browser) {
       const work = page.getByRole('button', { name: '工作项目', exact: true });
       // macOS WebKit follows Safari's default keyboard-navigation preference.
       const tab = browser.browserType().name() === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+      const total = await page.locator('.po-row').count();
+      const cases = await page.locator('.po-row[data-cat="work"]').count();
+      const checkCount = async count => {
+        assert.equal(await page.locator('.po-row:visible').count(), count);
+        assert.equal(await page.locator('#po-count').textContent(), String(count).padStart(2, '0') + ' 项内容');
+        assert.equal(await page.locator('#po-empty').isVisible(), count === 0);
+      };
+      await checkCount(total);
       await all.focus();
       await page.keyboard.press(tab);
       assert.equal(await work.evaluate(el => el === document.activeElement && el.matches(':focus-visible')), true);
@@ -73,11 +73,11 @@ async function projectFocus(browser) {
       assert.deepEqual(outline, ['solid', '2px']);
       await page.keyboard.press('Enter');
       assert.equal(await work.getAttribute('aria-pressed'), 'true');
-      assert.equal(await page.locator('.po-row:visible').count(), 1);
+      await checkCount(cases);
       await page.keyboard.press('Shift+' + tab);
       assert.equal(await all.evaluate(el => el === document.activeElement), true);
       await page.keyboard.press('Space');
-      assert.equal(await page.locator('.po-row:visible').count(), 3);
+      await checkCount(total);
     });
   }
 }
@@ -93,7 +93,9 @@ async function projectPages(browser) {
         assert.equal((await page.goto(site + path)).status(), 200);
         assert.ok(mode === 'blocked' ? blocks > 0 : blocks === 0);
         const cards = page.locator('main .reveal');
-        assert.equal(await cards.count(), path === '/work' ? 1 : 6);
+        const caseCount = await page.locator('main .work-card').count();
+        assert.equal(await cards.count(), path === '/work' ? caseCount : 6);
+        if (path === '/work' && !caseCount) assert.ok(await page.locator('.work-empty').isVisible());
         for (const card of await cards.all()) {
           await card.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
           assert.ok((await card.textContent()).trim());
@@ -115,7 +117,8 @@ async function projectPages(browser) {
         if (mode === 'no JS') assert.equal(await page.evaluate(visible), true);
         else await page.waitForFunction(visible, null, { timeout: 4500 });
         // The work card uses a stretched pseudo-element, not a box on the link itself.
-        assert.ok(await page.locator('main a[href="/work/thordata"]').count());
+        if (path === '/work') assert.equal(await page.locator('main a.work-card-link[href]').count(), caseCount);
+        else assert.ok(await page.locator('main a[href="/work/thordata"]').count());
       });
     }
   }
@@ -132,12 +135,59 @@ async function readerState(page, path, title) {
   }, { path, title });
 }
 
+const archive = createArchiveAdapter({ dataFile: resolve(root, '.' + dataPath) });
+const sample = archive.getBook('B001');
+const needBook = sample?.group !== 'reading' || sample.chapters.length < 3;
+const readerTitle = needBook ? '翻页测试' : sample.title;
+
+// Exercise actual published collections even if a particular test book or
+// resource is offline. Only the interactions requiring that item use a stub.
+async function publishedArchive(browser) {
+  await scenario(browser, 'archive published collections', { reducedMotion: 'reduce' }, async page => {
+    for (const group of ['reading', 'thought', 'ai', 'tools']) {
+      const books = group === 'reading' || group === 'thought';
+      const list = books ? archive.listBooks(group) : archive.listResources(group);
+      const attr = books ? 'data-book-link' : 'data-resource';
+      await page.goto(site + '/archive/' + group, { waitUntil: 'domcontentloaded' });
+      await page.locator('html[data-archive-ready]').waitFor({ state: 'attached' });
+      const ids = await page.locator('[' + attr + ']').evaluateAll((items, key) => items.map(el => el.getAttribute(key)), attr);
+      assert.deepEqual(ids, Array.from(list, item => item.id));
+      if (books && !list.length) assert.ok(await page.locator('.shelf-empty').isVisible());
+      if (books && list.length) {
+        await page.locator('a[data-book-link]').first().press('Enter');
+        await readerState(page, '/archive/book/' + list[0].id, list[0].title);
+      }
+    }
+  });
+}
+
+function withSample(needed) {
+  return (browser, label, options, run) => scenario(browser, label + (needed ? ' (synthetic)' : ''), options, async page => {
+    if (needed) {
+      const data = {
+        books: [{ id: 'B001', group: 'reading', title: '翻页测试', author: 'Test', tag: 'Test', status: 'Test',
+          cloth: '#4a5d52', w: 50, h: 226, intro: 'Test', chapters: ['甲', '乙', '丙'].map(title => ({
+            title, blocks: Array.from({ length: 7 }, () => ({ type: 'p', text: '翻页测试。'.repeat(10) })),
+          })) }],
+        thoughts: [],
+        resources: [{ id: 'A001', group: 'ai', title: 'Test', tag: 'Test', intro: 'Test', notes: ['Test'] }],
+      };
+      await page.route(url => url.pathname === dataPath, route => route.fulfill({
+        contentType: 'application/javascript', body: 'window.ARCHIVE_DATA = ' + JSON.stringify(data) + ';',
+      }));
+    }
+    await run(page);
+  });
+}
+const bookScenario = withSample(needBook);
+const resourceScenario = withSample(archive.getResource('A001')?.group !== 'ai');
+
 async function archiveHistory(browser) {
   for (const reducedMotion of ['no-preference', 'reduce']) {
-    await scenario(browser, `archive back/forward: ${reducedMotion}`, { reducedMotion }, async page => {
+    await bookScenario(browser, `archive back/forward: ${reducedMotion}`, { reducedMotion }, async page => {
       const shelf = '/archive/reading';
       const bookA = '/archive/book/B001';
-      const titleA = '系统之美';
+      const titleA = readerTitle;
       const spine = page.locator('a[data-book-link="B001"]');
       assert.equal((await page.goto(site + shelf)).status(), 200);
       await spine.click();
@@ -164,30 +214,203 @@ async function archiveHistory(browser) {
       assert.equal(await page.locator('.travel-book').count(), 0);
     });
   }
-  await scenario(browser, 'archive slow history and direct link', {}, async page => {
+  await bookScenario(browser, 'archive forward from grace menu', {
+    viewport: { width: 390, height: 844 }, reducedMotion: 'reduce',
+  }, async page => {
+    const shelf = '/archive/reading';
+    const book = '/archive/book/B001';
+    await page.goto(site + shelf);
+    await page.locator('a[data-book-link="B001"]').press('Enter');
+    await readerState(page, book, readerTitle);
+    await page.goBack();
+    await readerState(page, shelf, null);
+    await page.waitForFunction(() => document.activeElement?.dataset?.bookLink === 'B001');
+    const wick = page.locator('#wick');
+    await wick.click();
+    await page.locator('body.lit').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('body.lit').waitFor({ state: 'detached' });
+    await wick.click();
+    await page.locator('#rest[open]').waitFor();
+    await page.goForward();
+    await readerState(page, book, readerTitle);
+    assert.equal(await page.locator('dialog[open]').count(), 1);
+    await page.keyboard.press('Escape');
+    await readerState(page, shelf, null);
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+    await page.waitForFunction(() => document.activeElement?.dataset?.bookLink === 'B001');
+  });
+  await bookScenario(browser, 'archive slow history and direct link', {}, async page => {
     const shelf = '/archive/reading';
     const path = '/archive/book/B001';
     await page.goto(site + shelf);
     await page.locator('a[data-book-link="B001"]').click();
-    await readerState(page, path, '系统之美');
+    await readerState(page, path, readerTitle);
     await page.goBack();
     await readerState(page, shelf, null);
     await page.goForward();
-    await readerState(page, path, '系统之美');
+    await readerState(page, path, readerTitle);
     await page.goto(site + path + '?direct=1');
-    await readerState(page, path, '系统之美');
+    await readerState(page, path, readerTitle);
     await page.reload();
-    await readerState(page, path, '系统之美');
+    await readerState(page, path, readerTitle);
     await page.keyboard.press('Escape');
     await readerState(page, shelf, null);
     await page.waitForFunction(() => document.activeElement?.dataset?.bookLink === 'B001');
   });
 }
 
+async function archiveControls(browser) {
+  await bookScenario(browser, 'archive reader returns to overview controls', { reducedMotion: 'reduce' }, async page => {
+    await page.goto(site + '/archive');
+    await page.locator('#archive-search-input').fill(readerTitle);
+    const result = page.locator('[data-result-book="B001"]');
+    await result.press('Enter');
+    await readerState(page, '/archive/book/B001', readerTitle);
+    await page.keyboard.press('Escape');
+    await readerState(page, '/archive', null);
+    await page.locator('[data-result-book="B001"]:focus').waitFor();
+    await page.goForward();
+    await readerState(page, '/archive/book/B001', readerTitle);
+    await page.goBack();
+    await readerState(page, '/archive', null);
+    await page.locator('[data-result-book="B001"]:focus').waitFor();
+    await page.locator('#archive-random').press('Enter');
+    await page.locator('#reader-dialog[open] #reader.is-ready').waitFor();
+    await page.keyboard.press('Escape');
+    await readerState(page, '/archive', null);
+    await page.locator('#archive-random:focus').waitFor();
+  });
+  await bookScenario(browser, 'archive missing book and reader titles', { reducedMotion: 'reduce' }, async page => {
+    const missing = page.locator('#archive-missing-book');
+    await page.goto(site + '/archive/book/MISSING123?from=archive');
+    await missing.waitFor();
+    assert.match(await page.title(), /没有找到这本书/);
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://hogrush.cc/archive');
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+    await missing.locator('a').press('Enter');
+    await page.waitForURL(site + '/archive/reading');
+    assert.equal(await missing.isVisible(), false);
+    await page.locator('a[data-book-link="B001"]').press('Enter');
+    await readerState(page, '/archive/book/B001', readerTitle);
+    assert.ok((await page.title()).includes(readerTitle));
+    await page.keyboard.press('Escape');
+    await readerState(page, '/archive/reading', null);
+    assert.match(await page.title(), /私人书房/);
+    await page.goBack();
+    await missing.waitFor();
+    await page.goForward();
+    await missing.waitFor({ state: 'hidden' });
+    await page.goto(site + '/archive/book/b001/');
+    await readerState(page, '/archive/book/b001/', readerTitle);
+    assert.ok((await page.title()).includes(readerTitle));
+    await page.keyboard.press('Escape');
+    await readerState(page, '/archive/reading', null);
+    assert.match(await page.title(), /私人书房/);
+  });
+  for (const width of [1440, 390]) {
+    await resourceScenario(browser, `archive resource history: ${width}`, {
+      viewport: { width, height: 844 }, hasTouch: width === 390,
+    }, async page => {
+      await page.goto(site + '/archive');
+      const hall = page.locator('[data-hall="ai"]');
+      const source = page.locator('[data-resource="A001"]');
+      const open = page.locator('#resource-dialog[open]');
+      await hall.press('Enter');
+      if (width === 390) await source.tap();
+      else await source.press('Enter');
+      await open.waitFor();
+      await page.goBack();
+      await page.locator('#view-overview').waitFor();
+      assert.equal(new URL(page.url()).pathname, '/archive');
+      assert.equal(await open.count(), 0);
+      await page.waitForFunction(() => document.activeElement?.dataset?.hall === 'ai');
+      await page.goForward();
+      await source.waitFor();
+      assert.equal(await open.count(), 0);
+      assert.ok(await source.evaluate(el => el === document.activeElement));
+      await page.keyboard.press('Enter');
+      await open.waitFor();
+      await page.keyboard.press('Escape');
+      await open.waitFor({ state: 'detached' });
+      assert.ok(await source.evaluate(el => el === document.activeElement));
+    });
+  }
+
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await bookScenario(browser, `archive chapter keyboard: ${reducedMotion}`, { reducedMotion }, async page => {
+      const path = '/archive/book/B001';
+      await page.goto(site + path);
+      await readerState(page, path, readerTitle);
+      const chapter = page.locator('#left-paper .toc-item').nth(1);
+      await chapter.press('Enter');
+      await page.locator('.turn-sheet').waitFor({ state: 'detached' });
+      assert.ok(await chapter.evaluate(el => el === document.activeElement && el.getAttribute('aria-current') === 'true'));
+      const number = page.locator('#right-paper .page-no');
+      const before = Number(await number.textContent());
+      assert.ok(before > 2);
+      await page.keyboard.press('ArrowRight');
+      await page.locator('.turn-sheet').waitFor({ state: 'detached' });
+      assert.equal(Number(await number.textContent()), before + 1);
+      assert.ok((await page.locator('#reader-status').textContent()).includes('第 ' + (before + 1) + ' 页'));
+      await page.keyboard.press('ArrowLeft');
+      await page.locator('.turn-sheet').waitFor({ state: 'detached' });
+      assert.equal(Number(await number.textContent()), before);
+    });
+  }
+
+  await bookScenario(browser, 'archive mobile directory and rotation', {
+    viewport: { width: 390, height: 844 }, hasTouch: true,
+  }, async page => {
+    const path = '/archive/book/B001';
+    await page.goto(site + path);
+    await readerState(page, path, readerTitle);
+    const toc = page.locator('#right-paper .mobile-toc-btn');
+    const chapter = page.locator('#right-paper .toc-item').nth(1);
+    await toc.tap();
+    await chapter.tap();
+    const title = page.locator('#right-paper .reading-title');
+    const text = await title.textContent();
+    const mark = () => page.evaluate(() => window.localStorage.getItem('hogrush.archive.bookmark.v1'));
+    const saved = await mark();
+    assert.equal(JSON.parse(saved).chapter, 1);
+    await toc.tap();
+    await chapter.focus();
+    for (const [width, height] of [[390, 825], [1080, 720], [390, 844]]) {
+      const old = await page.locator('#reader').evaluate(el => el.style.cssText);
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(old => document.querySelector('#reader').style.cssText !== old, old);
+      const item = width === 390 ? chapter : page.locator('#left-paper .toc-item').nth(1);
+      assert.ok(await item.isVisible());
+      assert.ok(await item.evaluate(el => el === document.activeElement && el.getAttribute('aria-current') === 'true'));
+      if (width > 760) assert.equal(await page.locator('#reader-leaf').evaluate(el => getComputedStyle(el).opacity), '1');
+      assert.equal(await mark(), saved);
+    }
+    assert.equal(await page.locator('#right-paper .page-no').textContent(), '01');
+    await page.keyboard.press('Enter');
+    assert.equal(await title.textContent(), text);
+    const visible = Number(await page.locator('#right-paper .page-no').textContent());
+    assert.ok((await page.locator('#reader-status').textContent()).includes('第 ' + visible + ' 页'));
+    assert.ok(await page.locator('#reader').evaluate(el => el.contains(document.activeElement)));
+  });
+
+  await scenario(browser, 'archive empty shelf disables random', {}, async page => {
+    await page.route(url => url.pathname === dataPath, route => route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.ARCHIVE_DATA = { books: [], thoughts: [], resources: [] };',
+    }));
+    await page.goto(site + '/archive');
+    assert.ok(await page.locator('#archive-random').isDisabled());
+    await page.locator('[data-hall="reading"]').click();
+    await page.locator('.shelf-empty').waitFor();
+    assert.equal(await page.locator('#reader-dialog[open]').count(), 0);
+  });
+}
+
 async function archiveRecovery(browser) {
   for (const { path, asset } of [
-    { path: '/archive/reading', asset: '/archive-data.js' },
-    { path: '/archive', asset: '/archive.js' },
+    { path: '/archive/reading', asset: dataPath },
+    { path: '/archive', asset: '/assets/entries/reader-20261229b/archive.js' },
     { path: '/archive/reading', asset: '/archive-store.js' },
   ]) {
     await scenario(browser, `archive retry: ${asset}`, { viewport: { width: 390, height: 844 } }, async page => {
@@ -207,14 +430,15 @@ async function archiveRecovery(browser) {
       assert.equal(new URL(page.url()).pathname, path);
       await retry.waitFor({ state: 'hidden' });
       if (path.endsWith('reading')) {
-        await page.locator('a[data-book-link="B001"]').waitFor({ state: 'visible' });
+        await page.locator(archive.listBooks('reading').length ? 'a[data-book-link]' : '.shelf-empty')
+          .first().waitFor({ state: 'visible' });
       } else {
         await page.locator('#view-overview').waitFor({ state: 'visible' });
       }
     });
   }
   await scenario(browser, 'archive invalid data shows retry', { viewport: { width: 390, height: 844 } }, async page => {
-    await page.route(url => url.pathname === '/archive-data.js', route => route.fulfill({
+    await page.route(url => url.pathname === dataPath, route => route.fulfill({
       contentType: 'application/javascript',
       body: 'window.ARCHIVE_DATA = { books: [], thoughts: [] };',
     }));
@@ -226,14 +450,14 @@ async function archiveRecovery(browser) {
 }
 
 async function archiveTouch(browser) {
-  await scenario(browser, 'archive touch, chapters and landing routes', { viewport: { width: 390, height: 844 }, hasTouch: true }, async page => {
+  await bookScenario(browser, 'archive touch, chapters and landing routes', { viewport: { width: 390, height: 844 }, hasTouch: true }, async page => {
     const response = await page.goto(site + '/Archive');
     assert.equal(response.status(), 200);
     assert.equal(new URL(page.url()).pathname, '/archive');
     assert.equal(response.request().redirectedFrom()?.url(), site + '/Archive');
-    await page.locator('#archive-search-input').fill('系统之美');
+    await page.locator('#archive-search-input').fill(readerTitle);
     await page.locator('[data-result-book="B001"]').tap();
-    await readerState(page, '/archive/book/B001', '系统之美');
+    await readerState(page, '/archive/book/B001', readerTitle);
     const chapterLink = page.locator('#right-paper .toc-item').nth(1);
     if (!(await chapterLink.count())) await page.locator('#right-paper .mobile-toc-btn').tap();
     const chapterName = (await chapterLink.locator('.toc-name').textContent()).replace(/^02\s+/, '');
@@ -284,7 +508,13 @@ async function sharedGraphics(browser) {
     const visor = await page.goto(site + '/visor');
     assert.equal(visor.status(), 200);
     assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, '/work/thordata?visor=1');
-    await page.waitForSelector('#visorControls .hog-key');
+    const trigger = page.locator('#visorControls .hog-key');
+    await trigger.waitFor();
+    await page.waitForTimeout(1250);
+    assert.equal(await page.locator('link[rel="modulepreload"]').count(), 0);
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
+      .some(entry => /(?:three-[a-f0-9]{12}|thordata-(?:visor|identity))\.js(?:$|[?])/.test(entry.name))), false);
+    await trigger.focus();
     await page.waitForFunction(() => [...document.querySelectorAll('link[rel="modulepreload"]')].some(link => /\/assets\/vendor\/three-[a-f0-9]{12}\.js$/.test(link.href)));
     assert.equal(await page.locator('link[rel="modulepreload"][href="' + threeURL + '"]').count(), 1);
     await page.keyboard.press('r');
@@ -292,6 +522,37 @@ async function sharedGraphics(browser) {
     await page.waitForFunction(() => document.documentElement.dataset.optics === 'open', null, { timeout: 15000 });
     assert.equal(new Set(requests).size, 1);
   });
+  for (const action of ['click', 'touch', 'keyboard']) {
+    await scenario(browser, 'visor first intent and import fallback: ' + action, {
+      viewport: { width: action === 'click' ? 1440 : 390, height: 844 },
+      hasTouch: action === 'touch',
+    }, async page => {
+      let release;
+      const gate = new Promise(resolve => { release = resolve; });
+      await page.route(url => url.pathname === '/work/thordata-visor.js', async route => {
+        await gate;
+        await route.abort();
+      });
+      try {
+        await page.goto(site + '/work/thordata?visor=1');
+        const button = page.locator('#visorControls .hog-key');
+        await button.waitFor();
+        const requested = page.waitForRequest(request => new URL(request.url()).pathname === '/work/thordata-visor.js');
+        if (action === 'click') await button.click();
+        else if (action === 'touch') await button.tap();
+        else await page.keyboard.press('r');
+        await requested;
+        assert.equal(await button.getAttribute('aria-busy'), 'true');
+        release();
+        await page.waitForSelector('html[data-optics="open"]');
+        assert.equal(await page.locator('#visorControls').count(), 0);
+        assert.equal(await page.locator('#main .cs-feature-media[inert], #main .cs-doc-primary[inert]').count(), 0);
+        assert.ok(await page.locator('#case-title').isVisible());
+      } finally {
+        release();
+      }
+    });
+  }
   await scenario(browser, 'shared graphics fallbacks in reduced motion', { reducedMotion: 'reduce' }, async page => {
     await page.goto(site + '/work/thordata?visor=1');
     await page.keyboard.press('r');
@@ -307,7 +568,9 @@ try {
       console.log(engine.name(), browser.version());
       await projectPages(browser);
       await projectFocus(browser);
+      await publishedArchive(browser);
       await archiveHistory(browser);
+      await archiveControls(browser);
       await archiveRecovery(browser);
       await archiveTouch(browser);
       await sharedGraphics(browser);

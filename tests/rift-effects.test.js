@@ -6,20 +6,21 @@ const read = (file) => readFileSync(new URL(file, dist), 'utf8');
 
 test('new-rift ships with synchronized cache versions and excludes all 8001 preview hooks', () => {
   const html = read('index.html');
-  const riftJs = read('assets/rift-v1/rift.js');
-  const playJs = read('assets/hog-v1/play.js');
+  const riftJs = read('assets/rift-v1/rift-20261229c.js');
+  const playJs = read('assets/hog-v1/play-entry-20261229b.js');
 
-  expect(html).toContain('/assets/rift-v1/rift.css?v=6d66576d5ddc');
-  expect(html).toContain('/assets/rift-v1/rift.js?v=5cad8076744d');
+  expect(html).toContain('/assets/rift-v1/rift-20261229.css?v=a73f9bca90a3');
+  expect(html).toContain('/assets/rift-v1/rift-20261229c.js?v=20261229-world4');
   expect(riftJs).toContain('./discovery.js?v=deda1f0967fa');
+  expect(riftJs).toContain('./ruins.js?v=6fdd4d3997ae');
 
   expect(riftJs).not.toMatch(/hogrush:demo-(aftershock|reset-crack|jump)/);
   expect(playJs).not.toContain('hogrush:demo-rush');
 });
 
 test('hog wall-impact and aftershock-ready events stay wired between play.js and rift.js', () => {
-  const riftJs = read('assets/rift-v1/rift.js');
-  const playJs = read('assets/hog-v1/play.js');
+  const riftJs = read('assets/rift-v1/rift-20261229c.js');
+  const playJs = read('assets/hog-v1/play-entry-20261229b.js');
 
   expect(playJs).toContain('hogrush:wall-impact');
   expect(playJs).toContain('hogrush:aftershock-ready');
@@ -28,8 +29,8 @@ test('hog wall-impact and aftershock-ready events stay wired between play.js and
 });
 
 test('new-rift follows modern performance, accessibility, and reduced-motion practices', () => {
-  const riftJs = read('assets/rift-v1/rift.js');
-  const riftCss = read('assets/rift-v1/rift.css');
+  const riftJs = read('assets/rift-v1/rift-20261229c.js');
+  const riftCss = read('assets/rift-v1/rift-20261229.css');
   const discoveryJs = read('assets/rift-v1/discovery.js');
 
   // Event-based scroll lock + early landing handoff (no overflow reflow)
@@ -59,8 +60,8 @@ test('new-rift follows modern performance, accessibility, and reduced-motion pra
 });
 
 test('six-shard shatter and returning-world transitions ship without preview hooks', () => {
-  const riftJs = read('assets/rift-v1/rift.js');
-  const riftCss = read('assets/rift-v1/rift.css');
+  const riftJs = read('assets/rift-v1/rift-20261229c.js');
+  const riftCss = read('assets/rift-v1/rift-20261229.css');
 
   expect(riftCss).toContain('.rift-shatter-svg .rift-shard-piece');
   expect(riftCss).toContain('.rift-shatter-svg .shard-tm');
@@ -74,12 +75,12 @@ test('six-shard shatter and returning-world transitions ship without preview hoo
 
 test('timeline collapse engine ships with synchronized versions and no preview hooks', () => {
   const html = read('index.html');
-  const riftJs = read('assets/rift-v1/rift.js');
-  const collapseJs = read('assets/rift-v1/rift-collapse.js');
+  const riftJs = read('assets/rift-v1/rift-20261229c.js');
+  const collapseJs = read('assets/rift-v1/rift-collapse-20261229.js');
   const collapseCss = read('assets/rift-v1/rift-collapse.css');
 
   expect(html).toContain('/assets/rift-v1/rift-collapse.css?v=20261225-collapse2');
-  expect(riftJs).toContain('./rift-collapse.js?v=20261227-glass2');
+  expect(riftJs).toContain('./rift-collapse-20261229.js?v=20261229-glass3');
   expect(riftJs).not.toMatch(/lab-1225|__rift1225|peak=1/);
   expect(collapseJs).not.toMatch(/__rift1225|home-1225|lab-1225/);
   expect(collapseCss).not.toMatch(/lab-1225-dock|lab1225/);
@@ -90,16 +91,18 @@ test('timeline collapse engine ships with synchronized versions and no preview h
 
 test('parallel-universe logo set and return flow ship without 8001 preview hooks', () => {
   const html = read('index.html');
-  const riftJs = read('assets/rift-v1/rift.js');
-  const riftCss = read('assets/rift-v1/rift.css');
+  const riftJs = read('assets/rift-v1/rift-20261229c.js');
+  const riftCss = read('assets/rift-v1/rift-20261229.css');
+  const worlds = read('assets/rift-v1/rift-worlds-20261229.js');
+  expect(riftJs).toContain('./rift-worlds-20261229.js?v=20261229-world3');
   const worldNav = read('assets/rift-v1/world-nav.css');
 
   expect(html).toContain('/assets/rift-v1/world-nav.css?v=20261226-return1');
   for (const id of ['crt', 'win', 'neo', 'void', 'ink', 'manga']) {
     expect(existsSync(new URL(`assets/rift-v1/logos/hog-${id}.webp`, dist))).toBe(true);
   }
-  expect(riftJs).toContain('/assets/rift-v1/logos/hog-neo.webp?v=20261226-return1');
-  expect(riftJs).toContain('/assets/rift-v1/logos/hog-manga.webp?v=20261226-return1');
+  expect(worlds).toContain('/assets/rift-v1/logos/hog-neo.webp?v=20261226-return1');
+  expect(worlds).toContain('/assets/rift-v1/logos/hog-manga.webp?v=20261226-return1');
   expect(riftJs).not.toMatch(/__lab|data-lab-hat|lab:world-changed/);
   expect(riftCss).not.toMatch(/data-lab-hat|data-legacy-logo/);
   expect(riftCss).toContain('[data-world=neo] .hog-face [data-part=hat]');
@@ -109,9 +112,9 @@ test('parallel-universe logo set and return flow ship without 8001 preview hooks
 
 test('Home glass peak, dusk signal and finale choice ship without preview-only hooks', () => {
   const html = read('index.html');
-  const riftJs = read('assets/rift-v1/rift.js');
-  const riftCss = read('assets/rift-v1/rift.css');
-  const collapseJs = read('assets/rift-v1/rift-collapse.js');
+  const riftJs = read('assets/rift-v1/rift-20261229c.js');
+  const riftCss = read('assets/rift-v1/rift-20261229.css');
+  const collapseJs = read('assets/rift-v1/rift-collapse-20261229.js');
   const infinityJs = read('assets/infinity-v1.js');
   const choiceCss = read('assets/choice.css');
 

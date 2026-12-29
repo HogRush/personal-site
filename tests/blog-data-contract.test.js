@@ -1,100 +1,109 @@
 import { expect, test } from 'bun:test';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createBlogAdapter, loadBlogData, validateBlogData } from '../scripts/data/blog.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const file = name => join(root, 'src/pages/blog', name);
 const sample = JSON.parse(readFileSync(join(root, 'tests/fixtures/blog-sample.json'), 'utf8'));
-const pageHtml = () => readFileSync(file('blog.html'), 'utf8');
+const origin = 'https://hogrush.cc';
 
-function withTemp(files, run) {
+function withBlog(size, run) {
   const dir = mkdtempSync(join(tmpdir(), 'hogrush-blog-data-'));
+  const options = {
+    pageFile: join(dir, 'blog.html'), articlesDir: join(dir, 'articles'),
+    sitemapFile: join(dir, 'sitemap.xml'), routesFile: join(dir, '_routes.json'),
+  };
   try {
-    for (const [name, content] of Object.entries(files)) writeFileSync(join(dir, name), content);
-    return run(dir);
+    mkdirSync(options.articlesDir);
+    const cards = [];
+    const urls = [origin + '/blog'];
+    for (let i = 0; i < size; i++) {
+      const slug = i ? 'sample-' + i : sample.slug;
+      const url = origin + '/blog/' + slug;
+      cards.push(`<article class="blog-card${i ? '' : ' blog-card--pinned'}">
+        <a class="blog-card-link" href="/blog/${slug}">${sample.title}</a>
+        <p class="blog-card-summary">${sample.summary}</p>
+        <span class="blog-tag">${sample.tag}</span>
+        <time class="blog-date" datetime="${sample.date}"></time>
+        <span class="blog-time">${sample.readingTime}</span>
+      </article>`);
+      urls.push(url);
+      writeFileSync(join(options.articlesDir, slug + '.html'), `<link rel="canonical" href="${url}">
+        <meta property="article:published_time" content="${sample.date}">`);
+    }
+    const page = cards.join('\n') || '<ul class="blog-list"><li class="blog-empty">暂时没有公开文章。</li></ul>';
+    const map = urls.map(url => '<url><loc>' + url + '</loc></url>').join('\n');
+    writeFileSync(options.pageFile, page);
+    writeFileSync(options.sitemapFile, map);
+    writeFileSync(options.routesFile, '{"include":[]}');
+    run(options, page, map);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-test('blog adapter lists published posts and resolves article paths', () => {
+test('published blog links, article files and sitemap are a single set', () => {
   const adapter = createBlogAdapter();
   const list = adapter.list();
-  expect(list).toHaveLength(7);
-  expect(list[0]).toEqual(sample);
-  expect(Object.isFrozen(list[0])).toBe(true);
-  expect(new Set(list.map(item => item.slug)).size).toBe(7);
-  expect(adapter.get('why-i-created-hogrush')).toEqual(sample);
-  expect(adapter.get('/blog/why-i-created-hogrush/')).toEqual(sample);
-  expect(adapter.get('missing')).toBe(null);
-  expect(adapter.get('/blog/missing')).toBe(null);
-  expect(adapter.get('a-snap-and-a-hello')).toBe(null);
-  expect(adapter.resolve('/blog')).toBe('/blog');
-  expect(adapter.resolve('/blog/')).toBe('/blog');
-  expect(adapter.resolve('/blog/why-i-created-hogrush/')).toBe('/blog/why-i-created-hogrush');
-  expect(adapter.resolve('/blog/missing')).toBe(null);
-  expect(adapter.resolve('/project')).toBe(null);
-  expect(new Set(adapter.prefetchPaths())).toEqual(new Set(list.map(item => item.path)));
-  expect(adapter.sitemapUrls()).toEqual([
-    'https://hogrush.cc/blog',
-    ...list.map(item => 'https://hogrush.cc' + item.path),
-  ]);
-  expect(loadBlogData().derived.prefetchPaths).toHaveLength(7);
-});
-
-test('blog data contract accepts real content and reports broken source data', () => {
-  expect(loadBlogData().report).toEqual({ ok: true, errors: [] });
+  const articles = join(root, 'src/pages/blog/articles');
+  const files = existsSync(articles) ? readdirSync(articles).filter(name => name.endsWith('.html')) : [];
   expect(validateBlogData().ok).toBe(true);
-
-  let result = withTemp({
-    'blog.html': pageHtml().replaceAll('/blog/recent-tools-and-workflow', '/blog/why-i-created-hogrush'),
-  }, dir => loadBlogData({ pageFile: join(dir, 'blog.html') }));
-  expect(result.report.ok).toBe(false);
-  expect(result.report.errors.join('\n')).toMatch(/duplicate blog slug: why-i-created-hogrush/);
-
-  result = withTemp({
-    'blog.html': pageHtml().replace('<p class="blog-card-summary">把想法做出来，把过程留下来。</p>', '<p class="blog-card-summary"></p>'),
-  }, dir => loadBlogData({ pageFile: join(dir, 'blog.html') }));
-  expect(result.report.errors.join('\n')).toMatch(/missing summary/);
-
-  result = withTemp({
-    'blog.html': pageHtml().replace('datetime="2026-08-09"', 'datetime="2026-02-31"'),
-  }, dir => loadBlogData({ pageFile: join(dir, 'blog.html') }));
-  expect(result.report.errors.join('\n')).toMatch(/invalid date 2026-02-31/);
-
-  result = withTemp({
-    'blog.html': pageHtml().replace('<link rel="prefetch" href="/blog/why-i-created-hogrush" />\n', ''),
-  }, dir => loadBlogData({ pageFile: join(dir, 'blog.html') }));
-  expect(result.report.errors.join('\n')).toMatch(/missing prefetch: \/blog\/why-i-created-hogrush/);
-
-  result = withTemp({
-    'blog.html': pageHtml().replaceAll('/blog/why-i-created-hogrush', '/blog/ghost'),
-  }, dir => loadBlogData({ pageFile: join(dir, 'blog.html') }));
-  expect(result.report.errors.join('\n')).toMatch(/missing article file for ghost: ghost\.html/);
-
-  result = withTemp({
-    'sitemap.xml': readFileSync(join(root, 'src/config/seo/sitemap.xml'), 'utf8')
-      .replace('<loc>https://hogrush.cc/blog/why-i-created-hogrush</loc>', '<loc>https://hogrush.cc/blog/removed-from-list</loc>'),
-  }, dir => loadBlogData({ sitemapFile: join(dir, 'sitemap.xml') }));
-  expect(result.report.errors.join('\n')).toMatch(/sitemap is missing https:\/\/hogrush\.cc\/blog\/why-i-created-hogrush/);
-  expect(result.report.errors.join('\n')).toMatch(/sitemap lists an unlisted blog URL: https:\/\/hogrush\.cc\/blog\/removed-from-list/);
-
-  result = withTemp({
-    'routes.json': JSON.stringify({ version: 1, include: ['/blog/why-i-created-hogrush'], exclude: [] }),
-  }, dir => loadBlogData({ routesFile: join(dir, 'routes.json') }));
-  expect(result.report.errors.join('\n')).toMatch(/retired blog route shadows a published article: \/blog\/why-i-created-hogrush/);
-
-  result = withTemp({
-    'blog.html': pageHtml().replace('<a class="blog-card-link" href="/blog/why-i-created-hogrush">', '<a class="blog-card-link" href="/blog/Not-Valid">'),
-  }, dir => loadBlogData({ pageFile: join(dir, 'blog.html') }));
-  expect(result.report.errors.join('\n')).toMatch(/href must be \/blog\/<slug>/);
-
-  result = withTemp({ 'blog.html': '<html><body></body></html>' }, dir => loadBlogData({ pageFile: join(dir, 'blog.html') }));
-  expect(result.report.ok).toBe(false);
-  expect(result.report.errors.join('\n')).toMatch(/blog page has no blog-card items/);
-
-  expect(readFileSync(join(root, 'src/config/cloudflare/_routes.json'), 'utf8')).toContain('/blog/a-snap-and-a-hello');
+  expect(list.map(item => item.slug + '.html').sort()).toEqual(files.sort());
+  expect(new Set(list.map(item => item.slug)).size).toBe(list.length);
+  for (const item of list) {
+    expect(Object.isFrozen(item)).toBe(true);
+    expect(adapter.get(item.slug)).toEqual(item);
+    expect(adapter.get(item.path + '/')).toEqual(item);
+    expect(adapter.resolve(item.path + '/')).toBe(item.path);
+  }
+  expect(adapter.resolve('/blog/')).toBe('/blog');
+  expect(adapter.get('/blog/missing/path')).toBe(null);
+  expect(adapter.resolve('/project')).toBe(null);
+  expect(adapter.sitemapUrls()).toEqual([origin + '/blog', ...list.map(item => origin + item.path)]);
 });
+
+for (const size of [0, 1, 8, 50]) {
+  test(`blog handles ${size} posts without a growing list of prefetch hints`, () => withBlog(size, options => {
+    const adapter = createBlogAdapter(options);
+    expect(adapter.list()).toHaveLength(size);
+    expect(adapter.prefetchPaths()).toEqual([]);
+    expect(adapter.sitemapUrls()).toHaveLength(size + 1);
+    if (size) expect(adapter.list()[0]).toEqual(sample);
+  }));
+}
+
+test('static hints are optional but each one must be unique and refer to a live post', () => withBlog(8, (options, page) => {
+  const hint = '<link rel="prefetch" href="/blog/sample-2" />';
+  writeFileSync(options.pageFile, hint + page);
+  expect(createBlogAdapter(options).prefetchPaths()).toEqual(['/blog/sample-2']);
+  writeFileSync(options.pageFile, hint + hint + page);
+  expect(loadBlogData(options).report.errors.join('\n')).toMatch(/duplicate prefetch/);
+  writeFileSync(options.pageFile, hint.replace('sample-2', 'retired') + page);
+  expect(loadBlogData(options).report.errors.join('\n')).toMatch(/prefetch link is not listed/);
+}));
+
+test('broken cards, missing articles, sitemap drift and retired routes fail validation', () => withBlog(2, (options, page, map) => {
+  const errors = () => loadBlogData(options).report.errors.join('\n');
+  for (const [broken, message] of [
+    [page.replace('sample-1', sample.slug), /duplicate blog slug/],
+    [page.replace(sample.summary, ''), /missing summary/],
+    [page.replace(sample.date, '2026-02-31'), /invalid date/],
+    [page.replace(sample.date, '2026-01-01'), /does not match listing date/],
+    [page.replace(sample.slug, 'ghost'), /missing article file for ghost/],
+    [page.replace(sample.slug, 'Not-Valid'), /href must be/],
+    [page + '<li class="blog-empty">空</li>', /cannot coexist/],
+    ['<html></html>', /no blog-card items/],
+  ]) {
+    writeFileSync(options.pageFile, broken);
+    expect(errors()).toMatch(message);
+  }
+  writeFileSync(options.pageFile, page);
+  writeFileSync(options.sitemapFile, map.replace(sample.slug, 'removed'));
+  expect(errors()).toMatch(/sitemap is missing/);
+  expect(errors()).toMatch(/sitemap lists an unlisted blog URL/);
+  writeFileSync(options.sitemapFile, map);
+  writeFileSync(options.routesFile, JSON.stringify({ include: [sample.path] }));
+  expect(errors()).toMatch(/retired blog route shadows/);
+}));

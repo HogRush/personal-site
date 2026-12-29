@@ -11,7 +11,9 @@ dist/
 .env.*
 !.env.example
 
-# Private drafts and source documents stay on this device.
+# Per-checkout build lock, isolated staging and offline-only article copies
+/.site-build.lock/
+/.dist-staging-*/
 /drafts/
 *.[dD][oO][cC]
 *.[dD][oO][cC][xX]
@@ -20,3 +22,7 @@ dist/
 *.[pP][pP][tT]
 *.[pP][pP][tT][xX]
 *.[pP][dD][fF]
+/.preview/
+/.releases/
+/.checks/
+/browser-evidence/

@@ -1,3 +1,4 @@
+import { expectedPages } from '../scripts/article-regression.mjs';
 import { expect, test } from 'bun:test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { sep } from 'node:path';
@@ -11,7 +12,7 @@ const pages = files.filter(file => file.endsWith('.html'));
 const read = file => readFileSync(dist + file, 'utf8');
 
 test('every visit starts from the system theme instead of a stored light/dark preference', () => {
-  expect(pages.length).toBeGreaterThanOrEqual(15);
+  expect(pages.slice().sort()).toEqual(expectedPages);
   for (const file of pages) {
     const html = read(file);
     expect(html).not.toContain("localStorage.getItem('theme')");

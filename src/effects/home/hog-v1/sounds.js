@@ -1,3 +1,4 @@
+import { createFoleyCache } from './foley-cache.js?v=20261229-bank1';
 import { file, clips } from './clips.js';
 const root = document.documentElement;
 const key = 'hogrush.home.foley';
@@ -7,18 +8,36 @@ const playing = new Set();
 const recent = new Map();
 const trim = { pat:24, grunt:18, hmm:51, sniff:61, rubber:101, twang:57, dirt:70,
   thud:52, cloth:104, wood:51, tap:18, switch:32, page:46, back:45 };
-function prepare() {
-  if (!loading) loading = fetch(new URL(file,import.meta.url))
-    .then(r=>{ if(!r.ok) throw Error('foley unavailable'); return r.arrayBuffer(); })
-    .then(bytes=>new OfflineAudioContext(1,1,24000).decodeAudioData(bytes))
-    .then(buffer=>{ bank=buffer; })
-    .catch(()=>{loading=null;});
+const cache = createFoleyCache(new URL(file, import.meta.url));
+// The source is a mono 24 kHz MP3. Decode it once at its original rate,
+// retaining native-context decoding for browsers without offline decoding.
+function prepare(output = ctx) {
+  if (!enabled) return;
+  if (!loading) {
+    let decoder;
+    try { decoder = new OfflineAudioContext(1, 1, 24000); } catch { /* native fallback */ }
+    if (!decoder && !output) return;
+    loading = cache.load(decoder || output)
+      .catch(error => {
+        const fallback = output || ctx;
+        if (!fallback || !decoder || decoder.sampleRate === fallback.sampleRate) throw error;
+        return cache.load(fallback);
+      })
+      .then(buffer => { bank = buffer; return buffer; })
+      .catch(() => { loading = null; return null; });
+  }
   return loading;
 }
+export const foley = Object.freeze({
+  get enabled() { return enabled; },
+  get buffer() { return bank; },
+  clips,
+  prepare,
+});
 if (enabled && window.AudioContext) {
   // Warm the foley bank after the page has loaded so it never competes with the hero artwork on slow networks.
   const warm = () => {
-    if ('requestIdleCallback' in window) requestIdleCallback(prepare, { timeout: 1500 });
+    if ('requestIdleCallback' in window) requestIdleCallback(() => prepare(), { timeout: 1500 });
     else prepare();
   };
   if (document.readyState === 'complete') warm();
@@ -311,7 +330,7 @@ button.onclick=()=>{
   else stop();
 };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); });
-window.addEventListener('pagehide',stop);
+window.addEventListener('pagehide', () => stop());
 document.addEventListener('pointerdown',e=>{
   if(e.isPrimary && !e.button && e.target.closest('#hero-hog-btn,[data-copy-mail],.hero-title-accent,.header-actions,a[href],.card--live,.ink-name,.ink-return')) unlock();
 },true);

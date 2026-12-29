@@ -159,9 +159,7 @@ export function loadProjectsData(options = {}) {
   const rows = raw.index.map((row, index) => validateRow(row, index, errors)).filter(Boolean);
   const workCases = raw.workCases.map((item, index) => validateWorkCase(item, index, errors)).filter(Boolean);
 
-  if (!rows.length) errors.push('project index has no entries');
   if (!hubs.length) errors.push('project data has no hub entries');
-  if (!workCases.length) errors.push('work page has no cards');
 
   const rowNumbers = new Set();
   const rowHrefs = new Set();

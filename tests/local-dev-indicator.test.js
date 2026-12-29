@@ -1,3 +1,4 @@
+import { expectedPages } from '../scripts/article-regression.mjs';
 import { test, expect } from 'bun:test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -190,7 +191,7 @@ function runLocalDevIndicator(hostname, initialTitle = 'HogRush · 个人主页'
 
 test('all static HTML pages preserve clean production SEO metadata and cover the shared dev indicator', () => {
   const htmlFiles = listHtmlFiles(ROOT);
-  expect(htmlFiles.length).toBeGreaterThanOrEqual(15);
+  expect(htmlFiles.slice().sort()).toEqual(expectedPages);
 
   for (const rel of htmlFiles) {
     const html = readFileSync(join(ROOT, rel), 'utf8');

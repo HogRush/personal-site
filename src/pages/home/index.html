@@ -38,6 +38,20 @@
       root.setAttribute('data-theme', pref);
       /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
       root.classList.add('js');
+      // Resource errors do not bubble. Register before the deferred navigation script.
+      document.addEventListener('error', function (event) {
+        var tag = event.target;
+        if (tag.tagName === 'SCRIPT' && (tag.getAttribute('src') || '').split('?')[0] === '/script.js') {
+          root.setAttribute(tag.hasAttribute('data-home-entry') ? 'data-home-basic' : 'data-basic-nav', '');
+        }
+      }, true);
+      document.addEventListener('load', function (event) {
+        var tag = event.target;
+        if (tag.tagName === 'LINK' && tag.hasAttribute('data-async-style')) {
+          tag.removeAttribute('data-async-style');
+          tag.rel = 'stylesheet';
+        }
+      }, true);
       /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
          避免恢复到的位置先空白、再淡入 */
       var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -83,22 +97,22 @@
   </script>
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261226-workfoot1" />
+  <link rel="stylesheet" href="/assets/entries/20261229/styles.css?v=20261229-nav1" />
   <link rel="stylesheet" data-inline href="/assets/home-fx-v1.css?v=20261227-finale1" />
-  <link rel="preload" href="/assets/rift-v1/rift.css?v=6d66576d5ddc" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <link rel="preload" href="/assets/rift-v1/world-nav.css?v=20261226-return1" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <link rel="preload" href="/assets/rift-v1/world-content.css?v=20261223-min1" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript>
-    <link rel="stylesheet" href="/assets/rift-v1/rift.css?v=6d66576d5ddc" />
+  <link rel="preload" href="/assets/rift-v1/rift-20261229.css?v=a73f9bca90a3" as="style" data-async-style />
+  <template id="rift-world-styles">
     <link rel="stylesheet" href="/assets/rift-v1/world-nav.css?v=20261226-return1" />
     <link rel="stylesheet" href="/assets/rift-v1/world-content.css?v=20261223-min1" />
+  </template>
+  <noscript>
+    <link rel="stylesheet" href="/assets/rift-v1/rift-20261229.css?v=a73f9bca90a3" />
   </noscript>
   <script type="speculationrules">
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
   <link rel="stylesheet" data-inline href="/assets/hog-v1/home.css?v=20261221-polish">
   <link rel="stylesheet" href="/home-ux.css?v=20261224-nav2" />
-  <link rel="preload" href="/assets/rift-v1/rift-collapse.css?v=20261225-collapse2" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <link rel="preload" href="/assets/rift-v1/rift-collapse.css?v=20261225-collapse2" as="style" data-async-style />
   <link rel="stylesheet" data-inline href="/assets/choice.css?v=20261227-choice1" />
 </head>
 <body id="top">
@@ -432,8 +446,7 @@
     </div>
   </footer>
 
-  <script src="/script.js?v=20261226-paper1" defer
-          onerror="document.documentElement.setAttribute('data-home-basic', '')"></script>
+  <script src="/script.js?v=20261226-paper1" defer data-home-entry></script>
 
 <div data-infinity data-snap-ignore data-stage="0" data-mode="idle">
   <div class="inf-curtain" aria-hidden="true"></div>
@@ -560,7 +573,7 @@ SOFTWARE.
 </div>
 <button id="rift-return" hidden type="button">返回原宇宙</button>
 </div>
-<script type="module" src="/assets/rift-v1/rift.js?v=5cad8076744d"></script>
+<script type="module" src="/assets/rift-v1/rift-20261229c.js?v=20261229-world4"></script>
 <template id="ink-sheet">
   <div class="ink-leaf">
     <div class="ink-front">

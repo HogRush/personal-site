@@ -2,6 +2,9 @@
 #stage,#sky,#film{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #sky{z-index:-1}
 #stage{z-index:10000;overflow:hidden;pointer-events:auto;touch-action:none}
+#rift-exit{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));padding:10px 14px;border:1px solid white;border-radius:24px;color:white;background:#201e1b;font:600 14px/1.5 system-ui;cursor:pointer}
+#rift-exit:not(:focus-visible){clip-path:inset(50%);pointer-events:none}
+#rift-exit:focus-visible{outline:2px solid #ffdf86;outline-offset:3px}
 #readout,#earth{position:absolute;color:white;text-shadow:0 1px 10px #031629;font:12px/1.8 ui-monospace,monospace;letter-spacing:2px;pointer-events:none}
 #readout{top:5%;left:5%}
 #earth{bottom:14%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}

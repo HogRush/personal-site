@@ -207,7 +207,7 @@
       }
     },
 
-    async playClose() {
+    async playClose(mySid) {
       this.stopNode(this.activeOpen, 0.25);
       this.activeOpen = null;
       this.stopNode(this.activeLoop, 0.55);
@@ -223,9 +223,11 @@
       if (!this.on || !this.init()) return;
       try {
         const closeBuf = await this.getBuffer('close');
-        if (!this.on) return;
+        // 等待解码时可能已重新展开或离开页面，旧会话不能再调度关闭音。
+        if (!this.on || mySid !== sessionId || document.hidden) return;
         if (!closeBuf) {
-          new Audio(ANIME_SFX.close).play().catch(() => {});
+          this.fallbackAudio = new Audio(ANIME_SFX.close);
+          this.fallbackAudio.play().catch(() => {});
           return;
         }
         const c = this.ctx;
@@ -759,7 +761,7 @@ void main(){
     sessionId += 1;
     hint.classList.remove('show');
     title.classList.add('gone');
-    Sfx.playClose().catch(() => {});
+    Sfx.playClose(sessionId).catch(() => {});
     if (wasOpening) {
       // Esc / click while the chant is still opening closes at once instead of
       // trapping the reader for the full intro.

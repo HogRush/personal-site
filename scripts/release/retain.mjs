@@ -1,0 +1,72 @@
+import { digest as hash } from './manifest.mjs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { entries, cleanDeck, oldDeck, deckHash } from './entries.mjs';
+import baseline from './production-baseline.json';
+
+const retained = fileURLToPath(new URL('./retained/', import.meta.url));
+// Also preserve the previous, local-only preview while it is open in other tabs.
+const priorFingerprints = {
+  'assets/rift-v1/rift-worlds.js': '786fbbda3417d983774d75b40a14cc79fa19ae7ea73e22e3d5250d76471e9ea4',
+  'assets/rift-v1/rift-20261229b.js': '149e52d45bd1bd7f01b342cdba3b446309268b669920b77b3c03052c70147762',
+  'assets/entries/reader-20261229/archive.js': 'ea646837bfcbb9e937f55f584ba59fe34ff07b4b4b3f9dbd38f6c5c1fda1a365',
+  'assets/entries/20261229/archive.js': '685e0adfe3d727e531ed9f5446cb91abec3b2cba2f177bc1e7e0922c6a0b6ab3',
+  'assets/rift-v1/rift-20261229.js': '71860ce1197a3b66448bbe313ff3520c3af0b0bd9d840a0d2c9bcb69a398d1a5',
+  'assets/hog-v1/play-entry-20261229.js': '4e6cedb90f60cc66d7f98358891a7922ebc9ddb6b07c66f281b3011c44af22d6',
+  'assets/hog-v1/play-ec7cabc011b8.js': 'ec7cabc011b814803abb82269cf80912e3dfb135450da8e3697320be12edbc36',
+  'assets/hog-v1/play-2e5da2876eb5.js': '2e5da2876eb5',
+  'assets/hog-v1/flight-e44dd2e80d60.js': 'e44dd2e80d60',
+  'assets/pilot/project-4ded99065f72.css': '4ded99065f72',
+};
+export const archived = new Set([
+  ...Object.keys(entries), 'assets/hog-v1/play-0b5143869e6a.js', ...Object.keys(priorFingerprints),
+]);
+
+export function retainEntries(dir) {
+  for (const [before, after] of Object.entries({ ...entries, [oldDeck]: cleanDeck })) {
+    const target = join(dir, after);
+    if (existsSync(target)) throw Error('Duplicate public path: ' + after);
+    mkdirSync(dirname(target), { recursive: true });
+    renameSync(join(dir, before), target);
+  }
+  for (const name of archived) {
+    const bytes = gunzipSync(readFileSync(join(retained, name + '.gz')));
+    const expected = priorFingerprints[name] || baseline.files[name];
+    const target = join(dir, name);
+    if (!hash(bytes).startsWith(expected)) throw Error('Retained asset changed: ' + name);
+    if (existsSync(target) && !readFileSync(target).equals(bytes)) throw Error('Cannot replace retained URL: ' + name);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, bytes);
+  }
+}
+
+// Validate against the separately recorded release, even in manifest-update
+// mode. An unchanged pathname on a static host must keep its exact bytes.
+export function verifyRelease(dir, release = baseline) {
+  for (const name of release.immutable) {
+    // This README-only image was never a site dependency. It now lives in docs/.
+    if (name === 'assets/readme-banner.gif' && !existsSync(join(dir, name))) continue;
+    if (name === oldDeck && release.files[name] === baseline.files[oldDeck]) {
+      const rule = '/' + oldDeck + ' /' + cleanDeck + ' 200';
+      if (existsSync(join(dir, name)) || hash(readFileSync(join(dir, cleanDeck))) !== deckHash ||
+          !readFileSync(join(dir, '_redirects'), 'utf8').split('\n').includes(rule)) {
+        throw Error('Withdrawn card or changed compatibility script');
+      }
+      continue;
+    }
+    const expected = release.files[name];
+    const path = join(dir, name);
+    if (!existsSync(path) || hash(readFileSync(path)) !== expected) {
+      throw Error('Published asset missing or modified. Retain its bytes and publish a new filename: ' + name);
+    }
+  }
+  for (const name of readdirSync(dir, { recursive: true })) {
+    const token = name.match(/-([0-9a-f]{12})\.(?:css|js)$/)?.[1];
+    if (token && !hash(readFileSync(join(dir, name))).startsWith(token)) throw Error('Fingerprint mismatch: ' + name);
+  }
+  for (const [name, prefix] of Object.entries(priorFingerprints)) {
+    if (!hash(readFileSync(join(dir, name))).startsWith(prefix)) throw Error('Previous fingerprint lost: ' + name);
+  }
+}

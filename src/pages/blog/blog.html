@@ -38,6 +38,23 @@
       root.setAttribute('data-theme', pref);
       /* 标记 JS 可用：滚动入场动效仅在 JS 可用时隐藏元素（无 JS 时内容完整可见） */
       root.classList.add('js');
+      /* 正文配图完整解码后再显示：慢网时浏览器会边下载边逐行画出半张图 */
+      var showImage = function (event) {
+        var img = event.target;
+        if (!img || img.tagName !== 'IMG' || !img.classList.contains('img-pending')) return;
+        var show = function () { img.classList.add('is-loaded'); };
+        if (event.type === 'load' && img.decode) img.decode().then(show, show);
+        else show();
+      };
+      document.addEventListener('load', showImage, true);
+      document.addEventListener('error', showImage, true);
+      // Resource errors do not bubble. Register before the deferred navigation script.
+      document.addEventListener('error', function (event) {
+        var tag = event.target;
+        if (tag.tagName === 'SCRIPT' && (tag.getAttribute('src') || '').split('?')[0] === '/script.js') {
+          root.setAttribute(tag.hasAttribute('data-home-entry') ? 'data-home-basic' : 'data-basic-nav', '');
+        }
+      }, true);
       /* 刷新（reload）时浏览器会恢复滚动位置：先按终态渲染，
          避免恢复到的位置先空白、再淡入 */
       var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -48,18 +65,11 @@
   </script>
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261226-workfoot1" />
-  <!-- 同源文章预取；导航仍由浏览器接管，停用 JS 也可正常访问。 -->
-  <link rel="prefetch" href="/blog/why-i-created-hogrush" />
-  <link rel="prefetch" href="/blog/i-dont-prove-myself-by-difficulty" />
-  <link rel="prefetch" href="/blog/content-in-the-ai-era" />
-  <link rel="prefetch" href="/blog/traffic-rewards-the-wrong-direction" />
-  <link rel="prefetch" href="/blog/recent-tools-and-workflow" />
-  <link rel="prefetch" href="/blog/220k-views-and-after" />
-  <link rel="prefetch" href="/blog/ai-era-infinite-void" />
+  <link rel="stylesheet" href="/assets/entries/20261229/styles.css?v=20261229-nav1" />
+  <!-- 文章链接交由下方浏览器规则按访问意图预取。 -->
   <noscript><style>.article-topbar .header-actions { display: none; }</style></noscript>
   <script type="speculationrules">
-    {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
+    {"prefetch":[{"where":{"and":[{"href_matches":"/blog/*"},{"selector_matches":"a.blog-card-link"}]},"eagerness":"moderate"}]}
   </script>
   <link rel="stylesheet" href="/assets/blog-draw-v1/deck.css?v=20261226-cards1" />
 </head>
@@ -341,6 +351,6 @@
       </svg>
     </button>
   </dialog>
-  <script src="/assets/blog-draw-v1/deck.js?v=c19d523c5406" defer></script>
+  <script src="/assets/blog-draw-v1/deck-c19d523c5406.js?v=c19d523c5406" defer></script>
 </body>
 </html>

@@ -8,14 +8,14 @@ test('the draw is scoped to the blog and ships without the forced preview mode',
   const blog = read('blog.html');
   expect(blog).toContain('id="draw"');
   expect(blog).toContain('aria-haspopup="dialog" hidden');
-  expect(blog).toContain('/' + dir + 'deck.js?v=');
+  expect(blog).toContain('/' + dir + 'deck-c19d523c5406.js?v=');
   expect(read('index.html')).not.toContain(dir);
-  expect(read(dir + 'deck.js')).not.toMatch(/localhost|URLSearchParams|[?]joker/);
+  expect(read(dir + 'deck-c19d523c5406.js')).not.toMatch(/localhost|URLSearchParams|[?]joker/);
 });
 
 test('the Joker reveal ships the Jinx layer without preview-only hooks', () => {
   const blog = read('blog.html');
-  const js = read(dir + 'deck.js');
+  const js = read(dir + 'deck-c19d523c5406.js');
   expect(blog).toContain('id="jinx-echo"');
   expect(blog).toContain('aria-hidden="true"');
   expect(blog).not.toContain('draw-joker');
@@ -36,8 +36,8 @@ test('the Joker art stays lazy, compressed, and retires the old plates', () => {
   expect(art.byteLength).toBeLessThan(200000);
   expect(read('blog.html')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
   expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.css?v=20261226-cards1');
-  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.js?v=c19d523c5406');
-  expect(read(dir + 'deck.js')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
+  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck-c19d523c5406.js?v=c19d523c5406');
+  expect(read(dir + 'deck-c19d523c5406.js')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
   expect(read(dir + 'deck.css')).toContain('crown-toon-768.webp');
   for (const file of ['crown-toon.webp', 'crown.webp', 'crown-wave.webp']) {
     expect(existsSync(new URL('../dist/' + dir + file, import.meta.url))).toBe(false);

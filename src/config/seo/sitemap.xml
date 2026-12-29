@@ -2,7 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://hogrush.cc/</loc>
-    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://hogrush.cc/blog</loc>
@@ -10,15 +9,12 @@
   </url>
   <url>
     <loc>https://hogrush.cc/project</loc>
-    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://hogrush.cc/product</loc>
-    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://hogrush.cc/work</loc>
-    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://hogrush.cc/blog/why-i-created-hogrush</loc>
@@ -50,10 +46,8 @@
   </url>
   <url>
     <loc>https://hogrush.cc/work/thordata</loc>
-    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://hogrush.cc/archive</loc>
-    <lastmod>2026-12-14</lastmod>
   </url>
 </urlset>

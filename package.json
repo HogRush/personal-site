@@ -7,9 +7,18 @@
     "preview": "bun scripts/preview.mjs",
     "lint": "bun --bun eslint src scripts tests eslint.config.mjs && bun scripts/lint-shared.mjs",
     "test": "bun run build && bun test",
-    "check": "bun run lint && bun run test",
+    "check": "bun run build && bun run check:built",
     "check:home": "bun run check && bun scripts/home-regression.mjs --all",
-    "check:pages": "bun run build && bun scripts/site-regression.mjs --all"
+    "check:pages": "bun run build && bun run test:pages",
+    "test:pages": "bun scripts/site-regression.mjs --all && bun scripts/navigation-regression.mjs --all && bun scripts/case-regression.mjs --all",
+    "check:all": "bun run check && bun run test:browser",
+    "check:built": "bun run lint && bun test",
+    "test:home": "bun scripts/home-regression.mjs --all",
+    "test:browser": "bun run test:home && bun run test:pages && bun scripts/release/replay.mjs",
+    "release:prepare": "bun scripts/release/gate.mjs prepare",
+    "release:certify": "bun scripts/release/gate.mjs certify",
+    "release:verify": "bun scripts/release/gate.mjs verify",
+    "release:local": "bun run release:prepare && bun run release:certify && bun run release:verify"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

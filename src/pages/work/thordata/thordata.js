@@ -22,6 +22,49 @@
       /* 文档阅读器模块也会用到同一条 toast（页码越界反馈等） */
       window.__csSay = say;
 
+      /* 正文图与灯箱独立控制，改变系统偏好时，两处都重新遵从偏好。 */
+      var motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+      var previewMotion;
+      function addMotionControl(container, title, playing, update) {
+        var toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'cs-motion-toggle';
+        function set(on) {
+          playing = on;
+          toggle.textContent = on ? '停止动图' : '播放动图';
+          toggle.setAttribute('aria-label', toggle.textContent + ' · ' + title);
+          update(on);
+        }
+        toggle.addEventListener('click', function () { set(!playing); });
+        container.appendChild(toggle);
+        set(playing);
+        return set;
+      }
+
+      function chartMotion(btn) {
+        if (!btn.classList.contains('cs-motion-fig')) return null;
+        var source = btn.querySelector('picture source');
+        if (!source) return null;
+        var cap = btn.closest('.cs-feature').querySelector('.cs-feature-cap');
+        var chart = { gif: source.srcset, still: btn.querySelector('img').src };
+        var set = addMotionControl(cap, cap.querySelector('.cs-cap').textContent, motion.matches, function (on) {
+          chart.playing = on;
+          source.media = on ? 'all' : 'not all';
+        });
+        motion.addEventListener('change', function () { set(motion.matches); });
+        return chart;
+      }
+
+      motion.addEventListener('change', function () {
+        if (previewMotion) previewMotion(motion.matches);
+      });
+      lb.addEventListener('close', function () {
+        if (lb.open || !previewMotion) return;
+        previewMotion = null;
+        lbFrame.querySelector('img.cs-lb-img').remove();
+        capEl.replaceChildren();
+      });
+
       /* lightbox：文档页由 .cs-doc-card 内的阅读栏承担，这里只处理主图与占位。
          支持单图与组合主图（is-pair 竖版并排 / is-stack 宽条上下），均不裁切。 */
       function show(o) {
@@ -29,6 +72,7 @@
         /* 先把焦点交给触发元素：原生 dialog 关闭时会把焦点还给 showModal 前的
            activeElement；macOS 上鼠标点按钮并不聚焦，这里补一次，保证焦点回位 */
         if (o.invoker && o.invoker.focus) o.invoker.focus({ preventScroll: true });
+        previewMotion = null;
         titleEl.textContent = o.title || '结果预览';
         capEl.innerHTML = o.cap || '';
         Array.prototype.forEach.call(lbFrame.querySelectorAll('img.cs-lb-img'), function (im) { im.remove(); });
@@ -41,7 +85,13 @@
           list.forEach(function (it) {
             var im = document.createElement('img');
             im.className = 'cs-lb-img';
-            im.src = it.src;
+            if (o.chart) {
+              previewMotion = addMotionControl(capEl, o.title, o.chart.playing, function (on) {
+                im.src = on ? o.chart.gif : o.chart.still;
+              });
+            } else {
+              im.src = it.src;
+            }
             im.alt = it.alt || o.title || '';
             lbFrame.appendChild(im);
           });
@@ -61,6 +111,7 @@
 
       /* A. 主图：有图按原图放大（组合主图多张一起展示），没图弹占位提示层 */
       Array.prototype.forEach.call(document.querySelectorAll('.cs-feature-media'), function (btn) {
+        var chart = chartMotion(btn);
         btn.addEventListener('click', function () {
           var fig = btn.closest('.cs-feature');
           var imgs = Array.prototype.slice.call(btn.querySelectorAll('img'));
@@ -71,6 +122,7 @@
           if (range) capHTML += '　·　' + range.innerHTML;
           show({
             invoker: btn,
+            chart: chart,
             title: cap ? cap.textContent : '结果预览',
             cap: capHTML,
             imgs: imgs.map(function (im) { return { src: im.currentSrc || im.src, alt: im.alt }; }),
@@ -83,11 +135,11 @@
 
       /* B. 证物清单：图片类开 lightbox（有 data-img 用真实图，否则占位），其余（data-static）不做交互 */
       Array.prototype.forEach.call(document.querySelectorAll('.cs-ev-row'), function (a) {
+        if (a.hasAttribute('href') || a.hasAttribute('data-static')) return;
         var kind = a.getAttribute('data-kind');
         var label = a.getAttribute('data-ev-title') || '';
         var meta = a.querySelector('.cs-ev-m');
         function go(e) {
-          if (a.getAttribute('href') || a.hasAttribute('data-static')) return; /* 真实文件与静态行不做交互 */
           e.preventDefault();
           if (kind === 'image') {
             var src = a.getAttribute('data-img');
@@ -104,6 +156,7 @@
           }
         }
         a.addEventListener('click', go);
+        if (a.tagName === 'BUTTON') return;
         a.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
             e.preventDefault();
