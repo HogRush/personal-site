@@ -10,3 +10,13 @@ dist/
 /private-originals/
 .env.*
 !.env.example
+
+# Private drafts and source documents stay on this device.
+/drafts/
+*.[dD][oO][cC]
+*.[dD][oO][cC][xX]
+*.[xX][lL][sS]
+*.[xX][lL][sS][xX]
+*.[pP][pP][tT]
+*.[pP][pP][tT][xX]
+*.[pP][dD][fF]

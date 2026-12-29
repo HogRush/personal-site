@@ -36,8 +36,8 @@
     "sha256": "30343226dbdd719448eb9945c7354807d790818e531f458b1cf39bfca31d43f7"
   },
   "assets/blog-draw-v1/deck.js": {
-    "version": "20261226-cards1",
-    "sha256": "36d3ce633347c8bda301a6e9524aa0d178cddd3191fb734755bd9c2072557804"
+    "version": "c19d523c5406",
+    "sha256": "c19d523c5406fad25084305bee30a0726113a0f08eac30278b7f014d56180922"
   },
   "assets/compass-v1/compass.js": {
     "version": "20261226-reduce1",
