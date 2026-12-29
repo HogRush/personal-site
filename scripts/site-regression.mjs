@@ -281,6 +281,28 @@ async function archiveControls(browser) {
     await readerState(page, '/archive', null);
     await page.locator('#archive-random:focus').waitFor();
   });
+  await bookScenario(browser, 'archive fast close keeps random focus through delayed history', { reducedMotion: 'reduce' }, async page => {
+    await page.goto(site + '/archive');
+    const random = page.locator('#archive-random');
+    await random.focus();
+    // Let a shelf paint happen before history traverses back, even on fast machines.
+    await page.evaluate(() => {
+      const back = window.history.back.bind(window.history);
+      window.history.back = () => window.requestAnimationFrame(() => window.requestAnimationFrame(back));
+      const reader = document.querySelector('#reader');
+      const observer = new window.MutationObserver(() => {
+        if (!reader.classList.contains('is-ready') || reader.inert) return;
+        observer.disconnect();
+        document.querySelector('#reader-scrim').click();
+      });
+      observer.observe(reader, { attributes: true });
+    });
+    const toBook = page.waitForURL(/\/archive\/book\//);
+    await random.press('Enter');
+    await toBook;
+    await readerState(page, '/archive', null);
+    await page.locator('#archive-random:focus').waitFor();
+  });
   await bookScenario(browser, 'archive missing book and reader titles', { reducedMotion: 'reduce' }, async page => {
     const missing = page.locator('#archive-missing-book');
     await page.goto(site + '/archive/book/MISSING123?from=archive');
@@ -410,7 +432,7 @@ async function archiveControls(browser) {
 async function archiveRecovery(browser) {
   for (const { path, asset } of [
     { path: '/archive/reading', asset: dataPath },
-    { path: '/archive', asset: '/assets/entries/reader-20261229b/archive.js' },
+    { path: '/archive', asset: '/assets/entries/reader-20261229c/archive.js' },
     { path: '/archive/reading', asset: '/archive-store.js' },
   ]) {
     await scenario(browser, `archive retry: ${asset}`, { viewport: { width: 390, height: 844 } }, async page => {
@@ -486,14 +508,29 @@ async function sharedGraphics(browser) {
     assert.equal((await page.goto(site + '/project')).status(), 200);
     await page.waitForTimeout(1050); // Longer than both feature preload delays.
     assert.deepEqual(requests, []);
-    const compass = page.locator('#discover');
-    await compass.hover();
-    await page.waitForFunction(() => performance.getEntriesByType('resource').some(entry => /\/assets\/vendor\/three-[a-f0-9]{12}\.js$/.test(entry.name)));
+    const compass = page.locator('#discover[data-compass-ready="1"]');
+    await compass.waitFor();
+    await page.mouse.move(4, 4);
+    const [three] = await Promise.all([
+      page.waitForResponse(response => /\/assets\/vendor\/three-[a-f0-9]{12}\.js$/.test(response.url())),
+      compass.hover(),
+    ]);
+    assert.equal(three.status(), 200);
+    assert.equal(await three.finished(), null);
     if (chromiumGPU) {
       await compass.locator('canvas').waitFor({ state: 'visible' });
       await compass.press('ArrowRight');
-      // 甩动惯性仍在时可点击是真实行为；跳过稳定性等待，仍点击真实命中点。
-      await compass.click({ force: true });
+      // The spinning control can move under the sticky header if the driver
+      // auto-scrolls to the top edge. Hit its visible center with a real mouse.
+      const point = await compass.evaluate(button => {
+        button.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const box = button.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        return { x, y, hitsButton: button.contains(document.elementFromPoint(x, y)) };
+      });
+      assert.ok(point.hitsButton);
+      await page.mouse.click(point.x, point.y);
       await page.waitForFunction(() => document.querySelector('#discover').ariaBusy === 'true');
       await page.keyboard.press('Escape');
       assert.equal(await compass.getAttribute('aria-busy'), 'false');

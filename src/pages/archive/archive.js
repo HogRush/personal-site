@@ -142,7 +142,8 @@ import {
   function setDocTitle(text) { document.title = text; }
 
   function focusPendingSpine() {
-    if (!pendingFocusId) return;
+    // 快速合书时，书架的上一帧可能先于 popstate 到达。等返回地址生效再还焦。
+    if (!pendingFocusId || parseRoute(location.pathname).book) return;
     var id = pendingFocusId;
     pendingFocusId = null;
     // 从总览直达书本时，返回的书架已隐藏。沿用原入口，也覆盖浏览器前进后再返回。

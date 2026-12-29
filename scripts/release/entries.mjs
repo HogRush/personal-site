@@ -12,7 +12,7 @@ export const entries = Object.freeze({
   'assets/rift-v1/rift-collapse.js': 'assets/rift-v1/rift-collapse-20261229.js',
   'work/thordata-visor-boot.js': 'assets/entries/20261229/thordata-visor-boot.js',
   'styles.css': 'assets/entries/20261229/styles.css',
-  'archive.js': 'assets/entries/reader-20261229b/archive.js',
+  'archive.js': 'assets/entries/reader-20261229c/archive.js',
   'work/thordata.js': 'assets/entries/20261229/thordata.js',
   'work/thordata-enhance.css': 'assets/entries/20261229/thordata-enhance.css',
   'assets/rift-v1/rift.css': 'assets/rift-v1/rift-20261229.css',

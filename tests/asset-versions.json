@@ -91,9 +91,9 @@
     "version": "20261229-case1",
     "sha256": "37ebe61532961f7d7128a288ce66dc10a8eca1dd0c33c63e99dbf193d18f7499"
   },
-  "assets/entries/reader-20261229b/archive.js": {
-    "version": "20261229-reader5",
-    "sha256": "afbca9b127382866618960ff9d3eea7eb93e222014f3ff646f2dc503dd2cbf28"
+  "assets/entries/reader-20261229c/archive.js": {
+    "version": "20261229-reader6",
+    "sha256": "a1d6224e68656e224c51a7d32377d239de6203d43cfd3258ad4bbd12d4727490"
   },
   "assets/hog-v1/ear.js": {
     "version": "20261215",

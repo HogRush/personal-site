@@ -19,7 +19,7 @@ test('archive subroutes settle the view before first paint', () => {
 
   expect(html).toContain('/archive.css?v=20261223-stage2');
   expect(html).toContain('/archive-store.js?v=20261223-stage3');
-  expect(html).toContain('/assets/entries/reader-20261229b/archive.js?v=20261229-reader5');
+  expect(html).toContain('/assets/entries/reader-20261229c/archive.js?v=20261229-reader6');
   expect(html).toContain('id="archive-boot"');
   expect(html).toContain('class="archive-boot-book"');
 
@@ -30,6 +30,6 @@ test('archive subroutes settle the view before first paint', () => {
   expect(css).toContain('archive-boot-pulse');
   expect(css).toContain('prefers-reduced-motion:no-preference');
 
-  const js = read('assets/entries/reader-20261229b/archive.js');
+  const js = read('assets/entries/reader-20261229c/archive.js');
   expect(js).toMatch(/removeAttribute\(["']data-archive-boot["']\)/);
 });
