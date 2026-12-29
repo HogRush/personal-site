@@ -8,16 +8,23 @@ export const cleanDeck = 'assets/blog-draw-v1/deck-c19d523c5406.js';
 export const deckHash = 'c19d523c5406fad25084305bee30a0726113a0f08eac30278b7f014d56180922';
 
 export const entries = Object.freeze({
+  'assets/blog-draw-v1/deck.css': 'assets/blog-draw-v1/deck-mobile-20261229.css',
+  'home-ux.css': 'assets/entries/mobile-20261229/home-ux.css',
+  'assets/infinity-v1.js': 'assets/entries/mobile-20261229/infinity-v1.js',
+  'work/thordata-visor.css': 'assets/entries/mobile-20261229/thordata-visor.css',
+  'work/thordata-docs.js': 'assets/entries/mobile-20261229/thordata-docs.js',
+  'work/case.css': 'assets/entries/mobile-20261229/case.css',
+  'archive.css': 'assets/entries/mobile-20261229/archive.css',
   'assets/hog-v1/sounds.js': 'assets/hog-v1/sounds-20261229.js',
   'assets/rift-v1/rift-collapse.js': 'assets/rift-v1/rift-collapse-20261229.js',
   'work/thordata-visor-boot.js': 'assets/entries/20261229/thordata-visor-boot.js',
-  'styles.css': 'assets/entries/20261229/styles.css',
-  'archive.js': 'assets/entries/reader-20261229c/archive.js',
+  'styles.css': 'assets/entries/mobile-20261229/styles.css',
+  'archive.js': 'assets/entries/mobile-20261229/archive.js',
   'work/thordata.js': 'assets/entries/20261229/thordata.js',
-  'work/thordata-enhance.css': 'assets/entries/20261229/thordata-enhance.css',
+  'work/thordata-enhance.css': 'assets/entries/mobile-20261229/thordata-enhance.css',
   'assets/rift-v1/rift.css': 'assets/rift-v1/rift-20261229.css',
   'assets/rift-v1/rift-worlds.js': 'assets/rift-v1/rift-worlds-20261229.js',
-  'assets/rift-v1/rift.js': 'assets/rift-v1/rift-20261229c.js',
+  'assets/rift-v1/rift.js': 'assets/rift-v1/rift-20261229d.js',
   'assets/infinite-void-v1/infinite-void.js': 'assets/infinite-void-v1/infinite-void-20261229.js',
   'assets/hog-v1/play.js': 'assets/hog-v1/play-entry-20261229b.js',
 });

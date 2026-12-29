@@ -14,6 +14,18 @@ const server = createPreviewServer(root);
 const home = server.url.href;
 const failures = [];
 
+async function checkLandingResize(page) {
+  const world = await page.getAttribute('html', 'data-world');
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: viewport.width - 42, height: viewport.height - 65 });
+  await page.evaluate(() => new Promise(done => window.requestAnimationFrame(() => window.requestAnimationFrame(() => done()))));
+  assert.ok(world);
+  assert.equal(await page.getAttribute('html', 'data-world'), world);
+  assert.equal(await page.locator('#rift-return').isVisible(), true);
+  assert.equal(await page.locator('html[data-jumping], body > [inert]').count(), 0);
+  await page.setViewportSize(viewport);
+}
+
 async function scenario(browser, label, options, check) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
   const page = await context.newPage();
@@ -38,6 +50,78 @@ async function scenario(browser, label, options, check) {
     await finishTrace(!success);
     await context.close();
   }
+}
+
+async function mobileEffects(browser) {
+  await scenario(browser, 'mobile glove stays anchored and clears reading and tap targets', {
+    hasTouch: true, reducedMotion: 'reduce',
+  }, async page => {
+    await page.goto(home + '#top');
+    await page.waitForSelector('html[data-hog-ready]');
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [[320, 568], [390, 844], [390, 680], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      const result = await page.evaluate(async () => {
+        const root = document.documentElement;
+        const glove = document.querySelector('[data-infinity-glove]');
+        const dock = document.querySelector('.inf-dock');
+        const settle = () => new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        await settle();
+        const box = dock.getBoundingClientRect();
+        const obstructed = [];
+        const obstacles = '.hero-actions .btn,.contact-actions .btn,.mail-link,.card-glyph,.card-link,.footer-social .icon-btn';
+        const bodyText = '.about-body p,.section-title,.hero-sub,.hero-trait,.card-title,.card-desc,.contact-line,.home-footer-copy,.home-footer-motto';
+        for (const el of document.querySelectorAll(obstacles + ',' + bodyText)) {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const rects = el.matches(obstacles) ? el.getClientRects() : range.getClientRects();
+          if ([...rects].some(r => r.width && r.height && r.bottom > box.top && r.right > box.left + .2 && r.left < box.right)) {
+            obstructed.push(el.className);
+          }
+        }
+        const offsets = [];
+        for (const part of [0, .09, .25, .56, .81, 1, .93, .41, .14, 0]) {
+          window.scrollTo({ top: (root.scrollHeight - window.innerHeight) * part, behavior: 'instant' });
+          await settle();
+          const rect = glove.getBoundingClientRect();
+          offsets.push(window.innerHeight - rect.bottom);
+        }
+        return { obstructed, offsets, width: box.width, overflow: root.scrollWidth - window.innerWidth };
+      });
+      assert.equal(result.overflow, 0);
+      assert.deepEqual(result.obstructed, [], String(width));
+      assert.ok(result.width >= 44 && Math.max(...result.offsets) - Math.min(...result.offsets) < 1);
+    }
+  });
+
+  await scenario(browser, 'mobile snap uses a continuous contour on the primary button', {
+    hasTouch: true, deviceScaleFactor: 3, reducedMotion: 'no-preference',
+  }, async page => {
+    await page.clock.install({ time: new Date('2026-01-01T08:00:00Z') });
+    await page.goto(home + '#top');
+    await page.waitForSelector('html[data-hog-ready]');
+    await page.evaluate(() => document.fonts.ready);
+    await page.clock.pauseAt(new Date('2026-01-01T08:01:00Z'));
+    // Limit deterministic randomness to the synchronous shuffle of 19 targets.
+    await page.evaluate(() => {
+      const original = Math.random;
+      let count = 0;
+      let seed = 85138229;
+      Math.random = () => count++ < 18 ? .9999 : ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+      try { document.querySelector('[data-infinity-glove]').click(); }
+      finally { Math.random = original; }
+    });
+    for (const ms of [1350, 1360, 670, 690, 780]) await page.clock.fastForward(ms);
+    const cut = await page.locator('.hero-actions').evaluate(el => ({
+      path: el.style.getPropertyValue('--inf-cut'), computed: getComputedStyle(el).clipPath,
+    }));
+    assert.notEqual(cut.computed, 'none');
+    assert.doesNotMatch(cut.path, /[HV]|NaN|Infinity/);
+    const points = [...cut.path.matchAll(/[ML]([\d.]+) ([\d.]+)/g)];
+    const sloped = points.filter((p, i) => i && p[0][0] === 'L' && p[1] !== points[i-1][1] && p[2] !== points[i-1][2]);
+    assert.ok(sloped.length > 5, 'Expected an irregular ash front rather than rectangular cutouts');
+  });
 }
 
 async function basics(browser) {
@@ -260,6 +344,7 @@ async function realCharge(browser) {
     assert.equal(await page.locator('#hog-stage > *, .is-aftershock, .rift-shard').count(), 0);
     for (let i = 0; i < 4; i++) await page.locator('#theme-toggle').press('Enter');
     await page.waitForSelector('html[data-world]:not([data-jumping])');
+    await checkLandingResize(page);
     assert.equal(await page.locator('#stage').isHidden(), true);
     await page.locator('#rift-return').press('Enter');
     await page.waitForSelector('html[data-hog-ready]:not([data-world])');
@@ -671,6 +756,7 @@ async function effects(browser) {
     assert.equal(await page.locator('#rift-signal, .rift-shatter-svg:visible').count(), 0);
     await checkTransitFocus(page);
     await page.waitForSelector('html[data-world]:not([data-jumping])', { timeout: 16000 });
+    await checkLandingResize(page);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'theme-toggle');
     await page.click('#rift-return');
     await page.waitForFunction(() => {
@@ -698,6 +784,7 @@ try {
     const browser = await engine.launch(engine === firefox ? { firefoxUserPrefs: { 'network.proxy.type': 0, 'network.proxy.no_proxies_on': 'localhost, 127.0.0.1, ::1' } } : {});
     try {
       console.log(engine.name(), browser.version());
+      await mobileEffects(browser);
       await basics(browser);
       await realCharge(browser);
       await homeDetails(browser);

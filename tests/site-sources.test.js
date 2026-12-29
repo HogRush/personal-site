@@ -7,7 +7,7 @@ const src = new URL('../src/', import.meta.url);
 const read = (root, path) => readFileSync(new URL(path, root), 'utf8');
 
 test('shared source parts produce the existing single CSS and classic JS entrypoints', () => {
-  const css = read(dist, 'assets/entries/20261229/styles.css');
+  const css = read(dist, 'assets/entries/mobile-20261229/styles.css');
   const js = read(dist, 'script.js');
   expect(existsSync(new URL('shared/style-parts/base.css', src))).toBe(true);
   expect(existsSync(new URL('shared/script-parts/footer-paper.inc', src))).toBe(true);

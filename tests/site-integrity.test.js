@@ -84,7 +84,7 @@ test('rendered markup has valid local links, image attributes, IDs and cache ver
 
 test('homepage loads time-stop dependencies before the Infinity effect', () => {
   const scripts = [...read('index.html').matchAll(/<script src="([^"?]+)\?[^"]+" defer>/g)].map(m => m[1]);
-  const order = ['/assets/zero-minute-v1/clock.js', '/assets/zero-minute-v1/fx.js', '/assets/infinity-v1.js'];
+  const order = ['/assets/zero-minute-v1/clock.js', '/assets/zero-minute-v1/fx.js', '/assets/entries/mobile-20261229/infinity-v1.js'];
   expect(scripts.filter(src => order.includes(src))).toEqual(order);
 });
 

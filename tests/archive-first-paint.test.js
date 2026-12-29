@@ -17,19 +17,19 @@ test('archive subroutes settle the view before first paint', () => {
   expect(afterHeader).toMatch(/^[\s\S]{0,700}article-topbar/);
   expect(afterHeader).toMatch(/^[\s\S]{0,900}archive-back/);
 
-  expect(html).toContain('/archive.css?v=20261223-stage2');
+  expect(html).toContain('/assets/entries/mobile-20261229/archive.css?v=9f2e335ffbfd');
   expect(html).toContain('/archive-store.js?v=20261223-stage3');
-  expect(html).toContain('/assets/entries/reader-20261229c/archive.js?v=20261229-reader6');
+  expect(html).toContain('/assets/entries/mobile-20261229/archive.js?v=01c1c16412b2');
   expect(html).toContain('id="archive-boot"');
   expect(html).toContain('class="archive-boot-book"');
 
-  const css = read('archive.css');
+  const css = read('assets/entries/mobile-20261229/archive.css');
   expect(css).toContain('html[data-archive-boot] #view-overview');
   expect(css).toContain('html[data-archive-boot] #archive-footer');
   expect(css).toContain('html[data-archive-boot] .archive-boot{display:block}');
   expect(css).toContain('archive-boot-pulse');
   expect(css).toContain('prefers-reduced-motion:no-preference');
 
-  const js = read('assets/entries/reader-20261229c/archive.js');
+  const js = read('assets/entries/mobile-20261229/archive.js');
   expect(js).toMatch(/removeAttribute\(["']data-archive-boot["']\)/);
 });

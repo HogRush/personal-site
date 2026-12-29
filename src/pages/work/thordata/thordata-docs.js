@@ -626,11 +626,14 @@
           }
           if (fs.stage) {
             fs.stage.addEventListener('touchstart', function (e) {
+              // 放大后可左右拖动查看页面，避免把平移或多指缩放误判为翻页。
+              fs.stage._swipe = e.touches.length === 1 && fs.stage.scrollWidth <= fs.stage.clientWidth + 1;
               var t = e.touches[0];
               fs.stage._tx = t.clientX;
               fs.stage._ty = t.clientY;
             }, { passive: true });
             fs.stage.addEventListener('touchend', function (e) {
+              if (!fs.stage._swipe || e.touches.length) return;
               var t = e.changedTouches[0];
               var dx = t.clientX - (fs.stage._tx || 0);
               var dy = t.clientY - (fs.stage._ty || 0);

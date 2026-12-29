@@ -1,5 +1,5 @@
 import { digest as hash } from './manifest.mjs';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
@@ -9,6 +9,10 @@ import baseline from './production-baseline.json';
 const retained = fileURLToPath(new URL('./retained/', import.meta.url));
 // Also preserve the previous, local-only preview while it is open in other tabs.
 const priorFingerprints = {
+  'assets/rift-v1/rift-20261229c.js': '2d5c463460d5152770c12c101048c1c694a87c52bc29eef40c919462dd56f106',
+  'assets/entries/reader-20261229c/archive.js': 'a1d6224e68656e224c51a7d32377d239de6203d43cfd3258ad4bbd12d4727490',
+  'assets/entries/20261229/thordata-enhance.css': 'def90e375efb713592c5f8295305757483bc68672e7786b2cbdb5ee0aab3c81c',
+  'assets/entries/20261229/styles.css': '5ae641c09557711d9e967eb6fe5a71c7e0f45e8e45e59dda0588d04ce4af9e38',
   'assets/entries/reader-20261229b/archive.js': 'afbca9b127382866618960ff9d3eea7eb93e222014f3ff646f2dc503dd2cbf28',
   'assets/rift-v1/rift-worlds.js': '786fbbda3417d983774d75b40a14cc79fa19ae7ea73e22e3d5250d76471e9ea4',
   'assets/rift-v1/rift-20261229b.js': '149e52d45bd1bd7f01b342cdba3b446309268b669920b77b3c03052c70147762',
@@ -31,6 +35,13 @@ export function retainEntries(dir) {
     if (existsSync(target)) throw Error('Duplicate public path: ' + after);
     mkdirSync(dirname(target), { recursive: true });
     renameSync(join(dir, before), target);
+  }
+  // New project pages point at the current fingerprint. Old HTML may still
+  // request the bare stylesheets, which were also cached as immutable.
+  for (const page of ['project', 'product']) {
+    const name = page + '.css';
+    const published = page + '-' + baseline.files[name].slice(0, 12) + '.css';
+    copyFileSync(join(dir, 'assets/pilot', published), join(dir, name));
   }
   for (const name of archived) {
     const bytes = gunzipSync(readFileSync(join(retained, name + '.gz')));

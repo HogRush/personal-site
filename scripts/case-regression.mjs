@@ -37,6 +37,47 @@ async function check(browser, label, options, run) {
   }
 }
 
+// Real touch scrolling must be able to pan a magnified document without
+// triggering the neighbouring page. At fit width the same swipe turns a page.
+async function mobileDocument(page) {
+  await page.goto(site + '/work/thordata');
+  await page.locator('#visorControls .hog-key').tap();
+  await page.waitForSelector('html[data-optics=open]');
+  await page.locator('#ev-sop-open').tap();
+  await page.locator('#ev-sop-full').tap();
+  const dialog = page.locator('dialog.cs-doc-fs[open]');
+  const stage = dialog.locator('[data-role=fsStage]');
+  await stage.waitFor();
+  const count = dialog.locator('[data-role=fsCount]');
+  const client = await page.context().newCDPSession(page);
+  const swipe = async () => {
+    const rect = await stage.boundingBox();
+    const event = (type, x) => client.send('Input.dispatchTouchEvent', {
+      type, touchPoints: type === 'touchEnd' ? [] : [{ x: rect.x + x, y: rect.y + rect.height * .28 }],
+    });
+    const start = rect.width * .7;
+    await event('touchStart', start);
+    for (let i = 1; i <= 8; i++) {
+      await event('touchMove', start - 11 * i);
+      await page.waitForTimeout(28);
+    }
+    await event('touchEnd');
+  };
+  await page.waitForFunction(() => document.querySelector('dialog[open] [data-role=fsStage] img')?.naturalWidth > 0);
+  assert.match(await count.textContent(), /^1\s*\//);
+  await swipe();
+  await page.waitForFunction(() => /^2\s*\//.test(document.querySelector('dialog[open] [data-role=fsCount]').textContent));
+  for (let i = 0; i < 3; i++) await dialog.locator('[data-role=fsZi]').tap();
+  const bounds = await stage.evaluate(el => ({
+    overflow: el.scrollWidth - el.clientWidth,
+    start: el.querySelector('[data-role=fsCv]').getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft,
+  }));
+  assert.ok(bounds.overflow > 40 && bounds.start >= -1);
+  await swipe();
+  await page.waitForFunction(() => document.querySelector('dialog[open] [data-role=fsStage]').scrollLeft > 0);
+  assert.match(await count.textContent(), /^2\s*\//);
+}
+
 async function unlock(page) {
   await page.goto(site + '/work/thordata?visor=1');
   await page.waitForSelector('#visorControls .hog-key');
@@ -182,6 +223,9 @@ try {
     const browser = await engine.launch(engine === firefox ? { firefoxUserPrefs: { 'network.proxy.type': 0 } } : {});
     try {
       console.log(engine.name(), browser.version());
+      if (engine === chromium) {
+        await check(browser, 'mobile document swipe distinguishes paging from pan', { hasTouch: true, isMobile: true }, mobileDocument);
+      }
       await check(browser, 'case source links and paired lightbox', {}, evidenceLinks);
       await check(browser, 'reduced motion charts', { colorScheme: 'light' }, page => checkCharts(page, true));
       await check(browser, 'animated charts', { reducedMotion: 'no-preference', colorScheme: 'dark',

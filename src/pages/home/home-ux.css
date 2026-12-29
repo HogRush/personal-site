@@ -145,3 +145,88 @@ html:not([data-world]) .site-nav .nav-link {
     html:not([data-world]) .site-nav .nav-link { corner-shape: squircle; }
   }
 }
+
+/* 首页移动端：手套固定在安全区，正文和可操作区域为它留位。
+   与 infinity-v1.js 的 pinnedDock 条件一致。只按宽度定尺，地址栏伸缩时不重排。 */
+@media (max-width: 768px), (any-pointer: coarse) and (max-width: 1280px) {
+  html.js:not([data-world]) {
+    --home-glove: clamp(48px, 14vw, 55px);
+    --home-glove-right: max(8px, env(safe-area-inset-right));
+    --home-clear: calc(var(--home-glove-right) + var(--home-glove) + 6px);
+    --home-centered: calc(100vw - 2 * var(--home-clear));
+    --home-edge: 24px;
+  }
+  html.js:not([data-world]) .about-body p { text-wrap: pretty; }
+  html.js:not([data-world]) .projects-grid .card-desc { text-wrap: balance; }
+  html.js:not([data-world]) [data-infinity] {
+    --inf-size: var(--home-glove);
+    --inf-dock-right: var(--home-glove-right);
+    --inf-dock-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  html.js:not([data-world]) .inf-dock { bottom: var(--inf-dock-bottom); }
+  html.js:not([data-world]) #zero-guide { --zero-size: max(44px, calc(var(--inf-size) * .84)); }
+  html.js:not([data-world]) .about-body { max-width: calc(50% + 50vw - var(--home-clear)); }
+  html.js:not([data-world]) .contact-line,
+  html.js:not([data-world]) .contact .section-title {
+    max-width: var(--home-centered);
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  html.js:not([data-world]) .projects-grid .card {
+    --card-end: max(var(--card-inset), calc(var(--home-clear) - var(--home-edge)));
+    padding-inline-end: var(--card-end);
+  }
+  html.js:not([data-world]) .projects-grid .card-glyph { inset-inline-end: var(--card-end); }
+  html.js:not([data-world]) .home-footer .footer-social {
+    /* 44px 的社交按钮在图标边缘外另占 4px 点击区。 */
+    margin-inline-end: max(0px, calc(var(--home-clear) - var(--home-edge) + 4px));
+  }
+}
+@media (max-width: 480px) {
+  html.js:not([data-world]) { --home-edge: 16px; }
+  html.js:not([data-world]) .hero-actions .btn { max-width: min(280px, var(--home-centered)); }
+  html.js:not([data-world]) .home-footer { padding-inline: var(--home-edge); }
+  html.js:not([data-world]) .footer-inner { column-gap: 8px; }
+}
+@media (max-width: 340px) {
+  html.js:not([data-world]) .home-footer-copy { font-size: 12px; }
+}
+@media (min-width: 449px) and (max-width: 768px), (max-width: 448px) and (max-height: 460px) {
+  html.js:not([data-world]) .hero-sub { max-width: min(34em, var(--home-centered)); }
+  html.js:not([data-world]) .hero-traits {
+    max-width: var(--home-centered);
+    margin-inline: auto;
+  }
+}
+
+/* Compact screens keep the three numbered lines and shorter, balanced card copy. */
+@media (max-width: 768px) {
+  html:not([data-world]) .section-kicker { font-size: 13px; }
+  html:not([data-world]) .projects-grid { gap: 16px; }
+  html:not([data-world]) .projects-grid .card { min-height: 174px; }
+  html:not([data-world]) .hero-trait { font-size: 15px; }
+  html:not([data-world]) .trait-num { font-size: 16px; }
+}
+@media (max-width: 620px) {
+  html:not([data-world]) .hero-traits {
+    display: grid;
+    grid-template-columns: max-content;
+    justify-content: center;
+    row-gap: 6px;
+    text-align: start;
+  }
+  html:not([data-world]) .hero-trait { gap: 10px; align-items: baseline; }
+}
+@media (max-width: 480px) {
+  html:not([data-world]) .hero-actions .btn { font-size: 15px; }
+  html:not([data-world]) .hero-actions .btn-primary { min-height: 46px; }
+}
+@media (max-width: 360px) {
+  html:not([data-world]) .about-tail { white-space: nowrap; }
+  html:not([data-world]) .projects-grid .card { --card-glyph-size: 36px; --card-inset: 16px; }
+  html:not([data-world]) .projects-grid .card-title { font-size: 18px; }
+  html:not([data-world]) .hero { --hero-top: 32px; }
+  html:not([data-world]) .hero-mark-wrap { margin-bottom: 14px; }
+  html:not([data-world]) .hero-sub { margin-bottom: 22px; }
+  html:not([data-world]) .hero-traits { margin-bottom: 24px; }
+}

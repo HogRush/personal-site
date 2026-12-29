@@ -2294,3 +2294,45 @@ a.cs-code-path:hover { color: var(--color-text); text-decoration-color: currentC
   content-visibility: auto;
   contain-intrinsic-block-size: auto 480px;
 }
+
+/* 移动端数据、证据和文档预览 */
+@media (max-width: 960px) {
+  .cs-stats { --cs-stat-label: 13px; --cs-stat-basis: 13px; --cs-stat-pad-x: 10px; }
+  .cs-stat-num .cs-unit { font-size: max(13px, calc(var(--cs-stat-num) * var(--cs-stat-unit))); }
+  .cs-eyebrow, .cs-role-sub, .cs-evset-h, .cs-evset-h b, .cs-ev-m,
+  .cs-feature-cap .cs-feature-note, .cs-feature-zoom, .cs-feature-cap, .cs-feature-cap .cs-range,
+  .cs-table caption, .cs-table-cap, .cs-review .cs-rt,
+  .cs-role-table th, .cs-table th, .cs-table td::before, .cs-doc-fit,
+  .cs-res-tag, .cs-res-basis, .cs-res-label, .cs-joint .cs-jt, .cs-joint .cs-jb,
+  .cs-lb-title, .cs-lb-close, .cs-lb-cap, .cs-code-t, .cs-code-path,
+  .cs-code-body pre, .cs-code-note, .cs-doc-meta, .cs-doc-ht-sub, .cs-doc-collapse,
+  .cs-doc-ev-st, .cs-doc-ev-p, .cs-doc-fs-zl, .cs-doc-zoom span { font-size: 13px; }
+  .cs-table th { white-space: normal; overflow-wrap: anywhere; letter-spacing: 0.03em; }
+  .cs-code-lang, .cs-doc-fs-thn { font-size: 12px; }
+  .cs-doc-desc { display: block; font-size: 15px; }
+  .cs-lb-close { flex: none; min-height: 40px; white-space: nowrap; }
+  .cs-lb-frame { flex-shrink: 0; }
+  /* 并排双图比屏幕宽时保留左图起点，可左右滑动查看全图。 */
+  .cs-lb-frame.is-row { justify-content: flex-start; justify-content: safe center; }
+  .cs-stat-basis span { text-wrap: balance; }
+  .cs-sec, .cs-lede, .cs-step-body p, .cs-baseline, .cs-doc-desc, .cs-table caption,
+  .cs-table-cap, .cs-code-note, .cs-jb, .cs-review li, .cs-role-table td, .cs-context li { text-wrap: balance; }
+  .cs-code-head { flex-wrap: wrap; gap: 6px 12px; }
+  .cs-code-path { white-space: normal; overflow-wrap: anywhere; }
+  .cs-code-src { width: 40px; height: 40px; }
+  a.cs-code-path { display: flex; align-items: center; min-height: 40px; min-width: 40px; }
+  .cs-doc-primary, .cs-doc-dl, .cs-doc-collapse, .cs-doc-zoom, .cs-doc-fit { min-height: 40px; }
+  .cs-doc-zoom button, .cs-doc-pgbtn, .cs-doc-fbtn, .cs-doc-fs-zbtn { width: 40px; height: 40px; }
+  .cs-doc-fs-input { height: 40px; font-size: 16px; }
+  /* 放大后横向从左缘开始滚动，较小的页面仍由画布的自动外边距居中。 */
+  .cs-doc-fs-stage { justify-content: flex-start; }
+  /* 箭头移至底栏两侧，避免压住缩略图和文档。 */
+  .cs-doc-fs-main { position: static; }
+  .cs-doc-fs-bar { gap: 8px; height: 52px; }
+  .cs-doc-fs-nav { width: 38px; height: 38px; top: auto; bottom: 7px; transform: none; }
+  .cs-doc-fs-nav.is-prev { left: 5px; }
+  .cs-doc-fs-nav.is-next { right: 5px; }
+}
+@media (min-width: 641px) and (max-width: 720px) {
+  .cs-table--kw th, .cs-table--kw td { padding-inline: 10px; }
+}

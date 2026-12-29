@@ -498,6 +498,13 @@ body:has(#table[open]:not(.leaving)) :is(header, .blog-hero, .drawrow, footer) {
   color: #852338;
   font-size: 13px;
 }
+/* 文章出处属于牌桌内容，不参与背景页脚的淡出。 */
+@media (max-width: 960px) {
+  #table #secret footer {
+    opacity: 1;
+    transform: none;
+  }
+}
 #secret p {
   margin: 1em 0;
 }
@@ -508,6 +515,12 @@ body:has(#table[open]:not(.leaving)) :is(header, .blog-hero, .drawrow, footer) {
 }
 #table:has(#secret:not([hidden])) > :is(#pack, #caption, #actions) {
   display: none;
+}
+@media (orientation: landscape) and (max-height: 440px) and (max-width: 960px) {
+  /* 返回按钮接收焦点时，首屏仍保留标题和文章开头。 */
+  #secret { padding: 12px 22px; line-height: 1.5; }
+  #secret p { margin: 0.5em 0; }
+  #secret button { margin-top: 8px; }
 }
 @media (height<=540px) {
   #caption {

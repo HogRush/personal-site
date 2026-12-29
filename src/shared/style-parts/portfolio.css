@@ -200,3 +200,14 @@ body.work-body > .work-page { flex: 1 0 auto; }
 .card > .card-link[aria-disabled="true"]:hover svg { transform: none; }
 
 
+
+/* Keep label and value on the same row. Avoid a detached separator on wrap. */
+@media (max-width: 600px) {
+  .work-meta { display: grid; gap: 6px; }
+  .work-meta-sep { display: none; }
+  .work-meta-item { gap: 12px; }
+  .work-meta-label { min-width: 2.2em; flex: none; }
+}
+@media (min-width: 601px) and (max-width: 1024px) {
+  .work-meta-sep { color: var(--color-text-muted); }
+}

@@ -3372,7 +3372,9 @@ function releaseBolt(t, origin) {
 window.addEventListener('resize', () => {
   if (innerWidth === W && abs(innerHeight - H) < 2) return;
   cancelPendingJump();
-  if (mode) stop();
+  // Landing has already handed focus and scrolling back to the destination.
+  // A toolbar resize or rotation during the last notice must not undo that visit.
+  if (mode && !(mode === 'jump' && landed)) stop();
   size();
   background(0);
 });

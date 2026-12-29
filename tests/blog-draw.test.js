@@ -23,7 +23,7 @@ test('the Joker reveal ships the Jinx layer without preview-only hooks', () => {
   expect(blog).not.toMatch(/rel="preload"[^>]*crown/);
   expect(js).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
   expect(js).not.toMatch(/draw-joker|forceJoker|URLSearchParams/);
-  const css = read(dir + 'deck.css');
+  const css = read(dir + 'deck-mobile-20261229.css');
   expect(css).toContain('#jinx-echo');
   expect(css).not.toMatch(/infinite/);
   expect(blog).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
@@ -35,10 +35,10 @@ test('the Joker art stays lazy, compressed, and retires the old plates', () => {
   expect(art.toString('ascii', 8, 12)).toBe('WEBP');
   expect(art.byteLength).toBeLessThan(200000);
   expect(read('blog.html')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
-  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck.css?v=20261226-cards1');
+  expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck-mobile-20261229.css?v=b6ff8a69c0a8');
   expect(read('blog.html')).toContain('/assets/blog-draw-v1/deck-c19d523c5406.js?v=c19d523c5406');
   expect(read(dir + 'deck-c19d523c5406.js')).toContain('/assets/blog-draw-v1/crown-toon-768.webp');
-  expect(read(dir + 'deck.css')).toContain('crown-toon-768.webp');
+  expect(read(dir + 'deck-mobile-20261229.css')).toContain('crown-toon-768.webp');
   for (const file of ['crown-toon.webp', 'crown.webp', 'crown-wave.webp']) {
     expect(existsSync(new URL('../dist/' + dir + file, import.meta.url))).toBe(false);
   }
@@ -46,7 +46,7 @@ test('the Joker art stays lazy, compressed, and retires the old plates', () => {
 });
 
 test('built selectors still target controls inside the draw dialog', () => {
-  const css = read(dir + 'deck.css');
+  const css = read(dir + 'deck-mobile-20261229.css');
   expect(css).toMatch(/#table \*?:focus-visible/);
   expect(css).toMatch(/#table\.leaving \*?:is\(/);
   expect(css).toMatch(/#table:has\(#secret:not\(\[hidden\]\)\)\s*>\s*:is\(#pack/);
@@ -66,7 +66,7 @@ test('sound samples match the PCM format read by the card player', () => {
 });
 
 test('result actions use 44px capsule buttons and semantic subtitle lines', () => {
-  const css = read(dir + 'deck.css');
+  const css = read(dir + 'deck-mobile-20261229.css');
   expect(css).toContain('.card-sub-line{');
   expect(css).toMatch(/#actions #read,#actions #again\{[^}]*border-radius:999px/);
   expect(css).toMatch(/#actions #read,#actions #again\{[^}]*min-height:44px/);

@@ -276,3 +276,21 @@ dialog::backdrop {
 }
 
 
+
+/* Keep icon artwork centred while widening the touch area into the existing gap. */
+@media (max-width: 768px), (any-pointer: coarse) and (max-width: 1024px) {
+  html:not([data-world]) .header-actions .icon-btn,
+  html:not([data-world]) .footer-social .icon-btn {
+    inline-size: 44px;
+    block-size: 44px;
+    margin: -4px;
+  }
+  html:not([data-world]) .site-header .brand { min-block-size: 44px; }
+  html:not([data-world]) .blog-footer-actions a { inline-size: 44px; block-size: 44px; }
+  html:not([data-world]) .blog-footer-actions svg { inline-size: 16px; block-size: 16px; }
+}
+@media (max-width: 360px) {
+  .blog-footer { padding-inline: 16px; }
+  .blog-footer-row { column-gap: 6px; row-gap: 4px; }
+  .blog-footer-copy { font-size: 13px; }
+}

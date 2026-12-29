@@ -1,7 +1,7 @@
 import { test, expect } from 'bun:test';
 import { readFileSync, existsSync } from 'node:fs';
 
-const css = readFileSync(new URL('../dist/assets/entries/20261229/styles.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../dist/assets/entries/mobile-20261229/styles.css', import.meta.url), 'utf8');
 const headers = () => readFileSync(new URL('../dist/_headers', import.meta.url), 'utf8');
 const blog = readFileSync(new URL('../dist/blog.html', import.meta.url), 'utf8');
 const articles = [...blog.matchAll(/<a class="blog-card-link" href="(\/blog\/[^"#]+)"/g)]

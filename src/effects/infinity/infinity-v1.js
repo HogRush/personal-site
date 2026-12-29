@@ -18,6 +18,7 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const siteHeader = document.querySelector('.site-header');
   const mobileNav = matchMedia('(max-width: 768px)');
+  const mobileAsh = matchMedia('(max-width: 768px), (pointer: coarse)');
   const targets = [...document.querySelectorAll('[data-snap-target]')].filter(el => !el.closest('[data-snap-ignore]') && !el.querySelector('[data-snap-ignore]'));
   if (!targets.length) return;
   const FRAME_SIZE = 80, FRAME_COUNT = 48, GESTURE = 2800;
@@ -34,12 +35,19 @@
   let stage = 0, run = null, frame = 0, history = [], audio = null, bus = null;
   let width = 0, height = 0, scale = 1, lastLift = -1, dockFrame = 0;
   let typeTimers = [];
+  // A fixed touch dock shares a reserved margin with the home layout (home-ux.css).
+  const pinnedDock = matchMedia('(max-width: 768px), (any-pointer: coarse) and (max-width: 1280px)');
   const protectedLinks = [...document.querySelectorAll('main .hero-actions, main .contact-actions, .home-footer .footer-social, main .card-link:not([aria-disabled])')];
   const contactText = document.querySelector('main .contact-line');
   const obstacles = contactText ? [...protectedLinks, contactText] : protectedLinks;
 
   function keepClear() {
     dockFrame = 0;
+    if (pinnedDock.matches) {
+      dock.style.removeProperty('--inf-lift');
+      lastLift = 0;
+      return;
+    }
     if (root.hasAttribute('data-finale')) return;
     const r = dock.getBoundingClientRect();
     const hit = [];
@@ -56,7 +64,10 @@
     if (top - lift < 84) lift = 0;
     if (lift !== lastLift) { lastLift = lift; dock.style.setProperty('--inf-lift', `${lift}px`); }
   }
-  function dockSoon() { if (!dockFrame) dockFrame = requestAnimationFrame(keepClear); }
+  function dockSoon() {
+    if (!dockFrame && (!pinnedDock.matches || lastLift > 0)) dockFrame = requestAnimationFrame(keepClear);
+  }
+  pinnedDock.addEventListener?.('change', dockSoon);
   contactText?.addEventListener('transitionend', (e) => {
     if (e.propertyName === 'transform') dockSoon();
   });
@@ -367,7 +378,8 @@
     const el = t.el, w = el.offsetWidth, h = el.offsetHeight;
     const nightCap = el.classList.contains('hero-logo') && document.documentElement.hasAttribute('data-hog-night') &&
       !!(window.__hogNightCap && window.__hogNightCap.complete && window.__hogNightCap.naturalWidth);
-    if (w === t.w && h === t.h && t.theme === document.documentElement.classList.contains('dark') && t.nightCap === nightCap) return;
+    const mobile = mobileAsh.matches;
+    if (t.mobile === mobile && w === t.w && h === t.h && t.theme === document.documentElement.classList.contains('dark') && t.nightCap === nightCap) return;
     t.w = w; t.h = h; t.theme = document.documentElement.classList.contains('dark'); t.nightCap = nightCap;
     const sample = inkSnapshot(el);
     let seed = t.seed;
@@ -398,6 +410,94 @@
         }
       }
     }
+    if (mobile && !motion.matches) buttonDust(t, random);
+    t.mobile = mobile;
+    t.field = null;
+  }
+  // The solid button fills more than its text bounds. Add sparse crumbs
+  // after sampling the other ink, so the original seeded paths are untouched.
+  function buttonDust(t, random) {
+    const button = t.el.querySelector(':scope > .btn-primary');
+    if (!button) return;
+    const rect = t.el.getBoundingClientRect(), btn = button.getBoundingClientRect();
+    const style = getComputedStyle(button);
+    const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, btn.width/2, btn.height/2);
+    const color = style.backgroundColor;
+    for (let j = 0; j < t.rows.length; j++) {
+      const y = (j + .5) * t.sy, localY = y + rect.top - btn.top;
+      if (localY < 0 || localY > btn.height) continue;
+      for (let i = 0; i < t.nx; i++) {
+        const x = (i + .5) * t.sx, localX = x + rect.left - btn.left;
+        const dx = Math.max(0, radius - Math.min(localX, btn.width - localX));
+        const dy = Math.max(0, radius - Math.min(localY, btn.height - localY));
+        if (dx*dx + dy*dy > radius*radius || random() > .58) continue;
+        const flake = random() < .28;
+        t.dust.push({x: x + random()*2 - 1, y: y + random()*2 - 1,
+          threshold: t.rows[j][i], life: 740 + random()*840,
+          dx: 32 + random()*92, dy: -12 - random()*68,
+          turn: (random()-.5)*8, phase: random()*TAU, size: 1.5 + random()*2.4,
+          alpha: .65 + random()*.33, color, variant: Math.floor(random()*3), flake});
+      }
+    }
+  }
+  // Keep the same ash birth times at the centre of every original cell.
+  // Half steps between them add fine, stationary grain without multiplying particles.
+  function ashField(t) {
+    const nx = t.nx * 2, ny = t.rows.length * 2;
+    const field = Array.from({length: ny + 3}, () => new Float32Array(nx + 3));
+    let seed = t.seed, first = DUST, last = 0;
+    for (let y = 0; y <= ny; y++) {
+      const above = t.rows[Math.max(0, (y - 1) >> 1)];
+      const below = t.rows[Math.min(ny / 2 - 1, y >> 1)];
+      for (let x = 0; x <= nx; x++) {
+        const left = Math.max(0, (x - 1) >> 1), right = Math.min(nx / 2 - 1, x >> 1);
+        const mean = (above[left] + above[right] + below[left] + below[right]) * .25;
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const value = mean + ((x & y & 1) ? 0 : (seed / 4294967296 - .5) * 160);
+        field[y + 1][x + 1] = value;
+        first = Math.min(first, value);
+        last = Math.max(last, value);
+      }
+    }
+    return {field, first, last, nx, ny};
+  }
+  function ashContour(t, at) {
+    const {field, first, last, nx, ny} = t.field;
+    if (at < first) return `M0 0L${t.w} 0L${t.w} ${t.h}L0 ${t.h}Z`;
+    if (at >= last) return '';
+    // Marching squares. Each crossing connects to exactly one next crossing;
+    // following the directed edges also preserves holes and detached flakes.
+    const stride = (nx + 2) * 2, edges = new Map();
+    const link = (from, to, x, y) => {
+      // Omit intermediate points along the straight outside of the element.
+      const straight = (from & 1) ? (y < 0 || y > ny) && Math.abs(to - from) === 2
+                                  : (x < 0 || x > nx) && Math.abs(to - from) === stride;
+      const point = straight ? '' : (clamp(x, 0, nx)*t.sx/2).toFixed(1) + ' ' + (clamp(y, 0, ny)*t.sy/2).toFixed(1);
+      edges.set(from, {to, point});
+    };
+    for (let j = 0; j <= ny + 1; j++) {
+      const upper = field[j], lower = field[j + 1];
+      for (let i = 0; i <= nx + 1; i++) {
+        const a = upper[i], b = upper[i + 1], c = lower[i + 1], d = lower[i];
+        const top = j * stride + 2 * i, right = top + 3, bottom = top + stride, left = top + 1;
+        if (a > at && b <= at) link(top, d <= at ? left : c <= at ? bottom : right, i - 1 + (a-at)/(a-b), j - 1);
+        if (b > at && c <= at) link(right, a <= at ? top : d <= at ? left : bottom, i, j - 1 + (b-at)/(b-c));
+        if (c > at && d <= at) link(bottom, b <= at ? right : a <= at ? top : left, i - (c-at)/(c-d), j);
+        if (d > at && a <= at) link(left, c <= at ? bottom : b <= at ? right : top, i - 1, j - (d-at)/(d-a));
+      }
+    }
+    let path = '';
+    for (const start of edges.keys()) {
+      let id = start, command = 'M';
+      do {
+        const edge = edges.get(id);
+        edges.delete(id);
+        if (edge.point) { path += command + edge.point; command = 'L'; }
+        id = edge.to;
+      } while (id !== start);
+      path += 'Z';
+    }
+    return path;
   }
   function setGone(t, gone, partial = false) {
     t.el.toggleAttribute('data-snap-gone', gone);
@@ -430,7 +530,10 @@
     t.version=step;
     const at = step*MASK_STEP;
     let path = '';
-    for (let j=0;j<t.rows.length;j++) {
+    if (t.mobile) {
+      t.field ??= ashField(t);
+      path = ashContour(t, at);
+    } else for (let j=0;j<t.rows.length;j++) {
       const row=t.rows[j];
       for(let i=0;i<t.nx;) {
         if(row[i]<=at){i++;continue;}

@@ -1697,3 +1697,53 @@ html[data-archive-boot] .archive-boot { display: block; }
   .archive-boot-room { padding: 16px 12px 20px; }
   .archive-boot-books { min-height: 0; padding: 24px 8px 0; gap: 5px; }
 }
+
+/* 移动端展厅、书架和阅读器 */
+@media (max-width: 960px) {
+  .archive-search input, .mobile-bar select { font-size: 16px; }
+  .archive-section-meta, .result-type, .spine-author, .spine-author.is-long,
+  .toc-pages, .page-label, .paper-footer { font-size: 12px; }
+  .hall-count, .result-meta, .mobile-toc-btn, .paper-links button,
+  .toc-author, .toc-heading { font-size: 13px; }
+  .resource-intro, .resource-notes li, .reading-flow, .toc-intro { font-size: 15px; }
+  .resource-sheet h2 { padding-inline-end: 36px; overflow-wrap: anywhere; }
+  .page-label { letter-spacing: 0.08em; }
+  .book-spine { gap: 8px; }
+  .spine-title { white-space: nowrap; }
+  .spine-author { flex: none; overflow: visible; }
+  .paper-links button { min-width: 44px; }
+
+  /* 目录与简介共用一张纸滚动，避免长简介把章节列表挤到零高。 */
+  .page-pad:has(.toc-list) { overflow-y: auto; overscroll-behavior: contain; }
+  .toc-list { flex: 1 0 auto; overflow-y: visible; }
+  .toc-item { flex-shrink: 0; }
+}
+
+@media (max-width: 760px) {
+  /* 保留各书脊的高低差，为纵排书名和作者补足一行的高度。 */
+  .book-spine { height: calc(var(--spine-h) * var(--spine-scale) + 20px); padding-block: 8px; }
+}
+
+/* 矮横屏上阅读页和分页测量副本共用同一规则，给正文留出滚动区域。 */
+@media (max-height: 500px) and (max-width: 960px) and (orientation: landscape) {
+  .page-pad { padding: 8px 5% 0; overflow-y: auto; overscroll-behavior: contain; }
+  .page-label { padding-bottom: 3px; letter-spacing: 0.04em; }
+  .mobile-bar { margin: 2px 0; }
+  .reading-title, .toc-title { margin: 4px 0; font-size: 20px; }
+  .continuation-space { flex-basis: 4px; }
+  .reading-flow { min-height: 3.6em; line-height: 1.8; }
+  .paper-footer { min-height: 44px; padding: 0; }
+  .toc-author, .toc-intro, .toc-heading { margin-bottom: 6px; }
+  .toc-list { flex: 1 0 auto; overflow-y: visible; }
+}
+
+@media (min-width: 520px) and (max-width: 760px) and (max-height: 500px) {
+  /* 单页横屏并排放置章节标识和选择器，正文与目录保持整行。 */
+  .page-label:has(+ .mobile-bar) {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 54% 0 0;
+  }
+  .mobile-bar { position: absolute; inset: 8px 5% auto 48%; }
+}

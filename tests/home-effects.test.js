@@ -41,7 +41,7 @@ test('all module and artwork dependencies ship under the versioned effect direct
 
 test('home keeps compiled effect styles in cascade order without extra blocking links', () => {
   const html = read('index.html');
-  const main = html.indexOf('href="/assets/entries/20261229/styles.css');
+  const main = html.indexOf('href="/assets/entries/mobile-20261229/styles.css');
   const fx = html.indexOf('<style>' + read('assets/home-fx-v1.css') + '</style>');
   const worlds = html.indexOf('href="/assets/rift-v1/rift-20261229.css');
   const hog = html.indexOf('<style>' + read('assets/hog-v1/home.css') + '</style>');
@@ -54,7 +54,7 @@ test('home keeps compiled effect styles in cascade order without extra blocking 
 
 test('cold intro fetches both assets before styles and uses one shared charge module', () => {
   const html = read('index.html');
-  const head = html.slice(0, html.indexOf('href="/assets/entries/20261229/styles.css'));
+  const head = html.slice(0, html.indexOf('href="/assets/entries/mobile-20261229/styles.css'));
   expect(head).toContain("sessionStorage.getItem('hogrush.home.intro')");
   expect(head).toContain('intro=1');
   expect(head).toContain('/assets/hog-v1/boar.webp');
@@ -71,7 +71,7 @@ test('cold intro fetches both assets before styles and uses one shared charge mo
 
 test('world medallion tip, capsule hint, and image-only breathing stay protected', () => {
   const fx = read('assets/home-fx-v1.css');
-  const inf = read('assets/infinity-v1.js');
+  const inf = read('assets/entries/mobile-20261229/infinity-v1.js');
 
   expect(fx).toContain('content:"THE WORLD"');
   expect(fx).toContain('transform:scale(.58)');

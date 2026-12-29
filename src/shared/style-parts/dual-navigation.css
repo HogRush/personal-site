@@ -238,3 +238,21 @@ html:is(:not(.js), [data-basic-nav]) .article-topbar .site-nav .nav-link {
     clip-path: inset(50%);
   }
 }
+
+@media (max-width: 768px), (any-pointer: coarse) {
+  html.js:not([data-world]) .site-header .site-nav .nav-link,
+  html:not([data-world]) .footer-nav a {
+    min-block-size: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  html:not([data-world]) .footer-nav a { min-inline-size: 44px; justify-content: center; }
+}
+@media (min-width: 769px) and (any-pointer: coarse) {
+  /* Keep the 45px navigation row. The home controls already have extra space. */
+  html.js:not([data-world]) .site-header[data-nav="dual"] .header-inner:not([data-inf-split-nav]) .site-nav { padding-block: .5px; }
+  html.js:not([data-world]) .site-header:not(.article-topbar) .site-nav .nav-link {
+    min-inline-size: 44px;
+    justify-content: center;
+  }
+}

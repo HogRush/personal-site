@@ -825,3 +825,32 @@ html.dark .po-filter[aria-pressed="true"] {
     padding-inline-start: 10px;
   }
 }
+
+/* 移动端作品说明与翻译演示 */
+@media (max-width: 960px) {
+  .po-card-desc, .po-sec-desc, .po-closing-desc { font-size: 15px; }
+  .po-cover-foot, .po-hub-body span, .po-metric small,
+  .po-demo-head, .po-steps, .po-key { font-size: 13px; }
+  .po-cover-badge { font-size: 12px; }
+  .po-hub-body span { white-space: normal; }
+  .po-key, .po-filter { min-height: 44px; }
+  .po-card-title-link { display: inline-block; text-wrap: balance; }
+  .po-card-desc, .po-closing-desc, .po-metric small, .po-row-main small { text-wrap: balance; }
+  .po-steps, .po-metric strong { white-space: nowrap; }
+  .po-cover-top { flex-wrap: wrap; gap: 6px 10px; }
+  .po-cover { height: auto; min-height: 244px; }
+  .po-cover-inner { min-height: inherit; gap: 14px; }
+}
+
+@media (max-width: 375px) {
+  /* 让流量数值与单位在窄卡片内保留在同一行。 */
+  .po-metrics { gap: 10px; }
+  .po-metric + .po-metric { padding-inline-start: 10px; }
+  .po-metric strong { font-size: clamp(26px, 8.1vw, 30px); }
+}
+
+/* A single-row footer must clear the floating return button. The centred
+   1160px column already has room once the viewport reaches 1312px. */
+@media (min-width: 641px) {
+  .po-page + .home-footer .footer-social { margin-inline-end: clamp(0px, 656px - 50vw, 52px); }
+}

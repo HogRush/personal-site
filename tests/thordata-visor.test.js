@@ -14,7 +14,7 @@ test('Thordata case page ships the visor as a lazy, single-unlock enhancement', 
   expect(html).not.toContain('贾维斯面板待优化');
   expect(html).not.toContain('name="robots" content="noindex');
   expect(html).toContain('hogrush.thordata.refine.v2.unlocked');
-  expect(html).toContain('/work/thordata-visor.css?v=20261223-min1');
+  expect(html).toContain('/assets/entries/mobile-20261229/thordata-visor.css?v=464f67da2f5e');
   expect(html).toContain('<link rel="preload" as="script" href="/assets/entries/20261229/thordata-visor-boot.js?v=' + version + '" />');
   expect(html).toContain('<div class="scan-slot">');
   expect(html).toContain('id="visorControls"');
@@ -25,10 +25,10 @@ test('Thordata case page ships the visor as a lazy, single-unlock enhancement', 
   expect(boot).toBeLessThan(deferred);
   expect(html).not.toContain('/work/thordata-visor.js?v=' + version + '"');
   // The existing document viewer / counter scripts stay wired.
-  expect(html).toContain('/work/thordata-docs.js?v=20261226-docs1');
+  expect(html).toContain('/assets/entries/mobile-20261229/thordata-docs.js?v=d0121a122c61');
   expect(readFileSync(new URL('../src/pages/work/thordata/thordata-docs.js', import.meta.url), 'utf8')).toContain("var PAGES_V = '20261226-docs1'");
   expect(html).toContain('/work/thordata-enhance.js?v=20261217-ench1');
-  expect(html).toContain('/assets/entries/20261229/thordata-enhance.css?v=20261229-case1');
+  expect(html).toContain('/assets/entries/mobile-20261229/thordata-enhance.css?v=a752b94f545d');
   expect(html).toContain('/assets/entries/20261229/thordata.js?v=20261229-case1');
 });
 
@@ -85,7 +85,7 @@ test('the central project readout HUD exits with the surrounding HUD', () => {
 });
 
 test('the visor stylesheet keeps descendant selectors intact after CSS minification', () => {
-  const css = read('work/thordata-visor.css');
+  const css = read('assets/entries/mobile-20261229/thordata-visor.css');
   expect(css).toMatch(/\[data-optics=locked\] \*?:is\(/);
   expect(css).toContain('html[data-optics=locked] #visorControls{display:flex}');
   expect(css).not.toMatch(/\[data-optics=locked\]:is\(/);
@@ -96,7 +96,7 @@ test('the visor stylesheet keeps descendant selectors intact after CSS minificat
 
 test('visor assets ship locally with immutable caching and compressed audio', () => {
   for (const file of [
-    'work/thordata-visor.css', 'work/thordata-visor-boot.js', 'work/thordata-visor.js', 'work/thordata-identity.js',
+    'assets/entries/mobile-20261229/thordata-visor.css', 'work/thordata-visor-boot.js', 'work/thordata-visor.js', 'work/thordata-identity.js',
     'assets/vendor/LICENSE-three', 'assets/thordata-visor/readhead.mp3',
     'assets/thordata-visor/visor-lock.mp3', 'assets/thordata-visor/voice-release.mp3',
     'assets/thordata-visor/scan-sources.txt', 'assets/thordata-visor/LICENSE-three',

@@ -456,3 +456,28 @@ html.dark .article-body .article-quote {
 }
 
 
+
+/* The compact header can have a back link, the wordmark and two controls. */
+@media (max-width: 768px), (any-pointer: coarse) and (max-width: 1024px) {
+  .article-topbar .header-actions { gap: 8px; }
+  .article-topbar .article-back { min-height: 44px; }
+  .article-topbar .site-nav { max-height: calc(100svh - 84px); overflow-y: auto; }
+  .blog-card-title, .article-title, .article-body :is(h2, h3) { text-wrap: balance; }
+  .blog-card-summary, .article-deck { text-wrap: balance; }
+  .blog-time::before { color: var(--color-text-muted); }
+}
+@media (max-width: 380px) {
+  .article-topbar .header-inner { padding-inline: 12px; }
+  .article-topbar .brand { gap: 6px; }
+  .article-topbar .brand-name { font-size: 20px; }
+  .article-meta { column-gap: 8px; row-gap: 6px; }
+  .article-meta time, .article-time { font-size: 13px; }
+  .blog-meta { column-gap: 8px; row-gap: 6px; }
+  .blog-meta > .blog-tag { padding-inline: 8px; }
+}
+@media (max-width: 360px) {
+  /* Keep date and reading time together, including non-pinned articles. */
+  .blog-meta:not(:has(.blog-when)) { display: grid; grid-template-columns: max-content 1fr; }
+  .blog-meta:not(:has(.blog-when)) > .blog-tag { grid-column: 1 / -1; justify-self: start; }
+  .blog-meta > .blog-time::before { margin-left: 4px; }
+}

@@ -36,7 +36,7 @@ test('CSS minification keeps descendant combinators before pseudo-classes', () =
 });
 
 test('built CSS keeps the descendant-pseudo rules that the old minifier broke', () => {
-  const styles = read('assets/entries/20261229/styles.css');
+  const styles = read('assets/entries/mobile-20261229/styles.css');
   expect((styles.match(/\.projects-grid :is\(/g) || []).length).toBe(4);
   expect(styles).not.toContain('.projects-grid:is(');
 
@@ -46,8 +46,8 @@ test('built CSS keeps the descendant-pseudo rules that the old minifier broke', 
 
   expect(read('assets/rift-v1/rift-20261229.css')).toContain('[data-world] :is(');
   expect(read('assets/rift-v1/world-nav.css')).toContain('.site-header :is(');
-  expect(read('assets/blog-draw-v1/deck.css')).toMatch(/#table:has\(#secret:not\(\[hidden\]\)\)\s*>\s*:is\(#pack/);
+  expect(read('assets/blog-draw-v1/deck-mobile-20261229.css')).toMatch(/#table:has\(#secret:not\(\[hidden\]\)\)\s*>\s*:is\(#pack/);
   expect(read('archive-grace.css')).toMatch(/#wick\.used:not\([^)]*\) span/);
-  expect(read('work/case.css')).toContain('.cs-page :where(h1');
-  expect(read('assets/entries/20261229/thordata-enhance.css')).toContain('.cs-page :where(ul,ol)');
+  expect(read('assets/entries/mobile-20261229/case.css')).toContain('.cs-page :where(h1');
+  expect(read('assets/entries/mobile-20261229/thordata-enhance.css')).toContain('.cs-page :where(ul,ol)');
 });

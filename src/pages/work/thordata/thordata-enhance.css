@@ -511,3 +511,12 @@ html.dark .cs-page .cs-doc-card.is-static:hover {
     0 3px 10px -4px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 234, 204, 0.05);
 }
+
+/* 移动端动图控制和文档工具栏 */
+@media (max-width: 960px) {
+  .cs-motion-cap, .cs-motion-toggle { font-size: 13px; }
+  .cs-motion-toggle { min-height: 40px; }
+  .cs-page .cs-doc-tools-r { justify-content: center; }
+  .cs-page .cs-doc-evs { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+  .cs-page .cs-doc-ev { max-width: 100%; }
+}

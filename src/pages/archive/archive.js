@@ -316,6 +316,10 @@ import {
     }
   }
 
+  function bookCategory(book) {
+    return book.group === 'thought' ? '个人思考' : '读书笔记';
+  }
+
   function buildShelfRow(books) {
     var row = document.createElement('div');
     row.className = 'shelf-row';
@@ -331,7 +335,7 @@ import {
       a.style.setProperty('--cloth', b.cloth);
       a.style.setProperty('--spine-w', b.w + 'px');
       a.style.setProperty('--spine-h', b.h + 'px');
-      a.setAttribute('aria-description', b.status + '，读书笔记');
+      a.setAttribute('aria-description', b.status + '，' + bookCategory(b));
 
       var t = document.createElement('span');
       t.className = 'spine-title';
@@ -395,7 +399,7 @@ import {
         kind: 'book', book: b, title: b.title, author: b.author,
         tag: b.tag, status: b.status, intro: b.intro,
         typeLabel: b.group === 'thought' ? '示例专题' : '读书笔记',
-        meta: b.author + ' · ' + b.status + ' · ' + (b.group === 'thought' ? '个人思考' : '读书笔记')
+        meta: b.author + ' · ' + b.status + ' · ' + bookCategory(b)
       };
     });
     STORE.listResources().forEach(function (r) {
@@ -538,7 +542,7 @@ import {
 
     var label = document.createElement('div');
     label.className = 'page-label';
-    label.textContent = 'CHAPTER ' + num(chapter + 1) + ' / 读书笔记';
+    label.textContent = pageLabel(book, chapter);
     pad.append(label);
 
     if (isMobile()) {
@@ -685,8 +689,8 @@ import {
   /* ---------------------------------------------------------
      渲染纸页
      --------------------------------------------------------- */
-  function pageLabel(chapter) {
-    return 'CHAPTER ' + num(chapter + 1) + ' / 读书笔记';
+  function pageLabel(book, chapter) {
+    return 'CHAPTER ' + num(chapter + 1) + ' / ' + bookCategory(book);
   }
 
   function buildFooter(page, side) {
@@ -785,7 +789,7 @@ import {
 
     var author = document.createElement('p');
     author.className = 'toc-author';
-    author.textContent = currentBook.author + ' · ' + currentBook.status + ' · 读书笔记';
+    author.textContent = currentBook.author + ' · ' + currentBook.status + ' · ' + bookCategory(currentBook);
     pad.append(author);
 
     var intro = document.createElement('p');
@@ -843,7 +847,7 @@ import {
 
     var label = document.createElement('div');
     label.className = 'page-label';
-    label.textContent = pageLabel(page.chapter);
+    label.textContent = pageLabel(currentBook, page.chapter);
     pad.append(label);
 
     if (isMobile()) pad.append(mobileBar(page.chapter));
@@ -919,7 +923,7 @@ import {
     var directory = isMobile() && nav.directory;
     els.status.textContent = currentBook.title + (directory ? '，目录' : '') +
       '，第 ' + pageNumber(directory ? null : page) + ' 页，共 ' + (pages.length + 1) + ' 页。';
-    els.readerTitle.textContent = '《' + currentBook.title + '》读书笔记';
+    els.readerTitle.textContent = '《' + currentBook.title + '》' + bookCategory(currentBook);
 
     var sel = els.rightPaper.querySelector('.mobile-bar select');
     if (sel) sel.value = String(chapter);
@@ -1191,7 +1195,7 @@ import {
     var a = document.createElement('span');
     a.textContent = book.status;
     var b = document.createElement('span');
-    b.textContent = '读书笔记';
+    b.textContent = bookCategory(book);
     foot.append(a, b);
 
     els.cover.append(kicker, middle, foot);

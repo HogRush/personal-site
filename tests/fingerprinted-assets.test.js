@@ -1,3 +1,5 @@
+import { minifyCss } from '../scripts/minify-css.mjs';
+import baseline from '../scripts/release/production-baseline.json';
 import { test, expect } from 'bun:test';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -20,7 +22,15 @@ test('project and product use deterministic content URLs without changing legacy
       const matches = html.match(new RegExp(`/assets/pilot/${page}-[a-f0-9]{12}\\.${ext}`, 'g')) ?? [];
       expect(matches).toHaveLength(1);
       verify(matches[0]);
-      expect(read(matches[0].slice(1)).equals(read(page + '.' + ext))).toBe(true);
+      const name = page + '.' + ext;
+      const asset = matches[0].slice(1);
+      if (ext === 'css') {
+        const source = readFileSync(new URL('../src/pages/' + page + '/' + name, import.meta.url), 'utf8');
+        expect(text(asset)).toBe(minifyCss(source, name));
+        expect(createHash('sha256').update(read(name)).digest('hex')).toBe(baseline.files[name]);
+      } else {
+        expect(read(asset).equals(read(name))).toBe(true);
+      }
     }
     expect(html).not.toContain('@@ASSET:');
   }

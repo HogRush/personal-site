@@ -49,6 +49,23 @@ async function scenario(browser, label, options, run) {
 }
 
 async function projectFocus(browser) {
+  await scenario(browser, 'project footer links remain reachable next to back-to-top', {
+    reducedMotion: 'reduce', hasTouch: true,
+  }, async page => {
+    await page.goto(site + '/project');
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [390, 641, 768, 769, 844, 1024, 1240, 1440]) {
+      await page.setViewportSize({ width, height: width <= 844 ? 390 : 800 });
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await page.waitForSelector('#po-topbtn.is-visible');
+      const targets = await page.locator('footer .footer-social a, #po-topbtn').evaluateAll(nodes => nodes.map(el => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      }));
+      assert.deepEqual(targets, [true, true, true, true], String(width));
+    }
+  });
+
   for (const colorScheme of ['light', 'dark']) {
     await scenario(browser, `project keyboard: ${colorScheme}`, { colorScheme, reducedMotion: 'reduce' }, async page => {
       await page.goto(site + '/project');
@@ -261,6 +278,21 @@ async function archiveHistory(browser) {
 }
 
 async function archiveControls(browser) {
+  await scenario(browser, 'archive uses the shelf category throughout the reader', { reducedMotion: 'reduce' }, async page => {
+    for (const [shelf, category] of [['reading', '读书笔记'], ['thought', '个人思考']]) {
+      const first = archive.listBooks(shelf)[0];
+      if (!first) continue;
+      await page.goto(site + '/archive/' + shelf);
+      const spine = page.locator('a[data-book-link="' + first.id + '"]');
+      assert.ok((await spine.getAttribute('aria-description')).endsWith(category));
+      await spine.click();
+      await page.locator('#reader-dialog[open] #reader.is-ready').waitFor();
+      assert.equal(await page.locator('#reader-title').textContent(), '《' + first.title + '》' + category);
+      assert.ok((await page.locator('#right-paper .page-label').textContent()).endsWith(category));
+      await page.keyboard.press('Escape');
+      await page.locator('#reader-dialog[open]').waitFor({ state: 'detached' });
+    }
+  });
   await bookScenario(browser, 'archive reader returns to overview controls', { reducedMotion: 'reduce' }, async page => {
     await page.goto(site + '/archive');
     await page.locator('#archive-search-input').fill(readerTitle);
@@ -432,7 +464,7 @@ async function archiveControls(browser) {
 async function archiveRecovery(browser) {
   for (const { path, asset } of [
     { path: '/archive/reading', asset: dataPath },
-    { path: '/archive', asset: '/assets/entries/reader-20261229c/archive.js' },
+    { path: '/archive', asset: '/assets/entries/mobile-20261229/archive.js' },
     { path: '/archive/reading', asset: '/archive-store.js' },
   ]) {
     await scenario(browser, `archive retry: ${asset}`, { viewport: { width: 390, height: 844 } }, async page => {
