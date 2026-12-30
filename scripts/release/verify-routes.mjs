@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { digest } from './manifest.mjs';
-import { previewRedirects } from '../preview-redirects.mjs';
-import { createPreviewServer } from '../preview-server.mjs';
+import { previewRedirects } from '../preview/redirects.mjs';
+import { createPreviewServer } from '../preview/server.mjs';
 
 export async function verifyRoutes(root, origin) {
   const read = path => readFileSync(join(root, path));

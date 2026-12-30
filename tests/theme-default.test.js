@@ -1,4 +1,4 @@
-import { expectedPages } from '../scripts/article-regression.mjs';
+import { expectedPages } from '../scripts/regression/articles.mjs';
 import { expect, test } from 'bun:test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { sep } from 'node:path';

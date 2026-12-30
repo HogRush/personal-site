@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { minifyCss } from '../scripts/minify-css.mjs';
+import { minifyCss } from '../scripts/build/minify-css.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
 const read = file => readFileSync(new URL(file, dist), 'utf8');

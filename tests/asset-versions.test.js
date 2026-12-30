@@ -1,4 +1,4 @@
-import { voidArticle, voidFixture, voidPublished } from '../scripts/article-regression.mjs';
+import { voidArticle, voidFixture, voidPublished } from '../scripts/regression/articles.mjs';
 import { verifyArchiveData } from '../scripts/release/archive-data.mjs';
 import { digest } from '../scripts/release/manifest.mjs';
 import baseline from '../scripts/release/production-baseline.json';

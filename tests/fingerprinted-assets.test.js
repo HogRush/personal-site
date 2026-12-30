@@ -1,4 +1,4 @@
-import { minifyCss } from '../scripts/minify-css.mjs';
+import { minifyCss } from '../scripts/build/minify-css.mjs';
 import baseline from '../scripts/release/production-baseline.json';
 import { test, expect } from 'bun:test';
 import { createHash } from 'node:crypto';

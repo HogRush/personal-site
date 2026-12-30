@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderPage } from '../scripts/site-sources.mjs';
+import { renderPage } from '../scripts/build/site-sources.mjs';
 import { createProjectAdapter } from '../scripts/data/projects.mjs';
 import { renderProjectMarkup } from '../scripts/data/project-render.mjs';
 

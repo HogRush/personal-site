@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { seal, verifySnapshot } from '../scripts/release/gate.mjs';
 import { digest, readRelease } from '../scripts/release/manifest.mjs';
-import { scriptPolicy } from '../scripts/script-policy.mjs';
-import { createPreviewServer } from '../scripts/preview-server.mjs';
+import { scriptPolicy } from '../scripts/build/script-policy.mjs';
+import { createPreviewServer } from '../scripts/preview/server.mjs';
 import baseline from '../scripts/release/production-baseline.json';
 
 const root = fileURLToPath(new URL('../', import.meta.url));

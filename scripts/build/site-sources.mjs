@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-const source = new URL('../src/', import.meta.url);
+const source = new URL('../../src/', import.meta.url);
 const read = file => readFileSync(new URL(file, source), 'utf8');
 const manifestLine = /^\/\* @part ([a-z][a-z0-9-]*\.(css|inc)) \*\/$/;
 const sharedEntries = {

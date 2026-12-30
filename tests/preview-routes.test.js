@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createPreviewServer } from '../scripts/preview-server.mjs';
+import { createPreviewServer } from '../scripts/preview/server.mjs';
 
 test('preview serves the archive, redirects, error page and retired responses including queries', async () => {
   const root = fileURLToPath(new URL('../dist/', import.meta.url));

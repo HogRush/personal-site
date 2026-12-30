@@ -1,4 +1,4 @@
-import { articles } from '../scripts/article-regression.mjs';
+import { articles } from '../scripts/regression/articles.mjs';
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

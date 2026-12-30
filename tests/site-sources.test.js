@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { renderPage } from '../scripts/site-sources.mjs';
+import { renderPage } from '../scripts/build/site-sources.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
 const src = new URL('../src/', import.meta.url);

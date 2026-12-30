@@ -1,5 +1,5 @@
-import { createBlogAdapter } from './data/blog.mjs';
-import baseline from './release/production-baseline.json';
+import { createBlogAdapter } from '../data/blog.mjs';
+import baseline from '../release/production-baseline.json';
 
 // The editor may withdraw any article, including the last one. Derive the
 // expected pages from validated source data, never from the build being tested.

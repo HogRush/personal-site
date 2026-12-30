@@ -4,12 +4,12 @@ import { mkdtempSync, mkdirSync, existsSync, writeFileSync, readFileSync, readdi
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { withStaging } from '../scripts/build-lock.mjs';
-import { checkIndex, checkPublicPath } from '../scripts/private-files.mjs';
+import { withStaging } from '../scripts/build/lock.mjs';
+import { checkIndex, checkPublicPath } from '../scripts/build/private-files.mjs';
 import { verifyRelease } from '../scripts/release/retain.mjs';
 import { readPages } from '../scripts/release/previous-pages.mjs';
 import { cleanDeck, oldDeck, deckHash } from '../scripts/release/entries.mjs';
-import { createPreviewServer } from '../scripts/preview-server.mjs';
+import { createPreviewServer } from '../scripts/preview/server.mjs';
 import { digest, readRelease } from '../scripts/release/manifest.mjs';
 import baseline from '../scripts/release/production-baseline.json';
 

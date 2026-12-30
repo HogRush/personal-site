@@ -1,4 +1,4 @@
-import { articles, voidArticle, voidFixture, voidPublished } from '../scripts/article-regression.mjs';
+import { articles, voidArticle, voidFixture, voidPublished } from '../scripts/regression/articles.mjs';
 import { expect, test } from 'bun:test';
 import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
