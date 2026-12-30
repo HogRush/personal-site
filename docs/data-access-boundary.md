@@ -12,7 +12,7 @@
 - `scripts/data/project-render.mjs`：把项目数据生成为 `/project`、`/work` 现有 HTML 片段；页面源里用 `<!-- @projects:... -->` 标记。
 - `scripts/data/html.mjs`：博客适配器使用的只读 HTML 解析小工具。
 - `scripts/data/blog.mjs`：博客只读适配器，解析 `blog.html` 与文章文件，校验预取提示和站点地图。
-- `tests/archive-data-contract.test.js`、`tests/blog-data-contract.test.js`、`tests/projects-data-contract.test.js`、`tests/project-data-render.test.js`、`tests/build-failure.test.js`：真实内容、损坏数据、渲染、构建失败保护测试。
+- `tests/pages/archive-data-contract.test.js`、`tests/pages/blog-data-contract.test.js`、`tests/pages/projects-data-contract.test.js`、`tests/pages/project-data-render.test.js`、`tests/build/build-failure.test.js`：真实内容、损坏数据、渲染、构建失败保护测试。
 - `tests/fixtures/archive-sample.json`、`blog-sample.json`、`projects-sample.json`：从真实内容截取的契约样本。
 
 ## 盘点
