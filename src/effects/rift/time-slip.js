@@ -259,6 +259,11 @@ export function mount(peakAt) {
   watch(root, ['data-rift-stage', 'data-world', 'data-jumping', 'data-returning', 'data-zero', 'data-infinity-finale']);
   watch(toggle, ['data-charge', 'data-crack']);
   watch(nav, ['class']);
+  // Mobile navigation still covers the logo while its closing transition
+  // runs. Recheck the hit target when the menu is actually hidden.
+  nav.addEventListener('transitionend', event => {
+    if (event.target === nav && event.propertyName === 'visibility') layout();
+  });
   watch(glove, ['data-mode', 'data-stage']);
   watch(main, ['inert']);
   watch(mark, ['class', 'style', 'hidden']);

@@ -145,7 +145,7 @@ test('Home glass peak, dusk signal and finale choice ship without preview-only h
 test('peak time slip ships the complete 134-frame atlas without preview controls', async () => {
   const html = read('index.html');
   const path = 'assets/rift-v1/';
-  expect(html).toContain("import('/assets/rift-v1/time-slip.js?v=20261230-2')");
+  expect(html).toContain("import('/assets/rift-v1/time-slip.js?v=20261230-3')");
   expect(html + read(path + 'time-slip.js')).not.toMatch(/slip-(tools|play|seek|slow|detail)/);
   const { frames, sheets } = await import(new URL(path + 'time-slip-atlas.js', dist).href);
   expect(frames).toHaveLength(134);

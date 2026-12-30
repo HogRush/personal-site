@@ -232,8 +232,8 @@
     "sha256": "c8a59dcab7a53d66e866785ddfa0bc75122f126b0101be4c5e4ed85031d3c170"
   },
   "assets/rift-v1/time-slip.js": {
-    "version": "20261230-2",
-    "sha256": "c260edd5abefd2ca100556bad8771ca800a5e8cc606055c6e6dfafc1748aafb7"
+    "version": "20261230-3",
+    "sha256": "9bc9f2c0a4174178dd61b5420040f3e391e00109fd68af0c6164fcf3f056c919"
   },
   "assets/rift-v1/world-content.css": {
     "version": "20261223-min1",

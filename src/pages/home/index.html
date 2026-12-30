@@ -584,7 +584,7 @@ SOFTWARE.
     peakAt = stage === '4' ? (peakAt ?? performance.now()) : undefined;
     if (pending || !stage || root.hasAttribute('data-world')) return;
     pending = true;
-    import('/assets/rift-v1/time-slip.js?v=20261230-2').then(({ mount }) => {
+    import('/assets/rift-v1/time-slip.js?v=20261230-3').then(({ mount }) => {
       glass.disconnect();
       mount(peakAt);
     }).catch(() => { pending = false; });

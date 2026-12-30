@@ -598,7 +598,9 @@ async function checkTransitFocus(page) {
 }
 
 async function effects(browser) {
-  await scenario(browser, 'time slip only loops on a visible peak, then yields to transit', {}, async page => {
+  await scenario(browser, 'time slip only loops on a visible peak, then yields to transit', {
+    viewport: { width: 320, height: 568 }, hasTouch: true,
+  }, async page => {
     const requested = [];
     page.on('request', req => {
       if (req.url().includes('/time-slip')) requested.push(req.url());
@@ -639,6 +641,12 @@ async function effects(browser) {
     assert.equal(await page.evaluate(() => window.slipTimes.starts.length), 2);
     assert.equal(await page.locator('[data-slip-ink], [data-time-slip]').count(), 0);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForSelector('[data-time-slip] canvas.time-slip');
+    await page.tap('#nav-toggle');
+    await page.waitForSelector('#site-nav.is-open');
+    await page.waitForSelector('canvas.time-slip', { state: 'detached' });
+    await page.tap('#nav-toggle');
+    await page.waitForSelector('#site-nav', { state: 'hidden' });
     await page.waitForSelector('[data-time-slip] canvas.time-slip');
     await toggle.press('Enter');
     await page.waitForSelector('html[data-jumping]');
