@@ -574,6 +574,25 @@ SOFTWARE.
 <button id="rift-return" hidden type="button">返回原宇宙</button>
 </div>
 <script type="module" src="/assets/rift-v1/rift-20261229d.js?v=20261229-world5"></script>
+<script type="module">
+  // The glass engine commits its stage after the charge event. Wait for
+  // that change so a normal visit never requests the time-slip assets.
+  const root = document.documentElement;
+  let pending = false, peakAt;
+  function watchGlass() {
+    const stage = root.dataset.riftStage;
+    peakAt = stage === '4' ? (peakAt ?? performance.now()) : undefined;
+    if (pending || !stage || root.hasAttribute('data-world')) return;
+    pending = true;
+    import('/assets/rift-v1/time-slip.js?v=20261230-2').then(({ mount }) => {
+      glass.disconnect();
+      mount(peakAt);
+    }).catch(() => { pending = false; });
+  }
+  const glass = new MutationObserver(watchGlass);
+  glass.observe(root, { attributes: true, attributeFilter: ['data-rift-stage', 'data-world'] });
+  watchGlass();
+</script>
 <template id="ink-sheet">
   <div class="ink-leaf">
     <div class="ink-front">

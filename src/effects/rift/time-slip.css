@@ -1,0 +1,35 @@
+#hero-hog-btn > .time-slip {
+  position: absolute;
+  width: 285.714286%;
+  max-width: none;
+  height: auto;
+  left: -92.857143%;
+  top: -63.533835%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#hero-hog-btn[data-time-slip] > :is(.hero-logo, .hog-face, .listening-ear) {
+  /* The existing glass glitch animates opacity, even during the missing frames. */
+  opacity: 0 !important;
+}
+#hero-hog-btn[data-time-slip] + #hero-hog-note {
+  visibility: hidden;
+}
+html[data-rift-stage="4"] .hero-inner[data-slip-ink] .hero-title {
+  --dx: calc(.071em * var(--slip-ink));
+  --dy: calc(-.057em * var(--slip-ink));
+  --ink-alpha: calc(.42 * var(--slip-ink));
+  text-shadow:
+    var(--dx) var(--dy) 0 rgb(217 130 43 / var(--ink-alpha)),
+    calc(-.7 * var(--dx)) calc(-.7 * var(--dy)) 0 rgb(56 168 157 / var(--ink-alpha));
+}
+html[data-rift-stage="4"] .hero-inner[data-slip-ink] .hero-title-lead {
+  color: color-mix(in srgb, var(--color-text), #d9822b calc(5% * var(--slip-ink)));
+}
+html[data-rift-stage="4"] .hero-inner[data-slip-ink] .hero-title-accent {
+  color: color-mix(in srgb, var(--hero-ink), #d9822b calc(9% * var(--slip-ink)));
+}
+html[data-rift-stage="4"] .hero-inner[data-slip-ink] .hero-sub {
+  color: color-mix(in srgb, var(--color-text-secondary), #d9822b calc(4% * var(--slip-ink)));
+}

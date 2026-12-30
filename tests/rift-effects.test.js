@@ -141,3 +141,18 @@ test('Home glass peak, dusk signal and finale choice ship without preview-only h
   expect(existsSync(new URL('assets/rift-v1/peak-glass.js', dist))).toBe(true);
   expect(existsSync(new URL('assets/crystal-turn.js', dist))).toBe(true);
 });
+
+test('peak time slip ships the complete 134-frame atlas without preview controls', async () => {
+  const html = read('index.html');
+  const path = 'assets/rift-v1/';
+  expect(html).toContain("import('/assets/rift-v1/time-slip.js?v=20261230-2')");
+  expect(html + read(path + 'time-slip.js')).not.toMatch(/slip-(tools|play|seek|slow|detail)/);
+  const { frames, sheets } = await import(new URL(path + 'time-slip-atlas.js', dist).href);
+  expect(frames).toHaveLength(134);
+  expect(frames[71]).toBeNull();
+  expect(frames.filter(Boolean).every(([page]) => sheets[page])).toBe(true);
+  for (const sheet of sheets) {
+    const bytes = readFileSync(new URL(path + sheet, dist));
+    expect(sheet).toEndWith('-' + Bun.SHA256.hash(bytes, 'hex').slice(0, 12) + '.webp');
+  }
+});

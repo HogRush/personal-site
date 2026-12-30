@@ -598,6 +598,55 @@ async function checkTransitFocus(page) {
 }
 
 async function effects(browser) {
+  await scenario(browser, 'time slip only loops on a visible peak, then yields to transit', {}, async page => {
+    const requested = [];
+    page.on('request', req => {
+      if (req.url().includes('/time-slip')) requested.push(req.url());
+    });
+    await page.goto(home + '#top');
+    await page.waitForSelector('html[data-hog-ready]');
+    assert.deepEqual(requested, []);
+    const mark = page.locator('#hero-hog-btn');
+    const toggle = page.locator('#theme-toggle');
+    await mark.press('ArrowLeft');
+    await page.waitForSelector('#theme-toggle[data-crack="1"]');
+    await page.waitForSelector('.hog-hidden', { state: 'detached', timeout: 9000 });
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      const hog = document.getElementById('hero-hog-btn');
+      const track = window.slipTimes = { starts: [], ends: [] };
+      new window.MutationObserver(() => {
+        if (root.dataset.riftStage === '4') track.peak = window.performance.now();
+      }).observe(root, { attributeFilter: ['data-rift-stage'] });
+      new window.MutationObserver(() => {
+        const list = hog.hasAttribute('data-time-slip') ? track.starts : track.ends;
+        list.push(window.performance.now());
+      }).observe(hog, { attributeFilter: ['data-time-slip'] });
+    });
+    for (let i = 0; i < 3; i++) await toggle.press('Enter');
+    await page.waitForSelector('[data-time-slip] canvas.time-slip');
+    await page.waitForSelector('[data-slip-ink] .hero-title');
+    assert.equal(await mark.locator('.hero-logo').evaluate(el => getComputedStyle(el).opacity), '0');
+    await page.waitForFunction(() => window.slipTimes.starts.length === 2);
+    const { peak, starts, ends } = await page.evaluate(() => window.slipTimes);
+    assert.ok(starts[0] - peak >= 780 && starts[0] - peak < 1500);
+    assert.ok(ends[0] - starts[0] >= 2180 && ends[0] - starts[0] < 2750);
+    assert.ok(starts[1] - ends[0] >= 1980 && starts[1] - ends[0] < 2500);
+    // Still inside the hero, but the pig is now behind the sticky header.
+    await mark.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().bottom, behavior: 'instant' }));
+    await page.waitForSelector('canvas.time-slip', { state: 'detached' });
+    await page.waitForTimeout(2300);
+    assert.equal(await page.evaluate(() => window.slipTimes.starts.length), 2);
+    assert.equal(await page.locator('[data-slip-ink], [data-time-slip]').count(), 0);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForSelector('[data-time-slip] canvas.time-slip');
+    await toggle.press('Enter');
+    await page.waitForSelector('html[data-jumping]');
+    assert.equal(await page.locator('canvas.time-slip, [data-slip-ink], [data-time-slip]').count(), 0);
+    assert.equal(await page.evaluate(() => document.getElementById('main').style.translate), '');
+    assert.equal(requested.filter(url => url.endsWith('.webp')).length, 5);
+  });
+
   const viewport = { width: 1440, height: 900 };
   await scenario(browser, 'flight, title, signature, cards and footer', { viewport }, async page => {
     await page.goto(home, { waitUntil: 'domcontentloaded' });

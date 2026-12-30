@@ -223,6 +223,18 @@
     "version": "6fdd4d3997ae",
     "sha256": "6fdd4d3997ae5ab369749cdf42e598661e1bc34ed7465097315e8aadb3b60a34"
   },
+  "assets/rift-v1/time-slip-atlas.js": {
+    "version": "20261230-1",
+    "sha256": "7b8a65bab9441d19fdd3338a8c4f3b55e94e2256bc7ee0ce035cabd77c224ed4"
+  },
+  "assets/rift-v1/time-slip.css": {
+    "version": "20261230-2",
+    "sha256": "c8a59dcab7a53d66e866785ddfa0bc75122f126b0101be4c5e4ed85031d3c170"
+  },
+  "assets/rift-v1/time-slip.js": {
+    "version": "20261230-2",
+    "sha256": "c260edd5abefd2ca100556bad8771ca800a5e8cc606055c6e6dfafc1748aafb7"
+  },
   "assets/rift-v1/world-content.css": {
     "version": "20261223-min1",
     "sha256": "a0c2cbd4650a75006e68ed2861c6284234235cefdddb19534ca204dbdc1bcf27"
