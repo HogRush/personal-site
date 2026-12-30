@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { pages } from './pages.mjs';
 
 const source = new URL('../../src/', import.meta.url);
 const read = file => readFileSync(new URL(file, source), 'utf8');
@@ -24,27 +25,26 @@ export function assembleShared(file) {
   return names.map(name => read(`shared/${dir}/${name}`)).join('');
 }
 
-const layoutPages = new Set(['project.html', 'product.html', 'work.html']);
-const themeOnly = new Set(['404.html', 'archive.html', 'work/thordata.html']);
 const tokens = new Map([
   ['theme-init', 'theme-init.html'],
   ['page-header', 'page-header.html'],
   ['page-footer', 'page-footer.html'],
 ]);
 const slots = {
-  'theme-init': ['GUARDED_REVEAL', page => page === 'product.html' || themeOnly.has(page) ? '' : ", 'guarded-reveal'"],
+  'theme-init': ['GUARDED_REVEAL', page => page === 'product.html' || pages.layoutFor(page) === 'theme' ? '' : ", 'guarded-reveal'"],
   'page-header': ['PROJECT_CURRENT', page => page === 'project.html' ? ' aria-current="page"' : ''],
   'page-footer': ['COMPASS_CREDIT', page => page === 'project.html'
     ? '<a href="/assets/compass-v1/compass-audio.txt" style="color:inherit">罗盘音效署名</a> · ' : ''],
 };
 
 export function renderPage(html, page) {
-  const theme = themeOnly.has(page);
-  if (!theme && !layoutPages.has(page) && !html.includes('<!-- @layout')) return html;
+  const layout = pages.layoutFor(page);
+  const theme = layout === 'theme';
+  if (!theme && layout !== 'shared' && !html.includes('<!-- @layout')) return html;
   const seen = new Set();
   const output = html.replace(/<!-- @layout ([^\s]+) -->/g, (_, name) => {
     const part = tokens.get(name);
-    if (!(layoutPages.has(page) || (theme && name === 'theme-init')) || !part || seen.has(name)) throw new Error(`Invalid layout ${name} in ${page}`);
+    if (!(layout === 'shared' || (theme && name === 'theme-init')) || !part || seen.has(name)) throw new Error(`Invalid layout ${name} in ${page}`);
     seen.add(name);
     const [slot, value] = slots[name];
     const template = read('layouts/' + part).replace(/\n$/, '');

@@ -1,13 +1,16 @@
+import { pages } from '../build/pages.mjs';
 import { createBlogAdapter } from '../data/blog.mjs';
 import baseline from '../release/production-baseline.json';
 
 // The editor may withdraw any article, including the last one. Derive the
 // expected pages from validated source data, never from the build being tested.
 export const articles = createBlogAdapter().list().map(({ slug }) => 'blog/' + slug + '.html');
-export const expectedPages = [
+// Keep previously published pages in the expectation even if a catalog entry is removed.
+export const expectedPages = [...new Set([
+  ...pages.files,
   ...Object.keys(baseline.files).filter(file => file.endsWith('.html') && !file.startsWith('blog/')),
   ...articles,
-].sort();
+])].sort();
 
 export const voidArticle = 'blog/ai-era-infinite-void.html';
 export const voidPublished = articles.includes(voidArticle);

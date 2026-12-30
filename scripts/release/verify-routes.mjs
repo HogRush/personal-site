@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pages } from '../build/pages.mjs';
 import { digest } from './manifest.mjs';
 import { previewRedirects } from '../preview/redirects.mjs';
 import { createPreviewServer } from '../preview/server.mjs';
@@ -43,7 +44,7 @@ export async function verifyRoutes(root, origin) {
   }
   // Compare actual HTML entry URLs including the query string, never bare aliases.
   const versions = new Set();
-  for (const name of ['index.html', 'archive.html', 'work/thordata.html', 'blog.html', 'project.html', 'product.html']) {
+  for (const name of pages.files) {
     const html = read(name).toString();
     for (const [, url] of html.matchAll(/\b(?:href|src)="(\/[^"\s]+\.(?:css|js)(?:\?v=[\w.-]+)?)"/g)) versions.add(url);
   }

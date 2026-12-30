@@ -8,6 +8,7 @@ import { dirname, join, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minifyCss } from './build/minify-css.mjs';
 import { assembleShared, isBuildSource, renderPage } from './build/site-sources.mjs';
+import { pages } from './build/pages.mjs';
 import { fingerprintAssets } from './build/site-assets.mjs';
 import { validateArchiveData } from './data/archive.mjs';
 import { validateBlogData } from './data/blog.mjs';
@@ -26,7 +27,6 @@ const source = join(root, 'src');
 // Map source folders to existing public URLs. More specific rules come first.
 const routes = [
   ['pages/blog/articles/', 'blog/'],
-  ['pages/work/thordata/', 'work/'],
   ['assets/icons/', ''],
   ['assets/branding/', 'assets/'],
   ['assets/', 'assets/'],
@@ -43,7 +43,8 @@ function destination(path) {
   for (const [prefix, url] of routes) {
     if (path.startsWith(prefix)) return url + path.slice(prefix.length);
   }
-  if (/^(pages|config)\/[^/]+\/[^/]+$/.test(path)) return posix.basename(path);
+  if (path.startsWith('pages/')) return pages.destination(path.slice('pages/'.length));
+  if (/^config\/[^/]+\/[^/]+$/.test(path)) return posix.basename(path);
   throw new Error('Missing URL rule for ' + path);
 }
 
@@ -64,7 +65,7 @@ for (const entry of readdirSync(source, { recursive: true })) {
   if (files.has(target)) throw new Error('Duplicate output path: ' + target);
   files.set(target, urlPath);
 }
-for (const required of ['index.html', '404.html', '_headers', '_redirects', '_routes.json', '_worker.js']) {
+for (const required of [...pages.files, '_headers', '_redirects', '_routes.json', '_worker.js']) {
   if (!files.has(required)) throw new Error('Missing ' + required);
 }
 validateArchiveData();
