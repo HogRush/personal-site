@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { collapseStage, nextChargeState } from '../../src/effects/rift/rift-state.js';
-import { shuffleWorlds, worlds, WORLD_LOGOS, sparkColors } from '../../src/effects/rift/rift-worlds.js';
+import { shuffleWorlds, worlds, WORLD_LOGOS, sparkColors } from '../../src/effects/rift/worlds/rift-worlds.js';
 
 test('wall hit, three charges and reset map to the original fracture stages', () => {
   expect(collapseStage(0, 0)).toBe(0);

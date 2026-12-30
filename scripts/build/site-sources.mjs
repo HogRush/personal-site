@@ -10,6 +10,7 @@ const sharedEntries = {
 };
 
 export function isBuildSource(path) {
+  if (/(?:^|\/)(?:AGENTS\.md|eslint\.config\.mjs)$/.test(path)) return true;
   return path === 'pages/archive/reader-state.mjs' || /^(?:data|layouts|shared\/(?:script|style)-parts)\//.test(path);
 }
 

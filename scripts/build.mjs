@@ -8,6 +8,7 @@ import { dirname, join, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minifyCss } from './build/minify-css.mjs';
 import { assembleShared, isBuildSource, renderPage } from './build/site-sources.mjs';
+import { effectDestination } from './build/effects.mjs';
 import { pages } from './build/pages.mjs';
 import { fingerprintAssets } from './build/site-assets.mjs';
 import { validateArchiveData } from './data/archive.mjs';
@@ -30,12 +31,6 @@ const routes = [
   ['assets/icons/', ''],
   ['assets/branding/', 'assets/'],
   ['assets/', 'assets/'],
-  ['effects/home/', 'assets/'],
-  ['effects/infinity/', 'assets/'],
-  ['effects/infinite-void/', 'assets/infinite-void-v1/'],
-  ['effects/rift/', 'assets/rift-v1/'],
-  ['effects/zero-minute/', 'assets/zero-minute-v1/'],
-  ['effects/compass/', 'assets/compass-v1/'],
   ['shared/', ''],
 ];
 
@@ -43,6 +38,7 @@ function destination(path) {
   for (const [prefix, url] of routes) {
     if (path.startsWith(prefix)) return url + path.slice(prefix.length);
   }
+  if (path.startsWith('effects/')) return effectDestination(path.slice('effects/'.length));
   if (path.startsWith('pages/')) return pages.destination(path.slice('pages/'.length));
   if (/^config\/[^/]+\/[^/]+$/.test(path)) return posix.basename(path);
   throw new Error('Missing URL rule for ' + path);
