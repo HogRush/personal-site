@@ -56,7 +56,7 @@ test('compass, visor and module preload use the same single Three.js file', () =
   expect(url).toMatch(/^\/assets\/vendor\/three-/);
   verify(url);
   expect(text(files[0])).toContain('REVISION');
-  for (const file of ['cord.js', 'model.js', 'studio.js']) expect(text('assets/compass-v1/' + file)).toContain(url);
+  for (const file of ['cord.js', 'model.js', 'studio.js', 'cord-20270101.js', 'model-20270101.js', 'studio-20270101.js']) expect(text('assets/compass-v1/' + file)).toContain(url);
   expect(text('work/thordata-visor.js')).toContain(url);
   expect(text('assets/entries/20261229/thordata-visor-boot.js')).toContain(url);
   for (const old of ['/assets/compass-v1/three.js', '/assets/thordata-visor/three.js']) {

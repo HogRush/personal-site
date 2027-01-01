@@ -31,33 +31,33 @@
     "version": "b6ff8a69c0a8",
     "sha256": "b6ff8a69c0a8d6946989e7ac62b712fe855b0a56c348acb18d1842e95ee592a9"
   },
-  "assets/compass-v1/compass.js": {
-    "version": "20261226-reduce1",
-    "sha256": "e545d2f66f4cc7cb5061a202f2ec6ee98e2a137b87065d1ffe5fe094d8ebf90b"
+  "assets/compass-v1/compass-20270101.js": {
+    "version": "20270101-texture2",
+    "sha256": "dea78074e77430a00b18b5ca5b4d003d87ca7ef40f9f940ca4a3d9f32217d3ec"
+  },
+  "assets/compass-v1/cord-20270101.js": {
+    "version": "20270101-texture2",
+    "sha256": "ac81e6f178840b3c35877c7ed9d2135b91f5506509cb6197158f9237c3ee10c0"
   },
   "assets/compass-v1/cord.css": {
     "version": "20261226-compass4",
     "sha256": "d5df0927f01d5432ef92a69fb289f3cb4180e9fcd2ff171a1dc0b9231a2a74d5"
   },
-  "assets/compass-v1/cord.js": {
-    "version": "20261225-physics2",
-    "sha256": "544ec9d14ea8a268378d56c5566cb1cc3e9f92ddd43643b5f95108aacaf40f70"
-  },
   "assets/compass-v1/gesture.js": {
     "version": "20261226-gesture1",
     "sha256": "dc10c5ad20e74f33c0cf92ec3ed36ed2dbd807253aafd05ce1090097f72f33f2"
   },
-  "assets/compass-v1/model.js": {
-    "version": "20261225-physics2",
-    "sha256": "46299bae29208e1be98312875427c039a756c69db068e017c4cbf1e9bebe5d8b"
+  "assets/compass-v1/model-20270101.js": {
+    "version": "20270101-texture2",
+    "sha256": "963cac6306a4c386270c633710678f6c580f994b1183924cd6132606bbd2853d"
   },
   "assets/compass-v1/sound.js": {
     "version": "20261220-compass",
     "sha256": "29240da0cec79442c918603065cc437d5b8efb4621807ded346f4d0ac58db2e1"
   },
-  "assets/compass-v1/studio.js": {
-    "version": "20261225-physics2",
-    "sha256": "8800232f74bac125463eb29274878ba7fd514d33740b0fcc416cd462cc616250"
+  "assets/compass-v1/studio-20270101.js": {
+    "version": "20270101-texture2",
+    "sha256": "fe3663935c903ea559f48bbb89f1f5dd888e18aa5ae8e64fad681d023cb1a1aa"
   },
   "assets/crystal-turn.js": {
     "version": "20261227-turn1",

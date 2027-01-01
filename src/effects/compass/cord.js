@@ -1,5 +1,5 @@
 import * as T from '@@ASSET:assets/vendor/three.js@@'
-import { studio } from './studio.js?v=20261225-physics2'
+import { studio } from './studio-20270101.js?v=20270101-texture2'
 
 const PITCH_MIN = -0.42
 const PITCH_MAX = 0.72

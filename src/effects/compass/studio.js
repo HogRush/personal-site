@@ -1,5 +1,5 @@
 import * as T from '@@ASSET:assets/vendor/three.js@@'
-import {model} from './model.js?v=20261225-physics2'
+import {model} from './model-20270101.js?v=20270101-texture2'
 export async function studio(scene,pendant=false){
  const env=document.createElement('canvas');env.width=1024;env.height=512
  const c=env.getContext('2d');c.fillStyle='#272222';c.fillRect(0,0,1024,512)

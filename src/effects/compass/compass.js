@@ -28,7 +28,7 @@ function init() {
     if (failed) return Promise.resolve(null)
     if (!load) {
       const retry = attempts++
-      load = import('./cord.js?v=20261225-physics2' + (retry ? '&retry=' + retry : '')).then(async cord => {
+      load = import('./cord-20270101.js?v=20270101-texture2' + (retry ? '&retry=' + retry : '')).then(async cord => {
         try { pendant = await cord.mount(button, gesture.state) } catch (error) { console.warn(error); failed = true }
         const canvas = button.querySelector('canvas')
         if (canvas) canvas.setAttribute('aria-hidden', 'true')

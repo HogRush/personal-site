@@ -10,8 +10,11 @@ const wait=()=> new Promise(resolve=>{
 })
 function paint(draw,size=1024){
  const a=document.createElement('canvas');a.width=a.height=size
- const c=a.getContext('2d');c.translate(size/2,size/2);c.scale(size/1024,size/1024);draw(c)
- const t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t
+ const c=a.getContext('2d',{willReadFrequently:false});c.translate(size/2,size/2);c.scale(size/1024,size/1024)
+ // Keep the original 2D rasterizer. Use the grain pass's finished pixels
+ // directly when possible. The dial and sky add details after that pass.
+ const pixels=draw(c) || c.getImageData(0,0,size,size)
+ const t=new T.Texture(pixels);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t
 }
 function line(c,color,w,...points){
  c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);c.strokeStyle=color;c.lineWidth=w;c.stroke()
@@ -20,7 +23,7 @@ function circle(c,r,col,w=1){c.beginPath();c.arc(0,0,r,0,tau);c.strokeStyle=col;
 function grain(c,n){
  const {width:w}=c.canvas,f=c.getImageData(0,0,w,w)
  for(let i=0;i<f.data.length;i+=4){let x=(rand()+rand()-1)*n;for(let j=0;j<3;j++)f.data[i+j]+=x}
- c.putImageData(f,0,0)
+ return f
 }
 function weather(c,n){
  for(let i=0;i<n;i++){
@@ -45,11 +48,11 @@ function chart(c){
  const lily=new Path2D('M0 -126 Q-55 -62 -17 -21 L0 35 L17 -21 Q55 -62 0 -126 M-9 22 C-20 -105 -128 -42 -64 3 Q-67 -49 -16 22 M9 22 C20 -105 128 -42 64 3 Q67 -49 16 22 M-33 27 L33 27 L33 38 L-33 38Z M0 71 L-18 42 L18 42Z')
  c.fillStyle=red;c.fill(lily);c.strokeStyle='#57120d';c.lineWidth=3;c.stroke(lily);c.restore()
  for(let i=0;i<32;i++){c.rotate(tau/32);c.fillStyle=ink;c.font='bold 22px Georgia';c.textAlign='center';c.fillText(['I','II','III','IIII','V','VI','VII','VIII'][i%8],0,-255)}
- weather(c,1450);grain(c,26)
+ weather(c,1450);c.putImageData(grain(c,26),0,0)
  const g=c.createRadialGradient(0,0,325,0,0,512);g.addColorStop(0,'#17090000');g.addColorStop(.77,'#35170630');g.addColorStop(1,'#180903db');c.fillStyle=g;c.fillRect(-512,-512,1024,1024)
 }
 function sky(c){
- let g=c.createRadialGradient(-93,105,0,0,0,512);g.addColorStop(0,'#314370');g.addColorStop(.6,'#172944');g.addColorStop(1,'#020811');c.fillStyle=g;c.fillRect(-512,-512,1024,1024);grain(c,15)
+ let g=c.createRadialGradient(-93,105,0,0,0,512);g.addColorStop(0,'#314370');g.addColorStop(.6,'#172944');g.addColorStop(1,'#020811');c.fillStyle=g;c.fillRect(-512,-512,1024,1024);c.putImageData(grain(c,15),0,0)
  for(let i=0;i<93;i++){let x=rand()*1024-512,y=rand()*1024-512,r=2+rand()**3*8;c.fillStyle='#e8c88a';c.beginPath();c.arc(x,y,r,0,tau);c.fill();if(r>6){line(c,'#ffefb8',3,x-13,y,x+13,y);line(c,'#ffefb8',3,x,y-13,x,y+13)}}
 }
 // Every surface is deterministic (seeded rand), so paint each texture in the
@@ -57,7 +60,7 @@ function sky(c){
 // stays clickable while the canvas textures are being drawn.
 async function textures(pendant){
  const tex={}
- const aged=(col,metal)=>paint(c=>{c.fillStyle=col;c.fillRect(-512,-512,1024,1024);c.globalAlpha=.52;weather(c,metal<.3?650:2200);grain(c,metal<.3?18:30)},512)
+ const aged=(col,metal)=>paint(c=>{c.fillStyle=col;c.fillRect(-512,-512,1024,1024);c.globalAlpha=.52;weather(c,metal<.3?650:2200);return grain(c,metal<.3?18:30)},512)
  tex.ivory=aged('#e3d9bb',.31);await wait()
  tex.iron=aged('#101316',.24);await wait()
  tex.brass=aged('#b27b40',.74);await wait()
