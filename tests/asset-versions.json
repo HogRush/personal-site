@@ -111,9 +111,17 @@
     "version": "464f67da2f5e",
     "sha256": "464f67da2f5ee5be6d49ab0937ab5f02eb7436ce19e4497d4bd51e49ea652782"
   },
+  "assets/entries/perf-20270101/home.js": {
+    "version": "20270101-home1",
+    "sha256": "492b5b09137507c1d7cba029935561833c84969e28adf5116ae7aeaebba5a230"
+  },
   "assets/entries/perf-20270101/infinity-v1.js": {
     "version": "20270101perf3",
     "sha256": "7f4934646433a231a21a54cfd88d7ee5effaef5c09a898890230aec408496745"
+  },
+  "assets/entries/perf-20270101/script.js": {
+    "version": "20270101-core1",
+    "sha256": "75997390b244b2be1609d7e1a94059e95798129e0fd6ccbd8acd0e89d2b41251"
   },
   "assets/hog-v1/ear.js": {
     "version": "20261215",
@@ -200,8 +208,8 @@
     "sha256": "a73f9bca90a3620c06ad8de61e83233eb2a7817c34cdbda4d9d0fd5400713e12"
   },
   "assets/rift-v1/rift-20270101.js": {
-    "version": "20270101-world1",
-    "sha256": "36eb5e39af03b5505a8a6639de07504ef4390d49f3819f5bc410dc7665c33498"
+    "version": "20270101-world2",
+    "sha256": "e0c89a1a70e8a8264de07b9319bd58d029e7a32e27b47797c7a2e68aa248b796"
   },
   "assets/rift-v1/rift-collapse-20261229.js": {
     "version": "20261229-glass3",
@@ -278,10 +286,6 @@
   "favicon.ico": {
     "version": "20261028b",
     "sha256": "5369f65e7c2ab62cf72e635cdd061999ea300bdbb82548d6363cfebef21aea2c"
-  },
-  "script.js": {
-    "version": "20261226-paper1",
-    "sha256": "db6e6aac4f7fad863c5a1acfcda8549fe292c26528cdaa07f0b5e8ac95ca4d88"
   },
   "work/thordata-enhance.js": {
     "version": "20261217-ench1",

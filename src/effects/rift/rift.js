@@ -2,7 +2,7 @@
 import { worlds, WORLD_LOGOS, sparkColors, worldAssets, shuffleWorlds } from './rift-worlds-20261229.js?v=20261229-world3';
 import { nextChargeState, collapseStage, suspendForInfinity } from './rift-state.js?v=20261229-state1';
 import { discovery } from './discovery.js?v=deda1f0967fa';
-import { drawRuins } from './ruins.js?v=6fdd4d3997ae';
+
 
 const $ = (id) => document.getElementById(id),
   root = document.documentElement,
@@ -1795,6 +1795,26 @@ const toggle = $('theme-toggle'),
 // Loading the optional fracture engine must never block a wall impact.
 const assets = worldAssets($('rift-world-styles'));
 let loadingGlass, foley;
+let drawRuins, loadingRuins;
+
+// Load the skyline alongside the world logos on first intent. A failed
+// module cannot leave the jump button busy or start a partial transition.
+function warmWorlds() {
+  if (!loadingRuins) {
+    loadingRuins = new Promise(resolve => {
+      const timeout = setTimeout(() => resolve(false), 8000);
+      import('./ruins.js?v=6fdd4d3997ae').then(module => {
+        drawRuins = module.drawRuins;
+        resolve(true);
+      }, () => resolve(false)).finally(() => clearTimeout(timeout));
+    }).then(ready => {
+      if (!ready) loadingRuins = null;
+      return ready;
+    });
+  }
+  return Promise.all([assets.warm(), loadingRuins]).then(ready => ready.every(Boolean));
+}
+
 function prepareRift() {
   if (!loadingGlass && !reduced.matches) {
     loadingGlass = import('./rift-collapse-20261229.js?v=20261229-glass3')
@@ -1804,7 +1824,7 @@ function prepareRift() {
       })
       .catch(() => { loadingGlass = null; });
   }
-  assets.warm();
+  warmWorlds();
 }
 document.addEventListener('hogrush:rush-intent', event => {
   foley = event.detail.foley;
@@ -3276,11 +3296,11 @@ function requestJump() {
     const b = toggle.getBoundingClientRect();
     jump({ x: b.left + b.width / 2, y: b.top + b.height / 2 }, pool);
   }
-  if (assets.ready) return start();
+  if (assets.ready && drawRuins) return start();
   const ticket = pendingJump = {};
   toggle.setAttribute('aria-busy', 'true');
   announce('正在准备平行宇宙');
-  assets.warm().then(ready => {
+  warmWorlds().then(ready => {
     if (pendingJump !== ticket) return;
     cancelPendingJump();
     if (mode || charge !== 3 || document.hidden) return;

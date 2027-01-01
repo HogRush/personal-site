@@ -52,7 +52,7 @@
       // Resource errors do not bubble. Register before the deferred navigation script.
       document.addEventListener('error', function (event) {
         var tag = event.target;
-        if (tag.tagName === 'SCRIPT' && (tag.getAttribute('src') || '').split('?')[0] === '/script.js') {
+        if (tag.tagName === 'SCRIPT' && (tag.getAttribute('src') || '').split('?')[0] === '/assets/entries/perf-20270101/script.js') {
           root.setAttribute(tag.hasAttribute('data-home-entry') ? 'data-home-basic' : 'data-basic-nav', '');
         }
       }, true);
@@ -226,7 +226,7 @@
     </div>
   </footer>
 
-  <script src="/script.js?v=20261226-paper1" defer></script>
+  <script src="/assets/entries/perf-20270101/script.js?v=20270101-core1" defer></script>
   <script src="/assets/infinite-void-v1/infinite-void-20261229.js?v=20261229-session1" defer></script>
 </body>
 </html>

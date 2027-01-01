@@ -17,7 +17,7 @@ test('every visit starts from the system theme instead of a stored light/dark pr
     expect(html).not.toContain("localStorage.getItem('theme')");
     expect(html).toContain("localStorage.removeItem('theme')");
   }
-  const script = read('script.js');
+  const script = read('assets/entries/perf-20270101/script.js');
   expect(script).not.toMatch(/getItem\(['"]theme['"]\)/);
   expect(script).not.toMatch(/setItem\(['"]theme['"]/);
   expect(script).toMatch(/removeItem\(['"]theme['"]\)/);

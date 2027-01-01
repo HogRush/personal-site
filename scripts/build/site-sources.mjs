@@ -14,7 +14,12 @@ export function isBuildSource(path) {
   return path === 'pages/archive/reader-state.mjs' || /^(?:data|layouts|shared\/(?:script|style)-parts)\//.test(path);
 }
 
+// Preserve manifest order in both bundles. The non-home pages all opt out
+// of paper and contain neither the hero nor the homepage project motion.
+const homeOnly = new Set(['home-interactions.inc', 'footer-paper.inc']);
 export function assembleShared(file) {
+  const home = file === 'home.js';
+  if (home) file = 'script.js';
   if (!Object.hasOwn(sharedEntries, file)) throw new Error('Unknown shared entry: ' + file);
   const [dir, ext] = sharedEntries[file];
   const names = read('shared/' + file).trim().split('\n').map(line => {
@@ -23,7 +28,15 @@ export function assembleShared(file) {
     return match[1];
   });
   if (new Set(names).size !== names.length) throw new Error('Duplicate part in shared/' + file);
-  return names.map(name => read(`shared/${dir}/${name}`)).join('');
+  const body = names.filter(name => homeOnly.has(name) === home)
+    .map(name => read(`shared/${dir}/${name}`)).join('');
+  if (!home) return body;
+  return `(function () {
+    'use strict';
+    var root = document.documentElement;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ${body}
+  })();`;
 }
 
 const tokens = new Map([

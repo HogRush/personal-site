@@ -105,7 +105,7 @@ async function projectPages(browser) {
       await scenario(browser, `${path} content: ${mode}`, { javaScriptEnabled: mode !== 'no JS' }, async page => {
         let blocks = 0;
         if (mode === 'blocked') {
-          await page.route(url => url.pathname === '/script.js', route => { blocks++; return route.abort(); });
+          await page.route(url => url.pathname === '/assets/entries/perf-20270101/script.js', route => { blocks++; return route.abort(); });
         }
         assert.equal((await page.goto(site + path)).status(), 200);
         assert.ok(mode === 'blocked' ? blocks > 0 : blocks === 0);

@@ -109,6 +109,13 @@ export async function buildSite({ preview = false } = {}) {
         copyFileSync(input, target);
       }
     }
+    const extras = 'assets/entries/perf-20270101/home.js';
+    const controls = assembleShared('home.js');
+    const compiled = compile(extras, controls);
+    mkdirSync(dirname(join(staging, extras)), { recursive: true });
+    writeFileSync(join(staging, extras), compiled);
+    rawBytes += Buffer.byteLength(controls);
+    minBytes += Buffer.byteLength(compiled);
     fingerprints.appendLegacyRedirects();
 
     // A single content-addressed entry prevents mixed module versions while

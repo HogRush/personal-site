@@ -4,7 +4,7 @@ import { test, expect } from 'bun:test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const scriptJs = readFileSync(new URL('script.js', distURL), 'utf8');
+const scriptJs = readFileSync(new URL('assets/entries/perf-20270101/script.js', distURL), 'utf8');
 
 function listHtmlFiles(dir, prefix = '') {
   const out = [];

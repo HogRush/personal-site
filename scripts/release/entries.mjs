@@ -8,6 +8,7 @@ export const cleanDeck = 'assets/blog-draw-v1/deck-c19d523c5406.js';
 export const deckHash = 'c19d523c5406fad25084305bee30a0726113a0f08eac30278b7f014d56180922';
 
 export const entries = Object.freeze({
+  'script.js': 'assets/entries/perf-20270101/script.js',
   'assets/rift-v1/time-slip.js': 'assets/rift-v1/time-slip-20270101.js',
   'assets/blog-draw-v1/deck.css': 'assets/blog-draw-v1/deck-mobile-20261229.css',
   'home-ux.css': 'assets/entries/mobile-20261229/home-ux.css',

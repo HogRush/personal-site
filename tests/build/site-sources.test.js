@@ -5,14 +5,28 @@ import { renderPage } from '../../scripts/build/site-sources.mjs';
 
 const read = (root, path) => readFileSync(new URL(path, root), 'utf8');
 
-test('shared source parts produce the existing single CSS and classic JS entrypoints', () => {
+test('shared source parts keep core interactive and scope homepage controls to the home entry', () => {
   const css = read(dist, 'assets/entries/mobile-20261229/styles.css');
-  const js = read(dist, 'script.js');
+  const js = read(dist, 'assets/entries/perf-20270101/script.js');
   expect(existsSync(new URL('shared/style-parts/base.css', src))).toBe(true);
   expect(existsSync(new URL('shared/script-parts/footer-paper.inc', src))).toBe(true);
   expect(css).toContain('.po-hero.reveal');
   expect(css).toContain('blog-enter');
-  expect(js.indexOf('function syncToggle')).toBeLessThan(js.indexOf('function initHeroHog'));
+  const home = read(dist, 'assets/entries/perf-20270101/home.js');
+  const html = read(dist, 'index.html');
+  expect(js).toContain('function syncToggle');
+  expect(js).not.toMatch(/initHeroHog|footerPaperPlayed/);
+  expect(home).toContain('hero-hog-btn');
+  expect(home).toContain('footerPaperPlayed');
+  const themeAt = html.indexOf('/assets/entries/perf-20270101/script.js?');
+  expect(themeAt).toBeGreaterThan(0);
+  expect(themeAt).toBeLessThan(html.indexOf('/assets/entries/perf-20270101/home.js?'));
+  for (const path of readdirSync(dist, { recursive: true }).filter(path => path.endsWith('.html'))) {
+    const page = read(dist, path);
+    expect(page).toContain('/assets/entries/perf-20270101/script.js?');
+    expect(page.includes('/assets/entries/perf-20270101/home.js?')).toBe(path === 'index.html');
+    if (path !== 'index.html') expect(page).toContain('data-no-paper');
+  }
   expect(js).toContain('function initLocalDevIndicator');
   expect(css + js).not.toContain('@include');
   expect(readdirSync(dist)).not.toContain('partials');

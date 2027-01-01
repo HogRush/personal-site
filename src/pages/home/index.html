@@ -41,7 +41,7 @@
       // Resource errors do not bubble. Register before the deferred navigation script.
       document.addEventListener('error', function (event) {
         var tag = event.target;
-        if (tag.tagName === 'SCRIPT' && (tag.getAttribute('src') || '').split('?')[0] === '/script.js') {
+        if (tag.tagName === 'SCRIPT' && (tag.getAttribute('src') || '').split('?')[0] === '/assets/entries/perf-20270101/script.js') {
           root.setAttribute(tag.hasAttribute('data-home-entry') ? 'data-home-basic' : 'data-basic-nav', '');
         }
       }, true);
@@ -458,7 +458,8 @@
     </div>
   </footer>
 
-  <script src="/script.js?v=20261226-paper1" defer data-home-entry></script>
+  <script src="/assets/entries/perf-20270101/script.js?v=20270101-core1" defer data-home-entry></script>
+  <script src="/assets/entries/perf-20270101/home.js?v=20270101-home1" defer></script>
 
 <div data-infinity data-snap-ignore data-stage="0" data-mode="idle">
   <div class="inf-curtain" aria-hidden="true"></div>
@@ -585,7 +586,7 @@ SOFTWARE.
 </div>
 <button id="rift-return" hidden type="button">返回原宇宙</button>
 </div>
-<script type="module" src="/assets/rift-v1/rift-20270101.js?v=20270101-world1"></script>
+<script type="module" src="/assets/rift-v1/rift-20270101.js?v=20270101-world2"></script>
 <script type="module">
   // The glass engine commits its stage after the charge event. Wait for
   // that change so a normal visit never requests the time-slip assets.

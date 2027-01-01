@@ -142,7 +142,7 @@ async function replay(browser, file, old) {
       }
     }
     await page.waitForLoadState('networkidle');
-    assert.ok(seen.has('script.js'), label + ' shared script missing');
+    assert.ok(seen.has(old ? 'script.js' : 'assets/entries/perf-20270101/script.js'), label + ' shared script missing');
     assert.deepEqual(await page.evaluate(() => window.scriptReports), []);
     assert.deepEqual(failures, []);
     success = true;
