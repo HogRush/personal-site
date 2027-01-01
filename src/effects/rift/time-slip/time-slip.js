@@ -82,6 +82,24 @@ export function mount(peakAt) {
   if (!ctx) return;
 
   let images, loading, style, failedStage;
+  const hints = [];
+  // Fetch the original sheets at the first crack, but keep decoded pixels
+  // out of the image cache until charging continues. Without preload the
+  // previous eager path gives slow connections the same head start.
+  function prefetchSheets() {
+    if (hints.length) return true;
+    if (!document.createElement('link').relList.supports?.('preload')) return false;
+    for (const path of sheets) {
+      const hint = document.createElement('link');
+      hint.rel = 'preload';
+      hint.as = 'image';
+      hint.fetchPriority = 'low';
+      hint.href = new URL(path, import.meta.url).href;
+      document.head.append(hint);
+      hints.push(hint);
+    }
+    return true;
+  }
   let away = false, lost = false, moving = false;
   let timer = null, frame = null, check = null;
   let due = null, restUntil = 0, origin, drawn = -1, density;
@@ -227,11 +245,12 @@ export function mount(peakAt) {
       peakAt = undefined;
       if (!root.hasAttribute('data-rift-stage')) {
         images = failedStage = null;
+        for (const hint of hints.splice(0)) hint.remove();
         restUntil = 0;
       }
       return clear();
     }
-    if (!images) prepare();
+    if (!images && (root.dataset.riftStage !== '1' || !prefetchSheets())) prepare();
     if (!visible()) {
       peakAt = undefined;
       return clear();

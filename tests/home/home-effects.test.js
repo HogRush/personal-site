@@ -71,7 +71,7 @@ test('cold intro fetches both assets before styles and uses one shared charge mo
 
 test('world medallion tip, capsule hint, and image-only breathing stay protected', () => {
   const fx = read('assets/home-fx-v1.css');
-  const inf = read('assets/entries/rewind-20270101/infinity-v1.js');
+  const inf = read('assets/entries/perf-20270101/infinity-v1.js');
 
   expect(fx).toContain('content:"THE WORLD"');
   expect(fx).toContain('transform:scale(.58)');

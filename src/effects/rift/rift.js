@@ -27,9 +27,12 @@ function size() {
   W = innerWidth;
   H = innerHeight;
   D = min(2, devicePixelRatio, 2000 / max(W, H));
+  // Keep viewport geometry available to the fracture effects at home.
+  // Only a world or an active transit needs full-resolution backing stores.
+  const active = mode || current;
   [k, c] = [sky, film].map((el) => {
-    el.width = W * D;
-    el.height = H * D;
+    el.width = active ? W * D : 1;
+    el.height = active ? H * D : 1;
     let ctx = el.getContext('2d');
     ctx.scale(D, D);
     return ctx;
@@ -366,6 +369,7 @@ function stop(reset = true, heal = false) {
   mode = '';
   landed = false;
   if (reset) world(0);
+  if (reset && sky.width !== 1) size();
   back.hidden = !current;
   clues.reset();
 }
@@ -378,6 +382,7 @@ function begin() {
   landed = false;
   lockScroll();
   mode = 'jump';
+  if (!current) size();
   stage.hidden = false;
   back.hidden = true;
   c.clearRect(0, 0, W, H);
@@ -1749,6 +1754,7 @@ const leaveWorld = guardTransit(() => {
     fadeReturn = null;
     mode = "";
     landed = false;
+    size();
     clues.reset();
     announce("已返回原宇宙");
   });

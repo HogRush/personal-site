@@ -2634,10 +2634,14 @@ void main(){
       });
       for (const [x, y] of sites) {
         let cell = [[-W / 2, -H / 2], [W / 2, -H / 2], [W / 2, H / 2], [-W / 2, H / 2]];
+        // A cell only shrinks. If even its farthest corner lies strictly
+        // inside the half-plane, clipping cannot change any vertex.
+        let left = -W / 2, right = W / 2, top = -H / 2, bottom = H / 2;
         for (const [u, v] of sites) {
           const dx = u - x, dy = v - y;
           if (!dx && !dy) continue;
           const cut = (u * u + v * v - x * x - y * y) / 2;
+          if ((dx >= 0 ? right : left) * dx + (dy >= 0 ? bottom : top) * dy < cut) continue;
           const next = [];
           let [a, bv] = cell[cell.length - 1], da = a * dx + bv * dy - cut;
           for (const [c, d] of cell) {
@@ -2650,6 +2654,15 @@ void main(){
             a = c; bv = d; da = db;
           }
           cell = next;
+          left = top = Infinity;
+          right = bottom = -Infinity;
+          for (let i = 0; i < cell.length; i++) {
+            const vx = cell[i][0], vy = cell[i][1];
+            if (vx < left) left = vx;
+            if (vx > right) right = vx;
+            if (vy < top) top = vy;
+            if (vy > bottom) bottom = vy;
+          }
         }
         const path = new Path2D();
         let [a, bv] = cell[cell.length - 1];

@@ -6,11 +6,11 @@ const read = (file) => readFileSync(new URL(file, dist), 'utf8');
 
 test('new-rift ships with synchronized cache versions and excludes all 8001 preview hooks', () => {
   const html = read('index.html');
-  const riftJs = read('assets/rift-v1/rift-20261229d.js');
+  const riftJs = read('assets/rift-v1/rift-20270101.js');
   const playJs = read('assets/hog-v1/play-entry-20261229b.js');
 
   expect(html).toContain('/assets/rift-v1/rift-20261229.css?v=a73f9bca90a3');
-  expect(html).toContain('/assets/rift-v1/rift-20261229d.js?v=20261229-world5');
+  expect(html).toContain('/assets/rift-v1/rift-20270101.js?v=20270101-world1');
   expect(riftJs).toContain('./discovery.js?v=deda1f0967fa');
   expect(riftJs).toContain('./ruins.js?v=6fdd4d3997ae');
 
@@ -19,7 +19,7 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
 });
 
 test('hog wall-impact and aftershock-ready events stay wired between play.js and rift.js', () => {
-  const riftJs = read('assets/rift-v1/rift-20261229d.js');
+  const riftJs = read('assets/rift-v1/rift-20270101.js');
   const playJs = read('assets/hog-v1/play-entry-20261229b.js');
 
   expect(playJs).toContain('hogrush:wall-impact');
@@ -29,7 +29,7 @@ test('hog wall-impact and aftershock-ready events stay wired between play.js and
 });
 
 test('new-rift follows modern performance, accessibility, and reduced-motion practices', () => {
-  const riftJs = read('assets/rift-v1/rift-20261229d.js');
+  const riftJs = read('assets/rift-v1/rift-20270101.js');
   const riftCss = read('assets/rift-v1/rift-20261229.css');
   const discoveryJs = read('assets/rift-v1/discovery.js');
 
@@ -60,7 +60,7 @@ test('new-rift follows modern performance, accessibility, and reduced-motion pra
 });
 
 test('six-shard shatter and returning-world transitions ship without preview hooks', () => {
-  const riftJs = read('assets/rift-v1/rift-20261229d.js');
+  const riftJs = read('assets/rift-v1/rift-20270101.js');
   const riftCss = read('assets/rift-v1/rift-20261229.css');
 
   expect(riftCss).toContain('.rift-shatter-svg .rift-shard-piece');
@@ -75,7 +75,7 @@ test('six-shard shatter and returning-world transitions ship without preview hoo
 
 test('timeline collapse engine ships with synchronized versions and no preview hooks', () => {
   const html = read('index.html');
-  const riftJs = read('assets/rift-v1/rift-20261229d.js');
+  const riftJs = read('assets/rift-v1/rift-20270101.js');
   const collapseJs = read('assets/rift-v1/rift-collapse-20261229.js');
   const collapseCss = read('assets/rift-v1/rift-collapse.css');
 
@@ -91,7 +91,7 @@ test('timeline collapse engine ships with synchronized versions and no preview h
 
 test('parallel-universe logo set and return flow ship without 8001 preview hooks', () => {
   const html = read('index.html');
-  const riftJs = read('assets/rift-v1/rift-20261229d.js');
+  const riftJs = read('assets/rift-v1/rift-20270101.js');
   const riftCss = read('assets/rift-v1/rift-20261229.css');
   const worlds = read('assets/rift-v1/rift-worlds-20261229.js');
   expect(riftJs).toContain('./rift-worlds-20261229.js?v=20261229-world3');
@@ -112,16 +112,16 @@ test('parallel-universe logo set and return flow ship without 8001 preview hooks
 
 test('Home glass peak, dusk signal and finale choice ship without preview-only hooks', () => {
   const html = read('index.html');
-  const riftJs = read('assets/rift-v1/rift-20261229d.js');
+  const riftJs = read('assets/rift-v1/rift-20270101.js');
   const riftCss = read('assets/rift-v1/rift-20261229.css');
   const collapseJs = read('assets/rift-v1/rift-collapse-20261229.js');
-  const infinityJs = read('assets/entries/rewind-20270101/infinity-v1.js');
+  const infinityJs = read('assets/entries/perf-20270101/infinity-v1.js');
   const choiceCss = read('assets/choice.css');
 
   expect(html).toContain('<style>' + choiceCss + '</style>');
   expect(html).not.toContain('href="/assets/choice.css');
   expect(html).toContain('/assets/crystal-turn.js?v=20261227-turn1');
-  expect(html).toContain('/assets/entries/rewind-20270101/infinity-v1.js?v=2e6e1481a074');
+  expect(html).toContain('/assets/entries/perf-20270101/infinity-v1.js?v=20270101perf1');
   expect(html).toContain('<div id="rift-dusk" aria-hidden="true" data-snap-ignore data-html2canvas-ignore></div>');
   expect(html).toContain('<button class="inf-end-destroy" type="button" data-infinity-pick-power disabled>');
   expect(html).not.toMatch(/review\.js|__lab|data-legacy-logo|preview:scene/);
@@ -145,8 +145,8 @@ test('Home glass peak, dusk signal and finale choice ship without preview-only h
 test('peak time slip ships the complete 134-frame atlas without preview controls', async () => {
   const html = read('index.html');
   const path = 'assets/rift-v1/';
-  expect(html).toContain("import('/assets/rift-v1/time-slip.js?v=20261230-3')");
-  expect(html + read(path + 'time-slip.js')).not.toMatch(/slip-(tools|play|seek|slow|detail)/);
+  expect(html).toContain("import('/assets/rift-v1/time-slip-20270101.js?v=20270101-stage1')");
+  expect(html + read(path + 'time-slip-20270101.js')).not.toMatch(/slip-(tools|play|seek|slow|detail)/);
   const { frames, sheets } = await import(new URL(path + 'time-slip-atlas.js', dist).href);
   expect(frames).toHaveLength(134);
   expect(frames[71]).toBeNull();

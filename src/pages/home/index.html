@@ -574,7 +574,7 @@ SOFTWARE.
 <script src="/assets/zero-minute-v1/clock.js?v=20261213-audit1" defer></script>
 <script src="/assets/zero-minute-v1/fx.js?v=20261213-audit1" defer></script>
 <script src="/assets/crystal-turn.js?v=20261227-turn1" defer></script>
-<script src="/assets/entries/rewind-20270101/infinity-v1.js?v=2e6e1481a074" defer></script>
+<script src="/assets/entries/perf-20270101/infinity-v1.js?v=20270101perf1" defer></script>
 <div id="rift-dusk" aria-hidden="true" data-snap-ignore data-html2canvas-ignore></div>
 <div id="rift" data-html2canvas-ignore>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -585,7 +585,7 @@ SOFTWARE.
 </div>
 <button id="rift-return" hidden type="button">返回原宇宙</button>
 </div>
-<script type="module" src="/assets/rift-v1/rift-20261229d.js?v=20261229-world5"></script>
+<script type="module" src="/assets/rift-v1/rift-20270101.js?v=20270101-world1"></script>
 <script type="module">
   // The glass engine commits its stage after the charge event. Wait for
   // that change so a normal visit never requests the time-slip assets.
@@ -596,7 +596,7 @@ SOFTWARE.
     peakAt = stage === '4' ? (peakAt ?? performance.now()) : undefined;
     if (pending || !stage || root.hasAttribute('data-world')) return;
     pending = true;
-    import('/assets/rift-v1/time-slip.js?v=20261230-3').then(({ mount }) => {
+    import('/assets/rift-v1/time-slip-20270101.js?v=20270101-stage1').then(({ mount }) => {
       glass.disconnect();
       mount(peakAt);
     }).catch(() => { pending = false; });

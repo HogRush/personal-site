@@ -111,9 +111,9 @@
     "version": "464f67da2f5e",
     "sha256": "464f67da2f5ee5be6d49ab0937ab5f02eb7436ce19e4497d4bd51e49ea652782"
   },
-  "assets/entries/rewind-20270101/infinity-v1.js": {
-    "version": "2e6e1481a074",
-    "sha256": "2e6e1481a07464b7a1443e34399897b85e3dbe329078c0c30e4e86a35dfc7490"
+  "assets/entries/perf-20270101/infinity-v1.js": {
+    "version": "20270101perf1",
+    "sha256": "dd73b993da10d6b9a0d2168a7c6048a804c1e0f9bfcf0039da9b87042ca5349e"
   },
   "assets/hog-v1/ear.js": {
     "version": "20261215",
@@ -199,9 +199,9 @@
     "version": "a73f9bca90a3",
     "sha256": "a73f9bca90a3620c06ad8de61e83233eb2a7817c34cdbda4d9d0fd5400713e12"
   },
-  "assets/rift-v1/rift-20261229d.js": {
-    "version": "20261229-world5",
-    "sha256": "f0a0f53a662ac9fd83c2cc76dc7d9c69a619f1efa27043bae509df29da01a47f"
+  "assets/rift-v1/rift-20270101.js": {
+    "version": "20270101-world1",
+    "sha256": "36eb5e39af03b5505a8a6639de07504ef4390d49f3819f5bc410dc7665c33498"
   },
   "assets/rift-v1/rift-collapse-20261229.js": {
     "version": "20261229-glass3",
@@ -223,6 +223,10 @@
     "version": "6fdd4d3997ae",
     "sha256": "6fdd4d3997ae5ab369749cdf42e598661e1bc34ed7465097315e8aadb3b60a34"
   },
+  "assets/rift-v1/time-slip-20270101.js": {
+    "version": "20270101-stage1",
+    "sha256": "7b2737ae85a442fab552d5274215914b75a5e1bcaa467ae6cbe549a8915c82e4"
+  },
   "assets/rift-v1/time-slip-atlas.js": {
     "version": "20261230-1",
     "sha256": "7b8a65bab9441d19fdd3338a8c4f3b55e94e2256bc7ee0ce035cabd77c224ed4"
@@ -230,10 +234,6 @@
   "assets/rift-v1/time-slip.css": {
     "version": "20261230-2",
     "sha256": "c8a59dcab7a53d66e866785ddfa0bc75122f126b0101be4c5e4ed85031d3c170"
-  },
-  "assets/rift-v1/time-slip.js": {
-    "version": "20261230-3",
-    "sha256": "9bc9f2c0a4174178dd61b5420040f3e391e00109fd68af0c6164fcf3f056c919"
   },
   "assets/rift-v1/world-content.css": {
     "version": "20261223-min1",

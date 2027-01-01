@@ -8,9 +8,10 @@ export const cleanDeck = 'assets/blog-draw-v1/deck-c19d523c5406.js';
 export const deckHash = 'c19d523c5406fad25084305bee30a0726113a0f08eac30278b7f014d56180922';
 
 export const entries = Object.freeze({
+  'assets/rift-v1/time-slip.js': 'assets/rift-v1/time-slip-20270101.js',
   'assets/blog-draw-v1/deck.css': 'assets/blog-draw-v1/deck-mobile-20261229.css',
   'home-ux.css': 'assets/entries/mobile-20261229/home-ux.css',
-  'assets/infinity-v1.js': 'assets/entries/rewind-20270101/infinity-v1.js',
+  'assets/infinity-v1.js': 'assets/entries/perf-20270101/infinity-v1.js',
   'assets/hog-v1/signature.js': 'assets/hog-v1/signature-20270101.js',
   'work/thordata-visor.css': 'assets/entries/mobile-20261229/thordata-visor.css',
   'work/thordata-docs.js': 'assets/entries/mobile-20261229/thordata-docs.js',
@@ -25,7 +26,7 @@ export const entries = Object.freeze({
   'work/thordata-enhance.css': 'assets/entries/mobile-20261229/thordata-enhance.css',
   'assets/rift-v1/rift.css': 'assets/rift-v1/rift-20261229.css',
   'assets/rift-v1/rift-worlds.js': 'assets/rift-v1/rift-worlds-20261229.js',
-  'assets/rift-v1/rift.js': 'assets/rift-v1/rift-20261229d.js',
+  'assets/rift-v1/rift.js': 'assets/rift-v1/rift-20270101.js',
   'assets/infinite-void-v1/infinite-void.js': 'assets/infinite-void-v1/infinite-void-20261229.js',
   'assets/hog-v1/play.js': 'assets/hog-v1/play-entry-20261229b.js',
 });
