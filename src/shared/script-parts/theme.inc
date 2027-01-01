@@ -11,20 +11,18 @@
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
   var ORDER = ['system', 'light', 'dark'];
   var LABELS = { system: '跟随系统', light: '浅色', dark: '深色' };
-  var NEXT_LABELS = { system: '浅色', light: '深色', dark: '跟随系统' };
-
-  /* 进入网站默认跟随系统（不跨访问固化浅/深色，保证每次进站都从系统图标开始） */
-  function readPreference() {
-    return 'system';
+  function nextTheme() {
+    return ORDER[(ORDER.indexOf(preference) + 1) % ORDER.length];
   }
 
-  var preference = readPreference();
+  /* 进入网站默认跟随系统（不跨访问固化浅/深色，保证每次进站都从系统图标开始） */
+  var preference = 'system';
 
   function syncToggle() {
     if (!toggle) return;
     var label = '当前：' + LABELS[preference] +
       (preference === 'system' ? '（系统为' + (mq.matches ? '深色' : '浅色') + '）' : '') +
-      '，点击切换为' + NEXT_LABELS[preference];
+      '，点击切换为' + LABELS[nextTheme()];
     toggle.setAttribute('data-mode', preference);
     toggle.setAttribute('aria-label', label);
     if (toggle.dataset.charge === '3') {
@@ -60,7 +58,7 @@
   if (toggle) {
     toggle.addEventListener('rift:sync', syncToggle);
     toggle.addEventListener('click', function () {
-      applyTheme(ORDER[(ORDER.indexOf(preference) + 1) % ORDER.length], true);
+      applyTheme(nextTheme(), true);
     });
   }
 
@@ -77,7 +75,7 @@
 
   /* 其它标签页修改偏好时同步 */
   window.addEventListener('storage', function (e) {
-    if (e.key === 'theme') applyTheme(readPreference(), false);
+    if (e.key === 'theme') applyTheme('system', false);
   });
 
   applyTheme(preference, false);

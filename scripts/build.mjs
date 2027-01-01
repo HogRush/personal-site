@@ -2,6 +2,7 @@ import { fingerprintArchiveData } from './release/archive-data.mjs';
 import { addScriptPolicy } from './build/script-policy.mjs';
 import { checkIndex, checkPublicPath } from './build/private-files.mjs';
 import { withStaging } from './build/lock.mjs';
+import { entries } from './release/entries.mjs';
 import { retainEntries, verifyRelease } from './release/retain.mjs';
 import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, sep } from 'node:path';
@@ -110,6 +111,7 @@ export async function buildSite({ preview = false } = {}) {
       }
     }
     const extras = 'assets/entries/perf-20270101/home.js';
+    if (files.has(extras)) throw Error('Duplicate public path: ' + extras);
     const controls = assembleShared('home.js');
     const compiled = compile(extras, controls);
     mkdirSync(dirname(join(staging, extras)), { recursive: true });
@@ -133,7 +135,9 @@ export async function buildSite({ preview = false } = {}) {
       }],
       target: 'browser',
       format: 'esm',
-      minify: { whitespace: true },
+      // Only shorten local names in this isolated module. Keep classic
+      // scripts and their cross-file globals on the existing compiler.
+      minify: { whitespace: true, identifiers: true },
     });
     if (!bundle.success || bundle.outputs.length !== 1) throw new AggregateError(bundle.logs, 'HogRush bundle failed');
     function versionedScript(name, code) {
@@ -167,10 +171,13 @@ export async function buildSite({ preview = false } = {}) {
     // Keep the raw unbundled entry internally consistent for direct module consumers.
     for (const entry of ['play.js', 'gallop.js']) {
       const path = join(staging, hogDir, entry);
-      const raw = readFileSync(path, 'utf8')
-        .replace('./sounds.js', './sounds-20261229.js')
-        .replace('./gait.js?', './gait-20270101.js?')
-        .replace('./gallop.js?', './gallop-20270101.js?');
+      const raw = readFileSync(path, 'utf8').replace(
+        /from\s*(['"])\.\/([\w-]+\.js)(?=['"?])/g,
+        (match, quote, name) => {
+          const mapped = entries[hogDir + name];
+          return mapped ? 'from' + quote + './' + posix.basename(mapped) : match;
+        },
+      );
       writeFileSync(path, raw);
     }
     retainEntries(staging);

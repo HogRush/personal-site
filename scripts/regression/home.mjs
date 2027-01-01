@@ -579,6 +579,7 @@ async function homeDetails(browser) {
         }
       }, index);
       await page.waitForSelector('html[data-world="' + id + '"] .world-name svg');
+      assert.ok((await transitBuffers(page)).every(([w, h]) => w > 1 && h > 1));
       signatures.add(await page.locator('.world-name svg').evaluate(svg => svg.outerHTML));
       mottos.add(await motto.textContent());
       assert.notEqual(await motto.textContent(), originalMotto);
@@ -592,6 +593,7 @@ async function homeDetails(browser) {
       await page.waitForSelector('.ink-name:not(.world-name) .ink-script');
       assert.equal(await page.locator('.ink-name svg').evaluate(svg => svg.outerHTML), original);
       assert.equal(await motto.textContent(), originalMotto);
+      assert.deepEqual(await transitBuffers(page), [[1, 1], [1, 1]]);
       assert.equal(await page.locator('[data-inf-footer-line]').isVisible(), true);
     }
     assert.equal(signatures.size, worlds.length);
@@ -607,17 +609,28 @@ async function checkTransitFocus(page) {
   assert.equal(await page.locator('main[inert], header[inert], footer[inert], [data-infinity][inert]').count(), 4);
 }
 
+function transitBuffers(page) {
+  return page.evaluate(() => ['sky', 'film'].map(id => {
+    const canvas = document.getElementById(id);
+    return [canvas.width, canvas.height];
+  }));
+}
+
 async function effects(browser) {
   await scenario(browser, 'time slip only loops on a visible peak, then yields to transit', {
     viewport: { width: 320, height: 568 }, hasTouch: true,
   }, async page => {
     const requested = [];
+    const worlds = [];
     page.on('request', req => {
+      if (req.url().includes('/ruins.js')) worlds.push(req.url());
       if (req.url().includes('/time-slip')) requested.push(req.url());
     });
     await page.goto(home + '#top');
     await page.waitForSelector('html[data-hog-ready]');
     assert.deepEqual(requested, []);
+    assert.deepEqual(worlds, []);
+    assert.deepEqual(await transitBuffers(page), [[1, 1], [1, 1]]);
     const mark = page.locator('#hero-hog-btn');
     const toggle = page.locator('#theme-toggle');
     await mark.press('ArrowLeft');
@@ -637,6 +650,8 @@ async function effects(browser) {
     });
     for (let i = 0; i < 3; i++) await toggle.press('Enter');
     await page.waitForSelector('[data-time-slip] canvas.time-slip');
+    assert.equal(worlds.length, 1);
+    assert.equal(requested.filter(url => url.endsWith('.webp')).length, 5);
     await page.waitForSelector('[data-slip-ink] .hero-title');
     assert.equal(await mark.locator('.hero-logo').evaluate(el => getComputedStyle(el).opacity), '0');
     await page.waitForFunction(() => window.slipTimes.starts.length === 2);

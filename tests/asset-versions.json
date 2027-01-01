@@ -120,8 +120,8 @@
     "sha256": "7f4934646433a231a21a54cfd88d7ee5effaef5c09a898890230aec408496745"
   },
   "assets/entries/perf-20270101/script.js": {
-    "version": "20270101-core1",
-    "sha256": "75997390b244b2be1609d7e1a94059e95798129e0fd6ccbd8acd0e89d2b41251"
+    "version": "20270101-core2",
+    "sha256": "18a5b60ba6280f47d9f0657721b3e90d4aa538fb6a1e5937b0cfa56950e3c21a"
   },
   "assets/hog-v1/ear.js": {
     "version": "20261215",
