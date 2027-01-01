@@ -200,6 +200,24 @@ const bookScenario = withSample(needBook);
 const resourceScenario = withSample(archive.getResource('A001')?.group !== 'ai');
 
 async function archiveHistory(browser) {
+  await bookScenario(browser, 'stable shelf keeps a pressed book through a resize notification', {
+    reducedMotion: 'reduce',
+  }, async page => {
+    await page.goto(site + '/archive/reading');
+    const spine = page.locator('a[data-book-link="B001"]');
+    const before = await spine.elementHandle();
+    const box = await spine.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    try {
+      await page.evaluate(() => window.dispatchEvent(new window.Event('resize')));
+      // Hold beyond the 160 ms resize debounce to exercise the real pointer sequence.
+      await page.waitForTimeout(260);
+      assert.equal(await before.evaluate(node => node.isConnected), true);
+    } finally { await page.mouse.up(); }
+    await readerState(page, '/archive/book/B001', readerTitle);
+  });
+
   for (const reducedMotion of ['no-preference', 'reduce']) {
     await bookScenario(browser, `archive back/forward: ${reducedMotion}`, { reducedMotion }, async page => {
       const shelf = '/archive/reading';
@@ -464,7 +482,7 @@ async function archiveControls(browser) {
 async function archiveRecovery(browser) {
   for (const { path, asset } of [
     { path: '/archive/reading', asset: dataPath },
-    { path: '/archive', asset: '/assets/entries/mobile-20261229/archive.js' },
+    { path: '/archive', asset: '/assets/entries/perf-20270101/archive.js' },
     { path: '/archive/reading', asset: '/archive-store.js' },
   ]) {
     await scenario(browser, `archive retry: ${asset}`, { viewport: { width: 390, height: 844 } }, async page => {

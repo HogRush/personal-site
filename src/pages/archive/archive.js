@@ -281,6 +281,8 @@ import {
 
     els.shelfCount.textContent = shown.length + ' ' + unit;
     els.shelves.replaceChildren();
+    lastShelfWidth = els.shelves.clientWidth;
+    lastShelfMobile = isMobile();
 
     if (!shown.length) {
       var empty = document.createElement('p');
@@ -290,12 +292,12 @@ import {
       return;
     }
 
-    var avail = Math.max(240, els.shelves.clientWidth || 900);
-    var avg = isMobile() ? 46 : 64;
-    var maxPer = isMobile() ? 6 : 12;
-    var capacity = clamp(Math.floor(avail / avg), isMobile() ? 3 : 6, maxPer) || maxPer;
+    var avail = Math.max(240, lastShelfWidth || 900);
+    var avg = lastShelfMobile ? 46 : 64;
+    var maxPer = lastShelfMobile ? 6 : 12;
+    var capacity = clamp(Math.floor(avail / avg), lastShelfMobile ? 3 : 6, maxPer) || maxPer;
     if (shelfGroup === 'reading' && window.createArchiveGrace) {
-      var freeWidth = avail - (isMobile() ? 96 : 180 + avail * 0.22);
+      var freeWidth = avail - (lastShelfMobile ? 96 : 180 + avail * 0.22);
       capacity = Math.min(capacity, Math.max(1, Math.floor(freeWidth / avg)));
     }
     var rows = Math.ceil(shown.length / capacity);
@@ -1976,11 +1978,15 @@ import {
   var shelfTimer = 0;
   var readerTimer = 0;
   var lastShelfWidth = 0;
+  var lastShelfMobile;
 
   function scheduleShelfRender() {
     clearTimeout(shelfTimer);
     shelfTimer = setTimeout(function () {
-      if (!currentBook && (view === 'reading' || view === 'thought')) renderShelfBooks();
+      if (currentBook || (view !== 'reading' && view !== 'thought')) return;
+      // Replacing a pressed spine before pointerup loses its click. Resize
+      // notifications can repeat even when layout is already up to date.
+      if (els.shelves.clientWidth !== lastShelfWidth || isMobile() !== lastShelfMobile) renderShelfBooks();
     }, 160);
   }
 
@@ -2002,7 +2008,6 @@ import {
     if (view === 'reading' || view === 'thought') {
       var w = els.shelves.clientWidth;
       if (Math.abs(w - lastShelfWidth) > 4) {
-        lastShelfWidth = w;
         scheduleShelfRender();
       }
     }

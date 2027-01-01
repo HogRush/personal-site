@@ -83,10 +83,6 @@
     "version": "9f2e335ffbfd",
     "sha256": "9f2e335ffbfd1142e1d7cfa3a8acac3a4ae3832d5851f0763ee0a1f33bfbe14b"
   },
-  "assets/entries/mobile-20261229/archive.js": {
-    "version": "01c1c16412b2",
-    "sha256": "01c1c16412b26fa86de1c1d3c6e742c90f12cf124f204e98a37ec11b99cd411d"
-  },
   "assets/entries/mobile-20261229/case.css": {
     "version": "cba2b89fd8ff",
     "sha256": "cba2b89fd8ff14dd452753dcc045389cdef8c875d8784a3ff9811b70a622e544"
@@ -110,6 +106,10 @@
   "assets/entries/mobile-20261229/thordata-visor.css": {
     "version": "464f67da2f5e",
     "sha256": "464f67da2f5ee5be6d49ab0937ab5f02eb7436ce19e4497d4bd51e49ea652782"
+  },
+  "assets/entries/perf-20270101/archive.js": {
+    "version": "20270101-shelf1",
+    "sha256": "edbe3b176eb75cb3245e93e13e1566ab179445d922f16f2d68a51aa0f9fa2d86"
   },
   "assets/entries/perf-20270101/home.js": {
     "version": "20270101-home1",
