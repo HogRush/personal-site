@@ -10,7 +10,7 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
   const playJs = read('assets/hog-v1/play-entry-20270101.js');
 
   expect(html).toContain('/assets/rift-v1/rift-20261229.css?v=a73f9bca90a3');
-  expect(html).toContain('/assets/rift-v1/rift-20270101.js?v=20270101-world3');
+  expect(html).toContain('/assets/rift-v1/rift-20270101.js?v=20270101-world4');
   expect(riftJs).toContain('./discovery.js?v=deda1f0967fa');
   expect(riftJs).toContain('./ruins.js?v=6fdd4d3997ae');
 

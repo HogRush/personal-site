@@ -23,13 +23,11 @@ const { PI, sin, cos, min, max, floor, abs, hypot } = Math,
     return x - floor(x);
   };
 
-function size() {
+function size(active = mode || current) {
   W = innerWidth;
   H = innerHeight;
   D = min(2, devicePixelRatio, 2000 / max(W, H));
   // Keep viewport geometry available to the fracture effects at home.
-  // Only a world or an active transit needs full-resolution backing stores.
-  const active = mode || current;
   [k, c] = [sky, film].map((el) => {
     el.width = active ? W * D : 1;
     el.height = active ? H * D : 1;
@@ -37,6 +35,20 @@ function size() {
     ctx.scale(D, D);
     return ctx;
   });
+}
+
+// At full charge, use idle time before the last tap to size the two buffers.
+// A rapid jump still prepares them synchronously. Discharge is also part of
+// begin(), so wait until it sets mode before releasing a cancelled charge.
+function scheduleBuffers() {
+  function sync() {
+    if (mode || current) return;
+    const ready = charge === 3 && !document.hidden;
+    if (ready !== (sky.width > 1)) size(ready);
+  }
+  if (charge !== 3 || document.hidden) queueMicrotask(sync);
+  else if (window.requestIdleCallback) window.requestIdleCallback(sync);
+  else setTimeout(sync, 240);
 }
 
 function line(g, x, y, u, v, color, width = 1) {
@@ -382,7 +394,7 @@ function begin() {
   landed = false;
   lockScroll();
   mode = 'jump';
-  if (!current) size();
+  if (!current && sky.width === 1) size();
   stage.hidden = false;
   back.hidden = true;
   c.clearRect(0, 0, W, H);
@@ -2958,6 +2970,7 @@ function setCrack(level, options) {
 function setCharge(level) {
   const prevCharge = charge;
   charge = level;
+  if (level === 3 || prevCharge === 3) scheduleBuffers();
   if (level > 0) stopCue();
   toggle.dataset.charge = String(level);
   toggle.classList.toggle('charged', level > 0);
@@ -3355,6 +3368,7 @@ function chargeRift() {
 }
 
 document.addEventListener('visibilitychange', () => {
+  if (charge === 3) scheduleBuffers();
   if (document.hidden) {
     cancelPendingJump();
     stopCue();

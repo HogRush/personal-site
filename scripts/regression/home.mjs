@@ -260,8 +260,10 @@ async function realCharge(browser) {
       const toggle = page.locator('#theme-toggle');
       for (let i = 0; i < 4; i++) await toggle.press('Enter');
       await page.waitForSelector('#theme-toggle[aria-busy="true"]');
+      await page.waitForFunction(() => ['sky', 'film'].every(id => document.getElementById(id).width > 1));
       const complete = page.waitForResponse('**/world-content.css?*');
       await page.keyboard.press('Escape');
+      assert.deepEqual(await transitBuffers(page), [[1, 1], [1, 1]]);
       release();
       await complete;
       await page.waitForFunction(() => !!document.querySelector('link[href*="world-content.css"]')?.sheet);
