@@ -114,6 +114,17 @@
   <link rel="stylesheet" href="/assets/entries/mobile-20261229/home-ux.css?v=b61eff9a8f34" />
   <link rel="preload" href="/assets/rift-v1/rift-collapse.css?v=20261225-collapse2" as="style" data-async-style />
   <link rel="stylesheet" data-inline href="/assets/choice.css?v=20261227-choice1" />
+  <style>
+    [data-inf-nav-part][data-snap-clipping] {
+      -webkit-mask-image: var(--inf-nav-fade, none);
+      mask-image: var(--inf-nav-fade, none);
+    }
+    /* WebKit can flatten the clipped signature and expose its reverse face. */
+    html:not([data-world]) .ink-leaf > div[inert] { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-world]) .ink-leaf > div { transition: opacity .055s linear .31s }
+    }
+  </style>
 </head>
 <body id="top">
 <dialog id="takeoff" aria-label="HogRush 骑扫帚开场" data-snap-ignore>
@@ -562,7 +573,7 @@ SOFTWARE.
 <script src="/assets/zero-minute-v1/clock.js?v=20261213-audit1" defer></script>
 <script src="/assets/zero-minute-v1/fx.js?v=20261213-audit1" defer></script>
 <script src="/assets/crystal-turn.js?v=20261227-turn1" defer></script>
-<script src="/assets/entries/mobile-20261229/infinity-v1.js?v=edc271111cae" defer></script>
+<script src="/assets/entries/ash-20270101/infinity-v1.js?v=39854f9df495" defer></script>
 <div id="rift-dusk" aria-hidden="true" data-snap-ignore data-html2canvas-ignore></div>
 <div id="rift" data-html2canvas-ignore>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -648,6 +659,6 @@ SOFTWARE.
 </template>
 
 <script type="module" src="/assets/hog-v1/play.js?v=20261221-polish"></script>
-<script type="module" src="/assets/hog-v1/signature.js?v=20261226-sign1"></script>
+<script type="module" src="/assets/hog-v1/signature-20270101.js?v=b6cb1914329d"></script>
 </body>
 </html>

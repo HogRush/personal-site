@@ -713,6 +713,21 @@ async function effects(browser) {
     });
     assert.equal(await page.locator('[data-snap-gone], [data-snap-clipping]').count(), 0);
   });
+  await scenario(browser, 'public glove ignores review URLs and restores all 19 targets', { reducedMotion: 'reduce' }, async page => {
+    await page.goto(home + '?part=sequence&ash=flat#top');
+    assert.equal(await page.locator('#ash-review, [data-ash-step]').count(), 0);
+    const glove = page.locator('[data-infinity-glove]');
+    const gone = page.locator('[data-snap-target][data-snap-gone]');
+    await glove.click();
+    assert.equal(await gone.count(), 10);
+    const first = await gone.elementHandles();
+    await glove.click();
+    assert.equal(await gone.count(), 19);
+    for (const el of first) assert.ok(await el.evaluate(node => node.isConnected && node.inert));
+    await page.waitForSelector('[data-finale="ready"]', { state: 'attached' });
+    await glove.click();
+    assert.equal(await page.locator('[data-snap-gone], [data-snap-clipping], [data-ash-ink], [data-snap-target][inert]').count(), 0);
+  });
   await scenario(browser, 'gauntlet, rewind, finale and restore', { reducedMotion: 'reduce' }, async page => {
     await page.goto(home);
     const glove = page.locator('[data-infinity-glove]');

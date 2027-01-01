@@ -64,7 +64,14 @@
       if (queued) pig();
     });
   }
+  // Auto-scroll can reveal the signature before the first clipping frame.
+  // Leave its full ink in place on that first entry. A normal handwriting
+  // animation already in progress is allowed to finish undisturbed.
+  function inAsh() {
+    return !world && body.matches('[data-ash-ink],[data-snap-gone],[data-snap-clipping]');
+  }
   function pig(delay = 0) {
+    if (inAsh()) return;
     if (running || front.inert || !leaf.isConnected) return;
     if (writing) {
       queued = true;
@@ -260,7 +267,10 @@
       if (world) {
         if (!previewed) perform();
         previewed = true;
-      } else if (!written) write(180);
+      } else if (!written) {
+        if (inAsh()) written = true;
+        else write(180);
+      }
     },
     { threshold: 0.35 },
   );

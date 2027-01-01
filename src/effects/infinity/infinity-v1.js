@@ -18,15 +18,16 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const siteHeader = document.querySelector('.site-header');
   const mobileNav = matchMedia('(max-width: 768px)');
-  const mobileAsh = matchMedia('(max-width: 768px), (pointer: coarse)');
   const targets = [...document.querySelectorAll('[data-snap-target]')].filter(el => !el.closest('[data-snap-ignore]') && !el.querySelector('[data-snap-ignore]'));
   if (!targets.length) return;
   const FRAME_SIZE = 80, FRAME_COUNT = 48, GESTURE = 2800;
-  const SNAP = 22 * GESTURE / FRAME_COUNT, DUST = 5900, CHARGE = 850;
+  // The fingers separate and spark at cell 19 (zero-based). Keep the old
+  // disintegration timing independent of the glove and camera settling.
+  const SNAP_CELL = 19, ASH_START = 22 * GESTURE / FRAME_COUNT, DUST = 5900, CHARGE = 850;
   const SCENE_TRAVEL = 540, SCENE_SETTLE = 100;
   const FINALE_READING_PAUSE = 500;
   const REWIND_SPEED = 1.3;
-  const REWIND_DURATION = 2350 / REWIND_SPEED, REWIND_STAGGER = 32 / REWIND_SPEED, REWIND_HANDOFF = .8, MASK_STEP = 36;
+  const REWIND_DURATION = 2350 / REWIND_SPEED, REWIND_STAGGER = 32 / REWIND_SPEED, REWIND_HANDOFF = .8;
   const SNAP_SPRITE_URL = '/assets/infinity-snap-metal-v1.webp';
   const AUDIO_MEDIA_URL = '/assets/infinity-audio-v1.json';
   const clamp = (x, min = 0, max = 1) => Math.min(max, Math.max(min, x));
@@ -91,6 +92,7 @@
   function choosePower() {
     if (!pickPowerBtn || !powerLabel || !instruction) return;
     if (run || destroying || root.dataset.finale !== 'ready' || root.dataset.finaleIntent || pickPowerBtn.disabled) return;
+    claimSound();
     unlock();
     stopTypewriter();
     const moveFocus = document.activeElement === pickPowerBtn;
@@ -107,7 +109,7 @@
   function confirmFinale() {
     if (root.dataset.finale !== 'ready' || run || destroying) return;
     unlock();
-    if (root.dataset.finaleIntent === 'power') destroy();
+    if (root.dataset.finaleIntent === 'power') { claimSound(); destroy(); }
     else restore();
   }
   function suppress(element, hidden) {
@@ -119,7 +121,7 @@
     } else if (!hidden && inertOwned.delete(element)) element.inert = false;
   }
   function playTimeWhisper() {
-    if (!audio || !bus || audio.state !== 'running') return;
+    if (!ownsSound || document.hidden || !audio || !bus || audio.state !== 'running') return;
     try {
       const ac = audio, now = ac.currentTime + .005;
       const out = ac.createGain();
@@ -153,7 +155,7 @@
   }
   let inkNoiseBuf = null;
   function playInkTick(chIndex, power = false) {
-    if (!audio || !bus || audio.state !== 'running') return;
+    if (!ownsSound || document.hidden || !audio || !bus || audio.state !== 'running') return;
     try {
       const ac = audio, sr = ac.sampleRate, now = ac.currentTime;
       if (!inkNoiseBuf || inkNoiseBuf.sampleRate !== sr) {
@@ -301,198 +303,227 @@
     dockSoon();
   }
 
-  function inkSnapshot(el) {
-    // Sample real rendered text boxes and image pixels where readable. Cards/inline SVG
-    // have a bounded geometry fallback; the layer underneath is always the real DOM.
+  // The same timestamp drives the live DOM contour and the airborne ink.
+  // Tracks keep their samples so a rewind can retrace the original motion.
+  const isDark = () => document.documentElement.classList.contains('dark');
+  function newTrack(el, offset) {
+    return {
+      el,
+      offset,
+      seed: (Math.random() * 0xffffffff) >>> 0,
+      w: 0,
+      h: 0,
+      time: 0,
+      version: -1,
+      projectCard: el.matches('#projects .card'),
+    };
+  }
+  function cardInk(el) {
     const rect = el.getBoundingClientRect();
-    if (el.hasAttribute('data-inf-footer-line')) {
-      const color = getComputedStyle(el).backgroundColor;
-      return () => [color, .52];
-    }
-    if (el.dataset.infNavPart === 'surface') {
-      const style = getComputedStyle(el);
-      const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, rect.height/2, rect.width/2);
-      return (x,y) => {
-        const dx = Math.max(0, radius-Math.min(x,rect.width-x));
-        const dy = Math.max(0, radius-Math.min(y,rect.height-y));
-        if (dx*dx+dy*dy > radius*radius) return null;
-        const edge = Math.min(x,y,rect.width-x,rect.height-y) < 5;
-        return [style.borderBottomColor, edge ? .55 : .22];
-      };
-    }
     const regions = [];
-    const box = (r, color, weight) => regions.push({x:r.left-rect.left,y:r.top-rect.top,w:r.width,h:r.height,color,weight});
+    const box = (r, color, weight) =>
+      regions.push({ x: r.left - rect.left, y: r.top - rect.top, w: r.width, h: r.height, color, weight });
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let node; (node = walker.nextNode());) {
       if (!node.textContent.trim() || node.parentElement.closest('svg')) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       const ink = getComputedStyle(node.parentElement).color;
-      for (const r of range.getClientRects()) if (r.width && r.height) box(r, ink, .68);
+      for (const r of range.getClientRects()) if (r.width && r.height) box(r, ink, 0.68);
     }
-    const rendered = node => {
+    const rendered = (node) => {
       const style = getComputedStyle(node);
       return style.visibility === 'visible' || el.hasAttribute('data-snap-gone');
     };
     for (const svg of el.querySelectorAll('svg')) {
-      if (rendered(svg)) box(svg.getBoundingClientRect(), getComputedStyle(svg).color, .28);
+      if (rendered(svg)) box(svg.getBoundingClientRect(), getComputedStyle(svg).color, 0.28);
     }
-    if (el.dataset.infNavPart === 'foreground') {
-      for (const image of el.querySelectorAll('img')) box(image.getBoundingClientRect(), '#8d5d25', .75);
-    }
-    const underline = el.querySelector('.nav-indicator.is-visible');
-    if (underline) box(underline.getBoundingClientRect(), getComputedStyle(underline).backgroundColor, .7);
-    const style = getComputedStyle(el), card = el.classList.contains('card');
-    let pixels;
-    if (el instanceof HTMLImageElement && el.complete && el.naturalWidth) {
-      try {
-        const c = document.createElement('canvas'); c.width = c.height = 64;
-        const ctx = c.getContext('2d', {willReadFrequently:true});
-        ctx.drawImage(el, 0, 0, 64, 64);
-        if (el.classList.contains('hero-logo') && document.documentElement.hasAttribute('data-hog-night')) {
-          const cap = window.__hogNightCap;
-          if (cap && cap.complete && cap.naturalWidth) ctx.drawImage(cap, 0, 0, 64, 64);
-        }
-        pixels = ctx.getImageData(0, 0, 64, 64).data;
-      } catch { box(rect, style.color, .34); }
-    } else if (el instanceof HTMLImageElement) box(rect, style.color, .34);
+
+    const border = getComputedStyle(el).borderTopColor;
     return (x, y) => {
-      if (pixels) {
-        const i = 4 * (Math.min(63, Math.floor(x * 64 / rect.width)) + 64 * Math.min(63, Math.floor(y * 64 / rect.height)));
-        return pixels[i+3] > 75 ? [`rgb(${pixels[i]},${pixels[i+1]},${pixels[i+2]})`,.76] : null;
-      }
-      const match = regions.find(r => x >= r.x && x <= r.x+r.w && y >= r.y+r.h*.13 && y <= r.y+r.h*.87);
+      const match = regions.find(
+        (r) => x >= r.x && x <= r.x + r.w && y >= r.y + r.h * 0.13 && y <= r.y + r.h * 0.87
+      );
       if (match) return [match.color, match.weight];
-      if (!card) return null;
-      return [style.borderTopColor, Math.min(x,y,rect.width-x,rect.height-y) < 5 ? .50 : .13];
+      return [border, Math.min(x, y, rect.width - x, rect.height - y) < 5 ? 0.5 : 0.13];
     };
   }
   function hogFace(el) {
     return el.classList.contains('hero-logo') ? el.parentElement?.querySelector(':scope > .hog-face') : null;
   }
-  function newTrack(el, offset) {
-    const t = {el, offset, seed: (Math.random()*0xffffffff) >>> 0, w:0, h:0, time:0, version:-1};
-    grid(t); return t;
+  const windStart = 210,
+    windDuration = 4100;
+  const canMask =
+    CSS.supports('mask-image', 'linear-gradient(#000,transparent)') ||
+    CSS.supports('-webkit-mask-image', 'linear-gradient(#000,transparent)');
+  const windTilt = (w, h) => (h < 3 ? 0 : clamp((0.56 * h) / w, 0.085, 0.22));
+  // Feather just the last bit of the live header. Project the wind's time
+  // plane into each layer's local border box, including the header padding.
+  // The same clock drives the mask, contour and grains in both directions.
+  function navFeather(t, w, h, left, top) {
+    if (!canMask || !w || !h || !t.w || !t.h) return null;
+    const tilt = windTilt(w, h),
+      dx = ((0.9 - tilt) * windDuration) / w,
+      dy = (tilt * windDuration) / h;
+    const angle = ((Math.atan2(dx, -dy) * 180) / Math.PI).toFixed(3);
+    const start = windStart + windDuration * 0.95 + left * dx + top * dy,
+      duration = t.w * dx + t.h * dy;
+    const glass = t.el.dataset.infNavPart === 'surface';
+    const lead = glass ? 220 : 116,
+      tail = glass ? 152 : 46;
+    return {
+      glass,
+      first: start - duration - lead,
+      last: start + tail,
+      image(time) {
+        const stop = (ms) => (((start - time - ms) * 100) / duration).toFixed(3) + '%';
+        return (
+          `linear-gradient(${angle}deg,#000 ${stop(lead)},rgba(0,0,0,.78) ${stop(lead * 0.56)},` +
+          `rgba(0,0,0,.21) ${stop(glass ? -32 : 32)},transparent ${stop(-tail)})`
+        );
+      },
+    };
   }
-  function grid(t) {
-    const el = t.el, w = el.offsetWidth, h = el.offsetHeight;
-    const nightCap = el.classList.contains('hero-logo') && document.documentElement.hasAttribute('data-hog-night') &&
-      !!(window.__hogNightCap && window.__hogNightCap.complete && window.__hogNightCap.naturalWidth);
-    const mobile = mobileAsh.matches;
-    if (t.mobile === mobile && w === t.w && h === t.h && t.theme === document.documentElement.classList.contains('dark') && t.nightCap === nightCap) return;
-    t.w = w; t.h = h; t.theme = document.documentElement.classList.contains('dark'); t.nightCap = nightCap;
-    const sample = inkSnapshot(el);
-    let seed = t.seed;
-    const random = () => ((seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 4294967296);
-    const nx = Math.max(1, Math.min(76, Math.round(w/6))), ny = Math.max(1, Math.min(38, Math.round(h/6)));
-    t.sx=w/nx; t.sy=h/ny; t.version=-1; t.rows=[]; t.dust=[]; t.nx=nx;
-    // One connected erosion front sweeps across each block; fine noise breaks its edge.
-    const direction = 1, phase = random() * TAU;
-    const topEdge = !!t.el.dataset.infNavPart;
-    for (let j=0;j<ny;j++) {
-      const row=[]; t.rows.push(row);
-      for (let i=0;i<nx;i++) {
-        const u=(i+.5)/nx, v=(j+.5)/ny;
-        const band=.67*(1-u)+.21*(1-v)+.045*Math.sin(v*14+phase)+.035*Math.sin(u*34+v*23);
-        const threshold=210+clamp(band+random()*.075)*4100;
-        row.push(threshold);
-        const x=(i+.21+random()*.58)*t.sx,y=(j+.21+random()*.58)*t.sy, ink=sample(x,y);
-        if (!ink || random() > Math.min(1, ink[1]*1.6)) continue;
-        const count=ink[1]>=.45 ? 5 : ink[1]>=.25 ? 3 : 1;
-        for(let k=0;k<count;k++) {
-          const flake=k===0, life=Math.min(DUST-threshold,1370+random()*2130);
-          const color=flake && ink[1]>.4 ? ink[0] : ashColors(t.theme)[Math.floor(random()*4)];
-          t.dust.push({x:x+(random()-.5)*t.sx*.72,y:y+(random()-.5)*t.sy*.72,threshold,life,
-            dx:(flake?42+random()*126:100+random()*180)*direction,
-            dy:topEdge ? 18+random()*105 : -18-random()*135,
-            turn:(random()-.5)*8,phase:random()*TAU,size:flake?3.9+random()*6.4:1.6+random()*3.15,
-            alpha:flake?.98:.56+random()*.43,color,variant:Math.floor(random()*3),flake});
+  // A stationary field gives every point a release time. Sample it both for
+  // the live DOM edge and for each particle, including when time runs backwards.
+  function ashTiming(t) {
+    const seed = t.seed;
+    function value(x, y) {
+      let n = seed ^ Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
+      n = Math.imul(n ^ (n >>> 13), 1274126177);
+      return ((n ^ (n >>> 16)) >>> 0) / 2147483648 - 1;
+    }
+    function noise(x, y) {
+      const i = Math.floor(x),
+        j = Math.floor(y);
+      const u = smooth(x - i),
+        v = smooth(y - j);
+      const a = value(i, j),
+        b = value(i, j + 1);
+      return (a + (value(i + 1, j) - a) * u) * (1 - v) + (b + (value(i + 1, j + 1) - b) * u) * v;
+    }
+    const w = Math.max(1, t.w),
+      h = Math.max(1, t.h);
+    const tilt = windTilt(w, h);
+    // Bend the front at three different scales. Bound the coarsest ripples
+    // in CSS pixels so wide cards and short lines do not tear into stripes.
+    const span = clamp(w * 0.075, 6, 32);
+    // Keep the glass contour inside its soft edge even on a narrow phone.
+    const ripple = t.nav ? Math.min(0.016, 20 / w) : Math.min(0.115, 46 / w);
+    return (x, y) => {
+      const curl = noise((x - y * 0.42) / span, (y + x * 0.29) / span);
+      const u = x + span * 0.28 * curl,
+        v = y - span * 0.18 * curl;
+      const folds = noise((u * 0.61 + v * 0.79) / 9, (v * 0.61 - u * 0.79) / 6);
+      const grain = noise((u - v * 0.44) / 2.6, (v + u * 0.44) / 1.95);
+      const slope = 0.05 + (0.9 - tilt) * (1 - x / w) + tilt * (1 - y / h);
+      return windStart + windDuration * clamp(slope + ripple * (0.63 * curl + 0.38 * folds + 0.22 * grain));
+    };
+  }
+  function ashField(t, releaseAt) {
+    const step = 1.15;
+    // Even subdivisions retain each original cell centre as a sample.
+    const nx = t.projectCard
+      ? t.nx * 2 * Math.max(1, Math.round(t.sx / (2 * step)))
+      : clamp(Math.ceil(t.w / step), 2, 560);
+    const ny = t.projectCard
+      ? t.rows.length * 2 * Math.max(1, Math.round(t.sy / (2 * step)))
+      : clamp(Math.ceil(t.h / step), 2, 160);
+    const sx = t.w / nx,
+      sy = t.h / ny;
+    const field = Array.from({ length: ny + 3 }, () => new Float32Array(nx + 3));
+    let first = DUST,
+      last = 0;
+    for (let y = 0; y <= ny; y++) {
+      for (let x = 0; x <= nx; x++) {
+        const sample = (field[y + 1][x + 1] = Math.fround(releaseAt(x * sx, y * sy)));
+        first = Math.min(first, sample);
+        last = Math.max(last, sample);
+      }
+    }
+    // The front touches only a fraction of a large card. Cache the range
+    // of each 16-cell run so both forward and reverse skip uniform regions.
+    let bounds;
+    {
+      const blocks = Math.ceil((nx + 2) / 16);
+      bounds = new Float32Array((ny + 2) * blocks * 2);
+      for (let j = 0, q = 0; j <= ny + 1; j++) {
+        for (let start = 0; start <= nx + 1; start += 16) {
+          let lo = DUST,
+            hi = 0;
+          for (let i = start; i <= Math.min(start + 16, nx + 2); i++) {
+            const a = field[j][i],
+              b = field[j + 1][i];
+            lo = Math.min(lo, a, b);
+            hi = Math.max(hi, a, b);
+          }
+          bounds[q++] = lo;
+          bounds[q++] = hi;
         }
       }
     }
-    if (mobile && !motion.matches) buttonDust(t, random);
-    t.mobile = mobile;
-    t.field = null;
-  }
-  // The solid button fills more than its text bounds. Add sparse crumbs
-  // after sampling the other ink, so the original seeded paths are untouched.
-  function buttonDust(t, random) {
-    const button = t.el.querySelector(':scope > .btn-primary');
-    if (!button) return;
-    const rect = t.el.getBoundingClientRect(), btn = button.getBoundingClientRect();
-    const style = getComputedStyle(button);
-    const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, btn.width/2, btn.height/2);
-    const color = style.backgroundColor;
-    for (let j = 0; j < t.rows.length; j++) {
-      const y = (j + .5) * t.sy, localY = y + rect.top - btn.top;
-      if (localY < 0 || localY > btn.height) continue;
-      for (let i = 0; i < t.nx; i++) {
-        const x = (i + .5) * t.sx, localX = x + rect.left - btn.left;
-        const dx = Math.max(0, radius - Math.min(localX, btn.width - localX));
-        const dy = Math.max(0, radius - Math.min(localY, btn.height - localY));
-        if (dx*dx + dy*dy > radius*radius || random() > .58) continue;
-        const flake = random() < .28;
-        t.dust.push({x: x + random()*2 - 1, y: y + random()*2 - 1,
-          threshold: t.rows[j][i], life: 740 + random()*840,
-          dx: 32 + random()*92, dy: -12 - random()*68,
-          turn: (random()-.5)*8, phase: random()*TAU, size: 1.5 + random()*2.4,
-          alpha: .65 + random()*.33, color, variant: Math.floor(random()*3), flake});
-      }
-    }
-  }
-  // Keep the same ash birth times at the centre of every original cell.
-  // Half steps between them add fine, stationary grain without multiplying particles.
-  function ashField(t) {
-    const nx = t.nx * 2, ny = t.rows.length * 2;
-    const field = Array.from({length: ny + 3}, () => new Float32Array(nx + 3));
-    let seed = t.seed, first = DUST, last = 0;
-    for (let y = 0; y <= ny; y++) {
-      const above = t.rows[Math.max(0, (y - 1) >> 1)];
-      const below = t.rows[Math.min(ny / 2 - 1, y >> 1)];
-      for (let x = 0; x <= nx; x++) {
-        const left = Math.max(0, (x - 1) >> 1), right = Math.min(nx / 2 - 1, x >> 1);
-        const mean = (above[left] + above[right] + below[left] + below[right]) * .25;
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        const value = mean + ((x & y & 1) ? 0 : (seed / 4294967296 - .5) * 160);
-        field[y + 1][x + 1] = value;
-        first = Math.min(first, value);
-        last = Math.max(last, value);
-      }
-    }
-    return {field, first, last, nx, ny};
+    return { field, first, last, nx, ny, sx, sy, bounds };
   }
   function ashContour(t, at) {
-    const {field, first, last, nx, ny} = t.field;
+    const { field, first, last, nx, ny, sx, sy } = t.field;
     if (at < first) return `M0 0L${t.w} 0L${t.w} ${t.h}L0 ${t.h}Z`;
     if (at >= last) return '';
     // Marching squares. Each crossing connects to exactly one next crossing;
     // following the directed edges also preserves holes and detached flakes.
-    const stride = (nx + 2) * 2, edges = new Map();
+    const stride = (nx + 2) * 2,
+      edges = new Map(),
+      precision = 2;
     const link = (from, to, x, y) => {
       // Omit intermediate points along the straight outside of the element.
-      const straight = (from & 1) ? (y < 0 || y > ny) && Math.abs(to - from) === 2
-                                  : (x < 0 || x > nx) && Math.abs(to - from) === stride;
-      const point = straight ? '' : (clamp(x, 0, nx)*t.sx/2).toFixed(1) + ' ' + (clamp(y, 0, ny)*t.sy/2).toFixed(1);
-      edges.set(from, {to, point});
+      const straight =
+        from & 1
+          ? (y < 0 || y > ny) && Math.abs(to - from) === 2
+          : (x < 0 || x > nx) && Math.abs(to - from) === stride;
+      const point = straight
+        ? ''
+        : (clamp(x, 0, nx) * sx).toFixed(precision) + ' ' + (clamp(y, 0, ny) * sy).toFixed(precision);
+      edges.set(from, { to, point });
     };
+    const bounds = t.field.bounds;
+    let block = 0;
     for (let j = 0; j <= ny + 1; j++) {
-      const upper = field[j], lower = field[j + 1];
+      const upper = field[j],
+        lower = field[j + 1];
       for (let i = 0; i <= nx + 1; i++) {
-        const a = upper[i], b = upper[i + 1], c = lower[i + 1], d = lower[i];
-        const top = j * stride + 2 * i, right = top + 3, bottom = top + stride, left = top + 1;
-        if (a > at && b <= at) link(top, d <= at ? left : c <= at ? bottom : right, i - 1 + (a-at)/(a-b), j - 1);
-        if (b > at && c <= at) link(right, a <= at ? top : d <= at ? left : bottom, i, j - 1 + (b-at)/(b-c));
-        if (c > at && d <= at) link(bottom, b <= at ? right : a <= at ? top : left, i - (c-at)/(c-d), j);
-        if (d > at && a <= at) link(left, c <= at ? bottom : b <= at ? right : top, i - 1, j - (d-at)/(d-a));
+        if (!(i & 15)) {
+          const lo = bounds[block++],
+            hi = bounds[block++];
+          if (at < lo || at >= hi) {
+            i += 15;
+            continue;
+          }
+        }
+        const a = upper[i],
+          b = upper[i + 1],
+          c = lower[i + 1],
+          d = lower[i];
+        const top = j * stride + 2 * i,
+          right = top + 3,
+          bottom = top + stride,
+          left = top + 1;
+        if (a > at && b <= at)
+          link(top, d <= at ? left : c <= at ? bottom : right, i - 1 + (a - at) / (a - b), j - 1);
+        if (b > at && c <= at) link(right, a <= at ? top : d <= at ? left : bottom, i, j - 1 + (b - at) / (b - c));
+        if (c > at && d <= at) link(bottom, b <= at ? right : a <= at ? top : left, i - (c - at) / (c - d), j);
+        if (d > at && a <= at) link(left, c <= at ? bottom : b <= at ? right : top, i - 1, j - (d - at) / (d - a));
       }
     }
     let path = '';
     for (const start of edges.keys()) {
-      let id = start, command = 'M';
+      let id = start,
+        command = 'M';
       do {
         const edge = edges.get(id);
         edges.delete(id);
-        if (edge.point) { path += command + edge.point; command = 'L'; }
+        if (edge.point) {
+          path += command + edge.point;
+          command = 'L';
+        }
         id = edge.to;
       } while (id !== start);
       path += 'Z';
@@ -515,105 +546,805 @@
   function clearClip(t) {
     t.el.removeAttribute('data-snap-clipping');
     t.el.style.removeProperty('--inf-cut');
+    if (t.el.dataset.infNavPart) t.el.style.removeProperty('--inf-nav-fade');
     const face = hogFace(t.el);
-    if (face) { face.removeAttribute('data-snap-clipping'); face.style.removeProperty('--inf-cut'); }
-    t.version=-1;
+    if (face) {
+      face.removeAttribute('data-snap-clipping');
+      face.style.removeProperty('--inf-cut');
+    }
+    t.version = -1;
+  }
+
+  // Sample the material that can actually break away. Keep every run of
+  // text, SVG stroke and opaque image inside its own horizontal band.
+  function material(t) {
+    const { el, w, h } = t,
+      box = el.getBoundingClientRect(),
+      strips = [];
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(w, 1);
+    cv.height = Math.max(h, 1);
+    const c = cv.getContext('2d', { willReadFrequently: true });
+    const inside = (node) => {
+      const r = node.getBoundingClientRect();
+      return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height };
+    };
+    function visible(node) {
+      if (node.closest('.ink-front[inert],.ink-back[inert],.pen-pig,.visually-hidden,[hidden]')) return false;
+      for (let n = node; n && n !== el; n = n.parentElement) {
+        const st = getComputedStyle(n);
+        if (
+          st.display === 'none' ||
+          st.opacity === '0' ||
+          (st.visibility !== 'visible' && !el.hasAttribute('data-snap-gone'))
+        )
+          return false;
+      }
+      return true;
+    }
+    function layer(kind, color, r, paint) {
+      const l = Math.max(0, Math.floor(r.x)),
+        u = Math.max(0, Math.floor(r.y));
+      const right = Math.min(w, Math.ceil(r.x + r.w)),
+        bottom = Math.min(h, Math.ceil(r.y + r.h));
+      if (right <= l || bottom <= u) return;
+      const sw = right - l,
+        sh = bottom - u;
+      c.clearRect(0, 0, w, h);
+      c.save();
+      try {
+        paint(c);
+      } finally {
+        c.restore();
+      }
+      let a;
+      try {
+        a = c.getImageData(l, u, sw, sh).data;
+      } catch {
+        cv.width = Math.max(w, 1);
+        return;
+      }
+      let left = w,
+        top = h,
+        end = 0,
+        base = 0;
+      const points = [];
+      const stride = kind === 'surface' && sw * sh > 45000 ? 2 : 1;
+      for (let y = 0; y < sh; y += stride)
+        for (let x = 0; x < sw; x += stride) {
+          if (a[4 * (y * sw + x) + 3] < 54) continue;
+          const px = l + x,
+            py = u + y;
+          points.push(py * w + px);
+          left = Math.min(left, px);
+          end = Math.max(end, px + 1);
+          top = Math.min(top, py);
+          base = Math.max(base, py + 1);
+        }
+      if (points.length) strips.push({ kind, color, points, left, top, right: end, bottom: base, stride });
+    }
+    function surface(node, kind) {
+      const r = inside(node),
+        st = getComputedStyle(node);
+      const rad = Math.min(parseFloat(st.borderTopLeftRadius) || 0, r.w / 2, r.h / 2);
+      layer(kind, st.backgroundColor, r, (c) => {
+        c.beginPath();
+        if (c.roundRect) c.roundRect(r.x, r.y, r.w, r.h, rad);
+        else c.rect(r.x, r.y, r.w, r.h);
+        c.fill();
+      });
+    }
+    function bitmap(image) {
+      const r = inside(image);
+      if (!image.complete || !image.naturalWidth) return;
+      layer('logo', '#b48050', r, (c) => {
+        c.drawImage(image, r.x, r.y, r.w, r.h);
+        if (image === el && t.nightCap) c.drawImage(window.__hogNightCap, r.x, r.y, r.w, r.h);
+      });
+    }
+    function vector(svg) {
+      const r = inside(svg),
+        hand = svg.querySelector('.ink-script');
+      const shapes = (hand || svg).querySelectorAll('path,circle,line,rect,polyline,polygon,ellipse');
+      layer(
+        hand ? 'signature' : svg.closest('.btn-primary') ? 'label' : 'icon',
+        getComputedStyle(svg).color,
+        r,
+        (c) => {
+          for (const sh of shapes) {
+            if (!hand && !visible(sh)) continue;
+            if (sh.closest('defs,clipPath,mask')) continue;
+            const m = sh.getScreenCTM();
+            if (!m) continue;
+            const st = getComputedStyle(sh),
+              val = (key) => parseFloat(sh.getAttribute(key)) || 0;
+            c.setTransform(m.a, m.b, m.c, m.d, m.e - box.left, m.f - box.top);
+            const path = new Path2D(sh.getAttribute('d') || '');
+            switch (sh.localName) {
+              case 'line':
+                path.moveTo(val('x1'), val('y1'));
+                path.lineTo(val('x2'), val('y2'));
+                break;
+              case 'rect':
+                path.rect(val('x'), val('y'), val('width'), val('height'));
+                break;
+              case 'circle':
+                path.arc(val('cx'), val('cy'), val('r'), 0, TAU);
+                break;
+              case 'ellipse':
+                path.ellipse(val('cx'), val('cy'), val('rx'), val('ry'), 0, 0, TAU);
+                break;
+              case 'polygon':
+              case 'polyline':
+                for (let i = 0; i < sh.points.numberOfItems; i++) {
+                  const p = sh.points.getItem(i);
+                  path.lineTo(p.x, p.y);
+                }
+                if (sh.localName === 'polygon') path.closePath();
+            }
+            if (st.fill !== 'none' && st.fill !== 'transparent' && +st.fillOpacity > 0.15 && +st.opacity > 0.15)
+              c.fill(path);
+            if (st.stroke !== 'none') {
+              c.lineWidth = parseFloat(st.strokeWidth) || 1;
+              c.lineCap = st.strokeLinecap;
+              c.lineJoin = st.strokeLinejoin;
+              c.stroke(path);
+            }
+          }
+        }
+      );
+    }
+    if (el instanceof HTMLImageElement) {
+      bitmap(el);
+      return strips;
+    }
+    if (el.dataset.infNavPart === 'surface') {
+      surface(el, 'surface');
+      return strips;
+    }
+    if (el.hasAttribute('data-inf-footer-line')) {
+      surface(el, 'rule');
+      return strips;
+    }
+    for (const button of el.querySelectorAll('.btn-primary')) if (visible(button)) surface(button, 'button');
+    // A one-pixel rule is not part of the text's bounding rectangle.
+    for (const link of el.querySelectorAll('.mail-link'))
+      if (visible(link)) {
+        const st = getComputedStyle(link),
+          r = inside(link),
+          line = parseFloat(st.borderBottomWidth);
+        if (!line) continue;
+        r.y += r.h - line;
+        r.h = line;
+        layer('rule', st.borderBottomColor, r, (c) => c.fillRect(r.x, r.y, r.w, r.h));
+      }
+    for (const mark of el.querySelectorAll('.hl'))
+      if (visible(mark)) {
+        for (const rect of mark.getClientRects()) {
+          const r = {
+            x: rect.left - box.left,
+            y: rect.top - box.top + rect.height * 0.62,
+            w: rect.width,
+            h: rect.height * 0.38,
+          };
+          layer('highlight', getComputedStyle(mark).color, r, (c) => c.fillRect(r.x, r.y, r.w, r.h));
+        }
+      }
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
+      range = document.createRange();
+    for (let node; (node = walker.nextNode());) {
+      const parent = node.parentElement;
+      if (!node.data.trim() || parent.closest('svg') || !visible(parent)) continue;
+      const style = getComputedStyle(parent);
+      const upright = style.fontSynthesis === 'none' && /\p{Script=Han}/u.test(node.data);
+      const font = [upright ? 'normal' : style.fontStyle, style.fontWeight, style.fontSize, style.fontFamily].join(
+        ' '
+      );
+      const spans = [];
+      let offset = 0;
+      for (const char of node.data) {
+        const start = offset;
+        offset += char.length;
+        if (!char.trim()) continue;
+        range.setStart(node, start);
+        range.setEnd(node, offset);
+        const r = range.getBoundingClientRect();
+        if (r.width < 0.5 || r.height < 3) continue;
+        const x = r.left - box.left,
+          y = r.top - box.top;
+        let row = spans.at(-1);
+        if (!row || Math.abs(row.y - y) > 1) {
+          row = { x, y, w: 0, h: r.height, items: [] };
+          spans.push(row);
+        }
+        row.w = Math.max(row.w, x - row.x + r.width);
+        row.items.push({ char, x: x + r.width / 2 - (parseFloat(style.letterSpacing) || 0) / 2 });
+      }
+      for (const row of spans) {
+        layer(parent.closest('.btn-primary') ? 'label' : 'text', style.color, row, (c) => {
+          c.font = font;
+          c.textAlign = 'center';
+          c.textBaseline = 'alphabetic';
+          const metrics = c.measureText('Hg');
+          const shift = Number.isFinite(metrics.fontBoundingBoxAscent)
+            ? (metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2
+            : parseFloat(style.fontSize) * 0.36;
+          const baseline = row.y + row.h / 2 + shift;
+          for (const glyph of row.items) c.fillText(glyph.char, glyph.x, baseline);
+        });
+      }
+    }
+    for (const svg of el.querySelectorAll('svg')) if (visible(svg)) vector(svg);
+    for (const image of el.querySelectorAll('img')) if (visible(image)) bitmap(image);
+    for (const line of el.querySelectorAll('.kicker-line,.nav-indicator.is-visible'))
+      if (visible(line)) surface(line, 'rule');
+    return strips;
+  }
+  // Project a bit of ink onto the nearest edge of the SAME lattice used by
+  // ashContour. Along either axis its crossing is exactly linear. Evaluating
+  // the noise again (or interpolating all four corners) gives a different
+  // instant, most noticeably on a wavy front and on narrow strokes.
+  function attachment(field, x, y) {
+    const { nx, ny, sx, sy } = field,
+      rows = field.field;
+    const u = clamp(x / sx, 0, nx),
+      v = clamp(y / sy, 0, ny);
+    const i = clamp(Math.round(u), 1, nx - 1),
+      j = clamp(Math.round(v), 1, ny - 1);
+    if (Math.abs(u - i) * sx < Math.abs(v - j) * sy) {
+      const k = Math.min(ny - 1, Math.floor(v));
+      const a = rows[k + 1][i + 1],
+        b = rows[k + 2][i + 1];
+      return { x: i * sx, y, threshold: a + (b - a) * (v - k) };
+    }
+    const k = Math.min(nx - 1, Math.floor(u)),
+      row = rows[j + 1];
+    const a = row[k + 1],
+      b = row[k + 2];
+    return { x, y: j * sy, threshold: a + (b - a) * (u - k) };
+  }
+  // One representative ink pixel per small occupied region. Reservoir
+  // sampling keeps fine strokes, holes, round corners and detached dots,
+  // with no regular rows of particles or empty line boxes casting dust.
+  function scatter(t, layer, rnd, navDust) {
+    const { kind, color, points, left, top, right, bottom } = layer;
+    const surface = kind === 'surface',
+      rule = kind === 'rule',
+      rim = kind === 'rim';
+    const solid = kind === 'logo' || kind === 'button',
+      fine = kind === 'signature' || kind === 'icon' || rule;
+    const accent = kind === 'highlight',
+      label = kind === 'label';
+    const pitch = surface ? 4.7 : rim ? 2.7 : solid ? 2.03 : fine ? 1.45 : accent ? 2.7 : 1.67;
+    const cols = Math.ceil((right - left) / pitch);
+    const n = cols * Math.ceil((bottom - top) / pitch);
+    const selected = new Int32Array(n),
+      seen = new Uint16Array(n);
+    for (const q of points) {
+      const col = Math.floor(((q % t.w) - left) / pitch),
+        row = Math.floor((Math.floor(q / t.w) - top) / pitch);
+      const k = row * cols + col;
+      if (++seen[k] === 1 || rnd() * seen[k] < 1) selected[k] = q;
+    }
+    const ceiling = !!t.el.dataset.infNavPart,
+      palette = ashColors(t.theme);
+    const glass = ceiling && surface;
+    // Redistribute the old rim into the breeze. Keep the grains that cling
+    // to the glass faint, and let the airborne dust carry the transition.
+    const near = glass ? 0.72 : surface ? 0.92 : solid ? 0.57 : fine ? 0.46 : 0.57;
+    const chips = glass || rim || rule ? 0.05 : surface ? 0.09 : 0.2;
+    let airborne = 0;
+    function emit(q, rnd, extra = false) {
+      const x = (q % t.w) + 0.5,
+        y = Math.floor(q / t.w) + 0.5;
+      const p = attachment(t.field, x, y);
+      // Sparse backing material and thin strokes shed mostly fine dust.
+      // The grains which stay near the tear use the very same release event
+      // and motion law as the larger flakes caught by the wind.
+      const short = !extra && (label || accent || rnd() < near);
+      const flake = !extra && !short && rnd() < chips;
+      if (!short) airborne++;
+      const variant = Math.floor(rnd() * 3);
+      const life = short ? 212 + rnd() * 172 : 1370 + rnd() * 2130;
+      const size = extra
+        ? 1.55 + rnd() * 1.65
+        : short
+          ? 1.39 + rnd() * 1.44
+          : 0.8 * (flake ? 3.9 + rnd() * 6.4 : 1.6 + rnd() * 3.15);
+      const ink = surface || rim ? palette[1] : color;
+      const weight = glass
+        ? short
+          ? 0.095
+          : 0.44
+        : ceiling && short
+          ? 0.62
+          : surface
+            ? short
+              ? 0.48
+              : 0.24
+            : rim
+              ? 0.58
+              : rule
+                ? 0.76
+                : accent
+                  ? 0.57
+                  : 1;
+      const dx = flake ? 42 + rnd() * 126 : 100 + rnd() * 180;
+      const dy = ceiling ? 18 + rnd() * 105 : -18 - rnd() * 135;
+      const turn = (rnd() - 0.5) * 8,
+        phase = rnd() * TAU;
+      const alpha = weight * (flake ? 0.98 : 0.61 + rnd() * 0.38);
+      const tint = palette[flake ? variant : Math.floor(rnd() * 4)];
+      // Resolve colors once. No sprite lookups or string keys in the frame loop.
+      t.dust.push({
+        x: p.x,
+        y: p.y,
+        threshold: p.threshold,
+        life: Math.min(DUST - p.threshold, life),
+        dx,
+        dy,
+        turn,
+        phase,
+        size,
+        alpha,
+        variant,
+        flake,
+        short,
+        pigment: sprite(ink, variant, flake),
+        ash: sprite(tint, variant, flake),
+      });
+    }
+    for (let k = 0; k < n; k++) if (seen[k]) emit(selected[k], rnd);
+    if (!navDust) return;
+    // Sample the actual glass, glyphs and icons. Only add fine drifting ash,
+    // without creating a second rim or increasing the number of large flakes.
+    const count = Math.round(airborne * (glass ? 0.07 : 0.09));
+    for (let i = 0; i < count; i++) {
+      const index = Math.floor(((i + navDust()) * points.length) / count);
+      emit(points[index], navDust, true);
+    }
+  }
+  function prepareWind(t) {
+    const { el } = t,
+      w = el.offsetWidth,
+      h = el.offsetHeight,
+      dark = isDark();
+    const cap = window.__hogNightCap;
+    const nightCap =
+      el.classList.contains('hero-logo') &&
+      document.documentElement.hasAttribute('data-hog-night') &&
+      !!(cap && cap.complete && cap.naturalWidth);
+    const logo = el instanceof HTMLImageElement ? el : el.dataset.infNavPart ? el.querySelector('img') : null;
+    const decoded = logo?.naturalWidth || 0;
+    const sheet = el.matches('.about-body') ? el.querySelector('.ink-leaf') : null;
+    const side = sheet ? (sheet.classList.contains('turned') ? 'back' : 'front') : '';
+    const fonts = document.fonts?.status;
+    if (
+      t.field &&
+      w === t.w &&
+      h === t.h &&
+      dark === t.theme &&
+      nightCap === t.nightCap &&
+      decoded === t.decoded &&
+      t.side === side &&
+      fonts === t.fonts
+    )
+      return;
+    t.decoded = decoded;
+    t.side = side;
+    t.fonts = fonts;
+    t.w = w;
+    t.h = h;
+    t.theme = dark;
+    t.nightCap = nightCap;
+    t.version = -1;
+    t.dust = [];
+    const layers = material(t);
+    // Use the painted extent, not the layout width of the enclosing block.
+    // The heading and its kicker, for instance, still share one wind front.
+    let left = w,
+      top = h,
+      right = 0,
+      bottom = 0;
+    for (const l of layers) {
+      left = Math.min(left, l.left);
+      top = Math.min(top, l.top);
+      right = Math.max(right, l.right);
+      bottom = Math.max(bottom, l.bottom);
+    }
+    if (!layers.length) {
+      left = top = 0;
+      right = w;
+      bottom = h;
+    }
+    const nav = el.dataset.infNavPart;
+    if (nav) {
+      // Glass spans the whole header. The lettering and icons are inset,
+      // but must break up at the same screen coordinates as the glass.
+      const box = el.parentElement.getBoundingClientRect(),
+        r = el.getBoundingClientRect();
+      left = box.left - r.left;
+      top = box.top - r.top;
+      right = left + box.width;
+      bottom = top + box.height;
+      t.navFade = navFeather(t, box.width, box.height, left, top);
+    }
+    const front = ashTiming({ seed: t.navSeed ?? t.seed, w: right - left, h: bottom - top, nav });
+    t.field = ashField(t, (x, y) => front(x - left, y - top));
+
+    // A separate stream keeps every existing particle on its original path.
+    const stream = (seed) => () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const random = stream(t.seed),
+      navDust = nav ? stream(~t.seed) : null;
+    for (const layer of layers) scatter(t, layer, random, navDust);
+    // Keep both directions deterministic. An already detached flake may
+    // continue flying, but a new one cannot be born on a vanished stroke.
+    t.dust.sort((a, b) => a.threshold - b.threshold);
+  }
+  // Keep production's sweep, right down to the release time of each cell.
+  // Interpolate its offsets from the wind field. The wind contributes only
+  // the fine detail between samples, never a second, independent wave.
+  function cardField(t) {
+    const wind = ashTiming(t);
+    const delta = t.rows.map((row, j) => row.map((ms, i) => ms - wind((i + 0.5) * t.sx, (j + 0.5) * t.sy)));
+    return ashField(t, (x, y) => {
+      const u = clamp(x / t.sx - 0.5, 0, t.nx - 1),
+        v = clamp(y / t.sy - 0.5, 0, delta.length - 1);
+      const i = Math.floor(u),
+        j = Math.floor(v),
+        k = Math.min(i + 1, t.nx - 1);
+      const a = delta[j],
+        b = delta[Math.min(j + 1, delta.length - 1)];
+      const upper = a[i] + (a[k] - a[i]) * (u - i),
+        lower = b[i] + (b[k] - b[i]) * (u - i);
+      return clamp(wind(x, y) + upper + (lower - upper) * (v - j), 210, 4310);
+    });
+  }
+
+  function prepareAsh(t) {
+    if (!t.projectCard) return prepareWind(t);
+    const { el } = t,
+      w = el.offsetWidth,
+      h = el.offsetHeight,
+      dark = isDark();
+    if (t.field && w === t.w && h === t.h && t.theme === dark) return;
+    t.w = w;
+    t.h = h;
+    t.theme = dark;
+    const sample = cardInk(el);
+    let seed = t.seed;
+    const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const nx = Math.max(1, Math.min(76, Math.round(w / 6))),
+      ny = Math.max(1, Math.min(38, Math.round(h / 6)));
+    t.sx = w / nx;
+    t.sy = h / ny;
+    t.version = -1;
+    t.rows = [];
+    t.dust = [];
+    t.nx = nx;
+    // One connected erosion front sweeps across each block; fine noise breaks its edge.
+    const phase = random() * TAU;
+
+    for (let j = 0; j < ny; j++) {
+      const row = [];
+      t.rows.push(row);
+      for (let i = 0; i < nx; i++) {
+        const u = (i + 0.5) / nx,
+          v = (j + 0.5) / ny;
+        const band =
+          0.67 * (1 - u) + 0.21 * (1 - v) + 0.045 * Math.sin(v * 14 + phase) + 0.035 * Math.sin(u * 34 + v * 23);
+        const threshold = 210 + clamp(band + random() * 0.075) * 4100;
+        row.push(threshold);
+        const x = (i + 0.21 + random() * 0.58) * t.sx,
+          y = (j + 0.21 + random() * 0.58) * t.sy,
+          ink = sample(x, y);
+        if (!ink || random() > Math.min(1, ink[1] * 1.6)) continue;
+        const count = ink[1] >= 0.45 ? 5 : ink[1] >= 0.25 ? 3 : 1;
+        for (let k = 0; k < count; k++) {
+          const flake = k === 0,
+            life = Math.min(DUST - threshold, 1370 + random() * 2130);
+          const color = flake && ink[1] > 0.4 ? ink[0] : ashColors(t.theme)[Math.floor(random() * 4)];
+          t.dust.push({
+            x: x + (random() - 0.5) * t.sx * 0.72,
+            y: y + (random() - 0.5) * t.sy * 0.72,
+            threshold,
+            life,
+            dx: flake ? 42 + random() * 126 : 100 + random() * 180,
+            dy: -18 - random() * 135,
+            turn: (random() - 0.5) * 8,
+            phase: random() * TAU,
+            size: flake ? 3.9 + random() * 6.4 : 1.6 + random() * 3.15,
+            alpha: flake ? 0.98 : 0.56 + random() * 0.43,
+            color,
+            variant: Math.floor(random() * 3),
+            flake,
+          });
+        }
+      }
+    }
+
+    t.field = cardField(t);
   }
   function cut(t, time, visual) {
     t.time = clamp(time, 0, DUST);
     if (t.time === 0 || t.time === DUST || !visual) {
-      clearClip(t); setGone(t, t.time === DUST); return;
+      clearClip(t);
+      setGone(t, t.time === DUST);
+      return;
     }
-    grid(t);
-    const step = Math.floor(t.time/MASK_STEP);
-    if (step === t.version) return;
-    t.version=step;
-    const at = step*MASK_STEP;
-    let path = '';
-    if (t.mobile) {
-      t.field ??= ashField(t);
-      path = ashContour(t, at);
-    } else for (let j=0;j<t.rows.length;j++) {
-      const row=t.rows[j];
-      for(let i=0;i<t.nx;) {
-        if(row[i]<=at){i++;continue;}
-        const start=i++;
-        while(i<t.nx && row[i]>at)i++;
-        path += `M${(start*t.sx).toFixed(1)} ${(j*t.sy).toFixed(1)}H${(i*t.sx).toFixed(1)}V${((j+1)*t.sy).toFixed(1)}H${(start*t.sx).toFixed(1)}Z`;
+    prepareAsh(t);
+    // The DOM mask and the canvas share the frame timestamp even on a
+    // 120 Hz display, dropped frames and the faster reverse clock.
+
+    if (t.time < (t.navFade?.first ?? t.field.first)) {
+      if (t.version !== -1 || t.el.hasAttribute('data-snap-gone') || t.el.hasAttribute('data-snap-clipping')) {
+        clearClip(t);
+        setGone(t, false);
       }
+      return;
     }
+    const at = t.time;
+    if (at === t.version) return;
+    t.version = at;
+    // A clip-path on a backdrop-filter can discard the mask's alpha in
+    // Chromium. The glass needs just one soft mask, with no hard cutoff.
+    if (t.navFade?.glass) {
+      if (at >= t.navFade.last) {
+        clearClip(t);
+        setGone(t, true);
+        return;
+      }
+      t.el.style.setProperty('--inf-nav-fade', t.navFade.image(at));
+      t.el.style.setProperty('--inf-cut', 'none');
+      t.el.setAttribute('data-snap-clipping', '');
+      setGone(t, false, true);
+      return;
+    }
+
+    const path = ashContour(t, at);
+    if (path && t.navFade) t.el.style.setProperty('--inf-nav-fade', t.navFade.image(at));
     if (path) {
       const clip = `path('${path}')`;
       t.el.style.setProperty('--inf-cut', clip);
-      t.el.setAttribute('data-snap-clipping','');
+      t.el.setAttribute('data-snap-clipping', '');
       const face = hogFace(t.el);
-      if (face) { face.style.setProperty('--inf-cut', clip); face.setAttribute('data-snap-clipping',''); }
+      if (face) {
+        face.style.setProperty('--inf-cut', clip);
+        face.setAttribute('data-snap-clipping', '');
+      }
       setGone(t, false, true);
-    } else { clearClip(t); setGone(t,true); }
+    } else {
+      clearClip(t);
+      setGone(t, true);
+    }
   }
+  const lightAsh = ['#332921', '#5e4836', '#7b604a', '#a48060'];
+  const darkAsh = ['#e5cbaa', '#bc9879', '#a2917d', '#786658'];
+  const ashColors = (dark) => (dark ? darkAsh : lightAsh);
+  const sprites = new Map();
+  const tornAsh = [
+    [
+      1.5, 16.0, 6.7, 12.3, 7.7, 7.3, 15.0, 6.0, 18.1, 2.3, 25.3, 4.8, 24.3, 9.8, 30.5, 11.0, 26.4, 18.5, 27.4, 22.2,
+      19.1, 23.5, 13.9, 29.7, 7.7, 26.0, 8.8, 19.7,
+    ],
+    [
+      1.5, 9.1, 10.1, 8.0, 13.3, 2.3, 18.7, 6.9, 25.1, 5.7, 24.1, 10.3, 30.5, 16.0, 27.3, 24.0, 23.0, 21.7, 18.7,
+      29.7, 14.4, 24.0, 11.2, 25.1, 7.9, 17.1, 4.7, 18.3,
+    ],
+    [
+      1.5, 23.9, 11.2, 11.0, 14.4, 12.4, 18.7, 3.7, 24.1, 6.6, 30.5, 2.3, 27.3, 15.3, 28.4, 18.2, 23.0, 22.5, 20.8,
+      29.7, 12.2, 29.7, 6.9, 25.4, 3.6, 29.7,
+    ],
+    [
+      1.5, 12.7, 2.7, 3.6, 8.8, 6.2, 13.6, 2.3, 18.4, 8.8, 26.9, 10.1, 30.5, 19.3, 24.5, 20.6, 23.2, 29.7, 18.4,
+      25.8, 10.0, 29.7, 6.3, 20.6, 1.5, 19.3,
+    ],
+    [
+      1.5, 18.5, 9.0, 11.0, 7.9, 6.0, 15.5, 7.3, 24.1, 2.3, 23.0, 8.5, 30.5, 13.5, 24.1, 16.0, 23.0, 21.0, 15.5,
+      22.2, 9.0, 29.7, 6.9, 23.5, 1.5, 26.0,
+    ],
+  ];
+  // Reuse the torn silhouettes of the fine-grained reference. A few chipped
+  // edges and thin spots live in the cached sprite, not the flight simulation.
+  // Never consume a random value from the trajectory or from the frame loop.
+  function ashFlake(ctx, color, variant, flake) {
+    const outline = tornAsh[flake ? variant : (variant + 3) % tornAsh.length];
+    let seed = 7127 + variant * 701 + (flake ? 1297 : 0);
+    const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < outline.length; i += 2) {
+      const x = outline[i],
+        y = outline[i + 1];
+      const xx = outline[(i + 2) % outline.length],
+        yy = outline[(i + 3) % outline.length];
+      const dx = xx - x,
+        dy = yy - y;
+      if (!i) ctx.moveTo(x, y);
+      if (flake) {
+        const rough = (rnd() - 0.5) * 0.53;
+        ctx.lineTo(x + dx * 0.53 - dy * rough, y + dy * 0.53 + dx * rough);
+      }
+      ctx.lineTo(xx, yy);
+    }
+    ctx.closePath();
+    ctx.fill();
+    if (!flake) return;
+    ctx.save();
+    ctx.clip();
+    ctx.globalCompositeOperation = 'destination-out';
+    const wash = ctx.createLinearGradient(2, 27, 26, 4);
+    wash.addColorStop(0, 'rgba(0,0,0,.26)');
+    wash.addColorStop(0.55, 'rgba(0,0,0,.02)');
+    wash.addColorStop(1, 'rgba(0,0,0,.14)');
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, 32, 32);
+    ctx.fillStyle = 'rgba(0,0,0,.38)';
+    for (let i = 0; i < 13; i++) {
+      const radius = 0.4 + 1.1 * rnd();
+      ctx.beginPath();
+      ctx.arc(3 + 26 * rnd(), 5 + 22 * rnd(), radius, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function sprite(color, variant, flake) {
+    const key = `${color}/${variant}/${flake}`;
+    if (sprites.has(key)) return sprites.get(key);
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 32;
+    const ctx = cv.getContext('2d');
+    ashFlake(ctx, color, variant, flake);
+    sprites.set(key, cv);
+    return cv;
+  }
+  function paintWind(t, r) {
+    const rewind = run.kind === 'rewind';
+    const haze = ashHaze(t.theme);
+    const scale = b.getTransform();
+    b.save();
+    let transformed = false;
+    for (const p of t.dust) {
+      const elapsed = t.time - p.threshold;
+      if (elapsed < 0) break;
+      if (elapsed >= p.life) continue;
+      const age = elapsed / p.life;
+      // Ease away from the stroke for a few frames. After detachment the
+      // original drift, eddies, rotation and gravity are unchanged.
+      const lift = smooth(elapsed / 186);
+      const a = p.short ? elapsed * 0.000285 * lift : age * lift;
+      const drift = a * (0.7 + 0.3 * a),
+        gust = Math.sin(p.phase + a * 7);
+      const x = r.left + p.x + p.dx * drift + gust * 24 * a;
+      const y = r.top + p.y + p.dy * drift + Math.cos(p.phase + a * 5) * 19 * a + 32 * a * a;
+      if (x < -28 || x > width + 28 || y < -28 || y > height + 28) continue;
+      const fade = 1 - smooth(p.short ? (age - 0.14) / 0.86 : (age - 0.36) / 0.64);
+      const alpha = p.alpha * fade;
+      if (alpha < 0.008) continue;
+      const trail = p.flake ? smooth((a - 0.04) / 0.07) : 0;
+      if (transformed && (!p.flake || (trail && (p.variant === 0 || rewind)))) {
+        b.setTransform(scale);
+        transformed = false;
+      }
+      if (trail && p.variant === 0) {
+        b.globalAlpha = alpha * 0.31 * trail;
+        const s = 18 + 36 * a;
+        b.drawImage(haze, x - s, y - s * 0.56, s * 2, s * 1.12);
+      }
+      if (trail && rewind && p.variant !== 2) {
+        b.globalAlpha = alpha * 0.48 * trail;
+        b.strokeStyle = t.theme ? '#a0dfb0' : '#49865c';
+        b.lineWidth = p.variant === 0 ? 1.1 : 0.65;
+        const tail = 3 + a * 20;
+        b.beginPath();
+        b.moveTo(x, y);
+        b.quadraticCurveTo(x + tail * 0.55, y - tail * 0.21, x + tail, y - tail * 0.45);
+        b.stroke();
+      }
+      const size = p.size * (1 - 0.26 * age) * (p.short ? 1 : 0.71 + 0.29 * lift);
+      const w = size * 1.3,
+        h = size * 1.06 * (0.68 + 0.32 * Math.cos(a * 6 + p.phase) ** 2);
+      // Blend the surface pigment into the existing ash palette without a
+      // frame where the fresh grain is transparent or a sudden color swap.
+      const mix = p.short ? 0 : smooth((elapsed - 40) / (p.flake ? 480 : 233));
+      let left = x - w * 0.5,
+        top = y - h * 0.5;
+      // The fine grains already have irregular, oriented silhouettes. Only
+      // the larger flakes need a rotated canvas basis on every draw.
+      if (p.flake) {
+        const angle = p.phase + p.turn * a,
+          cos = Math.cos(angle),
+          sin = Math.sin(angle);
+        b.setTransform(scale.a * cos, scale.d * sin, -scale.a * sin, scale.d * cos, scale.a * x, scale.d * y);
+        transformed = true;
+        left = -w * 0.5;
+        top = -h * 0.5;
+      }
+      if (mix < 1) {
+        b.globalAlpha = alpha * (1 - mix * mix);
+        b.drawImage(p.pigment, left, top, w, h);
+      }
+      if (mix > 0) {
+        b.globalAlpha = alpha * mix;
+        b.drawImage(p.ash, left, top, w, h);
+      }
+    }
+    b.restore();
+  }
+  function dust(t, r) {
+    if (!t.projectCard) return paintWind(t, r);
+    const x = r.left,
+      y = r.top,
+      rewindMode = run.kind === 'rewind';
+    let clouds = 0;
+    for (const p of t.dust) {
+      const age = (t.time - p.threshold) / p.life;
+      if (age < 0 || age >= 1) continue;
+      const drift = age * (0.7 + 0.3 * age),
+        gust = Math.sin(p.phase + age * 7);
+      const px = x + p.x + p.dx * drift + gust * 24 * age;
+      const py = y + p.y + p.dy * drift + Math.cos(p.phase + age * 5) * 19 * age + 32 * age * age;
+      if (px < -28 || px > width + 28 || py < -28 || py > height + 28) continue;
+      const size = p.size * (1 - 0.26 * age) * 0.8,
+        a = p.alpha * (1 - smooth((age - 0.36) / 0.64));
+      if (p.flake && p.variant === 0 && age > 0.06 && age < 0.91 && clouds++ < 120) {
+        b.globalAlpha = a * 0.31;
+        const s = 18 + 36 * age;
+        b.drawImage(ashHaze(t.theme), px - s, py - s * 0.56, s * 2, s * 1.12);
+      }
+      if (rewindMode && p.flake && age > 0.06 && p.variant !== 2) {
+        b.globalAlpha = a * 0.48;
+        b.strokeStyle = t.theme ? '#a0dfb0' : '#49865c';
+        b.lineWidth = p.variant === 0 ? 1.1 : 0.65;
+        const tail = 3 + age * 20;
+        b.beginPath();
+        b.moveTo(px, py);
+        b.quadraticCurveTo(px + tail * 0.55, py - tail * 0.21, px + tail, py - tail * 0.45);
+        b.stroke();
+      }
+      b.save();
+      b.translate(px, py);
+      b.rotate(p.phase + p.turn * age);
+      b.globalAlpha = a;
+      const color = age > 0.18 && p.flake ? ashColors(t.theme)[p.variant] : p.color;
+      b.drawImage(
+        sprite(color, p.variant, p.flake),
+        -size * 0.65,
+        -size * 0.53,
+        size * 1.3,
+        size * 1.06 * (0.68 + 0.32 * Math.cos(age * 6 + p.phase) ** 2)
+      );
+      b.restore();
+    }
+    b.globalAlpha = 1;
+  }
+  function ashHaze(dark) {
+    const key = dark ? 'haze-dark' : 'haze-light';
+    if (!sprites.has(key)) {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 64;
+      const c = cv.getContext('2d'),
+        rgb = dark ? '178,154,129' : '82,61,46';
+      glow(c, 32, 32, 32, rgb, 0.31);
+      sprites.set(key, cv);
+    }
+    return sprites.get(key);
+  }
+  function glow(ctx, x, y, r, rgb, alpha) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb},${alpha})`);
+    g.addColorStop(0.35, `rgba(${rgb},${alpha * 0.43})`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
   function canvasSize() {
     const r=back.getBoundingClientRect();
     const w=Math.round(r.width), h=Math.round(r.height), d=Math.min(devicePixelRatio || 1, 1.5);
     if (w===width && h===height && d===scale) return;
     width=w;height=h;scale=d;
     for (const c of [back,front]) {c.width=w*d;c.height=h*d;c.getContext('2d').setTransform(d,0,0,d,0,0);}
-  }
-  const lightAsh=['#332921','#5e4836','#7b604a','#a48060'];
-  const darkAsh=['#e5cbaa','#bc9879','#a2917d','#786658'];
-  const ashColors=dark=>dark?darkAsh:lightAsh;
-  const sprites=new Map();
-  function sprite(color,variant,flake) {
-    const key=`${color}/${variant}/${flake}`;
-    if(sprites.has(key))return sprites.get(key);
-    const cv=document.createElement('canvas');cv.width=cv.height=32;
-    const ctx=cv.getContext('2d');ctx.fillStyle=color;ctx.beginPath();
-    ctx.moveTo(3,10+variant*3);ctx.lineTo(17-variant,3);ctx.lineTo(29,13-variant*2);ctx.lineTo(22+variant,23+variant);ctx.lineTo(9,27-variant*3);ctx.closePath();ctx.fill();
-    if(flake){ctx.strokeStyle='#ac8c6650';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(6,12);ctx.lineTo(17,7);ctx.lineTo(24,13);ctx.stroke();}
-    sprites.set(key,cv);return cv;
-  }
-  function dust(t,r) {
-    const x=r.left, y=r.top, rewindMode=run.kind==='rewind';
-    let clouds=0;
-    for (const p of t.dust) {
-      const age=(t.time-p.threshold)/p.life;
-      if (age<0 || age>=1) continue;
-      const drift=age*(.70+.30*age), gust=Math.sin(p.phase+age*7);
-      const px=x+p.x+p.dx*drift+gust*24*age;
-      const py=y+p.y+p.dy*drift+Math.cos(p.phase+age*5)*19*age+32*age*age;
-      if (px<-28 || px>width+28 || py<-28 || py>height+28) continue;
-      const size=p.size*(1-.26*age), a=p.alpha*(1-smooth((age-.36)/.64));
-      if(p.flake && p.variant===0 && age>.06 && age<.91 && clouds++<120){
-        b.globalAlpha=a*.31;
-        const s=18+36*age;
-        b.drawImage(ashHaze(t.theme),px-s,py-s*.56,s*2,s*1.12);
-      }
-      if(rewindMode && p.flake && age>.06 && p.variant!==2){
-        b.globalAlpha=a*.48;
-        b.strokeStyle=t.theme?'#a0dfb0':'#49865c';b.lineWidth=p.variant===0?1.1:.65;
-        const tail=3+age*20;
-        b.beginPath();b.moveTo(px,py);b.quadraticCurveTo(px+tail*.55,py-tail*.21,px+tail,py-tail*.45);b.stroke();
-      }
-      b.save(); b.translate(px,py); b.rotate(p.phase+p.turn*age);
-      b.globalAlpha=a;
-      const color=age>.18 && p.flake ? ashColors(t.theme)[p.variant] : p.color;
-      b.drawImage(sprite(color,p.variant,p.flake),-size*.65,-size*.53,size*1.3,size*1.06*(.68+.32*Math.cos(age*6+p.phase)**2));
-      b.restore();
-    }
-    b.globalAlpha=1;
-  }
-  function ashHaze(dark) {
-    const key=dark?'haze-dark':'haze-light';
-    if(!sprites.has(key)){
-      const cv=document.createElement('canvas');cv.width=cv.height=64;
-      const c=cv.getContext('2d'), rgb=dark?'178,154,129':'82,61,46';
-      glow(c,32,32,32,rgb,.31);sprites.set(key,cv);
-    }
-    return sprites.get(key);
-  }
-  function glow(ctx,x,y,r,rgb,alpha) {
-    const g=ctx.createRadialGradient(x,y,0,x,y,r);
-    g.addColorStop(0,`rgba(${rgb},${alpha})`);g.addColorStop(.35,`rgba(${rgb},${alpha*.43})`);g.addColorStop(1,`rgba(${rgb},0)`);
-    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
   }
   const idleArt = $$('[data-inf-reference]');
   const idleBitmap = new Image();
@@ -1374,7 +2105,10 @@
   /* 点击「算了，还是毁灭吧」激活力量宝石音效（1.15s：丝滑划线暗风 + 暖饱和低频沉脉 + 暗沉小三度宇宙铜管，零噼里啪啦） */
   function playPowerAwakenAudio() {
     if (!audio || !bus) return;
+    const context = audio;
     const trigger = () => {
+      if (!ownsSound || audio !== context || context.state !== 'running' || document.hidden ||
+          root.dataset.finaleIntent !== 'power' || root.dataset.finale !== 'ready') return;
       try {
         const ac = audio, sr = ac.sampleRate, now = ac.currentTime + .008;
         const comp = ac.createDynamicsCompressor();
@@ -2134,99 +2868,288 @@ void main(){
     destroyRaf = requestAnimationFrame(tick);
   }
 
-  let audioMedia = null, audioMediaPromise = null;
+  // The two small files are byte-identical extracts of the original bank.
+  // Only fetch one if the bank is still missing this gesture near its cue.
+  const gestureFiles = {
+    snap: '/assets/snap-41998dee11.mp3',
+    rewind: '/assets/rewind-0230ca288e.mp3'
+  };
+  const decoded = new Map(), decoding = new Set();
+  const ashOffsets = new WeakMap();
+  let audioMedia = null, audioMediaPromise = null, lastAsh = null;
+
+  // Browser MP3 decoders expose different amounts of leading padding.
+  // Measure each mono ash sample once, retaining a quiet 10 ms attack.
+  function ashOffset(buffer) {
+    const pcm = buffer.getChannelData(0), rate = buffer.sampleRate;
+    const stride = Math.round(.005 * rate);
+    const end = Math.min(pcm.length, Math.floor(.1 * rate));
+    for (let i = 0; i + stride <= end; i += stride) {
+      let energy = 0;
+      for (let j = i; j < i + stride; j++) energy += pcm[j] * pcm[j];
+      if (energy / stride >= 10 ** (-44 / 10)) return Math.max(0, i / rate - .010);
+    }
+    return 0;
+  }
+
+  async function readSound(url, bank = false) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch(url, {signal: controller.signal});
+      if (!response.ok) return null;
+      return await (bank ? response.json() : response.arrayBuffer());
+    } catch { return null; }
+    finally { clearTimeout(timeout); }
+  }
   function loadAudioMedia() {
     if (audioMedia) return Promise.resolve(audioMedia);
     if (!audioMediaPromise) {
-      audioMediaPromise = fetch(AUDIO_MEDIA_URL)
-        .then(r => (r.ok ? r.json() : null))
-        .then(data => {
-          if (data && data.snap && data.rewind && Array.isArray(data.ash)) {
-            audioMedia = data;
-            if (audio) decodeAllClips(audio, data);
-          }
-          return audioMedia;
-        })
-        .catch(() => null);
+      audioMediaPromise = readSound(AUDIO_MEDIA_URL, true).then(data => {
+        if (data?.snap && data.rewind && Array.isArray(data.ash) && data.ash.length) audioMedia = data;
+        return audioMedia;
+      }).finally(() => { audioMediaPromise = null; });
     }
     return audioMediaPromise;
   }
-  function decodeAllClips(context, data) {
-    if (!context || !data) return;
-    decodeClip(context, 'snap', data.snap);
-    decodeClip(context, 'rewind', data.rewind);
-    data.ash.forEach((clip, index) => decodeClip(context, `ash-${index}`, clip));
+  async function decodeClip(context, key, bank, base64) {
+    const task = bank ? key : 'single-' + key;
+    if (decoded.has(key) || decoding.has(task)) return;
+    decoding.add(task);
+    try {
+      const bytes = bank
+        ? Uint8Array.from(atob(base64), c => c.charCodeAt(0)).buffer
+        : await readSound(gestureFiles[key]);
+      if (!bytes || decoded.has(key) || audio !== context) return;
+      const buffer = await context.decodeAudioData(bytes);
+      // Some decoders accept truncated MP3 streams. The known clips are
+      // 2.88 s, 3.52 s and 4.15 s, plus at most a few frames of padding.
+      const expected = key === 'snap' ? 2.88 : key === 'rewind' ? 3.52 : 4.15;
+      if (Math.abs(buffer.duration - expected) > .10) throw new Error('Incomplete sound');
+      if (key.startsWith('ash-')) ashOffsets.set(buffer, ashOffset(buffer));
+      // Async work can populate the cache only. No completion handler plays sound.
+      if (audio === context && !decoded.has(key)) decoded.set(key, buffer);
+    } catch {
+      // A bad entry must not poison its siblings or stick across later gestures.
+      if (bank && audioMedia === bank) audioMedia = null;
+    } finally { decoding.delete(task); }
   }
   function unlock() {
     try {
-      if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();bus=audio.createGain();bus.connect(audio.destination);}
-      if(audio.state==='suspended')audio.resume().catch(()=>{});
+      if (!audio || audio.state === 'closed') {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audio = new AC({latencyHint:'balanced'});
+        bus = audio.createGain();
+        bus.connect(audio.destination);
+        // A device or tab interruption can freeze the audio clock while the
+        // animation advances. Discard any active sound instead of replaying it.
+        audio.addEventListener('statechange', ({target}) => {
+          if (target === audio && target.state !== 'running' && run?.voices.size) stopVoices(run);
+        });
+      }
+      if (audio.state !== 'running') audio.resume().catch(() => {});
       const context = audio;
-      if (audioMedia) decodeAllClips(context, audioMedia);
-      else loadAudioMedia().then(data => decodeAllClips(context, data));
+      loadAudioMedia().then(async data => {
+        if (!data || audio !== context) return;
+        // Do not queue the whole bank in parallel with the first paint. Keep
+        // gesture decoding independent so a delayed ash cannot block a snap.
+        decodeClip(context, 'snap', data, data.snap);
+        decodeClip(context, 'rewind', data, data.rewind);
+        for (let i = 0; i < data.ash.length && audio === context; i++) {
+          await decodeClip(context, 'ash-' + i, data, data.ash[i]);
+        }
+      });
     } catch { /* Audio is optional. */ }
   }
-  const decoded = new Map();
-  let lastAsh = null;
-  function decodeClip(context, key, base64) {
-    if (decoded.has(key) || !base64) return;
-    const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
-    decoded.set(key, null);
-    context.decodeAudioData(bytes.buffer).then(buffer => { decoded.set(key, buffer); }).catch(() => {});
+  // Two site windows can both be visible. Only the most recent gesture
+  // owns sound. Returning focus must not restart a previous scene's tail.
+  let ownsSound = true, soundChannel = null, soundStamp = 0;
+  function releaseSound() {
+    if (!ownsSound) return;
+    ownsSound = false;
+    stopVoices(run);
+    if (freeze) {
+      freeze.ash = null;
+      for (const src of freeze.sources) { try { src.stop(); } catch {} }
+    }
+    // Also fade incidental sounds already queued on this window's old bus.
+    if (!bus) return;
+    if (audio.state !== 'running') { bus.disconnect(); return; }
+    const now = audio.currentTime;
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setValueAtTime(bus.gain.value, now);
+    bus.gain.linearRampToValueAtTime(0, now + .016);
+  }
+  function claimSound() {
+    if (document.hidden) return;
+    if (!ownsSound && audio && audio.state !== 'closed') {
+      // Reuse the unlocked context, but don't reopen a previously muted bus.
+      bus = audio.createGain();
+      bus.connect(audio.destination);
+    }
+    ownsSound = true;
+    soundStamp = performance.timeOrigin + performance.now();
+    try {
+      if (!soundChannel) {
+        soundChannel = new BroadcastChannel('hogrush-infinity-audio');
+        soundChannel.onmessage = ({data}) => {
+          if (typeof data === 'number' && data > soundStamp) releaseSound();
+        };
+      }
+      soundChannel.postMessage(soundStamp);
+    } catch { /* Window blur and visibility still cover separate browsers. */ }
+  }
+  addEventListener('blur', releaseSound);
+  addEventListener('pagehide', () => {
+    soundChannel?.close();
+    soundChannel = null;
+  });
+
+  // Keep the longer queue local to the snap and its overlapping first ash.
+  // Use the regular bus for the rest of the tour and all other interactions.
+  function prepareOpening(active) {
+    const AC = window.AudioContext;
+    // Keep engines without device timing and underrun reporting on the original path.
+    if (!AC || !AC.prototype.getOutputTimestamp || !('playbackStats' in AC.prototype)) return;
+    let context;
+    try {
+      context = new AC({latencyHint:.060});
+      const output = context.createGain();
+      output.connect(context.destination);
+      active.opening = {context, output, lead:0};
+      context.addEventListener('statechange', () => {
+        if (context.state !== 'running' && active.opening?.context === context) stopVoices(active);
+      });
+      if (context.state !== 'running') context.resume().catch(() => releaseOpening(active));
+    } catch {
+      active.opening = null;
+      context?.close().catch(() => {});
+    }
+  }
+  function releaseOpening(active) {
+    const pair = active.opening;
+    if (!pair) return;
+    active.opening = null;
+    // Allow a pending stop envelope and the device queue to drain first.
+    setTimeout(() => pair.context.close().catch(() => {}), 200);
+  }
+
+  function prepareGesture(active) {
+    if (!audio || decoded.has(active.kind)) return;
+    const context = audio;
+    active.rescue = setTimeout(() => {
+      if (run === active && !active.hit && audio === context) decodeClip(context, active.kind);
+    }, active.kind === 'snap' ? 360 : 0);
   }
   function playAsh() {
-    if (audio?.state !== 'running' || !audioMedia) return;
-    const clips = audioMedia.ash.map((_, index) => decoded.get(`ash-${index}`)).filter(Boolean);
+    if (!ownsSound || document.hidden) return true;
+    if (audio?.state !== 'running') return false;
+    const clips = [];
+    for (const [key, buffer] of decoded) if (key.startsWith('ash-')) clips.push(buffer);
     const alternatives = clips.filter(clip => clip !== lastAsh);
     const pool = alternatives.length ? alternatives : clips;
-    if (!pool.length) return;
+    if (!pool.length) return false;
     lastAsh = pool[Math.floor(Math.random() * pool.length)];
-    playBuffer(lastAsh, .64);
+    playBuffer(lastAsh, .64, ashOffsets.get(lastAsh), 0, run.opening?.output);
+    return true;
   }
-  function playGesture(kind, fallbackDuration) {
-    if (audio?.state !== 'running') return;
-    const buffer = decoded.get(kind);
-    if (!buffer) { voice(kind, fallbackDuration); return; }
-    playBuffer(buffer, kind === 'snap' ? .53 : .48);
-  }
-  function playBuffer(buffer, volume, frequency) {
-    const source = audio.createBufferSource(), gain = audio.createGain();
-    const filter = frequency ? audio.createBiquadFilter() : null;
-    source.buffer = buffer;
-    gain.gain.value = volume;
-    if (filter) {
-      filter.type = 'lowpass';
-      filter.frequency.value = frequency;
-      source.connect(filter).connect(gain);
-    } else source.connect(gain);
-    gain.connect(bus);
-    const playing = run.voices;
-    playing.add(source);
-    source.onended = () => { playing.delete(source); source.disconnect(); filter?.disconnect(); gain.disconnect(); };
-    source.start();
-  }
-  function voice(kind, sec) {
-    if(audio?.state!=='running')return;
-    const sr=audio.sampleRate, buffer=audio.createBuffer(1,Math.ceil(sr*sec),sr), d=buffer.getChannelData(0);
-    let low=0,mid=0;
-    for(let i=0;i<d.length;i++) {
-      const t=i/sr, noise=Math.random()*2-1;
-      low+=(noise-low)*.059;mid+=(noise-mid)*.24;
-      if(kind==='snap') {
-        const t2=t-.013;
-        d[i]=.63*(mid-low)*Math.exp(-t*135)*(1-Math.exp(-t*2300)) + .29*Math.sin(TAU*215*t)*Math.exp(-t*76);
-        if(t2>0)d[i]+=.43*Math.sin(TAU*334*t2)*Math.exp(-t2*94)+.21*Math.sin(TAU*617*t2)*Math.exp(-t2*85);
-        if(t>.035)d[i]+=.09*(mid-low)*Math.exp(-(t-.035)*67);
-      } else {
-        d[i]=(low*.55+.12*Math.sin(TAU*(118*t+33*t*t)))*Math.sin(Math.PI*t/sec)**2;
-      }
+  // Cell 19 is contact. A larger device queue needs a correspondingly
+  // earlier scheduling window, without moving the actual sound or animation.
+  function cueSnap(active) {
+    if (active.hit) return;
+    if (lastPose >= SNAP_CELL && lastPose <= SNAP_CELL + 3) {
+      releaseOpening(active);
+      playGesture(active);
+      return;
     }
-    playBuffer(buffer, kind==='snap'?.56:.16, kind==='snap'?1750:900);
+    if (lastPose < SNAP_CELL - (active.opening ? 3 : 1) || lastPose >= SNAP_CELL ||
+        !ownsSound || document.hidden || audio?.state !== 'running' || !decoded.has('snap')) return;
+    const flash = active.start + SNAP_CELL * GESTURE / FRAME_COUNT;
+    const now = performance.now();
+    if (flash - now > (active.opening ? 155 : 40) || flash <= now) return;
+    const context = active.opening?.context || audio;
+    if (context.state !== 'running' || !context.getOutputTimestamp) return;
+    const stamp = context.getOutputTimestamp();
+    const lag = stamp.performanceTime + (context.currentTime - stamp.contextTime) * 1000 - now;
+    if (!(stamp.contextTime > 0 && stamp.performanceTime > 0 && lag >= 20 && lag < (active.opening ? 190 : 160))) {
+      if (active.opening && flash - now < 70) releaseOpening(active);
+      return;
+    }
+    if (active.opening) {
+      // The ordinary path includes the device latency and a partial render block.
+      const ordinary = (audio.outputLatency + audio.baseLatency * .5) * 1000;
+      active.opening.lead = clamp(lag - (ordinary || 40), 0, 110);
+    }
+    // Aim the beginning of the recording at the first display refresh after
+    // contact. Its original quiet lead-in stays intact. Keep the scheduling guard.
+    const when = stamp.contextTime + (flash + 16 - stamp.performanceTime) / 1000;
+    playGesture(active, when);
+  }
+  function playGesture(active, at = 0) {
+    active.hit = true;
+    clearTimeout(active.rescue);
+    const buffer = decoded.get(active.kind);
+    if (!ownsSound || !buffer || document.hidden || audio?.state !== 'running') return;
+    playBuffer(buffer, active.kind === 'snap' ? .53 : .48, 0, at, active.opening?.output);
+  }
+  function playBuffer(buffer, volume, offset = 0, at = 0, output = bus) {
+    const context = output.context;
+    const source = context.createBufferSource(), gain = context.createGain();
+    const playing = run.voices;
+    const ash = buffer === lastAsh;
+    // A delayed scene or manual scroll must never stack two ash beds.
+    const previous = run.ashVoice?.source;
+    if (ash && playing.has(previous)) fadeVoice(previous, playing.get(previous));
+    source.buffer = buffer;
+    gain.gain.value = 0;
+    // The six ash clips carry substantial sub-bass under the snap tail.
+    // Roll off only that layer. Keep the glove and stone recordings dry.
+    const rumble = ash ? context.createBiquadFilter() : null;
+    if (rumble) {
+      rumble.type = 'highpass';
+      rumble.frequency.value = 32;
+      rumble.Q.value = -3.01;
+      source.connect(rumble).connect(gain);
+    } else source.connect(gain);
+    gain.connect(output);
+    playing.set(source, gain);
+    source.onended = () => {
+      playing.delete(source);
+      source.disconnect();
+      rumble?.disconnect();
+      gain.disconnect();
+    };
+    // Read the clock after wiring the nodes. A small lead keeps the envelope
+    // and the sample on the same frame even at a render-quantum boundary.
+    const when = Math.max(at, context.currentTime + .004);
+    const attack = ash ? (offset > .1 ? .008 : .021) : .005;
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(volume, when + attack);
+    if (ash) run.ashVoice = {source, start: when - offset};
+    source.start(when, offset);
+  }
+  function fadeVoice(source, gain) {
+    try {
+      if (source.context.state !== 'running') {
+        gain.disconnect();
+        source.stop();
+        return;
+      }
+      const now = source.context.currentTime, level = gain.gain.value;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(level, now);
+      gain.gain.linearRampToValueAtTime(0, now + .012);
+      source.stop(now + .015);
+    } catch { /* The context may have closed during navigation. */ }
   }
   function stopVoices(active) {
-    if(!active)return;
-    for(const src of active.voices) { try {src.stop();}catch {} }
+    if (!active) return;
+    clearTimeout(active.rescue);
+    for (const [source, gain] of active.voices) fadeVoice(source, gain);
     active.voices.clear();
+    active.ashVoice = null;
+    releaseOpening(active);
   }
   function finish() {
     if (!run) return;
@@ -2234,6 +3157,7 @@ void main(){
     const active=run;
     cancelAnimationFrame(frame); frame=0;
     for(const t of active.tracks)cut(t,active.kind==='snap'?DUST:0,false);
+    active.inkBody?.removeAttribute('data-ash-ink');
     stopVoices(active); clearFX();
     if(active.kind==='snap') {stage++;history.push(active.tracks);}
     else {stage=0;history=[];delete root.dataset.finale;}
@@ -2281,6 +3205,9 @@ void main(){
       y = scene.to;
     }
     if (navTracks.length) {
+      // When both glass and lettering were drawn together, retrace a shared edge.
+      const glass = navTracks.find(track => track.el.dataset.infNavPart === 'surface');
+      for (const track of navTracks) track.navSeed ??= glass?.seed ?? track.seed;
       const first = scenes[0] ?? {to:scrollY,tracks:[],duration:DUST};
       if (!scenes.length) scenes.push(first);
       // The header is sticky, so it can share the first scene at its actual scroll position.
@@ -2290,7 +3217,12 @@ void main(){
   }
 
   function enterScene(active, now) {
+    if (active.sceneIndex > 0) releaseOpening(active);
     const scene = active.scenes[active.sceneIndex];
+    // Reveal during camera travel, before sampling the painted ink.
+    if (active.kind === 'snap') {
+      for (const {el} of scene.tracks) if (el.classList.contains('reveal')) el.classList.add('is-visible');
+    }
     active.phase = 'move';
     active.phaseStart = now;
     active.fromY = scrollY;
@@ -2301,13 +3233,31 @@ void main(){
   }
   function renderTrack(track, time) {
     const r = track.el.getBoundingClientRect();
-    const on = r.bottom >= -150 && r.top <= height+150 && r.right >= -150 && r.left <= width+150;
+    const on = r.bottom >= -150 && r.top <= height + 150 && r.right >= -150 && r.left <= width + 150;
     if (run.kind === 'rewind' && !on) {
-      cut(track,time<=0?0:DUST,false);
+      cut(track, time <= 0 ? 0 : DUST, false);
       return;
     }
-    cut(track,time,true);
-    if (on && track.time > 0 && track.time < DUST) dust(track,r);
+    cut(track, time, true);
+    if (!on || track.time <= 0 || track.time >= DUST) return false;
+    dust(track, r);
+    if (run.kind !== 'snap' || run.scenes[run.sceneIndex].sounded) return false;
+    // Only audible when real material in the viewport is breaking off.
+    // Transparent image padding and empty parts of a line cannot cue audio.
+    // Compensate only the additional output delay. Never cue a blank frame.
+    const lead = run.opening?.lead || 0;
+    let visible = 0,
+      started = false;
+    for (const p of track.dust) {
+      const age = track.time - p.threshold;
+      if (age < -lead || age >= p.life * 0.72) continue;
+      const x = r.left + p.x,
+        y = r.top + p.y;
+      if (!(x >= 0 && x <= width && y >= 0 && y <= height)) continue;
+      if (age >= 0) started = true;
+      if (++visible >= Math.min(7, track.dust.length) && started) return true;
+    }
+    return false;
   }
   function settleScene(active, scene, now) {
     if (active.manualScroll) return true;
@@ -2329,29 +3279,42 @@ void main(){
   }
   function snapScene(active, now) {
     const scene = active.scenes[active.sceneIndex];
-    const elapsed = now-active.phaseStart;
+    const elapsed = now - active.phaseStart;
     if (active.phase === 'move') {
-      if (!settleScene(active, scene, now) || now-active.start < SNAP) return;
+      // Spread sampling across the gesture and camera travel. cut() still
+      // prepares synchronously on a skipped frame or if the layout changed.
+      const pending = scene.tracks.find((t) => !t.field);
+      if (pending) prepareAsh(pending);
+      if (!settleScene(active, scene, now) || now - active.start < ASH_START) return;
       active.phase = 'ash';
       active.phaseStart = now;
-      if (!active.hit) {
-        active.hit = true;
-        active.ashStart = now;
-        playGesture('snap',.24);
-      }
-      playAsh();
+      active.ashStart ??= now;
       return;
     }
-    for (const track of scene.tracks) renderTrack(track, elapsed-track.offset);
+    let visible = false;
+    for (const track of scene.tracks) {
+      if (renderTrack(track, elapsed - track.offset)) visible = true;
+    }
+    if (visible && !scene.sounded) {
+      scene.firstMotion ??= now;
+      // One cue per scene. Never replay a late download over the next action.
+      scene.sounded = now - scene.firstMotion > 65 || playAsh();
+    }
     if (elapsed < scene.duration) return;
     // Commit the last settled frame before a later tick can move the camera.
     active.sceneIndex++;
     if (active.sceneIndex === active.scenes.length) finish();
     else enterScene(active, now);
   }
+  function rewindDelay(tracks, i) {
+    // The two layers of the same header reappear together. Leave the
+    // stagger of every other target and the scene duration untouched.
+    const paired = tracks[i].el.dataset.infNavPart && tracks[i + 1]?.el.dataset.infNavPart;
+    return (paired ? i + 1 : i) * REWIND_STAGGER;
+  }
   function renderRewind(scene, elapsed) {
     scene.tracks.forEach((track, i) => {
-      const progress = (elapsed - i*REWIND_STAGGER) / REWIND_DURATION;
+      const progress = (elapsed - rewindDelay(scene.tracks,i)) / REWIND_DURATION;
       renderTrack(track, DUST*(1-clamp(progress)));
     });
     return elapsed >= scene.duration;
@@ -2390,9 +3353,12 @@ void main(){
     if(motion.matches) {finish();return;}
     canvasSize(); b.clearRect(0,0,width,height);f.clearRect(0,0,width,height);
     pose(e);
-    if (run.kind === 'snap') snapScene(run,now);
-    else {
-      if(e>=260 && !run.hit) {run.hit=true;playGesture('rewind',3.5);}
+    if (run.kind === 'snap') {
+      cueSnap(run);
+      snapScene(run,now);
+    } else {
+      // The original rewind has a soft lead-in before the fist closes at cell 5.
+      if (!run.hit && e >= 260 && e < CHARGE) playGesture(run);
       if (e >= CHARGE) {
         if (root.dataset.finale === 'leaving') delete root.dataset.finale;
         rewindScene(run,now);
@@ -2405,32 +3371,40 @@ void main(){
     hidePeaceHint();
     showGuide('');
     stopPeace(false);
-    run={kind,tracks,scenes,sceneIndex:0,start:performance.now(),hit:false,voices:new Set()};
+    run={kind,tracks,scenes,sceneIndex:0,start:performance.now(),hit:false,voices:new Map()};
+    run.inkBody=tracks.find(t=>t.el.matches('.about-body'))?.el;
+    run.inkBody?.setAttribute('data-ash-ink','');
     ui(kind==='snap'?'正在打响指。':'时间宝石正在恢复页面。');
     if(motion.matches || !b || !f || !CSS.supports('clip-path',"path('M0 0H1V1Z')")){finish();return;}
     if (kind === 'snap') enterScene(run, run.start);
-    prepareAtlases();unlock();back.hidden=front.hidden=false;
+    claimSound();
+    if (kind === 'snap') prepareOpening(run);
+    prepareAtlases();unlock();prepareGesture(run);back.hidden=front.hidden=false;
     if(kind==='snap'){warmGlove();prepareZero()}
     if(kind==='snap'&&audio)clockBank.load(audio).catch(()=>{});
     if(kind==='snap'&&audio&&!clip)loadZeroClip();
     frame=requestAnimationFrame(tick);
   }
   function rewindHandoff(tracks) {
+    if (motion.matches || !b || !f || !CSS.supports('clip-path', "path('M0 0H1V1Z')")) return 0;
     const cells = [];
     let totalArea = 0;
     tracks.forEach((track, i) => {
-      grid(track);
-      const area = track.sx * track.sy;
-      const delay = i * REWIND_STAGGER;
-      for (const row of track.rows) {
-        for (const threshold of row) {
-          const cutAt = Math.floor(threshold / MASK_STEP) * MASK_STEP;
+      prepareAsh(track);
+      // Estimate the revealed area without sorting every fine contour sample.
+      const nx = clamp(Math.round(track.w/6),1,76), ny = clamp(Math.round(track.h/6),1,38);
+      const sx = track.w/nx, sy = track.h/ny, area = sx*sy;
+      const delay = rewindDelay(tracks,i);
+      for (let y=0; y<ny; y++) {
+        for (let x=0; x<nx; x++) {
+          const cutAt = track.projectCard ? track.rows[y][x] :
+            attachment(track.field, (x+.5)*sx, (y+.5)*sy).threshold;
           cells.push({time: delay + REWIND_DURATION * (1 - cutAt / DUST), area});
           totalArea += area;
         }
       }
     });
-    // Weight each mask cell by area so a one-pixel divider cannot dominate the handoff.
+    // Weight by area so a one-pixel divider cannot dominate the handoff.
     cells.sort((a, b) => a.time - b.time);
     const targetArea = totalArea * REWIND_HANDOFF;
     let visibleArea = 0;
@@ -2544,19 +3518,25 @@ void main(){
     if(!resume)for(const source of z.sources)try{source.stop()}catch{}
     layer.hidden=shield.hidden=true;
     document.documentElement.removeAttribute('data-zero');
-    if(bus)bus.gain.value=1;
     if(resume&&run){
       const dt=performance.now()-z.start;
       run.start+=dt;run.phaseStart+=dt;
+      if(ownsSound && z.ash && z.ash.offset<z.ash.buffer.duration && audio?.state==='running')
+        playBuffer(z.ash.buffer,.64,z.ash.offset);
       if(run.settledAt!=null)run.settledAt+=dt;
       showGuide('after');clearGuide=setTimeout(()=>showGuide(''),4700);
       frame=requestAnimationFrame(tick);
     }
   }
   async function stopTime(){
+    claimSound();
     const z=freeze={start:performance.now(),sources:[],y:scrollY};
     cancelAnimationFrame(frame);run.usedStop=true;showGuide('hold');
-    if(bus)bus.gain.value=0;
+    const activeAsh=run.ashVoice;
+    if(activeAsh&&run.voices.has(activeAsh.source)){
+      z.ash={buffer:activeAsh.source.buffer,offset:Math.max(0,activeAsh.source.context.currentTime-activeAsh.start)};
+    }
+    stopVoices(run);
     document.documentElement.dataset.zero='charge';shield.hidden=false;
     try{
       const [plate,buffer,clock]=await Promise.all([engine?frozenPlate(back,front).catch(()=>null):null,loadZeroClip(),audio?clockBank.load(audio).catch(()=>null):null]);
@@ -2564,7 +3544,7 @@ void main(){
       if(plate){engine.load(plate);engine.draw(1.35);delete layer.dataset.fallback}
       else layer.dataset.fallback='';
       layer.hidden=false;
-      const sound=audio?.state==='running',start=performance.now();
+      const sound=ownsSound && audio?.state==='running',start=performance.now();
       const charge=3.52-1.35,hold=5.86;
       if(sound){
         const base=audio.currentTime;
@@ -2651,9 +3631,11 @@ void main(){
   for(const event of ['pointerleave','pointercancel','pointerdown'])glove.addEventListener(event,hidePeaceHint);
   addEventListener('blur',hidePeaceHint);
   addEventListener('pagehide',()=>{stopPeace(); stopDestroy(); stopVoid(); finish(); if(audio){audio.close().catch(()=>{});audio=null;bus=null;}});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPeace(); if(destroying) enterVoid(); stopVoid(); finish();} else if(root.dataset.finale === 'destroyed'){startVoidAmbient();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseSound();stopPeace(); if(destroying) enterVoid(); stopVoid(); finish();} else if(root.dataset.finale === 'destroyed'){startVoidAmbient();}});
   glove.addEventListener('pointerenter', warmGlove, { once: true, passive: true });
   glove.addEventListener('focus', warmGlove, { once: true });
+  glove.addEventListener('pointerdown', () => {
+    if (!run && !destroying && !motion.matches && stage < 2) warmGlove();
+  }, {passive: true});
   dock.hidden=false; ui();
-  glove.addEventListener('pointerdown', warmGlove, { once:true, passive:true });
 })();

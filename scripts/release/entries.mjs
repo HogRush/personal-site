@@ -10,7 +10,8 @@ export const deckHash = 'c19d523c5406fad25084305bee30a0726113a0f08eac30278b7f014
 export const entries = Object.freeze({
   'assets/blog-draw-v1/deck.css': 'assets/blog-draw-v1/deck-mobile-20261229.css',
   'home-ux.css': 'assets/entries/mobile-20261229/home-ux.css',
-  'assets/infinity-v1.js': 'assets/entries/mobile-20261229/infinity-v1.js',
+  'assets/infinity-v1.js': 'assets/entries/ash-20270101/infinity-v1.js',
+  'assets/hog-v1/signature.js': 'assets/hog-v1/signature-20270101.js',
   'work/thordata-visor.css': 'assets/entries/mobile-20261229/thordata-visor.css',
   'work/thordata-docs.js': 'assets/entries/mobile-20261229/thordata-docs.js',
   'work/case.css': 'assets/entries/mobile-20261229/case.css',

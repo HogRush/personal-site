@@ -79,6 +79,10 @@
     "version": "20261229-case1",
     "sha256": "37ebe61532961f7d7128a288ce66dc10a8eca1dd0c33c63e99dbf193d18f7499"
   },
+  "assets/entries/ash-20270101/infinity-v1.js": {
+    "version": "39854f9df495",
+    "sha256": "39854f9df495fd3c10848f3dcd80b55b047c39fe2780880e0dca586e0c10dbf4"
+  },
   "assets/entries/mobile-20261229/archive.css": {
     "version": "9f2e335ffbfd",
     "sha256": "9f2e335ffbfd1142e1d7cfa3a8acac3a4ae3832d5851f0763ee0a1f33bfbe14b"
@@ -94,10 +98,6 @@
   "assets/entries/mobile-20261229/home-ux.css": {
     "version": "b61eff9a8f34",
     "sha256": "b61eff9a8f3437ea2e934cc80c8c009b26e08fbe0a86fe449e5d492036c47cac"
-  },
-  "assets/entries/mobile-20261229/infinity-v1.js": {
-    "version": "edc271111cae",
-    "sha256": "edc271111cae4b520557c65028c820b4b514272037a19ee55ef6cd9b86b7a9c9"
   },
   "assets/entries/mobile-20261229/styles.css": {
     "version": "fc4339affe5d",
@@ -135,9 +135,9 @@
     "version": "20261220b",
     "sha256": "41b0d4ddee1f547ff314693ebeb38e239cf4321b212349974c82bdcf233a2d6b"
   },
-  "assets/hog-v1/signature.js": {
-    "version": "20261226-sign1",
-    "sha256": "26cdb18d3e936030494227884d4b2ce7e56c1b0262b11f8799c04a69c9bf0c15"
+  "assets/hog-v1/signature-20270101.js": {
+    "version": "b6cb1914329d",
+    "sha256": "b6cb1914329d54ce8d083b1fd0f95791e719dd42dacb655b701d561e1ace4551"
   },
   "assets/hog-v1/soil.js": {
     "version": "20261215",
