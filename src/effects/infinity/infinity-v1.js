@@ -1070,14 +1070,12 @@
 
     t.field = cardField(t);
   }
-  function cut(t, time, visual) {
-    t.time = clamp(time, 0, DUST);
-    if (t.time === 0 || t.time === DUST || !visual) {
+  function cut(t) {
+    if (t.time === 0 || t.time === DUST) {
       clearClip(t);
       setGone(t, t.time === DUST);
       return;
     }
-    prepareAsh(t);
     // The DOM mask and the canvas share the frame timestamp even on a
     // 120 Hz display, dropped frames and the faster reverse clock.
 
@@ -1203,6 +1201,13 @@
     sprites.set(key, cv);
     return cv;
   }
+  // The grain fits in a rectangle with half-sides .65 and .53 times
+  // size. Use a conservative radius at every rotation, plus two device
+  // pixels for filtering. A trail or halo can still reach the viewport.
+  function grainInView(x, y, size) {
+    const pad = size + 2 / scale;
+    return x >= -pad && x <= width + pad && y >= -pad && y <= height + pad;
+  }
   function paintWind(t, r) {
     const rewind = run.kind === 'rewind';
     const haze = ashHaze(t.theme);
@@ -1247,6 +1252,7 @@
         b.stroke();
       }
       const size = p.size * (1 - 0.26 * age) * (p.short ? 1 : 0.71 + 0.29 * lift);
+      if (!grainInView(x, y, size)) continue;
       const w = size * 1.3,
         h = size * 1.06 * (0.68 + 0.32 * Math.cos(a * 6 + p.phase) ** 2);
       // Blend the surface pigment into the existing ash palette without a
@@ -1311,6 +1317,7 @@
         b.quadraticCurveTo(px + tail * 0.55, py - tail * 0.21, px + tail, py - tail * 0.45);
         b.stroke();
       }
+      if (!grainInView(px, py, size)) continue;
       b.save();
       b.translate(px, py);
       b.rotate(p.phase + p.turn * age);
@@ -3180,7 +3187,10 @@ void main(){
     endStop(false);
     const active=run;
     cancelAnimationFrame(frame); frame=0;
-    for(const t of active.tracks)cut(t,active.kind==='snap'?DUST:0,false);
+    for (const track of active.tracks) {
+      track.time = active.kind === 'snap' ? DUST : 0;
+      cut(track);
+    }
     active.inkBody?.removeAttribute('data-ash-ink');
     active.exit?.clear();
     stopVoices(active); clearFX();
@@ -3256,15 +3266,20 @@ void main(){
       ? clamp((420 + distance*.48) / REWIND_SPEED, 480 / REWIND_SPEED, 980 / REWIND_SPEED) : SCENE_TRAVEL;
     active.settledAt = null;
   }
-  function renderTrack(track, time) {
+  // Visibility and clipping change paint and inertness, but not the boxes.
+  // Measure all tracks in a rewind scene before the first style write.
+  function measureTrack(track, time) {
     const r = track.el.getBoundingClientRect();
     const on = r.bottom >= -150 && r.top <= height + 150 && r.right >= -150 && r.left <= width + 150;
-    if (run.kind === 'rewind' && !on) {
-      cut(track, time <= 0 ? 0 : DUST, false);
-      return;
-    }
-    cut(track, time, true);
-    if (!on || track.time <= 0 || track.time >= DUST) return false;
+    track.rect = on ? r : null;
+    // A rewind outside the viewport still has to commit its final state.
+    track.time = !on && run.kind === 'rewind' && time > 0 ? DUST : clamp(time, 0, DUST);
+    if (track.time > 0 && track.time < DUST) prepareAsh(track);
+  }
+  function renderTrack(track) {
+    const r = track.rect;
+    cut(track);
+    if (!r || track.time <= 0 || track.time >= DUST) return false;
     dust(track, r);
     if (run.kind !== 'snap' || run.scenes[run.sceneIndex].sounded) return false;
     // Only audible when real material in the viewport is breaking off.
@@ -3306,7 +3321,7 @@ void main(){
     const scene = active.scenes[active.sceneIndex];
     const elapsed = now - active.phaseStart;
     if (active.phase === 'move') {
-      // Spread sampling across the gesture and camera travel. cut() still
+      // Spread sampling across the gesture and camera travel. measureTrack() still
       // prepares synchronously on a skipped frame or if the layout changed.
       const pending = scene.tracks.find((t) => !t.field);
       if (pending) prepareAsh(pending);
@@ -3318,7 +3333,8 @@ void main(){
     }
     let visible = false;
     for (const track of scene.tracks) {
-      if (renderTrack(track, elapsed - track.offset)) visible = true;
+      measureTrack(track, elapsed - track.offset);
+      if (renderTrack(track)) visible = true;
     }
     if (visible && !scene.sounded) {
       scene.firstMotion ??= now;
@@ -3340,8 +3356,9 @@ void main(){
   function renderRewind(scene, elapsed) {
     scene.tracks.forEach((track, i) => {
       const progress = (elapsed - rewindDelay(scene.tracks,i)) / REWIND_DURATION;
-      renderTrack(track, DUST*(1-clamp(progress)));
+      measureTrack(track, DUST*(1-clamp(progress)));
     });
+    for (const track of scene.tracks) renderTrack(track);
     return elapsed >= scene.duration;
   }
   function rewindScene(active, now) {

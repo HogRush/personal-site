@@ -116,8 +116,8 @@
     "sha256": "492b5b09137507c1d7cba029935561833c84969e28adf5116ae7aeaebba5a230"
   },
   "assets/entries/perf-20270101/infinity-v1.js": {
-    "version": "20270101perf3",
-    "sha256": "7f4934646433a231a21a54cfd88d7ee5effaef5c09a898890230aec408496745"
+    "version": "20270101perf4",
+    "sha256": "ec2e30e11fa682a65817914df05f2cf2b97a14c2d60ab30bcb49ef8bb022d7d9"
   },
   "assets/entries/perf-20270101/script.js": {
     "version": "20270101-core2",

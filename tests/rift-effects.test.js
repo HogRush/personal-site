@@ -121,7 +121,7 @@ test('Home glass peak, dusk signal and finale choice ship without preview-only h
   expect(html).toContain('<style>' + choiceCss + '</style>');
   expect(html).not.toContain('href="/assets/choice.css');
   expect(html).toContain('/assets/crystal-turn.js?v=20261227-turn1');
-  expect(html).toContain('/assets/entries/perf-20270101/infinity-v1.js?v=20270101perf3');
+  expect(html).toContain('/assets/entries/perf-20270101/infinity-v1.js?v=20270101perf4');
   expect(html).toContain('<div id="rift-dusk" aria-hidden="true" data-snap-ignore data-html2canvas-ignore></div>');
   expect(html).toContain('<button class="inf-end-destroy" type="button" data-infinity-pick-power disabled>');
   expect(html).not.toMatch(/review\.js|__lab|data-legacy-logo|preview:scene/);
