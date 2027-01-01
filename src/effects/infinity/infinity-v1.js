@@ -1281,6 +1281,10 @@
     const x = r.left,
       y = r.top,
       rewindMode = run.kind === 'rewind';
+    // Keep canvas transforms and blending in the original order. Each
+    // flake can switch between just two cached sprites on either timeline.
+    const palette = ashColors(t.theme);
+    const haze = ashHaze(t.theme);
     let clouds = 0;
     for (const p of t.dust) {
       const age = (t.time - p.threshold) / p.life;
@@ -1295,7 +1299,7 @@
       if (p.flake && p.variant === 0 && age > 0.06 && age < 0.91 && clouds++ < 120) {
         b.globalAlpha = a * 0.31;
         const s = 18 + 36 * age;
-        b.drawImage(ashHaze(t.theme), px - s, py - s * 0.56, s * 2, s * 1.12);
+        b.drawImage(haze, px - s, py - s * 0.56, s * 2, s * 1.12);
       }
       if (rewindMode && p.flake && age > 0.06 && p.variant !== 2) {
         b.globalAlpha = a * 0.48;
@@ -1311,9 +1315,11 @@
       b.translate(px, py);
       b.rotate(p.phase + p.turn * age);
       b.globalAlpha = a;
-      const color = age > 0.18 && p.flake ? ashColors(t.theme)[p.variant] : p.color;
+      const grain = age > 0.18 && p.flake
+        ? (p.ash ??= sprite(palette[p.variant], p.variant, true))
+        : (p.pigment ??= sprite(p.color, p.variant, p.flake));
       b.drawImage(
-        sprite(color, p.variant, p.flake),
+        grain,
         -size * 0.65,
         -size * 0.53,
         size * 1.3,
@@ -3425,7 +3431,9 @@ void main(){
   }
   function rewindHandoff(tracks) {
     if (motion.matches || !b || !f || !CSS.supports('clip-path', "path('M0 0H1V1Z')")) return 0;
-    const cells = [];
+    // The new wind contour has continuous thresholds. Partition by time
+    // without rounding the actual transition, or changing equal-time order.
+    const buckets = [];
     let totalArea = 0;
     tracks.forEach((track, i) => {
       prepareAsh(track);
@@ -3437,18 +3445,23 @@ void main(){
         for (let x=0; x<nx; x++) {
           const cutAt = track.projectCard ? track.rows[y][x] :
             attachment(track.field, (x+.5)*sx, (y+.5)*sy).threshold;
-          cells.push({time: delay + REWIND_DURATION * (1 - cutAt / DUST), area});
+          const time = delay + REWIND_DURATION * (1 - cutAt / DUST);
+          const bucket = buckets[Math.floor(time / 32)] ??= [];
+          bucket.push({time, area});
           totalArea += area;
         }
       }
     });
     // Weight by area so a one-pixel divider cannot dominate the handoff.
-    cells.sort((a, b) => a.time - b.time);
     const targetArea = totalArea * REWIND_HANDOFF;
     let visibleArea = 0;
-    for (const cell of cells) {
-      visibleArea += cell.area;
-      if (visibleArea >= targetArea) return cell.time;
+    for (const bucket of buckets) {
+      if (!bucket) continue;
+      bucket.sort((a, b) => a.time - b.time);
+      for (const cell of bucket) {
+        visibleArea += cell.area;
+        if (visibleArea >= targetArea) return cell.time;
+      }
     }
     return REWIND_DURATION;
   }

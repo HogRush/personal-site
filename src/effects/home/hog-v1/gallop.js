@@ -1,5 +1,5 @@
 import { burrows } from './soil.js?v=20261215';
-import { hogRig } from './gait.js?v=20261215-fast1';
+import { charge, hogRig } from './gait.js?v=20270101-rig';
 import { orbitPainter } from './orbit.js';
 // Coordinates in the artist's 960 × 640 layout. Separate limbs overlap the belly.
 export const hogArt = new Image();
@@ -37,6 +37,32 @@ export function gallop({ layer, logo, cap, start, home, title, first, last, rate
   const c = sheet.getContext('2d');
   c.scale(0.8, 0.8);
   c.translate(90, 110);
+  // Decode the already cached atlas during the head-only lead-in. Reading
+  // the Image directly here can stall the first body frame. Never wait for a
+  // bitmap or switch sources mid-stride, including when the HTTP cache misses.
+  let coat, pending = true;
+  function releaseCoat() {
+    pending = false;
+    coat?.close();
+    coat = null;
+  }
+  async function prepareCoat() {
+    if (!window.createImageBitmap || !charge.complete || !charge.naturalWidth) return;
+    try {
+      const response = await fetch(charge.currentSrc || charge.src, {
+        mode: 'same-origin', cache: 'only-if-cached',
+      });
+      if (!response.ok || !pending) return;
+      const blob = await response.blob();
+      if (!pending) return;
+      const bitmap = await createImageBitmap(blob);
+      if (pending && bitmap.width === charge.naturalWidth && bitmap.height === charge.naturalHeight) coat = bitmap;
+      else bitmap.close();
+    } catch {
+      // Cache-only requests and AVIF bitmap support vary by engine.
+    }
+  }
+  prepareCoat();
   const rig = hogRig(c, hogArt),
     orbit = orbitPainter(g);
   const distance = wall - ready,
@@ -207,8 +233,10 @@ export function gallop({ layer, logo, cap, start, home, title, first, last, rate
       cx += (W - tip - (wall - length)) * contactWeight;
     }
     c.clearRect(-90, -110, 1160, 880);
-    if (whole > 0)
+    if (whole > 0) {
+      pending = false;
       rig({
+        coat,
         age,
         spin,
         sinceHit,
@@ -245,6 +273,7 @@ export function gallop({ layer, logo, cap, start, home, title, first, last, rate
         lipY: (foot - cy) / scale + 320 + bob,
         shift: (ready - length - cx) / scale,
       });
+    }
     view.style.transform = 'translate3d(' + (cx - width / 2) + 'px,' + (cy - width / 2) + 'px,0)';
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, width, width);
@@ -388,10 +417,11 @@ export function gallop({ layer, logo, cap, start, home, title, first, last, rate
   let raf,
     begin = performance.now();
   function loop(now) {
-    if (!view.isConnected) return;
+    if (!view.isConnected) return releaseCoat();
     const ms = (now - begin) / rate;
     draw(ms);
     if (ms < end) raf = requestAnimationFrame(loop);
+    else releaseCoat();
   }
   draw(0);
   raf = requestAnimationFrame(loop);
@@ -404,7 +434,7 @@ export function gallop({ layer, logo, cap, start, home, title, first, last, rate
     steps,
     started: begin,
     launch: at(launch),
-    cancel: () => cancelAnimationFrame(raf),
+    cancel() { cancelAnimationFrame(raf); releaseCoat(); },
     duration: end,
     impact: at(impact),
     ground,

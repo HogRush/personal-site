@@ -112,8 +112,8 @@
     "sha256": "464f67da2f5ee5be6d49ab0937ab5f02eb7436ce19e4497d4bd51e49ea652782"
   },
   "assets/entries/perf-20270101/infinity-v1.js": {
-    "version": "20270101perf1",
-    "sha256": "dd73b993da10d6b9a0d2168a7c6048a804c1e0f9bfcf0039da9b87042ca5349e"
+    "version": "20270101perf3",
+    "sha256": "7f4934646433a231a21a54cfd88d7ee5effaef5c09a898890230aec408496745"
   },
   "assets/hog-v1/ear.js": {
     "version": "20261215",
@@ -123,13 +123,13 @@
     "version": "20261229-bank1",
     "sha256": "a8ef0460eea6e73ee82dd2e2d6f12ef364ea9c3ee49b63c049bc65ec03b8fede"
   },
-  "assets/hog-v1/gait.js": {
-    "version": "20261215-fast1",
-    "sha256": "1a80bd5d0da9c4972d46ce5a802b23b96cc52478ec7c3b5010089262bf9a778f"
+  "assets/hog-v1/gait-20270101.js": {
+    "version": "20270101-rig",
+    "sha256": "fbf722da7cd88854cd8cbe16e11f118efd467169363b8f3013234416db58bec1"
   },
-  "assets/hog-v1/gallop.js": {
-    "version": "20261215-fast1",
-    "sha256": "e43163e5eea8740f4e314250db5298f6be512b34a2f75a6d4858487159bf20eb"
+  "assets/hog-v1/gallop-20270101.js": {
+    "version": "20270101-rig",
+    "sha256": "4263a591cd187c8c975db593edaa79540aea82fe628965736d223d0abcb10f4a"
   },
   "assets/hog-v1/nap.js": {
     "version": "20261220b",

@@ -1,8 +1,8 @@
 import { mountHogEar } from './ear.js?v=20261215';
 import { mountNap } from './nap.js?v=20261220b';
-import { hogArt, gallop } from './gallop.js?v=20261215-fast1';
+import { hogArt, gallop } from './gallop.js?v=20270101-rig';
 import { foley, cue, score, cancelScore, endPull, stretchBand } from './sounds.js';
-import { charge, loadCharge } from './gait.js?v=20261215-fast1';
+import { charge, loadCharge } from './gait.js?v=20270101-rig';
 const $ = (s) => document.querySelector(s),
   btn = $('#hero-hog-btn'),
   img = btn.querySelector('img'),

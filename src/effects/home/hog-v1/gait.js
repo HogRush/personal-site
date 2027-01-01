@@ -162,7 +162,7 @@ export function hogRig(c, art) {
     c.restore();
     // Six columns, eight rows. Every frame includes the entire shoulder and jaw.
     const index = Math.max(0, Math.min(47, Math.round(p.neck / 0.018) + 15));
-    c.drawImage(charge, (index % 6) * 600, Math.floor(index / 6) * 440, 600, 440, 0, -64, 960, 704);
+    c.drawImage(p.coat || charge, (index % 6) * 600, Math.floor(index / 6) * 440, 600, 440, 0, -64, 960, 704);
     c.save();
     c.globalAlpha = (1 - p.fold) ** 2;
     foot(false, false, p);

@@ -28,5 +28,7 @@ export const entries = Object.freeze({
   'assets/rift-v1/rift-worlds.js': 'assets/rift-v1/rift-worlds-20261229.js',
   'assets/rift-v1/rift.js': 'assets/rift-v1/rift-20270101.js',
   'assets/infinite-void-v1/infinite-void.js': 'assets/infinite-void-v1/infinite-void-20261229.js',
-  'assets/hog-v1/play.js': 'assets/hog-v1/play-entry-20261229b.js',
+  'assets/hog-v1/gait.js': 'assets/hog-v1/gait-20270101.js',
+  'assets/hog-v1/gallop.js': 'assets/hog-v1/gallop-20270101.js',
+  'assets/hog-v1/play.js': 'assets/hog-v1/play-entry-20270101.js',
 });

@@ -23,7 +23,7 @@ test('the hog effects are homepage-only and exclude preview controls and alterna
   expect(html).toContain("sessionStorage.setItem('hogrush.home.intro'");
   expect(html).toContain('document.referrer');
   expect(html).not.toContain("'hog.flight'");
-  expect(read('assets/hog-v1/play-entry-20261229b.js')).not.toMatch(/再敲我|天怎么在转|点点金色的字/);
+  expect(read('assets/hog-v1/play-entry-20270101.js')).not.toMatch(/再敲我|天怎么在转|点点金色的字/);
 });
 
 test('all module and artwork dependencies ship under the versioned effect directory', () => {
@@ -31,7 +31,7 @@ test('all module and artwork dependencies ship under the versioned effect direct
   const entries = files.filter((file) => file.startsWith(dir));
   expect(entries).toContain(dir + 'boar.webp');
   expect(entries).toContain(dir + 'charge-coat.webp');
-  expect(read(dir + 'play-entry-20261229b.js')).not.toMatch(/cue-bar|rush-preview|rush-cue|0\.4× 慢放/);
+  expect(read(dir + 'play-entry-20270101.js')).not.toMatch(/cue-bar|rush-preview|rush-cue|0\.4× 慢放/);
   for (const file of entries.filter((file) => file.endsWith('.js'))) {
     for (const [, dependency] of read(file).matchAll(/from\s*['"]\.\/([^'"]+)['"]/g)) {
       expect(entries).toContain(dir + dependency.split('?')[0]);
@@ -64,9 +64,9 @@ test('cold intro fetches both assets before styles and uses one shared charge mo
   expect(read(play)).not.toMatch(/\bfrom\s*['"]\.\//);
   expect(read(play)).toContain('charge-coat.webp');
   expect(html).toContain('script.src = flight.href');
-  const gait = file => read('assets/hog-v1/' + file).match(/gait\.js\?v=[\w-]+/)?.[0];
-  expect(gait('play-entry-20261229b.js')).toBeTruthy();
-  expect(gait('play-entry-20261229b.js')).toBe(gait('gallop.js'));
+  const gait = file => read('assets/hog-v1/' + file).match(/gait-20270101\.js\?v=[\w-]+/)?.[0];
+  expect(gait('play-entry-20270101.js')).toBeTruthy();
+  expect(gait('play-entry-20270101.js')).toBe(gait('gallop-20270101.js'));
 });
 
 test('world medallion tip, capsule hint, and image-only breathing stay protected', () => {

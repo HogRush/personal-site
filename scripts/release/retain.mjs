@@ -9,6 +9,8 @@ import baseline from './production-baseline.json';
 const retained = fileURLToPath(new URL('./retained/', import.meta.url));
 // Also preserve the previous, local-only preview while it is open in other tabs.
 const priorFingerprints = {
+  'assets/hog-v1/play-cf914003630e.js': 'cf914003630e063a8339a490b0e037f5b341ab9e5c2723ccc439e7a853c43b8f',
+  'assets/hog-v1/play-entry-20261229b.js': 'cc94bf97fa05d6f162294f5e10f1cac89b3fcf17f6360ea135b7b516db7f5b6e',
   'assets/rift-v1/time-slip.js': '9bc9f2c0a4174178dd61b5420040f3e391e00109fd68af0c6164fcf3f056c919',
   'assets/rift-v1/rift-20261229d.js': 'f0a0f53a662ac9fd83c2cc76dc7d9c69a619f1efa27043bae509df29da01a47f',
   'assets/entries/rewind-20270101/infinity-v1.js': '2e6e1481a07464b7a1443e34399897b85e3dbe329078c0c30e4e86a35dfc7490',

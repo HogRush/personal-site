@@ -7,7 +7,7 @@ const read = (file) => readFileSync(new URL(file, dist), 'utf8');
 test('new-rift ships with synchronized cache versions and excludes all 8001 preview hooks', () => {
   const html = read('index.html');
   const riftJs = read('assets/rift-v1/rift-20270101.js');
-  const playJs = read('assets/hog-v1/play-entry-20261229b.js');
+  const playJs = read('assets/hog-v1/play-entry-20270101.js');
 
   expect(html).toContain('/assets/rift-v1/rift-20261229.css?v=a73f9bca90a3');
   expect(html).toContain('/assets/rift-v1/rift-20270101.js?v=20270101-world1');
@@ -20,7 +20,7 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
 
 test('hog wall-impact and aftershock-ready events stay wired between play.js and rift.js', () => {
   const riftJs = read('assets/rift-v1/rift-20270101.js');
-  const playJs = read('assets/hog-v1/play-entry-20261229b.js');
+  const playJs = read('assets/hog-v1/play-entry-20270101.js');
 
   expect(playJs).toContain('hogrush:wall-impact');
   expect(playJs).toContain('hogrush:aftershock-ready');
@@ -121,7 +121,7 @@ test('Home glass peak, dusk signal and finale choice ship without preview-only h
   expect(html).toContain('<style>' + choiceCss + '</style>');
   expect(html).not.toContain('href="/assets/choice.css');
   expect(html).toContain('/assets/crystal-turn.js?v=20261227-turn1');
-  expect(html).toContain('/assets/entries/perf-20270101/infinity-v1.js?v=20270101perf1');
+  expect(html).toContain('/assets/entries/perf-20270101/infinity-v1.js?v=20270101perf3');
   expect(html).toContain('<div id="rift-dusk" aria-hidden="true" data-snap-ignore data-html2canvas-ignore></div>');
   expect(html).toContain('<button class="inf-end-destroy" type="button" data-infinity-pick-power disabled>');
   expect(html).not.toMatch(/review\.js|__lab|data-legacy-logo|preview:scene/);

@@ -158,8 +158,14 @@ export async function buildSite({ preview = false } = {}) {
     fingerprintArchiveData(staging);
     addScriptPolicy(staging);
     // Keep the raw unbundled entry internally consistent for direct module consumers.
-    const rawPlay = join(staging, 'assets/hog-v1/play.js');
-    writeFileSync(rawPlay, readFileSync(rawPlay, 'utf8').replace('./sounds.js', './sounds-20261229.js'));
+    for (const entry of ['play.js', 'gallop.js']) {
+      const path = join(staging, hogDir, entry);
+      const raw = readFileSync(path, 'utf8')
+        .replace('./sounds.js', './sounds-20261229.js')
+        .replace('./gait.js?', './gait-20270101.js?')
+        .replace('./gallop.js?', './gallop-20270101.js?');
+      writeFileSync(path, raw);
+    }
     retainEntries(staging);
     verifyRelease(staging);
     const savedPct = rawBytes ? Math.round((1 - minBytes / rawBytes) * 100) : 0;
