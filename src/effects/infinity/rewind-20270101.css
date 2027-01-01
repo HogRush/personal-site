@@ -1,0 +1,44 @@
+/* Keep the choice visible as the page returns under the curtain. */
+[data-finale=ready]:not([data-finale-intent]) .inf-end [data-time-prompt]:enabled {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.inf-end [data-time-prompt]:focus-visible { border-radius: 6px; outline: 2px solid; outline-offset: 2px }
+[data-finale-intent=power] .inf-end [data-time-prompt] { cursor: default; pointer-events: none }
+.inf-end [data-time-prompt]:enabled:hover,
+.inf-end [data-time-prompt]:enabled:hover::before { transform: none; scale: 1 }
+.inf-end .inf-end-type { min-width: 0 }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Continue the existing crystal animations without jumping to the stills. */
+  .time-loaded[data-finale=leaving] .inf-end-instruction-btn::before{
+    --turn-image:url(/assets/time-turn.webp?v=20261227-turn1);
+  }
+  .power-loaded[data-finale=leaving] .inf-end-destroy::before{
+    --turn-image:url(/assets/power-turn.webp?v=20261227-turn1);
+  }
+  .time-loaded[data-finale=leaving] .inf-end-instruction-btn::before,
+  .power-loaded[data-finale=leaving] .inf-end-destroy::before{
+    --row:.8s;--cycle:16s;
+    background-image:var(--turn-image);
+    background-size:2000% 2000%;background-position:0 0;
+    animation:crystal-column var(--row) steps(20,end) infinite,crystal-row var(--cycle) steps(20,end) infinite;
+  }
+  /* Preserve the exact partial typewriter frame if the glove is pressed early. */
+  [data-finale=leaving] :is(.inf-end-instruction-btn, .inf-end-destroy-wrap.is-shown,
+    .inf-end-live .tw-ch, [data-infinity-power-label] span) { animation-play-state: paused }
+  [data-finale=leaving] .inf-end-instruction,
+  [data-finale=leaving] .inf-end-title { opacity: 1; transition: none }
+  [data-finale=leaving] .inf-end :is(.inf-end-instruction-btn,.inf-end-destroy)::before {
+    opacity: var(--gem-opacity, 1);
+    transform: scale(var(--gem-scale, 1));
+    scale: 1;
+  }
+  /* The soft part of the mask travels from the last character back to the first. */
+  [data-finale=leaving] [data-retract] {
+    -webkit-mask: linear-gradient(to right, #000 40%, transparent 60%) var(--edge, 0%) 50% / 250% 100% no-repeat;
+    mask: linear-gradient(to right, #000 40%, transparent 60%) var(--edge, 0%) 50% / 250% 100% no-repeat;
+    opacity: var(--ink-opacity, 1);
+    transform: translate3d(0,var(--ink-lift, 0px),0);
+  }
+}

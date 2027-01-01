@@ -115,13 +115,13 @@ test('Home glass peak, dusk signal and finale choice ship without preview-only h
   const riftJs = read('assets/rift-v1/rift-20261229d.js');
   const riftCss = read('assets/rift-v1/rift-20261229.css');
   const collapseJs = read('assets/rift-v1/rift-collapse-20261229.js');
-  const infinityJs = read('assets/entries/ash-20270101/infinity-v1.js');
+  const infinityJs = read('assets/entries/rewind-20270101/infinity-v1.js');
   const choiceCss = read('assets/choice.css');
 
   expect(html).toContain('<style>' + choiceCss + '</style>');
   expect(html).not.toContain('href="/assets/choice.css');
   expect(html).toContain('/assets/crystal-turn.js?v=20261227-turn1');
-  expect(html).toContain('/assets/entries/ash-20270101/infinity-v1.js?v=39854f9df495');
+  expect(html).toContain('/assets/entries/rewind-20270101/infinity-v1.js?v=2e6e1481a074');
   expect(html).toContain('<div id="rift-dusk" aria-hidden="true" data-snap-ignore data-html2canvas-ignore></div>');
   expect(html).toContain('<button class="inf-end-destroy" type="button" data-infinity-pick-power disabled>');
   expect(html).not.toMatch(/review\.js|__lab|data-legacy-logo|preview:scene/);

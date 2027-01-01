@@ -8,7 +8,7 @@ const entry = html.match(/<script src="(\/assets\/entries\/[^"]+\/infinity-v1\.j
 const effect = bytes(entry.slice(1)).toString();
 
 test('production ships only the wind contour, with no lab controls or selection overrides', () => {
-  expect(html + effect).not.toMatch(/ash-review|preview:scene|data-ash-step|ashScope|ashVersion|\/home\/runtime\/|ash-compare|整页顺序|试放响指/);
+  expect(html + effect).not.toMatch(/rewind-review|data-preview-choice|ash-review|preview:scene|data-ash-step|ashScope|ashVersion|\/home\/runtime\/|ash-compare|整页顺序|试放响指/);
   expect(effect).not.toContain('location.search');
   expect(effect).toContain('function ashContour(');
   expect(effect).toContain('function cardField(');

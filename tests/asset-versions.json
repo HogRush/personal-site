@@ -79,10 +79,6 @@
     "version": "20261229-case1",
     "sha256": "37ebe61532961f7d7128a288ce66dc10a8eca1dd0c33c63e99dbf193d18f7499"
   },
-  "assets/entries/ash-20270101/infinity-v1.js": {
-    "version": "39854f9df495",
-    "sha256": "39854f9df495fd3c10848f3dcd80b55b047c39fe2780880e0dca586e0c10dbf4"
-  },
   "assets/entries/mobile-20261229/archive.css": {
     "version": "9f2e335ffbfd",
     "sha256": "9f2e335ffbfd1142e1d7cfa3a8acac3a4ae3832d5851f0763ee0a1f33bfbe14b"
@@ -114,6 +110,10 @@
   "assets/entries/mobile-20261229/thordata-visor.css": {
     "version": "464f67da2f5e",
     "sha256": "464f67da2f5ee5be6d49ab0937ab5f02eb7436ce19e4497d4bd51e49ea652782"
+  },
+  "assets/entries/rewind-20270101/infinity-v1.js": {
+    "version": "2e6e1481a074",
+    "sha256": "2e6e1481a07464b7a1443e34399897b85e3dbe329078c0c30e4e86a35dfc7490"
   },
   "assets/hog-v1/ear.js": {
     "version": "20261215",

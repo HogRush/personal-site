@@ -105,7 +105,7 @@
     ui(powerLabel.textContent);
     if (moveFocus) glove.focus({ preventScroll: true });
   }
-  /* Only the glove commits the choice; time stays the default. */
+  /* The glove confirms either choice. The time stone can also rewind directly. */
   function confirmFinale() {
     if (root.dataset.finale !== 'ready' || run || destroying) return;
     unlock();
@@ -120,12 +120,14 @@
       inertOwned.add(element);
     } else if (!hidden && inertOwned.delete(element)) element.inert = false;
   }
+  let choiceChime = null;
   function playTimeWhisper() {
     if (!ownsSound || document.hidden || !audio || !bus || audio.state !== 'running') return;
     try {
       const ac = audio, now = ac.currentTime + .005;
       const out = ac.createGain();
       out.gain.value = .11;
+      choiceChime = out;
       out.connect(bus);
       const revSend = ac.createGain(); revSend.gain.value = .52;
       const conv = ac.createConvolver(); conv.buffer = getPowerReverb(ac);
@@ -205,6 +207,7 @@
       destroyWrap.classList.add('is-shown');
       pickPowerBtn.disabled = false;
       if (motion.matches) return;
+      warmChoiceInk();
       const chars = [...powerLabel.textContent];
       powerLabel.replaceChildren();
       chars.forEach((ch, i) => {
@@ -248,7 +251,7 @@
     delete root.dataset.finaleIntent;
     typeInstruction();
     root.dataset.finale = 'ready';
-    ui('尘归尘，土归土。直接点击手套逆转时间，或先选择力量宝石，再点击手套毁灭。');
+    ui('尘归尘，土归土。点击时间宝石或手套逆转时间，或先选择力量宝石，再点击手套毁灭。');
   }
   function beginFinale() {
     stopTypewriter();
@@ -268,7 +271,7 @@
     const blank = finale === 'blank';
     const covered = blank || finale === 'ready' || finale === 'destroying' || finale === 'destroyed';
     root.dataset.mode = destroying ? 'power' : (run?.kind || (blank ? 'blank' : 'idle'));
-    document.documentElement.toggleAttribute('data-infinity-finale', covered);
+    document.documentElement.toggleAttribute('data-infinity-finale', covered || finale === 'leaving');
     const fresh = !run && !destroying && !stage;
     const label = stage === 2
       ? (finale === 'ready' && finaleIntent === 'power' ? '发动力量宝石，摧毁网站' : '逆转时间，恢复首页')
@@ -281,6 +284,8 @@
     rewind.hidden = stage !== 1;
     if (rewindFocused && rewind.hidden) glove.focus({preventScroll:true});
     const locked = !!root.dataset.finaleIntent;
+    timePrompt.setAttribute('aria-disabled', String(locked));
+    timePrompt.tabIndex = locked ? -1 : 0;
     if (pickPowerBtn) {
       pickPowerBtn.setAttribute('aria-disabled', String(locked));
       pickPowerBtn.setAttribute('aria-pressed', String(locked));
@@ -3158,6 +3163,7 @@ void main(){
     cancelAnimationFrame(frame); frame=0;
     for(const t of active.tracks)cut(t,active.kind==='snap'?DUST:0,false);
     active.inkBody?.removeAttribute('data-ash-ink');
+    active.exit?.clear();
     stopVoices(active); clearFX();
     if(active.kind==='snap') {stage++;history.push(active.tracks);}
     else {stage=0;history=[];delete root.dataset.finale;}
@@ -3310,7 +3316,7 @@ void main(){
     // The two layers of the same header reappear together. Leave the
     // stagger of every other target and the scene duration untouched.
     const paired = tracks[i].el.dataset.infNavPart && tracks[i + 1]?.el.dataset.infNavPart;
-    return (paired ? i + 1 : i) * REWIND_STAGGER;
+    return (paired ? i + 1 : i) * REWIND_STAGGER + (tracks[i].followFooter ? 240 : 0);
   }
   function renderRewind(scene, elapsed) {
     scene.tracks.forEach((track, i) => {
@@ -3325,10 +3331,17 @@ void main(){
     if (active.phase === 'move') {
       const arrived = settleScene(active, scene, now);
       if (active.tail && renderRewind(active.tail.scene, now-active.tail.start)) active.tail = null;
-      if (!arrived || active.tail) return;
+      // Let only the approaching dust drift into view during a pan. The
+      // solid page still forms at the stop, without an empty frame between.
+      const overlap = active.fromChoice && active.sceneIndex && scene.tracks.length
+        ? Math.min(480, (now-active.phaseStart)*Math.min(1, 480/(active.travel+SCENE_SETTLE))) : 0;
+      if (!arrived || active.tail) {
+        if (overlap) renderRewind(scene, overlap);
+        return;
+      }
       if (!scene.tracks.length) { finish(); return; }
       active.phase = 'restore';
-      active.phaseStart = now;
+      active.phaseStart = now-overlap;
     }
     const elapsed = now-active.phaseStart;
     const done = renderRewind(scene, elapsed);
@@ -3336,6 +3349,7 @@ void main(){
       if (done) finish();
       return;
     }
+    scene.handoff ??= rewindHandoff(scene.tracks);
     if (elapsed < scene.handoff) return;
     active.tail = done ? null : {scene,start:active.phaseStart};
     active.sceneIndex++;
@@ -3359,24 +3373,35 @@ void main(){
     } else {
       // The original rewind has a soft lead-in before the fist closes at cell 5.
       if (!run.hit && e >= 260 && e < CHARGE) playGesture(run);
-      if (e >= CHARGE) {
-        if (root.dataset.finale === 'leaving') delete root.dataset.finale;
-        rewindScene(run,now);
+      const active = run;
+      if (active.fromChoice && active.phase !== 'restore') {
+        // A reduced-motion snap leaves its masks cold. Sample at most one
+        // target per frame until this scene needs the complete contour.
+        const pending = active.scenes[active.sceneIndex].tracks.find(t => !t.field);
+        if (pending) prepareAsh(pending);
+      }
+      if (e >= (active.fromChoice ? 145 : CHARGE)) rewindScene(active, now);
+      if (run === active && active.exit?.draw(e)) {
+        delete root.dataset.finale;
+        active.exit.clear();
+        active.exit = null;
+        ui();
       }
     }
     story(now);
     if (run) frame=requestAnimationFrame(tick);
   }
-  function begin(kind,tracks,scenes) {
+  function begin(kind,tracks,scenes,exit = null) {
     hidePeaceHint();
     showGuide('');
     stopPeace(false);
-    run={kind,tracks,scenes,sceneIndex:0,start:performance.now(),hit:false,voices:new Map()};
+    run={kind,tracks,scenes,sceneIndex:0,start:performance.now(),hit:false,voices:new Map(),exit,fromChoice:!!exit};
     run.inkBody=tracks.find(t=>t.el.matches('.about-body'))?.el;
     run.inkBody?.setAttribute('data-ash-ink','');
     ui(kind==='snap'?'正在打响指。':'时间宝石正在恢复页面。');
     if(motion.matches || !b || !f || !CSS.supports('clip-path',"path('M0 0H1V1Z')")){finish();return;}
     if (kind === 'snap') enterScene(run, run.start);
+    if (exit) scrollTo({ top: scenes[0].to, behavior: 'instant' });
     claimSound();
     if (kind === 'snap') prepareOpening(run);
     prepareAtlases();unlock();prepareGesture(run);back.hidden=front.hidden=false;
@@ -3414,9 +3439,138 @@ void main(){
     }
     return REWIND_DURATION;
   }
+  // Use the same glyph masks as the wind without building a second wind field.
+  // Cache one settled line per frame and release it when the choice closes.
+  const choiceInk = new WeakMap();
+  function readInk(el) {
+    const w = el.offsetWidth, h = el.offsetHeight, text = el.textContent;
+    const cached = choiceInk.get(el);
+    if (cached && cached.w === w && cached.h === h && cached.text === text) return cached.points;
+    const points = material({ el, w, h }).flatMap(layer => layer.points);
+    choiceInk.set(el, { w, h, text, points });
+    return points;
+  }
+  function warmChoiceInk() {
+    if (motion.matches) return;
+    const lines = [powerLabel, $$('.inf-end-type'), $$('.inf-end-title')];
+    const next = () => {
+      if (motion.matches || run || root.dataset.finale!=='ready' || root.dataset.finaleIntent) return;
+      readInk(lines.pop());
+      if (lines.length) requestAnimationFrame(next);
+    };
+    typeTimers.push(setTimeout(next, 740));
+  }
+  // All letters and rotating stones stay in the DOM. Only loose ink moves
+  // to the canvas, from the strokes that exist when the user presses.
+  function takeBackInk() {
+    const curtain = $$('.inf-curtain');
+    const lines = [];
+    const dark = document.documentElement.classList.contains('dark');
+    const gemBox = timePrompt.getBoundingClientRect();
+    const gem = getComputedStyle(timePrompt, '::before');
+    const focusX = gemBox.left + (parseFloat(gem.left) || 0) + (parseFloat(gem.width) || gemBox.width)/2;
+    const focusY = gemBox.top + gemBox.height/2;
+    const timeAlpha = timePrompt.hidden ? 0 : Number(getComputedStyle(timePrompt).opacity);
+    const originalWidth = innerWidth, originalHeight = innerHeight;
+    function sample(el, start, duration, seed, limit, strength) {
+      const rect = el.getBoundingClientRect(), opacity = Number(getComputedStyle(el).opacity);
+      if (!rect.width || !rect.height) return;
+      const flecks = [], points = readInk(el);
+      const color = getComputedStyle(el).color, w = el.offsetWidth;
+      const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+      const stride = Math.max(1, points.length / limit);
+      for (let i = 0; i < points.length; i += stride) {
+        const q = points[Math.floor(i + random() * Math.min(stride, points.length - i))];
+        const x = rect.left + q % w, y = rect.top + Math.floor(q / w);
+        const u = random(), turn = (random() - .5) * 8;
+        // Align detachment to the soft edge crossing this glyph.
+        const crossing = (1.25 - (q % w) / w) / 1.5;
+        const at = start + duration * (crossing + .12 * (u - .5) - .036);
+        const flake = random() < .25;
+        const life = 390 + random() * 180 + (flake ? 166 : 0);
+        const radius = flake ? 2.4 : .85 + random() * .7;
+        const dx = -15 - 24 * u + clamp((focusX - x) * .32, -114, 24);
+        const dy = clamp((focusY - y) * .42, -46, 58) + turn * 5;
+        const alpha = strength * opacity * (flake ? .98 : .61 + random() * .38);
+        flecks.push({ x, y, at, life, dx, dy, radius, phase: u * TAU, turn, color, alpha });
+      }
+      lines.push({el,start,duration,opacity,flecks});
+    }
+    if (destroyWrap.classList.contains('is-shown')) sample(powerLabel,0,620,1701,145,.76);
+    if (!timePrompt.hidden) sample($$('.inf-end-type'),145,735,1702,228,timeAlpha*.94);
+    sample($$('.inf-end-title'),225,805,1703,480,.86);
+    for (const line of lines) {
+      line.el.setAttribute('data-retract','');
+      line.el.style.setProperty('--ink-opacity',line.opacity);
+    }
+    function stone(el, opacity, scale) {
+      el.style.setProperty('--gem-opacity',opacity);
+      el.style.setProperty('--gem-scale',scale);
+    }
+    function draw(e) {
+      const pulse = smooth(e/205) * (1-smooth((e-215)/555));
+      const close = smooth((e-535)/540);
+      stone(pickPowerBtn, 1-smooth((e-60)/530), 1-.15*smooth(e/665));
+      stone(timePrompt, 1-close, 1+.075*pulse-.23*close);
+      curtain.style.opacity = 1-smooth((e-310)/735);
+      const sameView = originalWidth===width && Math.abs(originalHeight-height)<120;
+      b.save();
+      if (sameView && height!==originalHeight) b.translate(0, (height-originalHeight)/2);
+      if (sameView && pulse && timeAlpha && Number.isFinite(focusX)) {
+        const radius=46+29*pulse;
+        const light=b.createRadialGradient(focusX,focusY,2,focusX,focusY,radius);
+        light.addColorStop(0,dark?'#adffdc':'#6ce7ac');
+        light.addColorStop(.28,dark?'#4ee9a68c':'#06895952');
+        light.addColorStop(1,dark?'#26bb8000':'#15865900');
+        b.globalAlpha=timeAlpha*pulse*(dark ? .46 : .34);
+        b.fillStyle=light;
+        b.fillRect(focusX-radius,focusY-radius,2*radius,2*radius);
+      }
+      for (const {el,start,duration,opacity,flecks} of lines) {
+        const t=clamp((e-start)/duration), fade=smooth(t);
+        el.style.setProperty('--edge',(100*t).toFixed(2)+'%');
+        el.style.setProperty('--ink-opacity',opacity*(1-fade));
+        el.style.setProperty('--ink-lift',(-4*fade).toFixed(2)+'px');
+        if (!sameView) continue;
+        for (const p of flecks) {
+          const a=(e-p.at)/p.life;
+          if (a<=0 || a>=1) continue;
+          const drift=a*(.48+.52*a), arch=Math.sin(Math.PI*a);
+          const x=p.x+p.dx*drift+arch*5*Math.sin(p.phase+a*4);
+          const y=p.y+p.dy*drift-arch*(9+8*Math.cos(p.phase+a*2))-4*fade;
+          const size=p.radius*(1-.44*a);
+          b.globalAlpha=p.alpha*smooth(a/.13)*(1-smooth((a-.16)/.84));
+          b.fillStyle=p.color;
+          b.fillRect(x-size*.5,y-size*.5,size*(1+.36*Math.sin(p.phase+p.turn*a)),size);
+        }
+      }
+      b.restore();
+      return e>=1510;
+    }
+    function clear() {
+      curtain.style.removeProperty('opacity');
+      for (const el of [timePrompt,pickPowerBtn]) {
+        el.style.removeProperty('--gem-opacity');
+        el.style.removeProperty('--gem-scale');
+      }
+      for (const {el} of lines) {
+        choiceInk.delete(el);
+        el.removeAttribute('data-retract');
+        for (const key of ['--edge','--ink-opacity','--ink-lift']) el.style.removeProperty(key);
+      }
+    }
+    return {draw,clear};
+  }
   function restore() {
     if(run || destroying || !stage || root.dataset.finale === 'blank')return;
     stopTypewriter();
+    // In the full sequence an early click can catch the title chime's reverb.
+    if (choiceChime) {
+      const now = choiceChime.context.currentTime;
+      choiceChime.gain.setValueAtTime(choiceChime.gain.value, now);
+      choiceChime.gain.linearRampToValueAtTime(0, now + .08);
+      choiceChime = null;
+    }
     stopVoid();
     if (savedTitleBeforeDestroy) {
       document.title = savedTitleBeforeDestroy;
@@ -3424,21 +3578,35 @@ void main(){
     }
     finaleIntent = 'time';
     delete root.dataset.finaleIntent;
-    if (root.dataset.finale === 'ready' && !motion.matches) root.dataset.finale = 'leaving';
+    const fromChoice = root.dataset.finale === 'ready' && !motion.matches && b && f;
+    const exit = fromChoice ? takeBackInk() : null;
+    // Hiding the prompt first loses keyboard focus on instant restores.
+    if (document.activeElement === timePrompt) glove.focus({ preventScroll: true });
+    if (exit) root.dataset.finale = 'leaving';
     else delete root.dataset.finale;
     const tracks=history.flat();
     const scenes=planScenes(tracks).reverse();
+    // Bring back the contact section just behind the footer if they fit in
+    // the same viewport. Keep the separate stops in short landscape windows.
+    const [footer, contact] = scenes;
+    if (exit && footer?.section?.matches('footer') && contact?.section?.id === 'contact'
+        && contact.max >= scrollLimit() - 1) {
+      for (const track of contact.tracks) track.followFooter = true;
+      footer.tracks.unshift(...contact.tracks);
+      scenes.splice(1, 1);
+    }
     for (const scene of scenes) {
       if (scene.section?.matches('footer')) scene.to = scrollLimit();
       else if (!scene.min) scene.to = 0;
       else scene.to = (scene.min+scene.max)/2;
       scene.tracks.reverse();
-      const stagger = (scene.tracks.length-1)*REWIND_STAGGER;
-      scene.duration = REWIND_DURATION+stagger;
-      scene.handoff = rewindHandoff(scene.tracks);
+      scene.duration = REWIND_DURATION + rewindDelay(scene.tracks, scene.tracks.length - 1);
+      // The choice starts under the curtain. Defer the per-scene area sort
+      // so a motion preference or layout change cannot block the click.
+      if (!exit) scene.handoff = rewindHandoff(scene.tracks);
     }
     if (scenes.at(-1).to !== 0) scenes.push({to:0,tracks:[]});
-    begin('rewind',tracks,scenes);
+    begin('rewind',tracks,scenes,exit);
   }
   const layer=document.querySelector('#zero-layer');
   const shield=document.querySelector('#zero-shield');
@@ -3597,12 +3765,15 @@ void main(){
     begin('snap',scenes.flatMap(scene=>scene.tracks),scenes);
   }
   // Enter can synthesize a click when focus returns to the glove after a rewind.
-  for (const button of [glove, rewind, pickPowerBtn, voidRestoreBtn]) {
+  for (const button of [glove, rewind, timePrompt, pickPowerBtn, voidRestoreBtn]) {
     button?.addEventListener('keydown', event => {
       if (event.key === 'Enter') event.preventDefault();
     });
   }
   glove.addEventListener('click',snap);
+  timePrompt.addEventListener('click', () => {
+    if (!timePrompt.hidden && !root.dataset.finaleIntent) confirmFinale();
+  });
   rewind.addEventListener('click',restore);
   pickPowerBtn?.addEventListener('click', choosePower);
   errReloadBtn?.addEventListener('click', () => {

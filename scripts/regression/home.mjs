@@ -473,7 +473,7 @@ async function homeDetails(browser) {
     await glove.press('Enter');
     await page.keyboard.press('Enter');
     assert.equal(await infinity.getAttribute('data-stage'), '0');
-    for (const destroy of [false, true]) {
+    for (const choice of ['glove', 'time', 'power']) {
       await glove.press('Space');
       await page.locator('[data-infinity-rewind]').press('Enter');
       assert.equal(await infinity.getAttribute('data-stage'), '1');
@@ -487,13 +487,23 @@ async function homeDetails(browser) {
       await time.waitFor({ state: 'visible' });
       assert.equal(await power.isEnabled(), true);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
-      if (destroy) {
+      assert.equal(await time.getAttribute('aria-disabled'), 'false');
+      if (choice === 'time') {
+        await time.press('Enter');
+        assert.equal(await infinity.getAttribute('data-finale'), 'ready');
+        await time.press('Space');
+        assert.equal(await glove.evaluate(el => document.activeElement === el), true);
+      } else if (choice === 'power') {
         await power.press('Enter');
         assert.equal(await infinity.getAttribute('data-finale-intent'), null);
         await power.press('Space');
         assert.equal(await glove.evaluate(el => document.activeElement === el), true);
         assert.equal(await glove.getAttribute('aria-describedby'), 'inf-power-message');
         assert.equal(await power.getAttribute('aria-disabled'), 'true');
+        assert.equal(await time.getAttribute('aria-disabled'), 'true');
+        assert.equal(await time.evaluate(el => el.tabIndex), -1);
+        await time.evaluate(el => el.click());
+        assert.equal(await infinity.getAttribute('data-finale-intent'), 'power');
         assert.match(await page.locator('.inf-a11y').textContent(), /已唤醒/);
         await page.keyboard.press('Enter');
         assert.equal(await infinity.getAttribute('data-finale'), 'ready');
@@ -509,7 +519,7 @@ async function homeDetails(browser) {
         await restore.press('Space');
       } else await glove.press('Space');
       await page.waitForSelector('[data-infinity][data-stage="0"]', { state: 'attached' });
-      assert.equal(await page.locator('[data-snap-gone], [data-infinity-finale], [data-finale-intent]').count(), 0);
+      assert.equal(await page.locator('[data-snap-gone], [data-infinity-finale], [data-finale-intent], [data-retract]').count(), 0);
       assert.equal(await page.title(), initial);
     }
     assert.ok(gems.some(url => url.includes('time-still')) && gems.some(url => url.includes('power-still')));
