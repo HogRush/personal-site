@@ -655,6 +655,7 @@ async function effects(browser) {
     assert.deepEqual(requested, []);
     assert.deepEqual(worlds, []);
     const full = await page.evaluate(() => {
+      const { innerWidth, innerHeight, devicePixelRatio } = window;
       const ratio = Math.min(2, devicePixelRatio, 2000 / Math.max(innerWidth, innerHeight));
       return [Math.floor(innerWidth * ratio), Math.floor(innerHeight * ratio)];
     });
