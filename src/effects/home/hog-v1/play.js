@@ -626,17 +626,19 @@ let pendingRush = null,
   restoreFocus = false;
 const tr = (x, y, a = 0, s = 1, v = s) =>
   'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'deg) scale(' + s + ',' + v + ')';
-// The sprite sheet is only needed for the interactive charge. Reserve the
-// initial connection for the intro, then warm the sheet during playback.
+// A detached Image can still delay window.load. Warm the charge sheet
+// after both page load and intro readiness, whichever comes last. A real
+// gesture below still starts or promotes the request immediately.
 function warmCharge() {
-  if (!reduce.matches) loadCharge();
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', warmCharge, { once: true });
+  } else if (!reduce.matches) loadCharge();
 }
 const opening = document.querySelector('#takeoff[open]');
 if (opening && !opening.classList.contains('ready')) {
   opening.addEventListener('flightready', warmCharge, { once: true });
   opening.addEventListener('close', warmCharge, { once: true });
-} else if (opening || document.readyState === 'complete') warmCharge();
-else window.addEventListener('load', warmCharge, { once: true });
+} else warmCharge();
 for (const event of ['pointerenter', 'focus', 'pointerdown']) {
   btn.addEventListener(event, () => {
     if (!reduce.matches && !blocked()) loadCharge('high');

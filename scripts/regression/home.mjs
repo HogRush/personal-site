@@ -180,6 +180,40 @@ async function basics(browser) {
     assert.equal(await page.locator('.paper-fx').count(), 0);
   });
 
+  await scenario(browser, 'a late header image cannot pull passive jump and charge images into load', {
+    deviceScaleFactor: 3, hasTouch: true,
+  }, async page => {
+    // Keep the brand image outstanding past flightready. At this density
+    // the visible hero uses 266px and only the jump stamp needs 133px.
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    await page.route(/\/assets\/hogrush-logo-(116|232)\.webp$/, async route => {
+      await pending;
+      await route.continue();
+    });
+    const stamp = '/assets/hogrush-logo-133.webp';
+    const coat = '/assets/hog-v1/charge-coat.';
+    const images = [];
+    page.on('request', req => {
+      const path = new URL(req.url()).pathname;
+      if (path === stamp || path.startsWith(coat)) images.push(path);
+    });
+    try {
+      await page.goto(home + '?intro=1', { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('html[data-hog-ready] #takeoff[open].ready');
+      assert.equal(await page.evaluate(() => document.readyState), 'interactive');
+      assert.deepEqual(images, []);
+    } finally {
+      release();
+    }
+    await page.waitForLoadState('load');
+    await page.waitForFunction(([stamp, coat]) => {
+      const urls = window.performance.getEntriesByType('resource').map(entry => entry.name);
+      return urls.some(url => url.endsWith(stamp)) && urls.some(url => url.includes(coat));
+    }, [stamp, coat]);
+    assert.equal(images.filter(path => path === stamp).length, 1);
+  });
+
   await scenario(browser, 'intro plays once per tab session; reload no, new tab and external entry play', {
     viewport: { width: 1280, height: 800 },
   }, async page => {

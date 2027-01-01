@@ -467,8 +467,15 @@ function tile(size, draw) {
   return c.createPattern(a, 'repeat');
 }
 
+// The jump stamp uses the original 133px source even when srcset picks
+// the 266px hero. Don't let this second copy block the opening sequence.
 const logo = new Image();
-logo.src = document.querySelector('.hero-logo').src;
+const stampURL = document.querySelector('.hero-logo').src;
+function warmStamp() {
+  if (!logo.src) logo.src = stampURL;
+}
+if (document.readyState === 'complete') warmStamp();
+else window.addEventListener('load', warmStamp, { once: true });
 
 function plates() {
   const dots = tile(12, (g) => {
@@ -488,26 +495,37 @@ function plates() {
       g.fillRect(rnd(i) * 170, rnd(i + 2) * 170, 1 + rnd(i + 9) * 2, 1);
     }
   });
-  const art = (ink) => {
-    let a = document.createElement('canvas');
-    a.width = a.height = 340;
-    let g = a.getContext('2d');
-    if (logo.naturalWidth) g.drawImage(logo, 0, 0, 340, 340);
-    const hatImg = root.hasAttribute('data-hog-night') ? window.__hogNightCap : null;
-    if (hatImg && hatImg.naturalWidth) g.drawImage(hatImg, 0, 0, 340, 340);
-    let img = g.getImageData(0, 0, 340, 340),
-      d = img.data;
+  // Read the logo and night cap once. putImageData copies its input, so
+  // the three ink plates can share the same buffer and unchanged alpha.
+  const pig = Array.from({ length: 4 }, () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 340;
+    return canvas;
+  });
+  const g = pig[3].getContext('2d');
+  if (logo.naturalWidth) g.drawImage(logo, 0, 0, 340, 340);
+  const hatImg = root.hasAttribute('data-hog-night') ? window.__hogNightCap : null;
+  if (hatImg && hatImg.naturalWidth) g.drawImage(hatImg, 0, 0, 340, 340);
+  const img = g.getImageData(0, 0, 340, 340), d = img.data;
+  const paper = [255, 239, 180], gold = [255, 181, 54], red = [255, 75, 54], dark = [24, 8, 36];
+  for (let i = 0; i < d.length; i += 4) {
+    const val = d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1;
+    const rgb = val > 176 ? paper : val > 139 ? gold : val > 104 ? red : dark;
+    d[i] = rgb[0];
+    d[i + 1] = rgb[1];
+    d[i + 2] = rgb[2];
+  }
+  g.putImageData(img, 0, 0);
+  const inks = [[11, 7, 28], [0, 238, 255], [255, 0, 95]];
+  inks.forEach(([r, green, b], index) => {
     for (let i = 0; i < d.length; i += 4) {
-      let val = d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1;
-      const rgb = ink || (val > 176 ? [255, 239, 180] : val > 139 ? [255, 181, 54] : val > 104 ? [255, 75, 54] : [24, 8, 36]);
-      d[i] = rgb[0];
-      d[i + 1] = rgb[1];
-      d[i + 2] = rgb[2];
+      d[i] = r;
+      d[i + 1] = green;
+      d[i + 2] = b;
     }
-    g.putImageData(img, 0, 0);
-    return a;
-  };
-  return { dots, hatch, grit, pig: [art([11, 7, 28]), art([0, 238, 255]), art([255, 0, 95]), art()] };
+    pig[index].getContext('2d').putImageData(img, 0, 0);
+  });
+  return { dots, hatch, grit, pig };
 }
 
 function stamp(tex, x, y, w, a, k = 1) {
@@ -1836,6 +1854,7 @@ function warmWorlds() {
 }
 
 function prepareRift() {
+  warmStamp();
   if (!loadingGlass && !reduced.matches) {
     loadingGlass = import('./rift-collapse-20261229.js?v=20261229-glass3')
       .then(({ createCollapseEngine }) => {

@@ -62,3 +62,48 @@ test('release prompt commits the held pull until explicit retraction or cancella
     expect(calls).toEqual(['cancel','retract'].includes(mode) ? [] : [1]);
   }
 });
+
+test('passive charge warmup waits for load and the intro, but a real gesture wins', () => {
+  const warmup = source.slice(source.indexOf('function warmCharge()'), source.indexOf('// A horizontal pull'));
+  function visit({ intro = true, ready = false, reduced = false } = {}) {
+    const calls = [];
+    const window = new EventTarget();
+    const btn = new EventTarget();
+    const opening = new EventTarget();
+    opening.classList = { contains: () => ready };
+    const document = { readyState: 'interactive', querySelector: () => intro ? opening : null };
+    runInNewContext(warmup, {
+      window, document, btn, reduce: { matches: reduced }, blocked: () => false,
+      loadCharge: (priority = 'low') => calls.push(priority),
+    });
+    return {
+      calls,
+      load() { document.readyState = 'complete'; window.dispatchEvent(new Event('load')); },
+      intro(event = 'flightready') { opening.dispatchEvent(new Event(event)); },
+      focus() { btn.dispatchEvent(new Event('focus')); },
+    };
+  }
+  for (const event of ['flightready', 'close']) {
+    const page = visit();
+    page.intro(event);
+    expect(page.calls).toEqual([]);
+    page.load();
+    expect(page.calls).toEqual(['low']);
+  }
+  const delayed = visit();
+  delayed.load();
+  expect(delayed.calls).toEqual([]);
+  delayed.intro();
+  expect(delayed.calls).toEqual(['low']);
+  for (const config of [{ intro: false }, { ready: true }]) {
+    const page = visit(config);
+    expect(page.calls).toEqual([]);
+    page.focus();
+    expect(page.calls).toEqual(['high']);
+  }
+  const reduced = visit({ reduced: true });
+  reduced.intro();
+  reduced.load();
+  reduced.focus();
+  expect(reduced.calls).toEqual([]);
+});
