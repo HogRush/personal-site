@@ -23,11 +23,16 @@ const { PI, sin, cos, min, max, floor, abs, hypot } = Math,
     return x - floor(x);
   };
 
-function size(active = mode || current) {
+function size() {
   W = innerWidth;
   H = innerHeight;
   D = min(2, devicePixelRatio, 2000 / max(W, H));
-  // Keep viewport geometry available to the fracture effects at home.
+  fitBuffers(mode || current);
+}
+
+// Only the viewport resize handler should change the fracture geometry.
+// A charge can temporarily extend mobile layout beyond the viewport.
+function fitBuffers(active) {
   [k, c] = [sky, film].map((el) => {
     el.width = active ? W * D : 1;
     el.height = active ? H * D : 1;
@@ -44,7 +49,7 @@ function scheduleBuffers() {
   function sync() {
     if (mode || current) return;
     const ready = charge === 3 && !document.hidden;
-    if (ready !== (sky.width > 1)) size(ready);
+    if (ready !== (sky.width > 1)) fitBuffers(ready);
   }
   if (charge !== 3 || document.hidden) queueMicrotask(sync);
   else if (window.requestIdleCallback) window.requestIdleCallback(sync);
@@ -381,7 +386,7 @@ function stop(reset = true, heal = false) {
   mode = '';
   landed = false;
   if (reset) world(0);
-  if (reset && sky.width !== 1) size();
+  if (reset && sky.width !== 1) fitBuffers(false);
   back.hidden = !current;
   clues.reset();
 }
@@ -394,7 +399,7 @@ function begin() {
   landed = false;
   lockScroll();
   mode = 'jump';
-  if (!current && sky.width === 1) size();
+  if (!current && sky.width === 1) fitBuffers(true);
   stage.hidden = false;
   back.hidden = true;
   c.clearRect(0, 0, W, H);
@@ -1766,7 +1771,7 @@ const leaveWorld = guardTransit(() => {
     fadeReturn = null;
     mode = "";
     landed = false;
-    size();
+    fitBuffers(false);
     clues.reset();
     announce("已返回原宇宙");
   });

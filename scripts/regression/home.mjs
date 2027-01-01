@@ -654,6 +654,10 @@ async function effects(browser) {
     await page.waitForSelector('html[data-hog-ready]');
     assert.deepEqual(requested, []);
     assert.deepEqual(worlds, []);
+    const full = await page.evaluate(() => {
+      const ratio = Math.min(2, devicePixelRatio, 2000 / Math.max(innerWidth, innerHeight));
+      return [Math.floor(innerWidth * ratio), Math.floor(innerHeight * ratio)];
+    });
     assert.deepEqual(await transitBuffers(page), [[1, 1], [1, 1]]);
     const mark = page.locator('#hero-hog-btn');
     const toggle = page.locator('#theme-toggle');
@@ -675,6 +679,7 @@ async function effects(browser) {
     for (let i = 0; i < 3; i++) await toggle.press('Enter');
     await page.waitForSelector('[data-time-slip] canvas.time-slip');
     assert.equal(worlds.length, 1);
+    assert.deepEqual(await transitBuffers(page), [full, full]);
     assert.equal(requested.filter(url => url.endsWith('.webp')).length, 5);
     await page.waitForSelector('[data-slip-ink] .hero-title');
     assert.equal(await mark.locator('.hero-logo').evaluate(el => getComputedStyle(el).opacity), '0');
