@@ -1795,7 +1795,7 @@ const toggle = $('theme-toggle'),
 // Loading the optional fracture engine must never block a wall impact.
 const assets = worldAssets($('rift-world-styles'));
 let loadingGlass, foley;
-let drawRuins, loadingRuins;
+let drawRuins, loadingRuins, ruinsAttempts = 0;
 
 // Load the skyline alongside the world logos on first intent. A failed
 // module cannot leave the jump button busy or start a partial transition.
@@ -1803,7 +1803,10 @@ function warmWorlds() {
   if (!loadingRuins) {
     loadingRuins = new Promise(resolve => {
       const timeout = setTimeout(() => resolve(false), 8000);
-      import('./ruins.js?v=6fdd4d3997ae').then(module => {
+      // A rejected dynamic import is cached for that URL in this document.
+      // Change only the retry URL, keeping the successful first load shared.
+      const attempt = ruinsAttempts++;
+      import('./ruins.js?v=6fdd4d3997ae' + (attempt ? '&retry=' + attempt : '')).then(module => {
         drawRuins = module.drawRuins;
         resolve(true);
       }, () => resolve(false)).finally(() => clearTimeout(timeout));

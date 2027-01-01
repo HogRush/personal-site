@@ -293,6 +293,28 @@ async function realCharge(browser) {
       links.map(link => link.sheet && link.href.split('?')[0].split('/').pop())), ['world-nav.css', 'world-content.css']);
   });
 
+  await scenario(browser, 'a failed skyline import retries without trapping the world toggle', {
+    reducedMotion: 'reduce',
+  }, async page => {
+    let attempts = 0;
+    await page.route('**/ruins.js?*', route => ++attempts === 1 ? route.abort() : route.continue());
+    await page.goto(home + '#top');
+    await page.waitForSelector('html[data-hog-ready]');
+    assert.equal(attempts, 0);
+    const toggle = page.locator('#theme-toggle');
+    for (let i = 0; i < 2; i++) {
+      await page.locator('#hero-hog-btn').press('ArrowLeft');
+      for (let j = 0; j < 4; j++) await toggle.press('Enter');
+      await page.waitForSelector('#theme-toggle:not([aria-busy])');
+      if (await page.locator('html[data-world]').count()) break;
+    }
+    await page.waitForSelector('html[data-world]');
+    assert.equal(attempts, 2);
+    await page.click('#rift-return');
+    await page.waitForSelector('html:not([data-world])');
+    assert.deepEqual(await transitBuffers(page), [[1, 1], [1, 1]]);
+  });
+
   await scenario(browser, 'rewind restores a pending charge across repeated motion changes', {
     reducedMotion: 'reduce', viewport: { width: 1024, height: 800 },
   }, async page => {
