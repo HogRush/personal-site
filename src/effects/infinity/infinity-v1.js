@@ -2900,7 +2900,7 @@ void main(){
   }
 
   // The two small files are byte-identical extracts of the original bank.
-  // Only fetch one if the bank is still missing this gesture near its cue.
+  // Stage the first gesture without creating an AudioContext or playing sound.
   const gestureFiles = {
     snap: '/assets/snap-41998dee11.mp3',
     rewind: '/assets/rewind-0230ca288e.mp3'
@@ -2927,11 +2927,23 @@ void main(){
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
     try {
-      const response = await fetch(url, {signal: controller.signal});
+      const response = await fetch(url, {signal: controller.signal, keepalive: url === gestureFiles.snap});
       if (!response.ok) return null;
       return await (bank ? response.json() : response.arrayBuffer());
     } catch { return null; }
     finally { clearTimeout(timeout); }
+  }
+  let snapBytes;
+  function requestSnap() {
+    snapBytes ??= readSound(gestureFiles.snap).then(bytes => {
+      if (!bytes || !bytes.byteLength) snapBytes = null;
+      return bytes;
+    });
+    return snapBytes;
+  }
+  function warmSnap() {
+    if (!motion.matches && !document.hidden && !navigator.connection?.saveData &&
+        (window.AudioContext || window.webkitAudioContext) && !audioMedia && !decoded.has('snap')) requestSnap();
   }
   function loadAudioMedia() {
     if (audioMedia) return Promise.resolve(audioMedia);
@@ -2950,7 +2962,7 @@ void main(){
     try {
       const bytes = bank
         ? Uint8Array.from(atob(base64), c => c.charCodeAt(0)).buffer
-        : await readSound(gestureFiles[key]);
+        : key === 'snap' ? (await requestSnap())?.slice(0) : await readSound(gestureFiles[key]);
       if (!bytes || decoded.has(key) || audio !== context) return;
       const buffer = await context.decodeAudioData(bytes);
       // Some decoders accept truncated MP3 streams. The known clips are
@@ -2963,7 +2975,10 @@ void main(){
     } catch {
       // A bad entry must not poison its siblings or stick across later gestures.
       if (bank && audioMedia === bank) audioMedia = null;
-    } finally { decoding.delete(task); }
+    } finally {
+      decoding.delete(task);
+      if (key === 'snap' && (decoded.has(key) || !bank)) snapBytes = null;
+    }
   }
   function unlock() {
     try {
@@ -3071,7 +3086,7 @@ void main(){
     const context = audio;
     active.rescue = setTimeout(() => {
       if (run === active && !active.hit && audio === context) decodeClip(context, active.kind);
-    }, active.kind === 'snap' ? 360 : 0);
+    }, 0);
   }
   function playAsh() {
     if (!ownsSound || document.hidden) return true;
@@ -3691,6 +3706,7 @@ void main(){
     };
   }
   function warmGlove(){
+    warmSnap();
     prepareAtlases();
     const img=guide.firstElementChild;
     if(!img.hasAttribute('src'))img.src=img.dataset.src;
@@ -3846,6 +3862,12 @@ void main(){
   addEventListener('blur',hidePeaceHint);
   addEventListener('pagehide',()=>{stopPeace(); stopDestroy(); stopVoid(); finish(); if(audio){audio.close().catch(()=>{});audio=null;bus=null;}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseSound();stopPeace(); if(destroying) enterVoid(); stopVoid(); finish();} else if(root.dataset.finale === 'destroyed'){startVoidAmbient();}});
+  const intro = document.querySelector('#takeoff[open]');
+  if (intro && !intro.classList.contains('ready')) {
+    intro.addEventListener('flightready', warmSnap, { once: true });
+    intro.addEventListener('close', warmSnap, { once: true });
+  } else if (intro || document.readyState === 'complete') warmSnap();
+  else addEventListener('load', warmSnap, { once: true });
   glove.addEventListener('pointerenter', warmGlove, { once: true, passive: true });
   glove.addEventListener('focus', warmGlove, { once: true });
   glove.addEventListener('pointerdown', () => {

@@ -180,6 +180,27 @@ async function basics(browser) {
     assert.equal(await page.locator('.paper-fx').count(), 0);
   });
 
+  await scenario(browser, 'navigation during a pending foley warm-up keeps the next page usable', {
+    reducedMotion: 'reduce', hasTouch: true,
+  }, async page => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route('**/foley-*.mp3', async route => {
+      await gate;
+      await route.continue().catch(() => {});
+    });
+    const started = page.waitForRequest('**/foley-*.mp3');
+    try {
+      await page.goto(home + '#about');
+      await started;
+      await page.tap('#nav-toggle');
+      await page.tap('#site-nav a[href="/project"]');
+      await page.waitForURL('**/project');
+      await page.tap('#nav-toggle');
+      await page.waitForSelector('#site-nav.is-open');
+    } finally { release(); }
+  });
+
   await scenario(browser, 'a late header image cannot pull passive jump and charge images into load', {
     deviceScaleFactor: 3, hasTouch: true,
   }, async page => {
@@ -675,6 +696,33 @@ function transitBuffers(page) {
 }
 
 async function effects(browser) {
+  await scenario(browser, 'first touch uses the original snap once when the sound bank is unavailable', {
+    hasTouch: true, viewport: { width: 390, height: 844 },
+  }, async page => {
+    let clips = 0;
+    page.on('request', req => { if (req.url().endsWith('/snap-41998dee11.mp3')) clips++; });
+    await page.route('**/infinity-audio-v1.json', route => route.abort());
+    await page.addInitScript(() => {
+      const start = window.AudioBufferSourceNode.prototype.start;
+      window.snapSignals = [];
+      document.addEventListener('hogrush:infinity-start', () => { window.snapAt = window.performance.now(); });
+      window.AudioBufferSourceNode.prototype.start = function (...args) {
+        if (Math.abs(this.buffer?.duration - 2.88) < .1) window.snapSignals.push(window.performance.now() - window.snapAt);
+        return start.apply(this, args);
+      };
+    });
+    await page.goto(home);
+    await page.waitForSelector('#takeoff[open].ready');
+    await page.waitForSelector('#takeoff[open]', { state: 'detached' });
+    assert.equal(clips, 1);
+    await page.tap('[data-infinity-glove]');
+    await page.waitForTimeout(1600);
+    const signals = await page.evaluate(() => window.snapSignals);
+    assert.equal(clips, 1);
+    assert.equal(signals.length, 1);
+    assert.ok(signals[0] >= 850 && signals[0] < 1350);
+  });
+
   await scenario(browser, 'time slip only loops on a visible peak, then yields to transit', {
     viewport: { width: 320, height: 568 }, hasTouch: true,
   }, async page => {
@@ -698,6 +746,9 @@ async function effects(browser) {
     const toggle = page.locator('#theme-toggle');
     await mark.press('ArrowLeft');
     await page.waitForSelector('#theme-toggle[data-crack="1"]');
+    const start = await page.locator('link[rel="preload"][as="image"][href*="/time-slip-"]')
+      .evaluateAll(links => links.map(link => link.href.split('/').pop().split('-')[2]));
+    assert.deepEqual(start, ['3', '2', '1', '4', '0']);
     await page.waitForSelector('.hog-hidden', { state: 'detached', timeout: 9000 });
     await page.evaluate(() => {
       const root = document.documentElement;

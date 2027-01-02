@@ -8,7 +8,9 @@ const playing = new Set();
 const recent = new Map();
 const trim = { pat:24, grunt:18, hmm:51, sniff:61, rubber:101, twang:57, dirt:70,
   thud:52, cloth:104, wood:51, tap:18, switch:32, page:46, back:45 };
-const cache = createFoleyCache(new URL(file, import.meta.url));
+// This same-origin GET has no upload body. Let a late warm-up finish if the
+// visitor follows a link, without delaying navigation or issuing a new request.
+const cache = createFoleyCache(new Request(new URL(file, import.meta.url), { keepalive: true }));
 // The source is a mono 24 kHz MP3. Decode it once at its original rate,
 // retaining native-context decoding for browsers without offline decoding.
 function prepare(output = ctx) {
@@ -37,8 +39,9 @@ export const foley = Object.freeze({
 if (enabled && window.AudioContext) {
   // Warm the foley bank after the page has loaded so it never competes with the hero artwork on slow networks.
   const warm = () => {
-    if ('requestIdleCallback' in window) requestIdleCallback(() => prepare(), { timeout: 1500 });
-    else prepare();
+    const start = () => { if (!document.hidden) prepare(); };
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 });
+    else start();
   };
   if (document.readyState === 'complete') warm();
   else addEventListener('load', warm, { once: true });

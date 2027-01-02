@@ -61,6 +61,43 @@ function loadStyle() {
   });
 }
 
+// Preserve original crops and packing. The first 650 ms already touch all
+// five sheets, so prime in first-use order and gate playback on all decodes.
+const order = [...new Set(frames.filter(Boolean).map(frame => frame[0]))];
+const hints = [];
+let expiry;
+function releaseHints() {
+  clearTimeout(expiry);
+  for (const hint of hints.splice(0)) hint.remove();
+}
+function prefetchSheets() {
+  if (hints.length) return true;
+  if (!document.createElement('link').relList.supports?.('preload')) return false;
+  for (const page of order) {
+    const hint = document.createElement('link');
+    hint.rel = 'preload';
+    hint.as = 'image';
+    hint.fetchPriority = 'low';
+    hint.href = new URL(sheets[page], import.meta.url).href;
+    document.head.append(hint);
+    hints.push(hint);
+  }
+  return true;
+}
+
+export function warm() {
+  const root = document.documentElement;
+  if (root.hasAttribute('data-rift-stage') || document.hidden ||
+      root.matches('[data-world],[data-jumping],[data-returning],[data-zero],[data-infinity-finale]') ||
+      matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches ||
+      navigator.connection?.saveData || !prefetchSheets()) return;
+  // A cancelled run may never reach the first fracture.
+  clearTimeout(expiry);
+  expiry = setTimeout(() => {
+    if (!root.hasAttribute('data-rift-stage')) releaseHints();
+  }, 8000);
+}
+
 export function mount(peakAt) {
   const root = document.documentElement;
   const mark = document.getElementById('hero-hog-btn');
@@ -82,24 +119,6 @@ export function mount(peakAt) {
   if (!ctx) return;
 
   let images, loading, style, failedStage;
-  const hints = [];
-  // Fetch the original sheets at the first crack, but keep decoded pixels
-  // out of the image cache until charging continues. Without preload the
-  // previous eager path gives slow connections the same head start.
-  function prefetchSheets() {
-    if (hints.length) return true;
-    if (!document.createElement('link').relList.supports?.('preload')) return false;
-    for (const path of sheets) {
-      const hint = document.createElement('link');
-      hint.rel = 'preload';
-      hint.as = 'image';
-      hint.fetchPriority = 'low';
-      hint.href = new URL(path, import.meta.url).href;
-      document.head.append(hint);
-      hints.push(hint);
-    }
-    return true;
-  }
   let away = false, lost = false, moving = false;
   let timer = null, frame = null, check = null;
   let due = null, restUntil = 0, origin, drawn = -1, density;
@@ -223,14 +242,15 @@ export function mount(peakAt) {
     loading = true;
     try {
       style ??= loadStyle().catch(() => { style = null; throw Error('Missing time-slip styles'); });
-      const artwork = Promise.all(sheets.map(async path => {
+      const decoded = [];
+      const artwork = Promise.all(order.map(async page => {
         const image = new Image();
         image.fetchPriority = 'low';
-        image.src = new URL(path, import.meta.url).href;
+        image.src = new URL(sheets[page], import.meta.url).href;
         await image.decode();
-        return image;
+        decoded[page] = image;
       }));
-      const [, decoded] = await Promise.all([style, artwork]);
+      await Promise.all([style, artwork]);
       if (root.hasAttribute('data-rift-stage')) images = decoded;
     } catch {
       failedStage = stage;
@@ -245,7 +265,7 @@ export function mount(peakAt) {
       peakAt = undefined;
       if (!root.hasAttribute('data-rift-stage')) {
         images = failedStage = null;
-        for (const hint of hints.splice(0)) hint.remove();
+        releaseHints();
         restUntil = 0;
       }
       return clear();

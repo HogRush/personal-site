@@ -7,7 +7,7 @@ const read = (file) => readFileSync(new URL(file, dist), 'utf8');
 test('new-rift ships with synchronized cache versions and excludes all 8001 preview hooks', () => {
   const html = read('index.html');
   const riftJs = read('assets/rift-v1/rift-20270101.js');
-  const playJs = read('assets/hog-v1/play-entry-20270101.js');
+  const playJs = read('assets/hog-v1/play-entry-20270102.js');
 
   expect(html).toContain('/assets/rift-v1/rift-20261229.css?v=a73f9bca90a3');
   expect(html).toContain('/assets/rift-v1/rift-20270101.js?v=20270101-world6');
@@ -20,7 +20,7 @@ test('new-rift ships with synchronized cache versions and excludes all 8001 prev
 
 test('hog wall-impact and aftershock-ready events stay wired between play.js and rift.js', () => {
   const riftJs = read('assets/rift-v1/rift-20270101.js');
-  const playJs = read('assets/hog-v1/play-entry-20270101.js');
+  const playJs = read('assets/hog-v1/play-entry-20270102.js');
 
   expect(playJs).toContain('hogrush:wall-impact');
   expect(playJs).toContain('hogrush:aftershock-ready');
@@ -115,13 +115,13 @@ test('Home glass peak, dusk signal and finale choice ship without preview-only h
   const riftJs = read('assets/rift-v1/rift-20270101.js');
   const riftCss = read('assets/rift-v1/rift-20261229.css');
   const collapseJs = read('assets/rift-v1/rift-collapse-20261229.js');
-  const infinityJs = read('assets/entries/perf-20270101/infinity-v1.js');
+  const infinityJs = read('assets/entries/fast-20270102/infinity-v1.js');
   const choiceCss = read('assets/choice.css');
 
   expect(html).toContain('<style>' + choiceCss + '</style>');
   expect(html).not.toContain('href="/assets/choice.css');
   expect(html).toContain('/assets/crystal-turn.js?v=20261227-turn1');
-  expect(html).toContain('/assets/entries/perf-20270101/infinity-v1.js?v=20270101perf4');
+  expect(html).toContain('/assets/entries/fast-20270102/infinity-v1.js?v=20270102snap1');
   expect(html).toContain('<div id="rift-dusk" aria-hidden="true" data-snap-ignore data-html2canvas-ignore></div>');
   expect(html).toContain('<button class="inf-end-destroy" type="button" data-infinity-pick-power disabled>');
   expect(html).not.toMatch(/review\.js|__lab|data-legacy-logo|preview:scene/);
@@ -145,8 +145,8 @@ test('Home glass peak, dusk signal and finale choice ship without preview-only h
 test('peak time slip ships the complete 134-frame atlas without preview controls', async () => {
   const html = read('index.html');
   const path = 'assets/rift-v1/';
-  expect(html).toContain("import('/assets/rift-v1/time-slip-20270101.js?v=20270101-stage1')");
-  expect(html + read(path + 'time-slip-20270101.js')).not.toMatch(/slip-(tools|play|seek|slow|detail)/);
+  expect(html).toContain("import('/assets/rift-v1/time-slip-20270102.js?v=20270102-stage2')");
+  expect(html + read(path + 'time-slip-20270102.js')).not.toMatch(/slip-(tools|play|seek|slow|detail)/);
   const { frames, sheets } = await import(new URL(path + 'time-slip-atlas.js', dist).href);
   expect(frames).toHaveLength(134);
   expect(frames[71]).toBeNull();

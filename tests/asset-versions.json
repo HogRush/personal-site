@@ -79,6 +79,14 @@
     "version": "20261229-case1",
     "sha256": "37ebe61532961f7d7128a288ce66dc10a8eca1dd0c33c63e99dbf193d18f7499"
   },
+  "assets/entries/fast-20270102/archive.js": {
+    "version": "20270102-shelf2",
+    "sha256": "c1d5530c0d31356b9b1c4ee6cf3bf46339179201315efa81499c6e94368e62c2"
+  },
+  "assets/entries/fast-20270102/infinity-v1.js": {
+    "version": "20270102snap1",
+    "sha256": "854e5575344b920b16d36807fa3bffe33020d8cabb64ea44d8dd12647f5ae9b1"
+  },
   "assets/entries/mobile-20261229/archive.css": {
     "version": "9f2e335ffbfd",
     "sha256": "9f2e335ffbfd1142e1d7cfa3a8acac3a4ae3832d5851f0763ee0a1f33bfbe14b"
@@ -86,10 +94,6 @@
   "assets/entries/mobile-20261229/case.css": {
     "version": "cba2b89fd8ff",
     "sha256": "cba2b89fd8ff14dd452753dcc045389cdef8c875d8784a3ff9811b70a622e544"
-  },
-  "assets/entries/mobile-20261229/home-ux.css": {
-    "version": "b61eff9a8f34",
-    "sha256": "b61eff9a8f3437ea2e934cc80c8c009b26e08fbe0a86fe449e5d492036c47cac"
   },
   "assets/entries/mobile-20261229/styles.css": {
     "version": "fc4339affe5d",
@@ -107,17 +111,9 @@
     "version": "464f67da2f5e",
     "sha256": "464f67da2f5ee5be6d49ab0937ab5f02eb7436ce19e4497d4bd51e49ea652782"
   },
-  "assets/entries/perf-20270101/archive.js": {
-    "version": "20270101-shelf1",
-    "sha256": "edbe3b176eb75cb3245e93e13e1566ab179445d922f16f2d68a51aa0f9fa2d86"
-  },
   "assets/entries/perf-20270101/home.js": {
     "version": "20270101-home1",
     "sha256": "492b5b09137507c1d7cba029935561833c84969e28adf5116ae7aeaebba5a230"
-  },
-  "assets/entries/perf-20270101/infinity-v1.js": {
-    "version": "20270101perf4",
-    "sha256": "ec2e30e11fa682a65817914df05f2cf2b97a14c2d60ab30bcb49ef8bb022d7d9"
   },
   "assets/entries/perf-20270101/script.js": {
     "version": "20270101-core2",
@@ -231,9 +227,9 @@
     "version": "6fdd4d3997ae",
     "sha256": "6fdd4d3997ae5ab369749cdf42e598661e1bc34ed7465097315e8aadb3b60a34"
   },
-  "assets/rift-v1/time-slip-20270101.js": {
-    "version": "20270101-stage1",
-    "sha256": "7b2737ae85a442fab552d5274215914b75a5e1bcaa467ae6cbe549a8915c82e4"
+  "assets/rift-v1/time-slip-20270102.js": {
+    "version": "20270102-stage2",
+    "sha256": "572d480d7f7986ada0c2aa2e1c6acccee17fb5822d61bbcf3636d1e1a5cf8508"
   },
   "assets/rift-v1/time-slip-atlas.js": {
     "version": "20261230-1",

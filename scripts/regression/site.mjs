@@ -200,6 +200,38 @@ const bookScenario = withSample(needBook);
 const resourceScenario = withSample(archive.getResource('A001')?.group !== 'ai');
 
 async function archiveHistory(browser) {
+  await bookScenario(browser, 'late archive entry recovers a measurable shelf and preserves the first click', {
+    reducedMotion: 'reduce',
+  }, async page => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route('**/archive.js?*', async route => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto(site + '/archive/reading', { waitUntil: 'commit' });
+    try {
+      await page.waitForSelector('html[data-archive-error] #archive-error', { timeout: 9000 });
+    } finally { release(); }
+    const spine = page.locator('a[data-book-link="B001"]');
+    const before = await spine.elementHandle();
+    assert.equal(await page.locator('#archive-error').isHidden(), true);
+    const box = await spine.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    try {
+      const width = await page.locator('#shelves').evaluate(el => {
+        const width = el.clientWidth;
+        el.style.width = (width - 8) + 'px';
+        return [width, el.clientWidth];
+      });
+      assert.ok(width[0] > 240 && width[1] !== width[0]);
+      await page.waitForTimeout(280);
+      assert.equal(await before.evaluate(node => node.isConnected), true);
+    } finally { await page.mouse.up(); }
+    await readerState(page, '/archive/book/B001', readerTitle);
+  });
+
   await bookScenario(browser, 'stable shelf keeps a pressed book through a resize notification', {
     reducedMotion: 'reduce',
   }, async page => {
@@ -482,7 +514,7 @@ async function archiveControls(browser) {
 async function archiveRecovery(browser) {
   for (const { path, asset } of [
     { path: '/archive/reading', asset: dataPath },
-    { path: '/archive', asset: '/assets/entries/perf-20270101/archive.js' },
+    { path: '/archive', asset: '/assets/entries/fast-20270102/archive.js' },
     { path: '/archive/reading', asset: '/archive-store.js' },
   ]) {
     await scenario(browser, `archive retry: ${asset}`, { viewport: { width: 390, height: 844 } }, async page => {

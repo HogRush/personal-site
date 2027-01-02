@@ -17,7 +17,12 @@ export function isBuildSource(path) {
 // Preserve manifest order in both bundles. The non-home pages all opt out
 // of paper and contain neither the hero nor the homepage project motion.
 const homeOnly = new Set(['home-interactions.inc', 'footer-paper.inc']);
+// Keep portfolio.css: it also contains the homepage's stretched card links.
+// The homepage has no article, current-page nav marker or error view.
+const subpageStyles = new Set(['articles.css', 'errors.css']);
 export function assembleShared(file) {
+  const homeStyles = file === 'home.css';
+  if (homeStyles) file = 'styles.css';
   const home = file === 'home.js';
   if (home) file = 'script.js';
   if (!Object.hasOwn(sharedEntries, file)) throw new Error('Unknown shared entry: ' + file);
@@ -28,7 +33,7 @@ export function assembleShared(file) {
     return match[1];
   });
   if (new Set(names).size !== names.length) throw new Error('Duplicate part in shared/' + file);
-  const body = names.filter(name => homeOnly.has(name) === home)
+  const body = names.filter(name => homeOnly.has(name) === home && !(homeStyles && subpageStyles.has(name)))
     .map(name => read(`shared/${dir}/${name}`)).join('');
   if (!home) return body;
   return `(function () {

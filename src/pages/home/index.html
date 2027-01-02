@@ -97,7 +97,8 @@
   </script>
   <link rel="preload" href="/assets/fonts/noto-serif-sc-serif-400.woff2"
         as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/entries/mobile-20261229/styles.css?v=fc4339affe5d" />
+  <link rel="preload" href="/assets/infinity-gauntlet-ref-v1.webp" as="image" />
+  <link rel="stylesheet" data-inline href="/assets/entries/mobile-20261229/styles.css?v=fc4339affe5d" />
   <link rel="stylesheet" data-inline href="/assets/home-fx-v1.css?v=20261227-finale1" />
   <link rel="preload" href="/assets/rift-v1/rift-20261229.css?v=a73f9bca90a3" as="style" data-async-style />
   <template id="rift-world-styles">
@@ -111,8 +112,8 @@
     {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}
   </script>
   <link rel="stylesheet" data-inline href="/assets/hog-v1/home.css?v=20261221-polish">
-  <link rel="stylesheet" href="/assets/entries/mobile-20261229/home-ux.css?v=b61eff9a8f34" />
-  <link rel="preload" href="/assets/rift-v1/rift-collapse.css?v=20261225-collapse2" as="style" data-async-style />
+  <link rel="stylesheet" data-inline href="/assets/entries/mobile-20261229/home-ux.css?v=b61eff9a8f34" />
+  <link rel="preload" href="/assets/rift-v1/rift-collapse.css?v=20261225-collapse2" as="style" fetchpriority="low" data-async-style />
   <link rel="stylesheet" data-inline href="/assets/choice.css?v=20261227-choice1" />
   <link rel="stylesheet" data-inline href="/assets/rewind-20270101.css?v=20270101-rewind1" />
   <style>
@@ -575,7 +576,7 @@ SOFTWARE.
 <script src="/assets/zero-minute-v1/clock.js?v=20261213-audit1" defer></script>
 <script src="/assets/zero-minute-v1/fx.js?v=20261213-audit1" defer></script>
 <script src="/assets/crystal-turn.js?v=20261227-turn1" defer></script>
-<script src="/assets/entries/perf-20270101/infinity-v1.js?v=20270101perf4" defer></script>
+<script src="/assets/entries/fast-20270102/infinity-v1.js?v=20270102snap1" defer></script>
 <div id="rift-dusk" aria-hidden="true" data-snap-ignore data-html2canvas-ignore></div>
 <div id="rift" data-html2canvas-ignore>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -586,18 +587,26 @@ SOFTWARE.
 </div>
 <button id="rift-return" hidden type="button">返回原宇宙</button>
 </div>
+<link rel="modulepreload" href="/assets/rift-v1/rift-worlds-20261229.js?v=20261229-world3" />
+<link rel="modulepreload" href="/assets/rift-v1/rift-state.js?v=20261229-state1" />
+<link rel="modulepreload" href="/assets/rift-v1/discovery.js?v=deda1f0967fa" />
 <script type="module" src="/assets/rift-v1/rift-20270101.js?v=20270101-world6"></script>
 <script type="module">
-  // The glass engine commits its stage after the charge event. Wait for
-  // that change so a normal visit never requests the time-slip assets.
+  // Wait for committed release, not a hover, tentative pull or ordinary visit.
   const root = document.documentElement;
+  const loadSlip = () => import('/assets/rift-v1/time-slip-20270102.js?v=20270102-stage2');
+  document.addEventListener('hogrush:rush-start', () => {
+    if (!root.dataset.riftStage && !document.hidden && !navigator.connection?.saveData) {
+      loadSlip().then(({ warm }) => warm()).catch(() => {});
+    }
+  });
   let pending = false, peakAt;
   function watchGlass() {
     const stage = root.dataset.riftStage;
     peakAt = stage === '4' ? (peakAt ?? performance.now()) : undefined;
     if (pending || !stage || root.hasAttribute('data-world')) return;
     pending = true;
-    import('/assets/rift-v1/time-slip-20270101.js?v=20270101-stage1').then(({ mount }) => {
+    loadSlip().then(({ mount }) => {
       glass.disconnect();
       mount(peakAt);
     }).catch(() => { pending = false; });

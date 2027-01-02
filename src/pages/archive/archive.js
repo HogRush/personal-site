@@ -273,6 +273,8 @@ import {
   }
 
   function renderShelfBooks() {
+    // ResizeObserver will retry after a hidden shelf becomes measurable.
+    if (!els.shelves.clientWidth) { lastShelfWidth = 0; return; }
     var focused = document.activeElement;
     var focusedBook = els.shelves.contains(focused) ? focused.dataset.bookLink : null;
     var focusedWick = focused === graceButton || (focused && focused.id === 'wick');
@@ -1980,12 +1982,31 @@ import {
   var lastShelfWidth = 0;
   var lastShelfMobile;
 
+  // Never replace a pressed link between pointerdown and its native click.
+  // Keep the resize debounce even on release so touch activation can finish.
+  var heldSpine = null;
+  var shelfPending = false;
+  els.shelves.addEventListener('pointerdown', function (event) {
+    if (event.isPrimary && event.target.closest('a[data-book-link], #wick')) heldSpine = event.pointerId;
+  }, true);
+  function releaseSpine(event) {
+    if (heldSpine === null || (event.pointerId != null && event.pointerId !== heldSpine)) return;
+    heldSpine = null;
+    if (shelfPending) {
+      shelfPending = false;
+      scheduleShelfRender();
+    }
+  }
+  ['pointerup', 'pointercancel', 'blur', 'pagehide'].forEach(function (type) {
+    window.addEventListener(type, releaseSpine, type.indexOf('pointer') === 0);
+  });
+
   function scheduleShelfRender() {
     clearTimeout(shelfTimer);
     shelfTimer = setTimeout(function () {
       if (currentBook || (view !== 'reading' && view !== 'thought')) return;
-      // Replacing a pressed spine before pointerup loses its click. Resize
-      // notifications can repeat even when layout is already up to date.
+      shelfPending = heldSpine !== null;
+      if (shelfPending) return;
       if (els.shelves.clientWidth !== lastShelfWidth || isMobile() !== lastShelfMobile) renderShelfBooks();
     }, 160);
   }
@@ -2061,12 +2082,23 @@ import {
   }
 
   function boot() {
-    initCounts();
-    applyRoute(parseRoute(location.pathname));
     var root = document.documentElement;
-    root.setAttribute('data-archive-ready', '');
+    var panel = document.getElementById('archive-error');
+    var recovering = root.hasAttribute('data-archive-error');
+    // The four-second fallback hides every view, including the shelf.
     root.removeAttribute('data-archive-error');
-    document.getElementById('archive-error').hidden = true;
+    panel.hidden = true;
+    try {
+      initCounts();
+      applyRoute(parseRoute(location.pathname));
+      root.setAttribute('data-archive-ready', '');
+    } catch (error) {
+      if (recovering) {
+        root.setAttribute('data-archive-error', '');
+        panel.hidden = false;
+      }
+      throw error;
+    }
   }
 
   boot();

@@ -695,6 +695,7 @@ function rush(power = 1, rate = 1, held = false) {
   const fx = (el, frames, duration, opts = {}) =>
     anim(el, frames, duration * rate, { ...opts, delay: (opts.delay || 0) * rate });
   run = true;
+  document.dispatchEvent(new Event('hogrush:rush-start'));
   originY = scrollY;
   originWidth = innerWidth;
   originHeight = innerHeight;

@@ -9,6 +9,13 @@ import baseline from './production-baseline.json';
 const retained = fileURLToPath(new URL('./retained/', import.meta.url));
 // Also preserve the previous, local-only preview while it is open in other tabs.
 const priorFingerprints = {
+  'assets/entries/perf-20270101/infinity-v1.js': 'ec2e30e11fa682a65817914df05f2cf2b97a14c2d60ab30bcb49ef8bb022d7d9',
+  'assets/entries/perf-20270101/archive.js': 'edbe3b176eb75cb3245e93e13e1566ab179445d922f16f2d68a51aa0f9fa2d86',
+  'assets/rift-v1/time-slip-20270101.js': '7b2737ae85a442fab552d5274215914b75a5e1bcaa467ae6cbe549a8915c82e4',
+  'assets/hog-v1/sounds-20261229.js': 'cfebd40d3fd74d56d7110c0ceaed452025fbca49f7a20419c4c62bf2e1b7d686',
+  'assets/hog-v1/play-entry-20270101.js': 'b967765c0fd4a549b828dd7497b7906e74b9066a4b86a1456362edc0a3bae189',
+  'assets/hog-v1/play-07a33b3cdb2a.js': '07a33b3cdb2a6baf41bebb35790753e861a4a534593e65153245f01c2b8f23ca',
+  'assets/hog-v1/flight-4db8610175d7.js': '4db8610175d7ae261262b0240a822be64bbae9bc9ff93225677e254ba1fa4b08',
   'assets/hog-v1/play-ffdc04bf570a.js': 'ffdc04bf570a9a503e2ff8ee62f8b5eb257577021cc3e2562783901207f7619b',
   'assets/entries/mobile-20261229/archive.js': '01c1c16412b26fa86de1c1d3c6e742c90f12cf124f204e98a37ec11b99cd411d',
   'assets/hog-v1/play-cf914003630e.js': 'cf914003630e063a8339a490b0e037f5b341ab9e5c2723ccc439e7a853c43b8f',

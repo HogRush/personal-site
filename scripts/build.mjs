@@ -149,14 +149,17 @@ export async function buildSite({ preview = false } = {}) {
     const play = versionedScript('play', await bundle.outputs[0].text());
     const flight = versionedScript('flight', readFileSync(join(staging, hogDir + 'flight.js'), 'utf8'));
 
-    // Preserve cascade order while removing two homepage-only render blockers.
-    // Read the compiled files so inline and external styles always match.
+    // Inline in place, before retainEntries moves the compiled files to public URLs.
+    const sources = new Map(Object.entries(entries).map(([source, url]) => [url, source]));
     const home = join(staging, 'index.html');
     const html = readFileSync(home, 'utf8').replace(
       /<link rel="stylesheet" data-inline href="\/([^"?]+\.css)(?:\?[^"]*)?"\s*\/?>/g,
       (_, path) => {
-        if (!files.has(path)) throw new Error('Missing inline style: ' + path);
-        const css = readFileSync(join(staging, path), 'utf8');
+        const source = sources.get(path) ?? path;
+        if (!files.has(source)) throw new Error('Missing inline style: ' + path);
+        const css = source === 'styles.css'
+          ? compile('home.css', assembleShared('home.css'))
+          : readFileSync(join(staging, source), 'utf8');
         if (/<\/style|@import|url\((?!['"]?(?:data:|\/|https?:|#))/i.test(css)) {
           throw new Error('Unsafe or relative reference in inline style: ' + path);
         }

@@ -46,19 +46,25 @@
     lo = 0;
     hi = 0;
     const unit = Math.min(w, h);
-    for (let y = 0; y < h; y++)
+    // A diagonal shares the same halftone contribution. Keep JS double
+    // precision here so threshold pixels and the random sequence stay exact.
+    const dot = n => ((n / scale) % 7 - 3.5) ** 2;
+    const shift = 7 * Math.ceil(h / scale);
+    const rising = Float64Array.from({ length: w + h }, (_, i) => dot(i));
+    const falling = Float64Array.from({ length: w + h }, (_, i) => dot(i - h + shift));
+    for (let y = 0; y < h; y++) {
+      const dy2 = (y - h * 0.73) ** 2;
       for (let x = 0; x < w; x++) {
         const i = y * w + x,
           v = Math.floor(Math.random() * 10);
         colors[i] = dark
           ? 0xff171518 + (Math.floor(v * .6 + 10 * (1 - y / h) * (x / w)) * 65793)
           : 0xffd6e1eb + v * 65793;
-        dots[i] =
-          ((((x + y) / scale) % 7) - 3.5) ** 2 +
-            ((((x - y + 7 * Math.ceil(h / scale)) / scale) % 7) - 3.5) ** 2 <
-          7;
-        field[i] = Math.sqrt((x - w * 0.19) ** 2 + (y - h * 0.73) ** 2);
+        dots[i] = rising[x + y] + falling[x - y + h] < 7;
+        field[i] = Math.sqrt((x - w * 0.19) ** 2 + dy2);
       }
+    }
+    const column = new Uint32Array(w), weight = new Float64Array(w);
     // Layered noise displaces the advancing paper edge at several scales.
     for (let size = unit * 0.23; size >= 1.5; size *= 0.49) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -68,12 +74,15 @@
           { length: cols * (Math.ceil(h / size) + 2) },
           () => Math.random() - 0.5,
         );
+      for (let x = 0; x < w; x++) {
+        column[x] = Math.floor(x / size);
+        weight[x] = smooth((x / size) % 1);
+      }
       for (let y = 0; y < h; y++) {
         const row = Math.floor(y / size) * cols,
           b = smooth((y / size) % 1);
         for (let x = 0; x < w; x++) {
-          const a = smooth((x / size) % 1),
-            i = row + Math.floor(x / size);
+          const a = weight[x], i = row + column[x];
           field[y * w + x] +=
             size *
             1.01 *
@@ -87,9 +96,6 @@
     }
     field.base = colors;
     field.dots = dots;
-    burn(0);
-    cover.classList.add('ready');
-    cover.dispatchEvent(new Event('flightready'));
   }
   function burn(u) {
     const r = mix(lo - 38, hi + 5, u),
@@ -344,11 +350,14 @@
   );
   const img = new Image();
   img.src = '/assets/hog-v1/boar.webp';
-  img
-    .decode()
-    .then(async () => {
-      if (!cover.open || motion.matches) return end();
-      await prepare();
+  // The paper field is independent of the rider. Start its frame slices while
+  // the image decodes, but reveal neither layer until both are ready.
+  Promise.all([img.decode(), prepare()])
+    .then(() => {
+      if (!cover.open || motion.matches || document.hidden) return end();
+      burn(0);
+      cover.classList.add('ready');
+      cover.dispatchEvent(new Event('flightready'));
       if (cover.open) frame = requestAnimationFrame(draw);
     })
     .catch(end);
